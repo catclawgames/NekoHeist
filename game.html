@@ -1439,6 +1439,9 @@ function resize(){
   // Safari has a hard cap on canvas memory and fails to create new canvases if old ones are still around
   if(!manor||want>RES*1.2){RES=manor?Math.max(RES,want):want;freeManor();buildManor();buildShutter();cloudImgs=[];buildBG();buildRoad();buildVault()}
   if(roadC){roadC.width=roadC.height=0}roadC=mk(SW*dpr,(RHv+UB)*dpr);roadKey='';clampCam();
+  // hub: a size change (phones settle their safe areas / bars a moment after loading) puts the camera straight onto the new framing
+  // instead of jumping and then sliding back
+  try{bandCur=bandTarget();if(isHub()&&!hubIntro&&!hubDrag&&!hubPinch){hubCamApply();if(hubT)Object.assign(cam,hubT)}}catch(e){}
 }
 function initCam(){Object.assign(cam,selView());clampCam()}
 
@@ -1695,9 +1698,9 @@ function drawVaultStatic(c,f,cc,d,ax,ay){const D=VAULT_DESIGNS[vdClamp(d)],I=vau
   for(let k=0;k<12;k++){c.rotate(Math.PI/6);c.fillStyle=k%3?'rgba(60,40,10,.75)':'#2a1a0e';c.fillRect(-.8,-10,1.6,k%3?2.5:4)}c.beginPath();c.arc(0,0,4,0,7);c.fillStyle='rgba(40,25,8,.85)';c.fill();c.fillStyle='#fff3c4';c.fillRect(-1,-9,2,5);c.restore();
   drawVaultFx(c,D,x0,y0)}
 // moving/landing into the vault room right now: a tap gets buffered and opens the vault once the cat can (touch version of the E-key buffer)
-function vaultSoon(ct){return !!(ct&&ct.cell&&!isOut(ct)&&isVault(ct.cell.f,ct.cell.c)&&(ct.mv||ct.land||ct.bump||(ct.act&&(ct.act.type==='slip'||ct.act.type==='free')))&&!vault.opened&&!vault.opening&&!vault.cracking)}
+function vaultSoon(ct){return !!(ct&&ct.cell&&!isOut(ct)&&!ct.stun&&isVault(ct.cell.f,ct.cell.c)&&(ct.mv||ct.land||ct.bump||(ct.act&&(ct.act.type==='slip'||ct.act.type==='free')))&&!vault.opened&&!vault.opening&&!vault.cracking)}
 function vaultAction(ct){
-  if(!ct||!ct.cell||isOut(ct)||!isVault(ct.cell.f,ct.cell.c)||ct.mv||ct.bump||ct.land||ct.act)return null;
+  if(!ct||!ct.cell||isOut(ct)||!isVault(ct.cell.f,ct.cell.c)||ct.mv||ct.bump||ct.land||ct.act||ct.stun)return null;   // possessed (haunter stun): no vault until it wears off
   return !vault.opened&&!vault.opening&&!vault.cracking?'open':null;
 }
 function sparkBurst(x,y,n,spd){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=spd*(.3+Math.random());sparks.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-spd*.4,life:.6+Math.random()*.6,max:1.2,r:2+Math.random()*3})}}
@@ -2870,6 +2873,12 @@ function drawHaunters(c,list=HAUNTERS,all=false){
     drawGhostDog(c,x,y,s,a,face)}}
 function drawCurseFx(c){for(const ct of cats){if(!ct.cell||isOut(ct))continue;const p=catWorldPos(ct);
   if(ct.cursedBy&&ct.cursedBy.state==='follow'){for(let k=0;k<4;k++){const q=((T*.6+k/4)%1),x=p.x+Math.sin(q*6+k*2)*16,y=p.y-10-q*44;c.globalAlpha=Math.sin(q*Math.PI)*.6;c.fillStyle='#b9a4ff';c.beginPath();c.arc(x,y,2.4,0,7);c.fill()}c.globalAlpha=1}
+  // the moment a haunter strikes: a spectral shockwave, wisps flung outward and a pale flash on the cat
+  if(ct.stun){const e=STUN-ct.stun.t;if(e<.55){const q=e/.55,cx=p.x,cy=p.y-CAT_WORLD*.5;c.save();c.globalCompositeOperation='lighter';
+      c.globalAlpha=(1-q)*.9;c.lineWidth=6*(1-q)+1;c.strokeStyle='#c9b8ff';c.beginPath();c.arc(cx,cy,14+q*95,0,7);c.stroke();c.globalAlpha=(1-q)*.5;c.lineWidth=3;c.beginPath();c.arc(cx,cy,8+q*60,0,7);c.stroke();
+      if(e<.18){c.globalAlpha=(1-e/.18)*.7;const g=c.createRadialGradient(cx,cy,2,cx,cy,CAT_WORLD*.7);g.addColorStop(0,'rgba(240,235,255,1)');g.addColorStop(1,'rgba(185,164,255,0)');c.fillStyle=g;c.beginPath();c.arc(cx,cy,CAT_WORLD*.7,0,7);c.fill()}
+      for(let k=0;k<9;k++){const a=k*.698+.3,r=18+q*70,x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r*.75-q*14;c.globalAlpha=(1-q)*.85;c.fillStyle=k%2?'#e6dcff':'#a98cff';c.beginPath();c.arc(x,y,4.5*(1-q*.6),0,7);c.fill();
+        c.globalAlpha=(1-q)*.35;c.beginPath();c.arc(cx+Math.cos(a)*(r-10),cy+Math.sin(a)*(r-10)*.75-q*12,3*(1-q*.6),0,7);c.fill()}c.restore()}}
   if(ct.stun){const hx=p.x+ct.face*CAT_WORLD*.18,hy=p.y-CAT_WORLD*.98;for(let k=0;k<3;k++){const a=T*5+k*2.09;c.save();c.translate(hx+Math.cos(a)*16,hy+Math.sin(a)*4);c.beginPath();c.arc(0,0,3.4,0,7);c.fillStyle='#c9b8ff';c.fill();c.lineWidth=1.2;c.strokeStyle='rgba(60,40,110,.9)';c.stroke();c.restore()}}}}
 function updateL23b(dt){updateWindups(dt);updateHaunters(dt);updateLanterns(dt)}
 
@@ -3496,8 +3505,8 @@ async function cloudInit(db){try{csDoc=db.collection('data/users/'+MYID).doc('sa
 setInterval(()=>csPush(false),5000);
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')csPush(false)});addEventListener('pagehide',()=>csPush(false));
 let pubT=null;
-function publishBase(){if(!ONLINE||!MYID||TEST_HEIST||!CLOUD_READY||freshGuest()||window.__OUTDATED)return;clearTimeout(pubT);pubT=setTimeout(()=>{try{ONLINE.doc('bases/'+MYID).set({traps:myTraps.map(o=>({type:o.type,f:o.f,c:o.c})),vault:{f:MY_VAULT.f,c:MY_VAULT.c,d:vaultDesign},
-  dogs:MY_DOGS.map(d=>({f:d.f,c:d.c})),rank:RANK,league:LEAGUE.n,name:PNAME,updated:Date.now(),v:1}).catch(()=>{})}catch(e){}},800)}
+function publishBase(){if(!ONLINE||!MYID||TEST_HEIST||!CLOUD_READY||freshGuest()||window.__OUTDATED)return;clearTimeout(pubT);pubT=setTimeout(()=>{try{const L=pubLayout();ONLINE.doc('bases/'+MYID).set({traps:L.traps,vault:{f:L.vault.f,c:L.vault.c,d:vaultDesign},
+  dogs:L.dogs,rank:RANK,league:LEAGUE.n,name:PNAME,updated:Date.now(),v:1}).catch(()=>{})}catch(e){}},800)}
 // ---- computer manors: 10 per league, made with the same rules as a player's base (40 points, vault + 3 guards, one piece a room) ----
 const CPU_NAMES=['Lord Tanuki','Lady Kitsune','Old Man Kappa','Baron Fugu','Madam Koi','Sir Hachi','Auntie Tsuru','Count Mogura','Duchess Usagi','Master Kame'];
 const LEAGUE_TRAPS={1:['cans','caltrops','shroom'],2:['windup','light','banana','apple'],3:['hornet','ice','haunter','net'],4:['tatami','lantern','balloon','bomber'],5:['drum','alarm']};
@@ -3525,32 +3534,34 @@ function cpuOpponent(){const recent=new Set(prog.get('recentOpps',[])),n=LEAGUE.
   return{id:'cpu'+n+'_'+i,name:CPU_NAMES[(i+n*3)%10],rank:LEAGUE.min,base,cpu:true}}
 const RECENT_N=10; // don't face the same player again within this many heists
 // ---- matchmaking ----
-// Pools in priority order: revenge (robbed you in your last 10 defenses, not yet avenged) > active (raided someone in the last 24h) > semi-active
-// (played in the last week) > inactive. Within a pool the pick is random, weighted by league: your own league is most likely, a neighbouring
-// league less so (and the only option if your league has none left). Players under rank 100 only ever draw league-1 manors.
+// Every manor in your league and the neighbouring ones is a candidate. The pick is random, weighted by league (your own most likely, a neighbour
+// less so; players under rank 100 only draw league 1) times how active the owner is: active (played or raided in the last 24h) > semi-active
+// (last week) > inactive. Activity raises the odds instead of locking others out, so a quiet league can't hide anyone. Unavenged revenge targets
+// from your last 10 defenses come first most of the time. Players faced in your last 10 heists are skipped, unless nobody else is left.
 // Returns a player, or null when no player fits (the caller then uses a computer manor from your league, which counts as an online heist).
 // Throws when the search itself fails (no connection): the caller then runs an offline practice heist.
-const MM_NEIGHBOR_W=.22,MM_NEWBIE_RANK=100,MM_DORMANT_HITS=10;
+const MM_NEIGHBOR_W=.22,MM_NEWBIE_RANK=100,MM_DORMANT_HITS=10,MM_POOL_W={active:1,semi:.45,inactive:.15},MM_REVENGE_P=.65;
 async function pickOpponent(){if(!ONLINE||!MYID)throw new Error('offline');const rows=async q=>{const snap=await q.get();const docs=snap.docs||snap||[];return docs.map(d=>({id:d.id,data:typeof d.data==='function'?d.data():d.data}))};
   const bases=(await rows(ONLINE.collection('bases').limit(500))).filter(r=>r.id!==MYID&&r.data&&cleanBase(r.data));   // a failure here throws: practice heist
-  const recent=new Set(prog.get('recentOpps',[])),myL=LEAGUE.n,newbie=RANK<MM_NEWBIE_RANK,lg=r=>leagueOf(r.data.rank|0).n;
-  const w=r=>{const d=Math.abs(lg(r)-myL);return newbie?(lg(r)===1?1:0):d===0?1:d===1?MM_NEIGHBOR_W:0};
-  const byId=new Map(bases.map(r=>[r.id,r])),ok=r=>r&&!recent.has(r.id)&&w(r)>0;
-  const weighted=list=>{const c=[...new Map(list.filter(ok).map(r=>[r.id,r])).values()];const tot=c.reduce((s,r)=>s+w(r),0);if(!tot)return null;let x=Math.random()*tot;for(const r of c){x-=w(r);if(x<=0)return r}return c[c.length-1]};
-  // how many raids hit this player since they last played (their base's "updated" time); 10+ means dormant
-  const hitsSince=async r=>{try{const t=+r.data.updated||0,rs=await rows(ONLINE.collection('raids').where('defender','==',r.id).limit(60));return rs.filter(x=>x.data&&(+x.data.at||0)>t).length}catch(e){return 0}};
-  const now=Date.now(),upd=r=>+r.data.updated||0;let pick=null,revenge=null,dormant=false;
-  // 1) revenge
+  const recentL=prog.get('recentOpps',[]),recent=new Set(recentL),myL=LEAGUE.n,newbie=RANK<MM_NEWBIE_RANK,lg=r=>leagueOf(r.data.rank|0).n;
+  const lw=r=>{const d=Math.abs(lg(r)-myL);return newbie?(lg(r)===1?1:0):d===0?1:d===1?MM_NEIGHBOR_W:0};
+  const now=Date.now(),upd=r=>+r.data.updated||0;let act=new Set();try{const rs=await rows(ONLINE.collection('raids').where('at','>',now-864e5).limit(300));act=new Set(rs.map(r=>r.data&&r.data.attacker))}catch(e){}
+  const pool=r=>r._dormant?'inactive':act.has(r.id)||upd(r)>now-864e5?'active':upd(r)>now-7*864e5?'semi':'inactive';
+  const weighted=(list,wf)=>{const c=[...new Map(list.filter(r=>wf(r)>0).map(r=>[r.id,r])).values()];const tot=c.reduce((s,r)=>s+wf(r),0);if(!tot)return null;let x=Math.random()*tot;for(const r of c){x-=wf(r);if(x<=0)return r}return c[c.length-1]};
+  // not faced recently first; if everyone in range was faced recently, allow them again (longest ago most likely) rather than falling back to a computer
+  const fresh=r=>recent.has(r.id)?0:1,stale=r=>recent.has(r.id)?1+recentL.length-recentL.indexOf(r.id):0;
+  const pickFrom=(list,extra)=>weighted(list,r=>lw(r)*(extra?extra(r):1)*fresh(r))||weighted(list,r=>lw(r)*(extra?extra(r):1)*stale(r));
+  // raids on this player since they last played (their base's "updated" time); 10+ means dormant: still robbable, but it won't touch their rank or log
+  const hitsSince=async r=>{try{const t=upd(r),rs=await rows(ONLINE.collection('raids').where('defender','==',r.id).limit(60));return rs.filter(x=>x.data&&(+x.data.at||0)>t).length}catch(e){return 0}};
+  const byId=new Map(bases.map(r=>[r.id,r]));let pick=null,revenge=null;
   try{const done=new Set(prog.get('avenged',[])),mine=(await rows(ONLINE.collection('raids').where('defender','==',MYID).limit(60))).filter(r=>r.data&&r.data.at).sort((a,b)=>b.data.at-a.data.at).slice(0,10).filter(r=>r.data.win&&!done.has(r.id));
-    pick=weighted(mine.map(r=>byId.get(r.data.attacker)).filter(Boolean));if(pick)revenge=mine.filter(r=>r.data.attacker===pick.id).map(r=>r.id)}catch(e){}
-  // 2) active, 3) semi-active (a semi-active player raided 10+ times since they last played drops to the inactive pool)
-  if(!pick){let act=new Set();try{const rs=await rows(ONLINE.collection('raids').where('at','>',now-864e5).limit(300));act=new Set(rs.map(r=>r.data&&r.data.attacker))}catch(e){}
-    pick=weighted(bases.filter(r=>act.has(r.id)));
-    if(!pick){let semi=bases.filter(r=>!act.has(r.id)&&upd(r)>now-7*864e5);for(let k=0;k<4&&!pick;k++){const c=weighted(semi);if(!c)break;if(await hitsSince(c)>=MM_DORMANT_HITS){semi=semi.filter(r=>r!==c);continue}pick=c}}
-    // 4) inactive
-    if(!pick){const inact=bases.filter(r=>!act.has(r.id));pick=weighted(inact.filter(r=>upd(r)<=now-7*864e5))||weighted(inact)}}
+    const tg=mine.map(r=>byId.get(r.data.attacker)).filter(Boolean);if(tg.length&&Math.random()<MM_REVENGE_P){pick=weighted(tg,lw);if(pick)revenge=mine.filter(r=>r.data.attacker===pick.id).map(r=>r.id)}}catch(e){}
+  let dormant=false;
+  if(pick)dormant=(await hitsSince(pick))>=MM_DORMANT_HITS;
+  else for(let k=0;k<4&&!pick;k++){const c=pickFrom(bases,r=>MM_POOL_W[pool(r)]);if(!c)break;const hit=(await hitsSince(c))>=MM_DORMANT_HITS;
+    if(hit&&!c._dormant&&pool(c)!=='inactive'){c._dormant=true;continue}   // dormant: re-draw with it moved to the inactive pool
+    pick=c;dormant=hit}
   if(!pick)return null;
-  dormant=(await hitsSince(pick))>=MM_DORMANT_HITS;   // still robbable, but the raid won't change their rank or reach their defense log
   const r=pick,base=cleanBase(r.data);let name=typeof r.data.name==='string'&&r.data.name.trim()?r.data.name.slice(0,16):'';if(!name){try{const ps=await USERS.profiles([r.id]);name=(ps&&ps[r.id]&&ps[r.id].name)||'Someone'}catch(e){name='Someone'}}
   return{id:r.id,name,rank:r.data.rank|0,base,revenge,dormant}}
 function noteOpponent(id){const L=prog.get('recentOpps',[]).filter(x=>x!==id);L.push(id);prog.set('recentOpps',L.slice(-RECENT_N))}
@@ -3558,7 +3569,7 @@ function noteOpponent(id){const L=prog.get('recentOpps',[]).filter(x=>x!==id);L.
 function raidEvents(r){try{return typeof r.ev==='string'?JSON.parse(r.ev):Array.isArray(r.ev)?r.ev:[]}catch(e){return[]}}
 function sendRaid(win){if(!ONLINE||!MYID||!OPP)return;try{const id=MYID+'_'+Date.now().toString(36);
   ONLINE.doc('raids/'+id).set({attacker:MYID,attackerName:PNAME,defender:OPP.id,win:!!win,at:Date.now(),arank:RANK,drank:typeof OPP.rank==='number'?OPP.rank:RANK,league:LEAGUE.n,dormant:!!OPP.dormant,seed:REC.seed,dt:SIM_DT,ev:JSON.stringify(REC.ev),team:cats.map(c=>c.k.name),base:OPP.base,v:1,gv:GAME_V}).catch(()=>{})}catch(e){}}
-const GAME_V=18; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
+const GAME_V=19; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
 const RAID_KEEP_DAYS=30,RAID_KEEP_MAX=40;
 const DEF_WIN=12,DEF_LOSS=10; // your rank when someone raids you, at equal ranks: + for a base that held, - for a robbery
 // scaled by the raider's rank vs yours at the time: holding off a stronger thief pays more, being robbed by a weaker one costs more
@@ -3610,7 +3621,10 @@ function applyBase(B){
   B.dogs.forEach((d,i)=>{const g=DOGS[i];if(!g)return;g.f=d.f;g.c=d.c;g.cell={f:d.f,c:d.c};g.x=dogHomeX(g);g.state='sleep';g.t=0;g.step=null});
   VF=B.vault.f;VC=B.vault.c;VD=vdClamp(B.vault.d)}
 for(const b of BOMBERS){b.cell={f:b.f,c:b.c};b.state='sleep';b.t=0;b.x=dogHomeX(b);b.face=-1;b.walk=0;b.step=null;b.target=null;b.alertT=0;DOGS.push(b)}
-function saveBase(){try{const S=baseSlots();S[baseSlot]=curLayout();prog.set('baseSlots',S)}catch(e){}publishBase();try{localStorage.setItem('myBase',JSON.stringify(myTraps));localStorage.setItem('myBaseFixed',JSON.stringify({vault:MY_VAULT,dogs:MY_DOGS.map(d=>({f:d.f,c:d.c}))}))}catch(e){}}
+// the server only gets your layout when you press Done in Security (pubLayout); edits, slot switches and test heists save on this device only
+function pubLayout(){let L=prog.get('pubLayout',null);if(!L||!L.vault||!Array.isArray(L.traps)||!Array.isArray(L.dogs)){L=curLayout();prog.set('pubLayout',L)}return L}
+function commitBase(){prog.set('pubLayout',curLayout());publishBase()}
+function saveBase(){try{const S=baseSlots();S[baseSlot]=curLayout();prog.set('baseSlots',S)}catch(e){}try{localStorage.setItem('myBase',JSON.stringify(myTraps));localStorage.setItem('myBaseFixed',JSON.stringify({vault:MY_VAULT,dogs:MY_DOGS.map(d=>({f:d.f,c:d.c}))}))}catch(e){}}
 const trapCost=id=>(TRAP_DEFS.find(d=>d.id===id)||{cost:0}).cost;
 const secUsed=()=>myTraps.reduce((a,o)=>a+trapCost(o.type),0);
 function myCellTaken(f,c){const sd=typeof secDrag!=='undefined'?secDrag:null;if(f===MY_VAULT.f&&c===MY_VAULT.c&&!(sd&&sd.kind==='vault'))return'vault';if(MY_DOGS.some((d,i)=>d.f===f&&d.c===c&&!(sd&&sd.kind==='dog'&&sd.idx===i)))return'dog';const t=myTraps.find(o=>o.f===f&&o.c===c);return t?'trap':null}
@@ -3707,7 +3721,7 @@ function secCanAfford(type,from){const extra=from!=null?trapCost(myTraps[from]?m
 const secBar=document.getElementById('secBar'),secTray=document.getElementById('secTray');
 function enterSecurity(){document.getElementById('secTest').style.display='flex';document.getElementById('secSlots').style.display='flex';renderSlots();MODE='security';closeModals();document.getElementById('hubTop').style.display='none';document.getElementById('hubUI').style.display='none';document.getElementById('hubLeft').style.display='none';
   secBar.style.display='flex';secTray.style.display='flex';buildTray();refreshSec();measureSecBand()}
-function exitSecurity(){hubRoomsDirty=true;document.getElementById('secTest').style.display='none';document.getElementById('secSlots').style.display='none';MODE='hub';secBand=0;saveBase();secBar.style.display='none';secTray.style.display='none';document.getElementById('hubUI').style.display='';document.getElementById('hubLeft').style.display='';document.getElementById('hubTop').style.display=''}
+function exitSecurity(){hubRoomsDirty=true;document.getElementById('secTest').style.display='none';document.getElementById('secSlots').style.display='none';MODE='hub';secBand=0;saveBase();commitBase();secBar.style.display='none';secTray.style.display='none';document.getElementById('hubUI').style.display='';document.getElementById('hubLeft').style.display='';document.getElementById('hubTop').style.display=''}
 function trapIcon(cv2,id){const m=cv2.getContext('2d');m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,cv2.width,cv2.height);const k=cv2.width/90;m.setTransform(k,0,0,k,0,0);
   if(id==='cans'){for(const [x,y,col] of [[30,72,'#c8323c'],[46,72,'#2f7bd5'],[62,72,'#e3a21f'],[38,54,'#2f9e6a'],[54,54,'#8a48d0']])drawCan(m,x,y,0,col)}
   else if(id==='caltrops'){for(const [x,y,r,s] of [[28,66,.4,1.1],[50,72,1.7,1],[66,62,3,1.15],[40,52,2.2,.9]])drawCaltrop(m,x,y,r,s)}
@@ -3814,8 +3828,15 @@ document.getElementById('secDone').addEventListener('click',exitSecurity);
 document.getElementById('secTest').addEventListener('click',()=>{if(trans&&trans.phase!=='open')return;trans=null;document.documentElement.classList.add('uilock');startTestHeist()});  // stay on the edit screen while the circle closes (no flash of the hub)
 // ---- 3 saved layouts: switch in Security; the one showing is the one raiders get. A new slot starts as a copy of the current layout ----
 var baseSlot=Math.max(0,Math.min(2,prog.get('baseSlot',0)|0));
+try{pubLayout()}catch(e){}   // first run on this version: what's on the server now is the current layout
 function curLayout(){return{traps:myTraps.map(o=>({type:o.type,f:o.f,c:o.c})),vault:{f:MY_VAULT.f,c:MY_VAULT.c},dogs:MY_DOGS.map(d=>({f:d.f,c:d.c}))}}
-function baseSlots(){const S=prog.get('baseSlots',null);return Array.isArray(S)&&S.length===3?S:[null,null,null]}
+function baseSlots(){let S=prog.get('baseSlots',null);if(!Array.isArray(S)||S.length!==3)S=[null,null,null];
+  if(S.some(x=>!x)){const cur=curLayout();for(let i=0;i<3;i++)if(!S[i])S[i]=i===baseSlot?cur:genLayout(i,cur);prog.set('baseSlots',S)}return S}
+// a different starting arrangement of the same traps for each empty slot: the vault and dogs move, and the traps cluster on the routes to the vault
+function genLayout(k,cur){const VS=[{f:2,c:NC-2},{f:4,c:NC-2},{f:0,c:5}],DS=[[{f:0,c:6},{f:4,c:3},{f:3,c:8}],[{f:3,c:7},{f:1,c:8},{f:4,c:4}],[{f:1,c:5},{f:0,c:8},{f:2,c:3}]];
+  const vault={...VS[k%3]},dogs=DS[k%3].map(d=>({...d})),used=new Set([vault.f+','+vault.c,...dogs.map(d=>d.f+','+d.c)]),rnd=mulberry(9001+k*77),traps=[];
+  const cells=[];for(let f=0;f<FLOORS;f++)for(let c=1;c<=NC-2;c++)if(!used.has(f+','+c))cells.push({f,c,d:Math.abs(f-vault.f)*1.6+Math.abs(c-vault.c)+rnd()*2.2});cells.sort((a,b)=>a.d-b.d);
+  const types=cur.traps.map(o=>o.type);for(let i=0;i<types.length&&i<cells.length;i++)traps.push({type:types[i],f:cells[i].f,c:cells[i].c});return{traps,vault,dogs}}
 function renderSlots(){document.querySelectorAll('#secSlots button').forEach(b=>b.classList.toggle('on',+b.dataset.s===baseSlot))}
 function switchSlot(i){if(i===baseSlot||secDrag)return;const S=baseSlots();S[baseSlot]=curLayout();const L=S[i]||JSON.parse(JSON.stringify(S[baseSlot]));
   myTraps=(L.traps||[]).filter(o=>TRAP_DEFS.some(d=>d.id===o.type&&d.unlocked)).map(o=>({...o}));if(L.vault){MY_VAULT.f=L.vault.f;MY_VAULT.c=L.vault.c}
