@@ -3817,9 +3817,14 @@ document.getElementById('profBtn').addEventListener('click',()=>{if(document.get
   <div class="row"><span>Cats<small>${OWNED.join(', ')}</small></span><b>${OWNED.length}</b></div><div class="row"><span>Base security<small>Traps placed</small></span><b>${myTraps.length}</b></div>`);renderAccount();const ni=document.getElementById('nameIn');ni.value=PNAME;ni.addEventListener('input',()=>{PNAME=ni.value.replace(/[\u0000-\u001f<>]/g,'').slice(0,16);store.set('playerName',PNAME);showName();publishBase()});ni.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')ni.blur()})});
 document.getElementById('setBtn').addEventListener('click',()=>{const tg=(k,l,sub)=>`<div class="row"><span>${l}<small>${sub}</small></span><button class="tg${settings[k]?' on':''}" data-k="${k}" aria-label="${l}"></button></div>`;
   openPanel('Settings',tg('sound','Sound effects','Clanks, barks, coins and more')+tg('music','Music','Koto melodies and taiko drums')+tg('shake','Screen shake','Camera shakes on impacts')+
-    `<div class="row dbg"><span>Debug: reset data<small>Erase all progress on this device and sign out</small></span><button class="btn" id="dbgReset">Reset</button></div>`);
+    `<div class="row dbg"><span>Debug: reset data<small>Erase all progress, here and in the cloud, and sign out</small></span><button class="btn" id="dbgReset">Reset</button></div>`);
   {let arm=0;const b=document.getElementById('dbgReset');b.onclick=async()=>{if(Date.now()-arm>3000){arm=Date.now();b.textContent='Tap again';return}b.textContent='Resetting…';b.disabled=true;
-    try{CLOUD_READY=false;csDoc=null;clearTimeout(pubT)}catch(e){}try{if(FB.auth&&FB.auth.currentUser)await FB.mods.auth.signOut(FB.auth)}catch(e){}
+    try{CLOUD_READY=false;csDoc=null;clearTimeout(pubT)}catch(e){}
+    // also wipe this account's copy on the server (cloud save, public manor, defense log) so the save can't come back on reload
+    if(ONLINE&&MYID){const id=MYID,jobs=[ONLINE.doc('data/users/'+id+'/save').delete(),ONLINE.doc('bases/'+id).delete(),
+        (async()=>{const rs=await ONLINE.collection('raids').where('defender','==',id).limit(200).get();for(const d of (rs.docs||rs||[]))try{await ONLINE.doc('raids/'+d.id).delete()}catch(_){}})()].map(p=>Promise.resolve(p).catch(()=>{}));
+      await withTimeout(Promise.all(jobs),6000).catch(()=>{})}
+    try{if(FB.auth&&FB.auth.currentUser)await FB.mods.auth.signOut(FB.auth)}catch(e){}
     try{localStorage.clear()}catch(e){}try{sessionStorage.clear()}catch(e){}location.hash='';location.reload()}}
   if(0)(`<div class="row dbg dbgLg"><span>Debug: league<small>Jump to the start of a league (sets your rank)</small></span><span class="dbgL">${LEAGUES.map(L=>`<button class="btn${L.n===LEAGUE.n?' on':''}" data-l="${L.n}">${L.n}</button>`).join('')}</span></div>`+
   `<div class="row dbg"><span>Debug: coins<small>Add 1000 coins</small></span><button class="btn" id="dbgCoins">+1000</button></div>`);
