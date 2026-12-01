@@ -13,17 +13,7 @@ var SAVE_EPOCH=4;try{var __se=+localStorage.getItem('saveEpoch')||0;if(__se>SAVE
   else if(__se<SAVE_EPOCH){for(const k of Object.keys(localStorage))if(k!=='settings'&&!k.startsWith('firebase'))localStorage.removeItem(k);localStorage.setItem('saveEpoch',String(SAVE_EPOCH))}}catch(e){}
 var SS=(()=>{const mk=st=>({getItem:k=>{try{return st.getItem(k)}catch(e){return null}},setItem:(k,v)=>{try{st.setItem(k,v)}catch(e){}},removeItem:k=>{try{st.removeItem(k)}catch(e){}}});try{sessionStorage.setItem('__t','1');sessionStorage.removeItem('__t');return mk(sessionStorage)}catch(e){}try{const L=localStorage,p='ss_';return{getItem:k=>{try{return L.getItem(p+k)}catch(e){return null}},setItem:(k,v)=>{try{L.setItem(p+k,v)}catch(e){}},removeItem:k=>{try{L.removeItem(p+k)}catch(e){}}}}catch(e){}const m={};return{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]}}})();
 if(location.hash==='#home'||location.hash==='#heist'||location.hash==='#test'||location.hash==='#replay')document.documentElement.className='booting'+(location.hash==='#home'?' tx-home':' tx-heist')</script>
-<script>/* Software-canvas mode, only when asked for with ?cpu=1 in the address: every canvas except the main one is kept in normal memory
-   instead of on the graphics chip (for Macs whose graphics process hands back blank canvases). There is deliberately no automatic test:
-   reading pixels back from a stuck graphics process can freeze the page. */
-(function(){var q='';try{q=location.search+(window.parent!==window?window.parent.location.search:'')}catch(e){q=location.search}
-  try{localStorage.removeItem('__cpuCanvas')}catch(e){}   // left behind by the short-lived automatic check
-  try{sessionStorage.removeItem('__cpuAuto')}catch(e){}   // left behind by the short-lived automatic switch
-  var on=/[?&]cpu=1/.test(q);window.CPU_CANVAS=on;if(!on)return;
-  var g=HTMLCanvasElement.prototype.getContext;
-  HTMLCanvasElement.prototype.getContext=function(t,o){if(t==='2d'&&this.id!=='c'&&this.id!=='tc'){o=Object.assign({willReadFrequently:true},o||{})}return g.call(this,t,o)};
-})();
-</script>
+<script>try{localStorage.removeItem('__cpuCanvas');sessionStorage.removeItem('__cpuAuto');sessionStorage.removeItem('dprCap');sessionStorage.removeItem('titleCap')}catch(e){}</script>
 <meta charset="utf-8">
 <script>
 /* ===== Firebase settings for the website / app builds =====
@@ -46,7 +36,7 @@ window.NEKO_FIREBASE = null;
   @keyframes ubIn{0%{opacity:0;transform:translate(var(--fx,0px),var(--fy,24px)) scale(.55) rotate(var(--fr,0deg))}60%{opacity:1}100%{opacity:1;transform:none}}
   #tc{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:18}  /* the circle transition, above every button */
   html.bootlock #hubTop,html.bootlock #hubTop *,html.bootlock #hubLeft,html.bootlock #hubLeft *,html.bootlock #hubUI,html.bootlock #hubUI *{pointer-events:none!important}
-  html.uilock #hubTop,html.uilock #hubTop *,html.uilock #hubLeft,html.uilock #hubLeft *,html.uilock #hubUI,html.uilock #hubUI *,html.uilock #secBar,html.uilock #secBar *,html.uilock #secTray,html.uilock #secTray *,html.uilock #secTest{pointer-events:none!important}
+  html.uilock #hubTop,html.uilock #hubTop *,html.uilock #hubLeft,html.uilock #hubLeft *,html.uilock #hubUI,html.uilock #hubUI *,html.uilock #secBar,html.uilock #secBar *,html.uilock #secTray,html.uilock #secTray *,html.uilock #secTest,html.uilock #secSlots,html.uilock #secSlots *{pointer-events:none!important}
   .corner{position:fixed;bottom:0;border:3px solid #17120e;padding:0;margin:0;background:linear-gradient(160deg,#7a5530,#4e341b);
     box-shadow:inset 0 3px 0 rgba(255,220,160,.25),inset 0 -4px 0 rgba(0,0,0,.25);color:#f3e2b8;font:800 12px system-ui,-apple-system,sans-serif;letter-spacing:.5px;z-index:3}
   .corner.left{left:0;border-left:0;border-bottom:0;border-top-right-radius:100%}
@@ -186,6 +176,8 @@ window.NEKO_FIREBASE = null;
   #replayBar button{margin-left:6px;font:900 12px system-ui;border:2px solid #17120e;border-radius:8px;background:#ffd45a;color:#2a1c10;padding:3px 8px}
   .row.raid .rk{font-weight:900;margin:0 8px}.row.raid.lost .rk{color:#ff7a6a}.row.raid.held .rk{color:#7ae08a}.row.raid .btn{padding:6px 10px}.muted{opacity:.75;text-align:center}
   #secTest{top:calc(var(--st,0px) + 72px)}
+  #secSlots{left:10px;right:auto;top:calc(var(--st,0px) + 72px);gap:5px;cursor:default;padding:5px 7px 5px 10px;font-size:11px;letter-spacing:.5px}
+  #secSlots button{width:30px;height:28px;border-radius:8px;border:2px solid #17120e;background:#2a1c10;color:#d9c08a;font:900 14px system-ui;padding:0;cursor:pointer}#secSlots button.on{background:#ffd45a;color:#2a1c10;box-shadow:0 2px 0 #17120e}
   #secBar .ttl{font-weight:900;font-size:14px;color:#ffd45a}
   #secBar .bar{flex:1;height:14px;border:2px solid #17120e;border-radius:8px;background:#120c06;overflow:hidden}
   #secBar .fill{height:100%;width:0;background:linear-gradient(#9be27f,#3fbf6a);transition:width .25s}
@@ -304,6 +296,7 @@ window.NEKO_FIREBASE = null;
 <div id="panel"><div class="card"><button class="x" aria-label="Close">✕</button><h2></h2><div class="body"></div></div></div>
 <div id="hubLeft">
   <button id="marketBtn" class="sideBtn"><svg viewBox="0 0 24 24" fill="#f3e2b8" stroke="#17120e" stroke-width="1.5" stroke-linejoin="round"><path d="M3 9l2-5h14l2 5z"/><path d="M4.5 9v11h15V9" /><path d="M9.5 20v-6h5v6" fill="#7a5530"/></svg><span>MARKET</span></button><button id="secBtn" class="sideBtn"><svg viewBox="0 0 24 24" fill="#f3e2b8" stroke="#17120e" stroke-width="1.5" stroke-linejoin="round"><path d="M12 2.5l8 3v6.2c0 5-3.4 8.6-8 9.8-4.6-1.2-8-4.8-8-9.8V5.5z"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="#17120e" stroke-width="2"/></svg><span>SECURITY</span></button></div>
+<div id="secSlots" class="pillBtn" aria-label="Saved layouts"><span>LAYOUT</span><button data-s="0">1</button><button data-s="1">2</button><button data-s="2">3</button></div>
 <button id="secTest" class="pillBtn" aria-label="Test heist"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M7 4l13 8-13 8z" fill="#ffd45a" stroke="#17120e" stroke-width="2" stroke-linejoin="round"/></svg>Test heist</button>
 <div id="replayBar" class="pillBtn" style="cursor:default"><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="8" fill="#e3402a" stroke="#17120e" stroke-width="2"/></svg>REPLAY<button id="replayExit">Exit</button></div>
 <button id="testEdit" class="pillBtn" aria-label="Edit base"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 20l1-5L15 5l4 4L9 19z" fill="#ffd45a" stroke="#17120e" stroke-width="2" stroke-linejoin="round"/><path d="M13 7l4 4" stroke="#17120e" stroke-width="2"/></svg>Edit base</button>
@@ -467,19 +460,19 @@ const sfx=(n,...a)=>SFX.play(n,...a);
 
 /* ============ LEAGUES, RANK, COINS ============ */
 const LEAGUES=[
-  {n:1,name:'Sneak League',min:0,  reward:[50,80],  retry:40,
+  {n:1,name:'Sneak League',min:0,  reward:[50,80],  retry:30,
    th:{roofA:'#36487f',roofB:'#1d2850',cap:'#3d5091',post:'#5a3c1e',inner:'#53371b',wallRoof:'#27325c',wallTop:'#1a2140',wallCap:'#34447d',sky:['#131938','#22305a','#2f5468'],mtn:['#26424f','#1b313e'],tree:'pine',
        chest:{body:'#6b3a1b',lid:'#7a4521',band:'#e0ab45',lock:'#f3cc5c',gem:null}}},
-  {n:2,name:'Thief League',min:200,reward:[100,140],retry:80,
+  {n:2,name:'Thief League',min:200,reward:[100,140],retry:60,
    th:{roofA:'#2f6b58',roofB:'#163a30',cap:'#3f8a6c',post:'#7a2a22',inner:'#6a241d',wallRoof:'#24533f',wallTop:'#173b2c',wallCap:'#3f8a6c',sky:['#101a2c','#1c3346','#2c5a5c'],mtn:['#21443e','#173430'],tree:'bamboo',
        chest:{body:'#4a1a1a',lid:'#6e2020',band:'#f2c14e',lock:'#ffe08a',gem:'#3fd58a'}}},
-  {n:3,name:'Burglar League',min:450,reward:[160,220],retry:120,
+  {n:3,name:'Burglar League',min:450,reward:[160,220],retry:90,
    th:{roofA:'#7a2a2a',roofB:'#401313',cap:'#a83a32',post:'#3a2416',inner:'#2e1c10',wallRoof:'#5a1e1e',wallTop:'#3a1212',wallCap:'#a83a32',sky:['#1a1024','#33203a','#5a3448'],mtn:['#3a2a3c','#2a1e2c'],tree:'maple',
        chest:{body:'#2a1a2e',lid:'#3e2446',band:'#ffd45a',lock:'#fff0a0',gem:'#e0405a'}}},
-  {n:4,name:'Phantom League',min:750,reward:[240,320],retry:160,
+  {n:4,name:'Phantom League',min:750,reward:[240,320],retry:120,
    th:{roofA:'#3a3a5a',roofB:'#1c1c30',cap:'#8a8ab8',post:'#2a2a3a',inner:'#22222e',wallRoof:'#2c2c44',wallTop:'#1a1a2a',wallCap:'#8a8ab8',sky:['#07080f','#141a2e','#2a3456'],mtn:['#1c2236','#121626'],tree:'ghost',
        chest:{body:'#1c1e2a',lid:'#2a2e40',band:'#d8dcf0',lock:'#ffffff',gem:'#7ad0ff'}}},
-  {n:5,name:'Legend League',min:1100,reward:[350,460],retry:200,
+  {n:5,name:'Legend League',min:1100,reward:[350,460],retry:150,
    th:{roofA:'#c8952e',roofB:'#6e4a12',cap:'#ffd45a',post:'#1a1410',inner:'#14100c',wallRoof:'#8a6420',wallTop:'#4a3410',wallCap:'#ffd45a',sky:['#120a1e','#2e1a3e','#6a3a50'],mtn:['#3a2440','#281a2e'],tree:'sakura',
        chest:{body:'#f2e6c8',lid:'#fff4dc',band:'#e0ab45',lock:'#ffd45a',gem:'#b46cff'}}}];
 // startup popups (welcome, abandoned-heist notice, defense results / league changes) can arrive a moment after the hub appears:
@@ -1270,13 +1263,14 @@ function catPose(ct){const P={sx:1,sy:1,rot:0,piv:0,crouch:0,sneak:false,tilt:0,
   if(ct.land){if(!ct.land.hit){P.sy=1.1;P.sx=.93}else{const kk=ct.land.t-.3;P.crouch=.7*Math.exp(-kk*6);P.sy=1-.15*Math.exp(-kk*7)*Math.cos(kk*17);P.sx=1+(1-P.sy)*.8}}
   return P}
 function moveCat(ct,dc,df){
-  if(!ct||!ct.cell||isOut(ct)||ct.escape||gameOver)return;
+  if(!ct||!ct.cell||isOut(ct)||ct.escape||gameOver||cats.some(o=>o.escape))return;
   if(ct.netted){netTap(ct);return}
   if(ct.stun)return;
   if(ct.land){if(ct.land.t<.33){ct.queued=[dc,df,T];return}ct.land=null}
   if(ct.act){if(ct.act.type==='slip'){if(ct.act.t>=SLIP_CTRL)ct.act=null;else{ct.queued=[dc,df,T];return}}else if(ct.act.type==='free'){if(ct.act.t>=FREE_CTRL)ct.act=null;else{if(ct.act.t>=FREE_IGN)ct.queued=[dc,df,T];return}}else if(ct.act.type==='crack'&&!ct.act.fired){ct.act=null;vault.cracking=false;vault.crackT=0;vault.clicks=[];vault.catRef=null}else return}  // moving while cracking the vault gives up on it
   if(ct.mv&&ct.mv.type==='jump'&&ct.mv.t>=J_WIND+J_LEAP+LAND_CTRL){ct.mv=null;if(haunterArrive(ct))return}  // cutting a landing short still lets a haunter strike
-  if(ct.mv||ct.bump){ct.queued=[dc,df,T];return} // buffered input, remembered for 0.5s
+  if(ct.bump&&!ct.mv)ct.bump=null;   // moving again right after a failed move skips the rest of the bump
+  if(ct.mv){ct.queued=[dc,df,T];return} // buffered input, remembered for 0.5s
   if(ct.confused){const o=confuseMove(ct,dc,df);dc=o[0];df=o[1]}
   const {f,c}=ct.cell,nc=c+dc,nf=f+df;if(dc)ct.face=dc;
   let blocked=nc<0||nc>=NC||nf<0||nf>=FLOORS;
@@ -1285,7 +1279,7 @@ function moveCat(ct,dc,df){
     if((c===NC-2&&nc===NC-1)||(c===NC-1&&nc===NC-2)){if(shutterAt(f,1).target===0){blocked=true;shBlk=shutterAt(f,1)}}}
   if(blocked&&shBlk&&PASSIVE[ct.k.name]==='pick'){hideHint();startPick(ct,shBlk,dc);return}
   if(!blocked&&dc){const rl=redAt(f,c)||redAt(nf,nc);if(rl){blocked=true;rl.flashT=.45;sfx('lightBuzz')}}
-  if(blocked){ct.bump={type:'nojump',dx:dc,dy:df,t:0};hideHint();sfx('nope');return}
+  if(blocked){ct.bump={type:'nojump',dx:dc,dy:df,t:0};hideHint();sfx('nope');if(shBlk){shBlk.rt=0;sfx('clank')}return}   // a locked shutter rattles
   const from=catWorldPos(ct),fromCell={...ct.cell};ct.cell={f:nf,c:nc};const to=catRestPos(ct);
   const bx=dc>0?cellX0(c+1):cellX0(c);
   ct.mv={type:df?'jump':'walk',from,to,fromCell,t:0,dc,df,bx,crossed:false};hideHint();if(df)setTimeout(()=>sfx('jump'),J_WIND*1000/catSpeed(ct));
@@ -1398,7 +1392,7 @@ function BOT(){return bandCur||RHv+UB}
 // landscape phones in edit mode: the trap tray is shrunk, so the road's top edge comes down to meet it (eased, see frame())
 let secBand=0,bandCur=0;
 function bandTarget(){return isSec()&&secBand>0?secBand:RHv+UB}
-function measureSecBand(){secBand=0;if(!isSec()||!(SW>SHh&&SHh<=520))return;const r=secTray.getBoundingClientRect();if(r.height>0)secBand=Math.max(40,Math.round(SHh-r.top))}
+function measureSecBand(){secBand=0}   // the road stays at its normal height while editing (landscape phones too)
 function roadTop(){return SHh-(bandCur||RHv+UB)}
 function mmH(){return Math.round(Math.max(140,Math.min(210,SHh*.22)))+safeTop}
 function zSel(){return Math.min((SHh-BOT())/(GROUND_Y-(BY0+30)),SW/420)}
@@ -1421,17 +1415,12 @@ function selectCat(ct){
   else if(wasPOV){anim={from:{...cam},to:selView(),t:0}}
 }
 let roadC=null,roadKey='';
-// adaptive resolution: if the game can't hold ~42 fps for a while, draw the main canvas at a slightly lower pixel density (Retina 2x -> 1.75x -> ...).
-// The browser scales it up, so it just looks a touch softer, but each frame is much cheaper. Kept for this browser session.
-let dprCap=+SS.getItem('dprCap')||9,perfEma=1/60,perfSlow=0,perfT=0,titleCovers=false;
-function perfWatch(raw){if(titleCovers||document.hidden||raw>.25)return;perfT+=raw;if(perfT<3)return;perfEma+=(raw-perfEma)*.08;
-  if(perfEma>1/42){perfSlow+=raw;if(perfSlow>1.5&&dpr>1.01){dprCap=Math.max(1,Math.round((dpr-.25)*4)/4);SS.setItem('dprCap',String(dprCap));perfSlow=0;perfEma=1/60;perfT=1.5;resize()}}
-  else perfSlow=Math.max(0,perfSlow-raw*.5)}
+let titleCovers=false;
+function perfWatch(raw){}
 function resize(){
-  dpr=Math.min(window.devicePixelRatio||1,2.5,dprCap);SW=innerWidth;SHh=innerHeight;
+  dpr=Math.min(window.devicePixelRatio||1,2.5);SW=innerWidth;SHh=innerHeight;
   // keep the backing canvas under ~8 megapixels: Safari caps total canvas memory, and a full-res canvas on a big Retina window blows past it (the scene goes blank)
   while(dpr>1&&SW*SHh*dpr*dpr>6e6)dpr=Math.max(1,dpr-.25);
-  if(window.CPU_CANVAS)dpr=1;   // software-canvas mode (?cpu=1): every image is copied to the screen by the CPU, so draw at 1x to keep it smooth
   cv.width=SW*dpr;cv.height=SHh*dpr;tcv.width=1;tcv.height=1;tcDirty=true;
   const PHONE=matchMedia('(pointer:coarse)').matches&&SHh>SW&&SW<700;
   safeTop=parseFloat(getComputedStyle(document.getElementById('safe')).paddingTop)||0;   // the real safe-area inset only (the web app / shell already reports the notch and status bar)
@@ -1445,7 +1434,7 @@ function resize(){
     // only remember insets once the page has settled (iOS can report them late right after launch); before that, use what's reported
     if(mm||performance.now()>1500)SS.setItem(window.__insetKey,JSON.stringify({t:window.__insetTop,b:rb}));safeBot=Math.max(rb,PHONE?30:0)}
   RHv=Math.round(Math.max(SHh<520?96:130,Math.min(220,SHh*.2)));UB=Math.round((SHh<520?10:20)+safeBot);CR=0;
-  const want=window.CPU_CANVAS?1:Math.max(1,Math.min(2.2,Math.sqrt(7e6/(BW*BH)),zSel()*dpr*1.35));
+  const want=Math.max(1,Math.min(2.2,Math.sqrt(7e6/(BW*BH)),zSel()*dpr*1.35));
   // rebuild the big manor bitmap only when noticeably more detail is needed (not on every rotation), and hand the old one's memory back first:
   // Safari has a hard cap on canvas memory and fails to create new canvases if old ones are still around
   if(!manor||want>RES*1.2){RES=manor?Math.max(RES,want):want;freeManor();buildManor();buildShutter();cloudImgs=[];buildBG();buildRoad();buildVault()}
@@ -1528,7 +1517,7 @@ cv.addEventListener('pointerdown',e=>{if(e.isPrimary&&e.pointerType==='touch'&&(
   if(ptrs.size===1){swipe={x:e.clientX,y:e.clientY,t:performance.now()};
     if(!gameOver&&selCat&&selCat.netted&&e.clientY<roadTop()&&!(isPOV()&&e.clientY<mmH()*mmE)){const o=catAt(e.clientX,e.clientY);if(!(o&&o!==selCat&&o.cell&&!isOut(o))){netTap(selCat);swipe=null;return}}  // tapping another cat switches to it
     const c=catAt(e.clientX,e.clientY);
-    if(gameOver)return;
+    if(gameOver||winRun())return;
     if(c&&(isOut(c)||c.escape))return;
     if(c){press={cat:c,x:e.clientX,y:e.clientY,id:e.pointerId,card:e.clientY>=roadTop()};return}
     tap={x:e.clientX,y:e.clientY,t:performance.now()}}
@@ -1579,12 +1568,15 @@ addEventListener('keyup',e=>{const k=(e.key||'').toLowerCase(),i=heldKeys.indexO
 addEventListener('blur',()=>heldKeys.length=0);
 addEventListener('keydown',e=>{if(!e.key)return;const kk=e.key.toLowerCase();   // autofill sends key events with no key name
 if(KEYDIR[kk]&&!heldKeys.includes(kk))heldKeys.push(kk);
-  if(isHub())return;const k=kk;if(selCat&&selCat.netted&&(KEYDIR[k]||k==='e'||k===' ')){e.preventDefault();if(!e.repeat)netTap(selCat);return}
+  if(isHub())return;const k=kk;if(winRun()||gameOver)return;
+  if((k==='1'||k==='2'||k==='3')&&!e.repeat&&!REPLAY&&!drag){const ct=cats[+k-1];if(ct&&!isOut(ct)&&!ct.ret){e.preventDefault();selectCat(ct===selCat&&!ct.cell?null:ct);if(ct.cell){camFollow=true;anim=null}hideHint()}return}   // 1/2/3 pick a cat
+  if(selCat&&selCat.netted&&(KEYDIR[k]||k==='e'||k===' ')){e.preventDefault();if(!e.repeat)netTap(selCat);return}
   if((k==='e'||k===' ')&&!e.repeat){e.preventDefault();doInteract();return}const m={w:[0,1],arrowup:[0,1],s:[0,-1],arrowdown:[0,-1],a:[-1,0],arrowleft:[-1,0],d:[1,0],arrowright:[1,0]}[k];
   if(!m)return;e.preventDefault();if(e.repeat&&selCat&&(selCat.mv||selCat.bump))return;if(isPOV())moveCat(selCat,m[0],m[1])});
+const winRun=()=>cats.some(c=>c.escape);   // a cat is leaping off with the treasure: the heist is won, no more cat input
 function handleTap(p){} // shutters are no longer toggled by tapping
 // tap a portrait, then tap a west balcony: the selected cat is sent in there
-function tapBalcony(sx,sy){if(sy<roadTop()&&isPOV()&&(vaultAction(selCat)||vaultSoon(selCat))){const p=toWorld(sx,sy);if(p.x>=cellX0(VC)&&p.x<=cellX0(VC)+ROOM&&p.y>=floorTop(VF)-BEAM&&p.y<=floorBottom(VF)){doInteract();return}}
+function tapBalcony(sx,sy){if(winRun())return;if(sy<roadTop()&&isPOV()&&(vaultAction(selCat)||vaultSoon(selCat))){const p=toWorld(sx,sy);if(p.x>=cellX0(VC)&&p.x<=cellX0(VC)+ROOM&&p.y>=floorTop(VF)-BEAM&&p.y<=floorBottom(VF)){doInteract();return}}
   const c=selCat;if(!c||c.cell||c.ret)return;const i=balconyAt(sx,sy);if(i<0)return;
   deployCat(c,i);hideHint()}
 function hideHint(){if(hintT>0.8)hintT=0.8}
@@ -2788,11 +2780,13 @@ const windupAt=(f,c)=>WINDUPS.find(w=>w.f===f&&w.c===c);
 const MOUSE_RUN=.9;
 function updateWindups(dt){for(const w of WINDUPS){w.t+=dt;
   const live=cats.filter(ct=>ct.cell&&!isOut(ct)&&!ct.escape&&!ct.dragging),inRoom=ct=>{const v=vcellOf(ct);return v.f===w.f&&v.c===w.c};
-  if(w.state==='idle'){const ct=live.find(inRoom);if(ct){if(tryDisarm(ct,WINDUPS,w,'Wind-up mouse'))continue;w.state='armed';w.t=0;w.cat=ct;w.tick=0;if(inView(cellX0(w.c)+ROOM/2,floorBottom(w.f)-30,30))sfx('windup')}}
-  if(w.state==='armed'&&Math.floor(w.t*5)!==Math.floor((w.t-dt)*5)&&inView(cellX0(w.c)+ROOM/2,floorBottom(w.f)-30,30))sfx('tick');
-  else if(w.state==='armed'){const ct=w.cat;if(!ct||!ct.cell||isOut(ct)||ct.escape){w.state='idle';continue}
-    if(!inRoom(ct)){const v=vcellOf(ct);if(v.f!==w.f){w.state='idle';w.cat=null;continue}  // left by jumping up or down: the mouse never sets off
-      w.dir=Math.sign(v.c-w.c);w.tc=Math.max(0,Math.min(NC-1,w.c+2*w.dir));w.state='run';w.t=0;sfx('zip')}}
+  // any cat in the room winds it up; it stays wound while any cat is inside, and the first one to leave sideways sets it off that way
+  if(w.state==='idle'){const inside=live.filter(inRoom);if(inside.length){if(tryDisarm(inside[0],WINDUPS,w,'Wind-up mouse'))continue;w.state='armed';w.t=0;w.cat=inside[0];w.inside=inside;w.tick=0;if(inView(cellX0(w.c)+ROOM/2,floorBottom(w.f)-30,30))sfx('windup')}}
+  else if(w.state==='armed'){if(Math.floor(w.t*5)!==Math.floor((w.t-dt)*5)&&inView(cellX0(w.c)+ROOM/2,floorBottom(w.f)-30,30))sfx('tick');
+    const cur=live.filter(inRoom);let fired=false;
+    for(const ct of (w.inside||[])){if(cur.includes(ct)||!ct.cell||isOut(ct)||ct.escape)continue;const v=vcellOf(ct);if(v.f!==w.f)continue;   // left by jumping up or down: doesn't set it off
+      w.cat=ct;w.dir=Math.sign(v.c-w.c);w.tc=Math.max(0,Math.min(NC-1,w.c+2*w.dir));w.state='run';w.t=0;sfx('zip');fired=true;break}
+    if(!fired){w.inside=cur;if(!cur.length){w.state='idle';w.cat=null}else w.cat=cur[0]}}
   else if(w.state==='run'&&w.t>=MOUSE_RUN){w.state='squeak';w.t=0;sfx('squeakToy');emitNoise(w.f,w.tc,cellX0(w.tc)+cellW(w.tc)/2,floorBottom(w.f)-22,1,{f:w.f,c:w.c})}
   else if(w.state==='squeak'&&w.t>=1.1){w.state='back';w.t=0;sfx('zip')}
   else if(w.state==='back'&&w.t>=MOUSE_RUN){w.state='idle';w.t=0;w.cat=null}}}
@@ -3564,7 +3558,7 @@ function noteOpponent(id){const L=prog.get('recentOpps',[]).filter(x=>x!==id);L.
 function raidEvents(r){try{return typeof r.ev==='string'?JSON.parse(r.ev):Array.isArray(r.ev)?r.ev:[]}catch(e){return[]}}
 function sendRaid(win){if(!ONLINE||!MYID||!OPP)return;try{const id=MYID+'_'+Date.now().toString(36);
   ONLINE.doc('raids/'+id).set({attacker:MYID,attackerName:PNAME,defender:OPP.id,win:!!win,at:Date.now(),arank:RANK,drank:typeof OPP.rank==='number'?OPP.rank:RANK,league:LEAGUE.n,dormant:!!OPP.dormant,seed:REC.seed,dt:SIM_DT,ev:JSON.stringify(REC.ev),team:cats.map(c=>c.k.name),base:OPP.base,v:1,gv:GAME_V}).catch(()=>{})}catch(e){}}
-const GAME_V=17; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
+const GAME_V=18; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
 const RAID_KEEP_DAYS=30,RAID_KEEP_MAX=40;
 const DEF_WIN=12,DEF_LOSS=10; // your rank when someone raids you, at equal ranks: + for a base that held, - for a robbery
 // scaled by the raider's rank vs yours at the time: holding off a stronger thief pays more, being robbed by a weaker one costs more
@@ -3616,7 +3610,7 @@ function applyBase(B){
   B.dogs.forEach((d,i)=>{const g=DOGS[i];if(!g)return;g.f=d.f;g.c=d.c;g.cell={f:d.f,c:d.c};g.x=dogHomeX(g);g.state='sleep';g.t=0;g.step=null});
   VF=B.vault.f;VC=B.vault.c;VD=vdClamp(B.vault.d)}
 for(const b of BOMBERS){b.cell={f:b.f,c:b.c};b.state='sleep';b.t=0;b.x=dogHomeX(b);b.face=-1;b.walk=0;b.step=null;b.target=null;b.alertT=0;DOGS.push(b)}
-function saveBase(){publishBase();try{localStorage.setItem('myBase',JSON.stringify(myTraps));localStorage.setItem('myBaseFixed',JSON.stringify({vault:MY_VAULT,dogs:MY_DOGS.map(d=>({f:d.f,c:d.c}))}))}catch(e){}}
+function saveBase(){try{const S=baseSlots();S[baseSlot]=curLayout();prog.set('baseSlots',S)}catch(e){}publishBase();try{localStorage.setItem('myBase',JSON.stringify(myTraps));localStorage.setItem('myBaseFixed',JSON.stringify({vault:MY_VAULT,dogs:MY_DOGS.map(d=>({f:d.f,c:d.c}))}))}catch(e){}}
 const trapCost=id=>(TRAP_DEFS.find(d=>d.id===id)||{cost:0}).cost;
 const secUsed=()=>myTraps.reduce((a,o)=>a+trapCost(o.type),0);
 function myCellTaken(f,c){const sd=typeof secDrag!=='undefined'?secDrag:null;if(f===MY_VAULT.f&&c===MY_VAULT.c&&!(sd&&sd.kind==='vault'))return'vault';if(MY_DOGS.some((d,i)=>d.f===f&&d.c===c&&!(sd&&sd.kind==='dog'&&sd.idx===i)))return'dog';const t=myTraps.find(o=>o.f===f&&o.c===c);return t?'trap':null}
@@ -3711,9 +3705,9 @@ function occupantAt(f,c){const sd=secDrag;if(f===MY_VAULT.f&&c===MY_VAULT.c&&!(s
 function secCanAfford(type,from){const extra=from!=null?trapCost(myTraps[from]?myTraps[from].type:'')||0:0;return secUsed()-(secDrag&&secDrag.from!=null?trapCost(secDrag.type):0)+trapCost(type)<=SEC_LIMIT}
 // ---- UI ----
 const secBar=document.getElementById('secBar'),secTray=document.getElementById('secTray');
-function enterSecurity(){document.getElementById('secTest').style.display='flex';MODE='security';closeModals();document.getElementById('hubTop').style.display='none';document.getElementById('hubUI').style.display='none';document.getElementById('hubLeft').style.display='none';
+function enterSecurity(){document.getElementById('secTest').style.display='flex';document.getElementById('secSlots').style.display='flex';renderSlots();MODE='security';closeModals();document.getElementById('hubTop').style.display='none';document.getElementById('hubUI').style.display='none';document.getElementById('hubLeft').style.display='none';
   secBar.style.display='flex';secTray.style.display='flex';buildTray();refreshSec();measureSecBand()}
-function exitSecurity(){hubRoomsDirty=true;document.getElementById('secTest').style.display='none';MODE='hub';secBand=0;saveBase();secBar.style.display='none';secTray.style.display='none';document.getElementById('hubUI').style.display='';document.getElementById('hubLeft').style.display='';document.getElementById('hubTop').style.display=''}
+function exitSecurity(){hubRoomsDirty=true;document.getElementById('secTest').style.display='none';document.getElementById('secSlots').style.display='none';MODE='hub';secBand=0;saveBase();secBar.style.display='none';secTray.style.display='none';document.getElementById('hubUI').style.display='';document.getElementById('hubLeft').style.display='';document.getElementById('hubTop').style.display=''}
 function trapIcon(cv2,id){const m=cv2.getContext('2d');m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,cv2.width,cv2.height);const k=cv2.width/90;m.setTransform(k,0,0,k,0,0);
   if(id==='cans'){for(const [x,y,col] of [[30,72,'#c8323c'],[46,72,'#2f7bd5'],[62,72,'#e3a21f'],[38,54,'#2f9e6a'],[54,54,'#8a48d0']])drawCan(m,x,y,0,col)}
   else if(id==='caltrops'){for(const [x,y,r,s] of [[28,66,.4,1.1],[50,72,1.7,1],[66,62,3,1.15],[40,52,2.2,.9]])drawCaltrop(m,x,y,r,s)}
@@ -3818,6 +3812,17 @@ function drawSecDrag(c){if(!secDrag)return;c.save();c.setTransform(dpr,0,0,dpr,0
 document.getElementById('secBtn').addEventListener('click',enterSecurity);
 document.getElementById('secDone').addEventListener('click',exitSecurity);
 document.getElementById('secTest').addEventListener('click',()=>{if(trans&&trans.phase!=='open')return;trans=null;document.documentElement.classList.add('uilock');startTestHeist()});  // stay on the edit screen while the circle closes (no flash of the hub)
+// ---- 3 saved layouts: switch in Security; the one showing is the one raiders get. A new slot starts as a copy of the current layout ----
+var baseSlot=Math.max(0,Math.min(2,prog.get('baseSlot',0)|0));
+function curLayout(){return{traps:myTraps.map(o=>({type:o.type,f:o.f,c:o.c})),vault:{f:MY_VAULT.f,c:MY_VAULT.c},dogs:MY_DOGS.map(d=>({f:d.f,c:d.c}))}}
+function baseSlots(){const S=prog.get('baseSlots',null);return Array.isArray(S)&&S.length===3?S:[null,null,null]}
+function renderSlots(){document.querySelectorAll('#secSlots button').forEach(b=>b.classList.toggle('on',+b.dataset.s===baseSlot))}
+function switchSlot(i){if(i===baseSlot||secDrag)return;const S=baseSlots();S[baseSlot]=curLayout();const L=S[i]||JSON.parse(JSON.stringify(S[baseSlot]));
+  myTraps=(L.traps||[]).filter(o=>TRAP_DEFS.some(d=>d.id===o.type&&d.unlocked)).map(o=>({...o}));if(L.vault){MY_VAULT.f=L.vault.f;MY_VAULT.c=L.vault.c}
+  (L.dogs||[]).forEach((p,k)=>{const g=MY_DOGS[k];if(g){g.f=p.f;g.c=p.c;g.x=dogHomeX(g)}});baseSlot=i;prog.set('baseSlot',i);S[i]=curLayout();prog.set('baseSlots',S);
+  saveBase();refreshSec();renderSlots();hubRoomsDirty=true;sfx('place');toast(`Layout ${i+1}`)}
+document.querySelectorAll('#secSlots button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();switchSlot(+b.dataset.s)}));
+document.getElementById('secSlots').addEventListener('pointerdown',e=>e.stopPropagation());
 document.getElementById('secClear').addEventListener('click',()=>{if(!myTraps.length)return;for(const o of myTraps)puff(cellX0(o.c)+ROOM/2,floorBottom(o.f)-24,0,-20,10,.4);myTraps=[];saveBase();refreshSec()});
 
 /* ============ TOP BAR: profile, news, settings ============ */
@@ -3988,7 +3993,7 @@ function buildHubUI(){const H=document.documentElement,list=[['profBtn',-60,0,-6
   H.classList.remove('uiPre');H.classList.add('uiBuild');setTimeout(()=>{H.classList.remove('uiBuild');list.forEach(([id])=>{const el=document.getElementById(id);if(el)el.classList.remove('ub')})},1400)}
 function showTitle(){BOOT.title=false;document.documentElement.classList.add('uiPre');
   const el=document.getElementById('title'),cv=el.querySelector('canvas');let m=cv.getContext('2d');modalOpen=true;titleCovers=true;
-  let W=0,H=0,dpr=1,t=0,last=performance.now(),run=true,gone=false,grain,shoot=null,nextShoot=2.5,fdt=1/60,tCap=+SS.getItem('titleCap')||2,tEma=1/60,tSlow=0,layA=null,layB=null,layO=null,starIn=null,logoC=null,logoU=0;
+  let W=0,H=0,dpr=1,t=0,last=performance.now(),run=true,gone=false,grain,shoot=null,nextShoot=2.5,fdt=1/60,tCap=2,tEma=1/60,tSlow=0,layA=null,layB=null,layO=null,starIn=null,logoC=null,logoU=0;
   const R=Math.random,cats=[1,0,2].map(i=>({k:COATS[i],slot:i,pose:{},walk:0,tailT:i*1.7,blink:0,earT:0,hp:1,bt:1+R()*3}));
   const stars=Array.from({length:110},()=>[R(),R()*.62,R()*1.4+.5,R()*6.3]);
   const petals=Array.from({length:22},()=>({x:R(),y:R(),s:R()*.5+.7,p:R()*6.3,v:R()*.4+.6}));
@@ -4094,7 +4099,6 @@ function showTitle(){BOOT.title=false;document.documentElement.classList.add('ui
     if(t<.6){m.fillStyle=`rgba(5,6,16,${1-t/.6})`;m.fillRect(0,0,W,H)}}
   function loop(now){if(!run)return;const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;t+=dt;fdt=dt;
     // still struggling even with the cached layers: lower the title's pixel density a step (kept for this session)
-    if(t>1&&raw<.25){tEma+=(raw-tEma)*.1;if(tEma>1/40){tSlow+=raw;if(tSlow>1.2&&dpr>1.01){tCap=Math.max(1,dpr-.25);SS.setItem('titleCap',String(tCap));tSlow=0;tEma=1/60;resize()}}else tSlow=0}
     nextShoot-=dt;if(nextShoot<0){shoot={t:0,x:W*(.1+R()*.5),y:H*R()*.25,dx:W*.35,dy:H*.12};nextShoot=4+R()*5}if(shoot){shoot.t+=dt;if(shoot.t>.9)shoot=null}
     draw();requestAnimationFrame(loop)}
   requestAnimationFrame(loop);
@@ -4165,7 +4169,7 @@ function updateEscape(dt){
   for(const ct of cats){const e=ct.escape;if(!e)continue;e.t+=dt;e.pt+=dt;
     const D=e.dir||-1;if(e.phase==='run'){e.x+=e.vx*dt;ct.walk+=dt*22;ct.moving=true;if(D<0?e.x<=16:e.x>=W-16){sfx('jump');e.phase='air';e.pt=0;e.vx=D*190;e.vy=-300;ct.moving=false}}
     else if(e.phase==='air'){e.vy+=ESC_G*dt;e.x+=e.vx*dt;e.y+=e.vy*dt;
-      if(e.vy>0&&e.y>=GROUND_CAT_Y){e.y=GROUND_CAT_Y;e.phase='land';e.pt=0;landFx(e.x,e.y);landFx(e.x,e.y);shake=Math.max(shake,.12)}}
+      if(e.vy>0&&e.y>=GROUND_CAT_Y){e.y=GROUND_CAT_Y;e.phase='land';e.pt=0;landFx(e.x,e.y);landFx(e.x,e.y);escDustBurst(e.x,e.y,D);shake=Math.max(shake,.12)}}
     else if(e.phase==='land'){e.x+=e.vx*.35*dt;if(e.pt>=.2){e.phase='dash';e.pt=0;e.vx=D*120}}
     else if(e.phase==='dash'){e.vx=D*Math.min(360,Math.abs(e.vx)+700*dt);e.x+=e.vx*dt;ct.walk+=dt*(14+Math.abs(e.vx)*.04);ct.moving=true;
       if(!gameOver&&e.pt>.35)endGame(true,ct)}}
@@ -4195,6 +4199,15 @@ function slamFx(s){sfx('slam');const x0=s.side?W-BAL+10:BAL-10-SH_W,y=floorBotto
   for(let k=0;k<14;k++){const u=Math.random();const dir=u<.5?-1:1;puff(x0+u*SH_W,y-Math.random()*8,dir*(30+Math.random()*90),-10-Math.random()*45,5+Math.random()*7,.55+Math.random()*.45)}
   for(let k=0;k<5;k++)puff(x0+Math.random()*SH_W,y-FH*.3-Math.random()*FH*.4,(Math.random()-.5)*40,-20-Math.random()*20,4+Math.random()*4,.5+Math.random()*.3);
   shake=.18}
+// the big landing on the street after leaping out with the treasure: a cartoon dust cloud that billows out and settles (drawn over the road)
+const escDust=[];
+function escDustBurst(x,y,dir){for(let k=0;k<16;k++){const a=Math.PI*(k/15),sp=60+((k*37)%11)*12,side=Math.cos(a);
+  escDust.push({x:x+side*10,y:y-4,vx:side*sp*1.6+dir*25,vy:-Math.sin(a)*sp*.55-10,r:7+((k*13)%7),gr:22+((k*7)%5)*5,life:.75+((k*11)%5)*.08,max:.75+((k*11)%5)*.08})}
+  for(let k=0;k<5;k++)escDust.push({x:x+(k-2)*9,y:y-10,vx:(k-2)*14,vy:-35-k*6,r:10,gr:30,life:.9,max:.9})}
+function drawEscDust(c,dt){for(let i=escDust.length-1;i>=0;i--){const p=escDust[i];p.life-=dt;if(p.life<=0){escDust.splice(i,1);continue}
+    p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.exp(-dt*4);p.vy=p.vy*Math.exp(-dt*3)+8*dt;p.r+=p.gr*dt;p.gr*=Math.exp(-dt*2.5);
+    const q=p.life/p.max,a=Math.min(1,q*1.8)*.85;c.globalAlpha=a;c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.fillStyle='#d9cbb0';c.fill();c.lineWidth=2.2;c.strokeStyle='rgba(70,55,40,.55)';c.stroke();
+    c.beginPath();c.arc(p.x-p.r*.3,p.y-p.r*.3,p.r*.42,0,7);c.fillStyle='rgba(255,250,235,.55)';c.fill()}c.globalAlpha=1}
 function landFx(x,y){for(let k=0;k<10;k++){const d=k<5?-1:1;puff(x+d*(8+Math.random()*14),y-3,d*(40+Math.random()*70),-8-Math.random()*25,4+Math.random()*5,.45+Math.random()*.35)}}
 
 /* ============ RENDER ============ */
@@ -4209,7 +4222,7 @@ function frame(now){
   try{frameRest(dt)}catch(e){console.error(e)}if(!titleCovers)try{draw()}catch(e){console.error(e)}   // nothing to draw under the (opaque) title screen
 }
 function simStep(dt){
-  for(const s of shutters){
+  for(const s of shutters){if(s.rt!=null)s.rt+=dt;
     if(s.target===1){s.vel=0;s.v+=(1-s.v)*Math.min(1,dt*3.2);if(s.v>.995)s.v=1}
     else if(s.v>0){s.vel=(s.vel||.4)+dt*11;s.v-=s.vel*dt;if(s.v<=0){s.v=0;s.vel=0;s.bt=0;slamFx(s)}}
     if(s.bt!==undefined&&s.bt<1)s.bt+=dt}
@@ -4328,14 +4341,14 @@ function draw(){
   c.textBaseline='alphabetic';
   drawNoise(c);
   for(const s of shutters){const x=s.side?W-BAL+10:BAL-10-SH_W,yt=floorTop(s.i);
-    const hop=s.bt!==undefined&&s.bt<.6?Math.abs(Math.sin(s.bt*13))*9*Math.exp(-s.bt*8):0,sy=yt-s.v*(FH-12)-hop;
-    c.save();c.beginPath();c.rect(x-4,yt,SH_W+8,FH);c.clip();c.drawImage(shutterImg,x,sy,SH_W,FH);c.fillStyle='rgba(0,0,0,.35)';c.fillRect(x,yt,SH_W,3);c.restore()}
+    const hop=s.bt!==undefined&&s.bt<.6?Math.abs(Math.sin(s.bt*13))*9*Math.exp(-s.bt*8):0,sy=yt-s.v*(FH-12)-hop,rq=s.rt!=null&&s.rt<.5?1-s.rt/.5:0,rx=rq?Math.sin(s.rt*62)*3.2*rq:0,ry=rq?Math.abs(Math.sin(s.rt*40))*2.5*rq:0;
+    c.save();c.beginPath();c.rect(x-4,yt,SH_W+8,FH);c.clip();c.drawImage(shutterImg,x+rx,sy-ry,SH_W,FH);c.fillStyle='rgba(0,0,0,.35)';c.fillRect(x,yt,SH_W,3);c.restore()}
   for(const L of lanterns)drawLantern(c,L);
   c.globalCompositeOperation='lighter';
   for(const L of lanterns){const a=Math.sin(T*1.2+L.ph)*.09,fl=.75+.12*Math.sin(T*7+L.ph)+.06*Math.sin(T*13+L.ph*2);c.globalAlpha=fl;c.drawImage(glowW,L.x-Math.sin(a)*26-60,L.y+26-60,120,120)}
   c.globalAlpha=1;c.globalCompositeOperation='source-over';
   for(const p of puffs){const a=Math.min(1,p.life/p.max*1.6);c.globalAlpha=a*.9;c.drawImage(puffImg,p.x-p.r,p.y-p.r,p.r*2,p.r*2)}c.globalAlpha=1;
-  if(drag||(selCat&&!selCat.cell&&!selCat.ret)){const pulse=.55+.45*Math.sin(T*6);
+  if(!REPLAY&&!winRun()&&(drag||(selCat&&!selCat.cell&&!selCat.ret))){const pulse=.55+.45*Math.sin(T*6);
     for(let i=0;i<FLOORS;i++){const hov=drag&&drag.hover===i;rr(c,16,floorTop(i)+6,BAL-10-SH_W-22,FH-10,8);
       if(hov){c.fillStyle='rgba(255,215,110,.22)';c.fill()}
       c.setLineDash(hov?[]:[10,8]);c.lineWidth=hov?4:3;c.strokeStyle=`rgba(255,220,120,${hov?1:.45+.45*pulse})`;c.stroke();c.setLineDash([])}}
@@ -4349,7 +4362,7 @@ function draw(){
   drawPassiveFx(c);drawFaintStars(c);drawSickFx(c);drawFallingApples(c);drawBonk(c);if(!HUB){drawSwarms(c);drawNetHints(c);drawBooms(c);drawConfused(c);drawDisarmFx(c);drawPickFx(c);drawCurseFx(c);drawHaunters(c)}drawTreasureFlight(c);drawSparks(c);if(!HUB)drawTutorialGuide(c);
   const t0=Math.floor(vx0/TILE)*TILE;
   for(let x=t0;x<vx1;x+=TILE){c.drawImage(wallTile,x,-64,TILE+.5,64);c.drawImage(groundTile,x,0,TILE+.5,26)}
-  for(const ct of cats)if(ct.escape)drawEscaper(c,ct,z);
+  for(const ct of cats)if(ct.escape)drawEscaper(c,ct,z);drawEscDust(c,_dt);
   c.globalCompositeOperation='lighter';
   for(const f of flies){f.x=f.bx+Math.sin(T*f.sp+f.ph)*f.ax+Math.sin(T*f.sp*2.3+f.ph)*f.ax*.3;f.y=f.by+Math.cos(T*f.sp*.8+f.ph*1.7)*f.ay;
     const a=Math.pow(Math.max(0,Math.sin(T*f.bl+f.ph)),2);if(a<.02)continue;const r=Math.max(9/z,13);c.globalAlpha=a*.9;c.drawImage(glowG,f.x-r,f.y-r,r*2,r*2)}
@@ -4459,7 +4472,7 @@ function mmVaultIcon(c,x,y,s,bright){c.save();c.translate(x,y);c.lineJoin='round
 // cat-select view (west side, no cat being controlled): whose manor this is, with their rank. Fades out as the minimap comes in
 let oppBE=0,oppBT=0,oppBX=0,oppBOn=false;
 function drawOppBanner(c){const now=performance.now(),dt=Math.min(.05,(now-(oppBT||now))/1000);oppBT=now;
-  const has=OPP||REPLAY||TEST_HEIST,on=!!(MODE==='heist'&&!gameOver&&has&&mmE<.35&&!(trans&&trans.phase!=='open'));
+  const has=OPP||REPLAY||TEST_HEIST,on=!!(MODE==='heist'&&!gameOver&&has&&mmE<.35&&!(trans&&trans.phase!=='open')&&!winRun());
   const bo=t=>{const s=1.5;t-=1;return 1+t*t*((s+1)*t+s)};
   if(on!==oppBOn){if(!on)oppBE=Math.sqrt(Math.max(0,Math.min(1,oppBX)));else{let lo=0,hi=.62;for(let i=0;i<20;i++){const m=(lo+hi)/2;if(bo(m)<oppBX)lo=m;else hi=m}oppBE=oppBX>=1?.62:lo}oppBOn=on}
   oppBE=Math.max(0,Math.min(1,oppBE+(on?dt/.6:-dt/.28)));if(oppBE<=0||!has){oppBX=0;return}
