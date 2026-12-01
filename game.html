@@ -1782,12 +1782,16 @@ function tutArrow(c,x,y){c.save();c.translate(x,y);c.beginPath();c.moveTo(-9,-16
   c.fillStyle='#ffd45a';c.fill();c.lineWidth=3.5;c.strokeStyle=OUT;c.lineJoin='round';c.stroke();c.fillStyle='rgba(255,255,255,.55)';c.fillRect(-6,-13,3,8);c.restore()}
 function drawTutorialGuide(c){if(tutOn===null)tutOn=!hasWon();if(!tutOn||MODE!=='heist'||REPLAY||TEST_HEIST||gameOver)return;const bob=Math.sin(T*5)*5;
   const car=cats.find(ct=>ct.loot&&ct.cell&&!isOut(ct)&&!ct.escape);
-  if(car){const p=catWorldPos(car),f=vcellOf(car).f,ex=cellX0(0)+BAL*.42,fy=floorBottom(f)-10,dir=ex<p.x?-1:1,dist=Math.abs(p.x-ex);
-    // chevrons running along the floor toward the balcony
-    c.lineCap='round';c.lineJoin='round';for(let d=46,k=0;d<dist-24;d+=40,k++){const x=p.x+dir*d,ph=((T*1.4-k*.18)%1+1)%1,a=.3+.7*Math.max(0,Math.sin(ph*Math.PI));c.globalAlpha=a;
-      c.beginPath();c.moveTo(x-dir*6,fy-9);c.lineTo(x+dir*5,fy);c.lineTo(x-dir*6,fy+9);c.lineWidth=7;c.strokeStyle=OUT;c.stroke();c.lineWidth=4;c.strokeStyle='#ffd45a';c.stroke()}c.globalAlpha=1;
-    const ay=floorTop(f)+46+bob;tutArrow(c,ex,ay);tutLabel(c,'ESCAPE HERE',ex,ay-30,15);
-    if(Math.abs(p.x-ex)>90)tutLabel(c,'Run to the balcony!',p.x,p.y-CAT_WORLD*1.25,12)}
+  if(car){const p=catWorldPos(car),cf=vcellOf(car).f;
+    // only balconies whose shutter is open (west shutters close behind a cat that came in that way; east ones are sealed unless picked)
+    let best=null;for(let f=0;f<FLOORS;f++)for(const side of [0,1]){if(shutterAt(f,side).target!==1)continue;const x=side?cellX0(NC-1)+BAL*.58:cellX0(0)+BAL*.42,cost=Math.abs(f-cf)*260+Math.abs(x-p.x);if(!best||cost<best.cost)best={f,x,cost}}
+    if(!best)return;const ex=best.x,tf=best.f,fyC=floorBottom(cf)-10,fyT=floorBottom(tf)-10,chev=(x,y,dx,dy,a)=>{c.globalAlpha=a;c.beginPath();c.moveTo(x-dx*6-dy*9,y-dy*6+dx*9);c.lineTo(x+dx*5,y+dy*5);c.lineTo(x-dx*6+dy*9,y-dy*6-dx*9);c.lineWidth=7;c.strokeStyle=OUT;c.stroke();c.lineWidth=4;c.strokeStyle='#ffd45a';c.stroke()};
+    c.lineCap='round';c.lineJoin='round';let k=0;const step=(d0)=>{const ph=((T*1.4-k*.18)%1+1)%1;k++;return .3+.7*Math.max(0,Math.sin(ph*Math.PI))};
+    // up/down in the cat's column first if the open exit is on another floor, then along that floor
+    if(tf!==cf){const dy=tf>cf?-1:1,y0=fyC-CAT_WORLD*.5,y1=fyT-CAT_WORLD*.3;for(let y=y0+dy*40;dy<0?y>y1:y<y1;y+=dy*40)chev(p.x+CAT_WORLD*.55,y,0,dy,step())}
+    const dir=ex<p.x?-1:1,dist=Math.abs(p.x-ex);for(let d=tf!==cf?0:46;d<dist-24;d+=40)chev(p.x+dir*d,fyT,dir,0,step());c.globalAlpha=1;
+    const ay=floorTop(tf)+46+bob;tutArrow(c,ex,ay);tutLabel(c,'ESCAPE HERE',ex,ay-30,15);
+    if(best.cost>90)tutLabel(c,tf!==cf?(tf>cf?'Head up to an open balcony!':'Head down to an open balcony!'):'Run to the balcony!',p.x,p.y-CAT_WORLD*1.25,12)}
   else if(lootDrop&&lootDrop.state==='ground'&&(fogAt(lootDrop.f,lootDrop.c).disc||fogAt(lootDrop.f,lootDrop.c).vis)){const L=lootDrop,ay=L.gy-44+bob;tutArrow(c,L.gx,ay);tutLabel(c,'Grab the treasure!',L.gx,ay-30,14)}}
 function drawTreasureFlight(c){ // drawn after the cats so it passes in front of them
   if(vault.fly<0||!vault.catRef)return;
