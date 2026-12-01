@@ -4760,7 +4760,7 @@ function drawMinimap(c){
     c.fill();
     if(!isBal(cc)&&!o.disc){c.fillStyle='rgba(150,165,210,.22)';c.font=`800 ${Math.round(h*.42)}px system-ui,sans-serif`;c.textAlign='center';c.fillText('?',x+w/2,y+h*.66)}
     else{c.fillStyle='rgba(255,255,255,.12)';c.fillRect(x+cr*.6,y+1,w-cr*1.2,1.5)}
-    for(const n of noises){const sp=noiseSpan(n);if(f<sp.f0||f>sp.f1||cc<sp.c0||cc>sp.c1)continue;rr(c,x,y,w,h,cr);c.fillStyle=n.kind==='all'?`rgba(255,60,50,${.5*(1-n.t/n.life)*(.5+.5*Math.sin(n.t*14))})`:`rgba(255,190,110,${.55*(1-n.t/1.2)})`;c.fill()}
+    for(const n of noises){if(n.kind==='fw')continue;const sp=noiseSpan(n);if(f<sp.f0||f>sp.f1||cc<sp.c0||cc>sp.c1)continue;rr(c,x,y,w,h,cr);c.fillStyle=n.kind==='all'?`rgba(255,60,50,${.5*(1-n.t/n.life)*(.5+.5*Math.sin(n.t*14))})`:`rgba(255,190,110,${.55*(1-n.t/1.2)})`;c.fill()}
     rr(c,x,y,w,h,cr);c.lineWidth=1;c.strokeStyle='rgba(0,0,0,.55)';c.stroke();
     if(!o.disc)continue;
     const mx=x+w/2,my=y+h*.54,tp=trapAt(f,cc),cl=calAt(f,cc);
@@ -4793,13 +4793,23 @@ function drawMinimap(c){
     if(k.fainted){c.fillStyle='rgba(30,10,50,.5)';c.beginPath();c.arc(x,y,r,0,7);c.fill();c.fillStyle='#ffe28a';c.font=`900 ${Math.round(r*1.1)}px system-ui`;c.textAlign='center';c.fillText('✕',x,y+r*.4)}
     if(k.loot){c.beginPath();c.arc(x+r*.9,y-r*.9,r*.45,0,7);c.fillStyle='#ffd45a';c.fill();c.lineWidth=1.2;c.strokeStyle=OUT;c.stroke()}}
   // noise: the heard rooms get a bright outline, rings ripple out from the source, a sound icon marks where it came from
-  for(const n of noises){const a=n.kind==='all'?Math.max(0,1-n.t/n.life):Math.max(0,1-n.t/1.2),sp=noiseSpan(n),c0=sp.c0,c1=sp.c1,R=(c1-c0)/2,yT=oy+(FLOORS-1-sp.f1)*chh,hT=(sp.f1-sp.f0+1)*chh,y=oy+(FLOORS-1-n.f)*chh;
+  for(const n of noises){if(n.kind==='fw')continue;const a=n.kind==='all'?Math.max(0,1-n.t/n.life):Math.max(0,1-n.t/1.2),sp=noiseSpan(n),c0=sp.c0,c1=sp.c1,R=(c1-c0)/2,yT=oy+(FLOORS-1-sp.f1)*chh,hT=(sp.f1-sp.f0+1)*chh,y=oy+(FLOORS-1-n.f)*chh;
     rr(c,ox+c0*cw+1,yT+1,(c1-c0+1)*cw-2,hT-2,cr+1);c.lineWidth=3.5;c.strokeStyle=`rgba(255,170,60,${a})`;c.stroke();
     const sx=ox+(n.kind?sp.cc:n.c)*cw+cw/2,sy=y+chh/2;c.fillStyle=`rgba(255,170,60,${a*.22})`;rr(c,ox+c0*cw+1,yT+1,(c1-c0+1)*cw-2,hT-2,cr+1);c.fill();c.save();c.beginPath();c.rect(ox+c0*cw,yT,(c1-c0+1)*cw,hT);c.clip();
     for(let k=0;k<3;k++){const q=((n.t*1.6+k/3)%1);c.beginPath();if(n.kind==='v'){const r=q*(n.vr+.5)*chh;c.ellipse(sx,sy,r*.55,r,0,0,7)}else if(n.kind==='sq'){const r=q*1.7*Math.max(cw,chh);c.arc(sx,sy,r,0,7)}else if(n.kind==='all'){const r=q*NC*cw*.9;c.arc(sx,sy,r,0,7)}else{const r=q*(Math.max(n.c-c0,c1-n.c)+.5)*cw;c.ellipse(sx,sy,r,r*.45,0,0,7)}c.lineWidth=2;c.strokeStyle=`rgba(255,220,140,${a*(1-q)})`;c.stroke()}c.restore();
     c.save();c.globalAlpha=a;c.translate(sx+cw*.32,y+chh*.05-Math.sin(n.t*8)*1.5);const u=S*.2;c.beginPath();c.arc(0,0,u*1.7,0,7);c.fillStyle='#e8762a';c.fill();c.lineWidth=1.6;c.strokeStyle=OUT;c.stroke();c.fillStyle='#fff3d6';c.strokeStyle=OUT;c.fillStyle='#fff3d6';c.strokeStyle=OUT;c.lineWidth=1.4;
     c.beginPath();c.moveTo(-u*1.2,-u*.5);c.lineTo(-u*.5,-u*.5);c.lineTo(u*.2,-u*1.1);c.lineTo(u*.2,u*1.1);c.lineTo(-u*.5,u*.5);c.lineTo(-u*1.2,u*.5);c.closePath();c.fill();c.stroke();
     c.strokeStyle='#fff3d6';c.lineWidth=1.8;for(const rr2 of [.7,1.2]){c.beginPath();c.arc(u*.2,0,u*rr2,-.8,.8);c.stroke()}c.restore()}
+  // laser firecracker: one sound that stretches out sideways with the fireworks (really a noise per room), bursting at both ends
+  for(const l of LASERS){const R=l.rk||[];if(!R.length)continue;if(R.every(r=>r.done)){if(l._mmDone==null)l._mmDone=T}else l._mmDone=null;const fade=l._mmDone==null?1:Math.max(0,1-(T-l._mmDone)/1.2);if(fade<=0)continue;
+    const colF=x=>x<BAL?x/BAL:x>=W-BAL?NC-1+(x-(W-BAL))/BAL:1+(x-BAL)/ROOM,xs=R.map(r=>ox+colF(r.x)*cw),xa=Math.min(...xs),xb=Math.max(...xs),ocx=ox+(l.c+.5)*cw,y=oy+(FLOORS-1-l.f)*chh+chh/2,hh=chh*.46;
+    const L0=Math.min(xa,ocx-cw*.3),L1=Math.max(xb,ocx+cw*.3);c.save();c.globalAlpha=fade;
+    rr(c,L0,y-hh/2,L1-L0,hh,hh/2);const g=c.createLinearGradient(L0,0,L1,0);g.addColorStop(0,'rgba(255,90,70,.9)');g.addColorStop(.5,'rgba(255,212,90,.95)');g.addColorStop(1,'rgba(120,210,255,.9)');c.fillStyle=g;c.fill();c.lineWidth=1.6;c.strokeStyle=OUT;c.stroke();
+    c.save();rr(c,L0,y-hh/2,L1-L0,hh,hh/2);c.clip();c.fillStyle='rgba(255,255,255,.7)';for(let k=0;k<10;k++){const ph=((T*1.4+k/10)%1),d=ph*(Math.max(ocx-L0,L1-ocx));for(const sd of [-1,1]){const px=ocx+sd*d;if(px<L0||px>L1)continue;c.fillRect(px-1,y-hh*.3+((k*7)%5)/5*hh*.6,2,2)}}c.restore();   // sparkles streaming out from the origin
+    c.beginPath();c.arc(ocx,y,hh*.62,0,7);c.fillStyle='#e8483c';c.fill();c.lineWidth=1.6;c.strokeStyle=OUT;c.stroke();c.fillStyle='#ffd45a';c.beginPath();c.arc(ocx,y,hh*.28,0,7);c.fill();   // the pressure plate it came from
+    R.forEach((r,i)=>{const x=xs[i];if(!r.done){c.save();c.globalCompositeOperation='lighter';const gg=c.createRadialGradient(x,y,0,x,y,hh*1.4);gg.addColorStop(0,'rgba(255,250,220,1)');gg.addColorStop(1,'rgba(255,170,60,0)');c.fillStyle=gg;c.beginPath();c.arc(x,y,hh*1.4,0,7);c.fill();c.restore()}
+      else{const q=l._mmDone==null?0:Math.min(1,(T-l._mmDone)/.8),rad=hh*(.8+q*1.6);c.strokeStyle='#fff3c8';c.lineWidth=1.8;for(let k=0;k<8;k++){const an=k*Math.PI/4;c.beginPath();c.moveTo(x+Math.cos(an)*rad*.35,y+Math.sin(an)*rad*.35);c.lineTo(x+Math.cos(an)*rad,y+Math.sin(an)*rad);c.stroke()}}});   // firework heads, then a burst
+    c.restore()}
   // dropped treasure: chest icon with a pulsing ring, drawn on top so nothing covers it
   if(lootDrop){const L=lootDrop,x=ox+L.c*cw+cw/2+cw*.22,y=oy+(FLOORS-1-L.f)*chh+chh*.5,pu=Math.sin(T*5);
     c.beginPath();c.arc(x,y,S*.42+pu*1.5,0,7);c.lineWidth=2.4;c.strokeStyle=`rgba(255,212,90,${.65+.35*pu})`;c.stroke();mmVaultIcon(c,x,y,S*.6,true)}
