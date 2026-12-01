@@ -225,6 +225,18 @@ window.NEKO_FIREBASE = null;
   #teamBtn{position:relative}#teamBtn.nudge::after{content:'';position:absolute;top:-7px;right:-7px;width:16px;height:16px;border-radius:50%;background:#e8483c;border:3px solid #17120e;animation:pulse 1s infinite alternate}
   #teamChips{display:flex;gap:4px;padding:4px 6px;border-radius:20px;background:rgba(15,10,6,.55);border:2px solid #17120e}
   #teamChips canvas{width:34px;height:34px;border-radius:50%;border:3px solid #17120e;background:#2b1d11}
+  #vaultUp{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(8,10,24,.55);z-index:12;padding:20px}
+  #vaultUp .card{position:relative;width:min(340px,100%);background:linear-gradient(#4e341b,#2b1d11);border:4px solid #17120e;border-radius:18px;box-shadow:inset 0 3px 0 rgba(255,220,160,.25),0 8px 0 #17120e;padding:16px 14px 16px;color:#f3e2b8;font-family:system-ui,-apple-system,sans-serif;text-align:center;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+  #vaultUp h2{margin:2px 0 2px;font:900 24px system-ui,-apple-system,sans-serif;color:#ffd45a;text-shadow:0 3px 0 #17120e}
+  #vaultUp .vprev{display:flex;align-items:center;gap:6px;margin:12px 0 8px}
+  #vaultUp canvas{flex:1;min-width:0;width:100%;aspect-ratio:440/320;border-radius:12px;border:3px solid #17120e;touch-action:pan-y}
+  #vaultUp .prev,#vaultUp .next{flex:none;width:34px;height:52px;border-radius:10px;border:3px solid #17120e;background:#ffd45a;color:#2a1c10;font:900 14px system-ui;box-shadow:0 3px 0 #17120e;padding:0}
+  #vaultUp .prev:disabled,#vaultUp .next:disabled{opacity:.3}
+  #vaultUp .vname{font:900 19px system-ui;color:#fff}#vaultUp .vnum{font:700 11px system-ui;letter-spacing:.5px;opacity:.6;text-transform:uppercase;margin-top:1px}
+  #vaultUp .dots{display:flex;justify-content:center;gap:5px;margin:8px 0 12px}#vaultUp .dots i{width:7px;height:7px;border-radius:50%;background:rgba(0,0,0,.45);border:1.5px solid #17120e}#vaultUp .dots i.own{background:#d9a848}#vaultUp .dots i.cur{transform:scale(1.45);background:#ffd45a}
+  #vaultUp .vbuy{font:900 16px system-ui;padding:10px 22px;border:3px solid #17120e;border-radius:12px;background:#ffd45a;color:#2a1c10;box-shadow:0 4px 0 #17120e;display:inline-flex;align-items:center;gap:6px}
+  #vaultUp .vbuy.own{background:#3a2715;color:#d9c08a;box-shadow:none}#vaultUp .vbuy.locked{background:#3a2715;color:#a8916a;box-shadow:none;font-size:13px}#vaultUp .vbuy.poor{filter:saturate(.4) brightness(.85)}
+  #vaultUp .vstate{font:700 12px system-ui;opacity:.8;margin-top:9px;min-height:15px;display:flex;align-items:center;justify-content:center;gap:5px}
   #catInfo,#teamPick{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(8,10,24,.55);z-index:12;padding:20px}
   #catInfo .card,#teamPick .card{position:relative;width:min(320px,100%);background:linear-gradient(#4e341b,#2b1d11);border:4px solid #17120e;border-radius:18px;box-shadow:inset 0 3px 0 rgba(255,220,160,.25),0 8px 0 #17120e;
     padding:16px 18px 18px;color:#f3e2b8;font-family:system-ui,-apple-system,sans-serif;text-align:center;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
@@ -293,6 +305,7 @@ window.NEKO_FIREBASE = null;
 <div id="hubUI"><div id="teamChips"></div><div class="btns"><button id="teamBtn" aria-label="Change team"><svg viewBox="0 0 24 24" fill="#f3e2b8" stroke="#17120e" stroke-width="1.4"><circle cx="8" cy="9" r="3.4"/><circle cx="16" cy="9" r="3.4"/><path d="M2.5 19c.6-3.6 3-5.4 5.5-5.4s4.9 1.8 5.5 5.4zM10.5 19c.6-3.6 3-5.4 5.5-5.4s4.9 1.8 5.5 5.4z"/></svg><span>TEAM</span></button><button id="heistBtn">HEIST</button></div></div>
 <div id="catInfo"><div class="card"><button class="x" aria-label="Close">✕</button><canvas width="240" height="240"></canvas>
   <h2></h2><div class="sub"></div><p class="bio"></p><div class="skill"><div class="sk-head"><span class="badge"></span><b></b><span class="tag"></span></div><p></p></div></div></div>
+<div id="vaultUp"><div class="card"><button class="x" aria-label="Close">✕</button><h2>Your Vault</h2><div class="sub">Upgrades are only visual · raiders see your design</div><div class="vprev"><button class="prev" aria-label="Previous design">◀</button><canvas width="440" height="320"></canvas><button class="next" aria-label="Next design">▶</button></div><div class="vname"></div><div class="vnum"></div><div class="dots"></div><button class="vbuy"></button><div class="vstate"></div></div></div>
 <div id="teamPick"><div class="card"><button class="x" aria-label="Close">✕</button><h2>Your team</h2><div class="sub">Pick up to 3 cats · <span class="count"></span></div><div class="grid"></div><button class="done">Done</button></div></div>
 <div id="endScreen"><div class="card"><div class="ebal"></div><h2></h2><p class="sub2"></p><div class="chestBox"><canvas width="300" height="360"></canvas><div class="tapHint">Tap to open</div></div><div class="reveal"></div><div class="row"></div></div></div>
 <div id="leagueUp"></div>
@@ -1569,7 +1582,7 @@ const vault={open:0,opening:false,opened:false,fly:-1,looted:false,catRef:null};
 const isVault=(f,c)=>f===VF&&c===VC;
 let vaultBg=null,doorImg=null;const sparks=[];
 const V_CX=ROOM/2, V_DW=84, V_TOP=18;    // door pair: centred in the room, from the lintel to the floor
-function buildVault(){
+function buildVault(){VAULT_IMGS={};
   seed=777;const w=ROOM,h=FH;vaultBg=mk(w*RES,h*RES);let m=vaultBg.getContext('2d');m.scale(RES,RES);m.lineCap='round';
   m.save();m.beginPath();m.rect(12,0,w-24,h-22);m.clip();stones(m,12,0,w-24,h-22,'#5a5e6c',13,9);
   let g=m.createLinearGradient(0,0,0,h-22);g.addColorStop(0,'rgba(0,0,0,.5)');g.addColorStop(.6,'rgba(0,0,0,.1)');g.addColorStop(1,'rgba(0,0,0,.35)');m.fillStyle=g;m.fillRect(12,0,w-24,h-22);m.restore();
@@ -1599,6 +1612,111 @@ function buildVault(){
   m.beginPath();m.rect(1,1,dw-2,dh-2);strokeOut(m,2.4);
   grain(doorImg,.35,.3);
 }
+// ---- vault designs: cosmetic upgrades bought in order (you can switch back to any you own). Raiders see the design saved on your base ----
+const VAULT_DESIGNS=[
+  {name:'Iron Strongroom',price:0,wall:'stone',wc:'#5a5e6c',pil:'#2b2d33',stud:'#8a8f99',frame:'iron',door:['#a9b1bc','#6c7480','#3a4049'],dstud:'#d6dbe2',dline:'rgba(20,25,32,.7)',dial:'brass'},
+  {name:'Gilded Gate',price:150,wall:'stone',wc:'#5a5e6c',pil:'#2b2d33',stud:'#8a8f99',frame:'gold',door:['#fde79a','#e0ab45','#a06b1a'],dstud:'#fff3c4',dline:'rgba(90,50,5,.7)',lin:'#7a1f22'},
+  {name:'Lacquer Shrine',price:400,wall:'lacquer',wc:'#9a2226',pil:'#1b0f0e',stud:'#e2b04a',frame:'gold',door:['#45302c','#221615','#0d0807'],dstud:'#e8b84e',dline:'rgba(232,184,78,.85)',lin:'#e8b84e',emblem:'kamon',decor:['lanterns']},
+  {name:'Jade Treasury',price:900,wall:'marble',wc:'#2f7a5a',vein:'rgba(210,255,225,.4)',pil:'#173f30',stud:'#e8c060',frame:'gold',door:['#8ff0c0','#33a372','#155a3c'],dstud:'#ffe08a',dline:'rgba(8,48,28,.75)',lin:'#e8c060',emblem:'lattice',decor:['coins']},
+  {name:'Silver Moon',price:1800,wall:'marble',wc:'#d6dbe6',vein:'rgba(110,120,160,.38)',pil:'#7f879b',stud:'#ffffff',frame:'silver',door:['#ffffff','#c3cad8','#7f889c'],dstud:'#ffffff',dline:'rgba(55,65,95,.6)',lin:'#3b6fe0',emblem:'moon',decor:['coins','gems'],dial:'silver'},
+  {name:'Golden Pagoda',price:3500,wall:'goldtile',wc:'#c99a3a',pil:'#7a1f22',stud:'#ffe28a',frame:'gold',door:['#fff1b8','#f2c552','#b07a18'],dstud:'#ffffff',dline:'rgba(120,70,5,.7)',lin:'#d0202a',emblem:'gem',gem:'#e0283a',decor:['curtains','coins','gems'],fx:'sparkle'},
+  {name:'Dragon Hoard',price:7000,wall:'scales',wc:'#221d2c',scale:'#d4a640',pil:'#0d0b12',stud:'#ffd75a',frame:'gold',door:['#463f56','#241f30','#100d17'],dstud:'#ffd75a',dline:'rgba(255,215,90,.85)',lin:'#2fd07a',emblem:'dragon',gem:'#2fd07a',decor:['hoard','gems'],fx:'sparkle',glow:1.4},
+  {name:'Celestial Vault',price:12000,wall:'stars',wc:'#151b44',pil:'#0b0f2a',stud:'#cfe0ff',frame:'silver',door:['#eef4ff','#a9b8e8','#56669f'],dstud:'#ffffff',dline:'rgba(30,40,95,.6)',lin:'#9fe8ff',emblem:'star',gem:'#bff4ff',decor:['gems'],fx:'stars',dial:'silver',glow:1.2},
+  {name:'Imperial Sakura',price:20000,wall:'sakura',wc:'#f6e7dc',pil:'#7a2e3c',stud:'#ffd9e4',frame:'rose',door:['#fff4ee','#f2c9c0','#c8857a'],dstud:'#fff7d0',dline:'rgba(140,60,60,.6)',lin:'#ff5a8a',emblem:'sakura',gem:'#ff7aa8',decor:['curtains','hoard','gems'],fx:'petals',dial:'rose',glow:1.5}];
+const VD_N=VAULT_DESIGNS.length,vdClamp=d=>Number.isInteger(d)&&d>=0&&d<VD_N?d:0;
+let VD=0;   // design of the vault in the manor being shown in a heist
+let vaultLevel=Math.max(0,Math.min(VD_N-1,prog.get('vaultLevel',0)|0)),vaultDesign=Math.min(vaultLevel,Math.max(0,prog.get('vaultDesign',0)|0));
+const VFRAME={gold:['#fbe08a','#d9a440','#9a6a1c'],iron:['#a7adb7','#646a74','#30343a'],silver:['#ffffff','#c9d0dd','#7d869a'],rose:['#ffe4d6','#e9a48e','#a8604a'],brass:['#f3d27a','#b8862e','#6e4a12']};
+let VAULT_IMGS={};
+function vaultImgs(i){i=vdClamp(i);if(!VAULT_IMGS[i])VAULT_IMGS[i]=buildVaultDesign(i);return VAULT_IMGS[i]}
+function buildVaultDesign(i){const D=VAULT_DESIGNS[i];seed=777+i*101;const w=ROOM,h=FH,fy=h-22,cx=V_CX,x0=cx-V_DW/2,y0=V_TOP,dh=fy-y0;
+  const bg=mk(w*RES,h*RES);let m=bg.getContext('2d');m.scale(RES,RES);m.lineCap='round';m.lineJoin='round';
+  const FR=VFRAME[D.frame]||VFRAME.gold,metal=(x,y,ww,hh,cols)=>{const gg=m.createLinearGradient(x,y,x,y+hh);gg.addColorStop(0,cols[0]);gg.addColorStop(.5,cols[1]);gg.addColorStop(1,cols[2]);m.fillStyle=gg;m.fillRect(x,y,ww,hh);m.beginPath();m.rect(x,y,ww,hh);strokeOut(m,2)};
+  const coin=(x,y,r)=>{m.beginPath();m.ellipse(x,y,r,r*.55,0,0,7);m.fillStyle=R()<.5?'#ffd75a':'#f2b93a';m.fill();m.lineWidth=.9;m.strokeStyle='#7a5010';m.stroke()};
+  const gemAt=(x,y,s,col)=>{m.beginPath();m.moveTo(x,y-s);m.lineTo(x+s*.8,y-s*.2);m.lineTo(x,y+s);m.lineTo(x-s*.8,y-s*.2);m.closePath();m.fillStyle=col;m.fill();m.lineWidth=1.2;m.strokeStyle=OUT;m.stroke();m.fillStyle='rgba(255,255,255,.7)';m.fillRect(x-s*.35,y-s*.55,s*.3,s*.3)};
+  const blossom=(x,y,r,col)=>{m.fillStyle=col;for(let k=0;k<5;k++){const a=k*1.2566-1.57;m.beginPath();m.ellipse(x+Math.cos(a)*r*.55,y+Math.sin(a)*r*.55,r*.48,r*.34,a,0,7);m.fill()}m.fillStyle='#ffe28a';m.beginPath();m.arc(x,y,r*.22,0,7);m.fill()};
+  // walls
+  m.save();m.beginPath();m.rect(12,0,w-24,fy);m.clip();const WX=12,WW=w-24;
+  if(D.wall==='stone')stones(m,WX,0,WW,fy,D.wc,13,9);
+  else if(D.wall==='lacquer'){m.fillStyle=D.wc;m.fillRect(WX,0,WW,fy);m.fillStyle='rgba(0,0,0,.35)';m.fillRect(WX,0,WW,10);
+    for(const [px,pw] of [[WX+6,x0-WX-14],[x0+V_DW+8,w-12-(x0+V_DW+8)-6]])for(const [py,ph] of [[16,46],[68,52]]){m.fillStyle=shade(D.wc,-.18);m.fillRect(px,py,pw,ph);m.strokeStyle='#e2b04a';m.lineWidth=1.4;m.strokeRect(px+.7,py+.7,pw-1.4,ph-1.4);m.fillStyle='rgba(255,255,255,.08)';m.fillRect(px+2,py+2,pw-4,3)}}
+  else if(D.wall==='marble'){const g=m.createLinearGradient(0,0,WW,fy);g.addColorStop(0,shade(D.wc,.15));g.addColorStop(1,shade(D.wc,-.12));m.fillStyle=g;m.fillRect(WX,0,WW,fy);
+    m.strokeStyle=D.vein;for(let k=0;k<9;k++){m.lineWidth=.6+R()*1.4;m.beginPath();let x=WX+R()*WW,y=R()*fy;m.moveTo(x,y);for(let s=0;s<4;s++){const nx=x+(R()-.3)*40,ny=y+(R()-.5)*30;m.quadraticCurveTo(x+(R()-.5)*30,y+(R()-.5)*30,nx,ny);x=nx;y=ny}m.stroke()}
+    m.strokeStyle='rgba(0,0,0,.18)';m.lineWidth=1;for(let yy=32;yy<fy;yy+=32){m.beginPath();m.moveTo(WX,yy);m.lineTo(WX+WW,yy);m.stroke()}}
+  else if(D.wall==='goldtile'){for(let yy=0;yy<fy;yy+=16)for(let xx=WX-((yy/16)%2)*8;xx<WX+WW;xx+=16){const g=m.createLinearGradient(xx,yy,xx+16,yy+16);g.addColorStop(0,'#f7d77a');g.addColorStop(1,R()<.3?'#a8761e':'#c99a3a');m.fillStyle=g;m.fillRect(xx,yy,16,16);m.strokeStyle='rgba(90,55,5,.55)';m.lineWidth=1;m.strokeRect(xx+.5,yy+.5,15,15)}
+    m.fillStyle='rgba(120,20,25,.85)';m.fillRect(WX,fy-14,WW,14);m.fillStyle='#ffd75a';for(let xx=WX+4;xx<WX+WW;xx+=10){m.beginPath();m.arc(xx,fy-7,2,0,7);m.fill()}}
+  else if(D.wall==='scales'){m.fillStyle=D.wc;m.fillRect(WX,0,WW,fy);m.lineWidth=1.3;for(let r=0,yy=0;yy<fy+10;r++,yy+=9)for(let xx=WX-(r%2)*7;xx<WX+WW+10;xx+=14){m.strokeStyle=`rgba(212,166,64,${.22+.25*R()})`;m.beginPath();m.arc(xx,yy,7,0,Math.PI);m.stroke()}}
+  else if(D.wall==='stars'){const g=m.createLinearGradient(0,0,0,fy);g.addColorStop(0,'#0a0e2c');g.addColorStop(1,D.wc);m.fillStyle=g;m.fillRect(WX,0,WW,fy);
+    const st=[];for(let k=0;k<70;k++){const x=WX+R()*WW,y=R()*fy,s=R();st.push([x,y]);m.fillStyle=`rgba(220,230,255,${.3+.6*s})`;m.fillRect(x,y,s>.85?2:1,s>.85?2:1)}
+    m.strokeStyle='rgba(170,200,255,.25)';m.lineWidth=.8;m.beginPath();m.moveTo(22,20);m.lineTo(34,34);m.lineTo(30,52);m.lineTo(44,64);m.moveTo(164,22);m.lineTo(174,40);m.lineTo(160,58);m.lineTo(176,70);m.stroke();
+    for(const [x,y] of [[22,20],[34,34],[30,52],[44,64],[164,22],[174,40],[160,58],[176,70]]){m.fillStyle='#e6efff';m.beginPath();m.arc(x,y,1.6,0,7);m.fill()}}
+  else if(D.wall==='sakura'){const g=m.createLinearGradient(0,0,0,fy);g.addColorStop(0,'#fff6ef');g.addColorStop(1,D.wc);m.fillStyle=g;m.fillRect(WX,0,WW,fy);
+    m.strokeStyle='#6a3a2a';m.lineCap='round';for(const [sx,dir] of [[WX,1],[WX+WW,-1]]){m.lineWidth=4;m.beginPath();m.moveTo(sx,8);m.quadraticCurveTo(sx+dir*22,18,sx+dir*36,10);m.stroke();m.lineWidth=2.4;m.beginPath();m.moveTo(sx+dir*14,13);m.quadraticCurveTo(sx+dir*22,30,sx+dir*34,36);m.stroke()}
+    for(let k=0;k<26;k++){const side=k%2?1:-1,x=side>0?WX+6+R()*38:WX+WW-6-R()*38,y=4+R()*40;blossom(x,y,3+R()*2.5,R()<.5?'#ffb7cb':'#ff9bb7')}
+    m.fillStyle='rgba(122,46,60,.85)';m.fillRect(WX,fy-12,WW,12);m.strokeStyle='#ffd9a0';m.lineWidth=1;m.beginPath();m.moveTo(WX,fy-10);m.lineTo(WX+WW,fy-10);m.stroke()}
+  let g=m.createLinearGradient(0,0,0,fy);g.addColorStop(0,'rgba(0,0,0,.45)');g.addColorStop(.6,'rgba(0,0,0,.08)');g.addColorStop(1,'rgba(0,0,0,.3)');m.fillStyle=g;m.fillRect(WX,0,WW,fy);m.restore();
+  // pillars
+  for(const bx of [12,w-24]){m.fillStyle=D.pil;m.fillRect(bx,0,12,fy);m.fillStyle='rgba(255,255,255,.1)';m.fillRect(bx,0,2,fy);m.strokeStyle=OUT;m.lineWidth=1.6;m.strokeRect(bx,0,12,fy);
+    for(let ry=10;ry<fy-4;ry+=18){m.beginPath();m.arc(bx+6,ry,2,0,7);m.fillStyle=D.stud;m.fill();m.lineWidth=1;m.stroke()}}
+  // decorations at the sides of the doors
+  const dec=D.decor||[],LX=(12+12+x0-6)/2,RX=(x0+V_DW+6+w-24)/2;
+  if(dec.includes('curtains'))for(const s of [-1,1]){const ex=s<0?24:w-24;m.beginPath();m.moveTo(ex,0);m.lineTo(ex+s*-44,0);m.quadraticCurveTo(ex+s*-30,26,ex,46);m.closePath();const cg=m.createLinearGradient(ex,0,ex-s*44,0);cg.addColorStop(0,'#b01e2c');cg.addColorStop(1,'#6e0f18');m.fillStyle=cg;m.fill();strokeOut(m,1.6);
+    m.strokeStyle='rgba(255,255,255,.18)';m.lineWidth=1;for(let k=1;k<4;k++){m.beginPath();m.moveTo(ex-s*k*10,0);m.quadraticCurveTo(ex-s*k*8,18,ex-s*2,42-k*6);m.stroke()}
+    m.beginPath();m.arc(ex-s*2,44,3,0,7);m.fillStyle='#ffd75a';m.fill();m.lineWidth=1;m.strokeStyle=OUT;m.stroke()}
+  if(dec.includes('lanterns'))for(const lx of [LX,RX]){m.strokeStyle=OUT;m.lineWidth=1.2;m.beginPath();m.moveTo(lx,0);m.lineTo(lx,22);m.stroke();m.beginPath();m.ellipse(lx,34,9,12,0,0,7);const lg=m.createRadialGradient(lx-2,32,1,lx,34,12);lg.addColorStop(0,'#ffcf7a');lg.addColorStop(1,'#c8282e');m.fillStyle=lg;m.fill();strokeOut(m,1.6);
+    m.fillStyle='#1b0f0e';m.fillRect(lx-5,21,10,3);m.fillRect(lx-5,45,10,3);m.strokeStyle='rgba(60,10,10,.5)';m.lineWidth=.8;for(const yy of [29,34,39]){m.beginPath();m.moveTo(lx-8,yy);m.lineTo(lx+8,yy);m.stroke()}}
+  if(dec.includes('coins')||dec.includes('hoard')){const big=dec.includes('hoard');for(const px of [LX,RX]){const n=big?22:10;for(let k=0;k<n;k++){const row=Math.floor(Math.sqrt(k*(big?.7:1.2)));coin(px+(R()-.5)*(big?30:20)*(1-row*.12),fy-2-row*3.2-R()*1.5,3.4)}}}
+  if(dec.includes('gems'))for(const [px,col] of [[LX-6,D.gem||'#3b6fe0'],[RX+6,'#e0283a'],[LX+7,'#2fd07a'],[RX-7,D.gem||'#bff4ff']])gemAt(px,fy-(dec.includes('hoard')?13:8)-R()*3,3.2,col);
+  // alcove behind the doors (treasure sits here)
+  m.fillStyle='#160f08';m.fillRect(x0,y0,V_DW,dh);
+  g=m.createRadialGradient(cx,fy-20,4,cx,fy-30,70);g.addColorStop(0,'rgba(255,190,80,.5)');g.addColorStop(1,'rgba(255,150,40,0)');m.fillStyle=g;m.fillRect(x0,y0,V_DW,dh);
+  m.fillStyle='rgba(255,200,120,.1)';m.fillRect(x0,fy-6,V_DW,6);
+  // frame + lintel
+  metal(x0-6,y0,6,dh,FR);metal(x0+V_DW,y0,6,dh,FR);
+  m.beginPath();m.moveTo(x0-14,y0+2);m.lineTo(x0-8,y0-10);m.lineTo(x0+V_DW+8,y0-10);m.lineTo(x0+V_DW+14,y0+2);m.closePath();
+  g=m.createLinearGradient(0,y0-10,0,y0+2);g.addColorStop(0,FR[0]);g.addColorStop(1,FR[2]);m.fillStyle=g;m.fill();strokeOut(m,2.2);
+  if(D.frame==='iron')for(const rx of [x0-6,x0+12,x0+30,x0+54,x0+72,x0+90]){m.beginPath();m.arc(rx,y0-4,1.6,0,7);m.fillStyle='#d6dbe2';m.fill();m.lineWidth=.8;m.stroke()}
+  if(D.lin){if(D.gem)gemAt(cx,y0-4,5.5,D.lin);else{m.beginPath();m.arc(cx,y0-4,4.5,0,7);m.fillStyle=D.lin;m.fill();strokeOut(m,1.6)}}
+  if(i>=5){for(const s of [-1,1]){m.beginPath();m.moveTo(cx+s*(V_DW/2+14),y0+2);m.quadraticCurveTo(cx+s*(V_DW/2+24),y0-6,cx+s*(V_DW/2+20),y0-14);m.lineTo(cx+s*(V_DW/2+12),y0-8);m.closePath();const cg=m.createLinearGradient(0,y0-14,0,y0+2);cg.addColorStop(0,FR[0]);cg.addColorStop(1,FR[2]);m.fillStyle=cg;m.fill();strokeOut(m,1.6)}}
+  grain(bg,.42,.35);
+  // one door leaf (drawn mirrored for the other side)
+  const dw=V_DW/2,door=mk(dw*RES,dh*RES);m=door.getContext('2d');m.scale(RES,RES);m.lineCap='round';m.lineJoin='round';
+  g=m.createLinearGradient(0,0,dw,dh);g.addColorStop(0,D.door[0]);g.addColorStop(.45,D.door[1]);g.addColorStop(1,D.door[2]);m.fillStyle=g;m.fillRect(0,0,dw,dh);
+  const ph=(dh-18)/2;
+  for(const py of [6,12+ph]){m.fillStyle='rgba(0,0,0,.14)';m.fillRect(6,py,dw-12,ph);m.strokeStyle=D.dline;m.lineWidth=1.6;m.strokeRect(6,py,dw-12,ph);
+    m.strokeStyle='rgba(255,255,255,.35)';m.lineWidth=1;m.beginPath();m.moveTo(7,py+ph);m.lineTo(7,py+1);m.lineTo(dw-7,py+1);m.stroke()}
+  if(D.emblem==='lattice'){m.save();m.beginPath();m.rect(8,8,dw-16,ph-4);m.clip();m.strokeStyle='#ffe08a';m.lineWidth=1.3;for(let k=-60;k<60;k+=8){m.beginPath();m.moveTo(8+k,8);m.lineTo(8+k+60,8+60);m.moveTo(8+k+60,8);m.lineTo(8+k,8+60);m.stroke()}m.restore()}
+  const ex=dw/2,ey=6+ph/2;m.save();m.translate(ex,ey);
+  if(D.emblem==='kamon'){m.beginPath();m.arc(0,0,9,0,7);m.lineWidth=1.8;m.strokeStyle='#e8b84e';m.stroke();for(let k=0;k<3;k++){const a=k*2.094;m.beginPath();m.arc(Math.cos(a)*4,Math.sin(a)*4,3,0,7);m.fillStyle='#e8b84e';m.fill()}}
+  else if(D.emblem==='moon'){m.beginPath();m.arc(0,0,9,0,7);m.fillStyle='#f4f7ff';m.fill();m.beginPath();m.arc(4,-3,8,0,7);m.fillStyle=D.door[1];m.fill();m.beginPath();m.arc(0,0,9,0,7);m.lineWidth=1.2;m.strokeStyle='rgba(55,65,95,.6)';m.stroke()}
+  else if(D.emblem==='gem'||D.emblem==='star'){if(D.emblem==='star'){m.beginPath();for(let k=0;k<8;k++){const r=k%2?3.5:11,a=k*.785-1.57;m.lineTo(Math.cos(a)*r,Math.sin(a)*r)}m.closePath();m.fillStyle='#ffffff';m.fill();m.lineWidth=1.2;m.strokeStyle='#56669f';m.stroke()}
+    m.beginPath();m.moveTo(0,-7);m.lineTo(5.5,-1.5);m.lineTo(0,7);m.lineTo(-5.5,-1.5);m.closePath();m.fillStyle=D.gem;m.fill();m.lineWidth=1.3;m.strokeStyle=OUT;m.stroke();m.fillStyle='rgba(255,255,255,.75)';m.fillRect(-2.5,-4,2,2)}
+  else if(D.emblem==='dragon'){   // dragon pearl: a glowing emerald held in a gold claw
+    for(let k=0;k<4;k++){const a=k*1.5708+.785;m.beginPath();m.moveTo(Math.cos(a)*6,Math.sin(a)*6);m.quadraticCurveTo(Math.cos(a+.5)*13,Math.sin(a+.5)*13,Math.cos(a+.2)*11,Math.sin(a+.2)*11);m.lineWidth=3;m.strokeStyle='#ffd75a';m.stroke();m.lineWidth=1;m.strokeStyle=OUT;m.stroke()}
+    const pg=m.createRadialGradient(-2,-2,1,0,0,7.5);pg.addColorStop(0,'#c8ffe0');pg.addColorStop(1,'#139a52');m.beginPath();m.arc(0,0,7.5,0,7);m.fillStyle=pg;m.fill();m.lineWidth=1.5;m.strokeStyle=OUT;m.stroke();m.fillStyle='rgba(255,255,255,.8)';m.beginPath();m.arc(-2.5,-2.5,1.6,0,7);m.fill()}
+  else if(D.emblem==='sakura'){m.fillStyle='#ff9bb7';for(let k=0;k<5;k++){const a=k*1.2566-1.57;m.beginPath();m.ellipse(Math.cos(a)*5,Math.sin(a)*5,4.5,3.2,a,0,7);m.fill();m.lineWidth=.9;m.strokeStyle='rgba(140,60,60,.6)';m.stroke()}m.fillStyle='#ffe28a';m.beginPath();m.arc(0,0,2.2,0,7);m.fill()}
+  m.restore();
+  for(let sy=4;sy<dh;sy+=11){for(const sx of [3,dw-3]){m.beginPath();m.arc(sx,sy,1.7,0,7);m.fillStyle=D.dstud;m.fill();m.lineWidth=.8;m.strokeStyle='rgba(0,0,0,.55)';m.stroke()}}
+  m.fillStyle='rgba(0,0,0,.45)';m.fillRect(dw-8,dh*.45,3,14);m.fillStyle='rgba(255,255,255,.25)';m.fillRect(2,2,3,dh-4);
+  m.beginPath();m.rect(1,1,dw-2,dh-2);strokeOut(m,2.4);grain(door,.35,.3);
+  return{bg,door}}
+// animated sparkle / stars / petals for the fancier designs (drawn over the closed vault)
+function drawVaultFx(c,D,x0,y0){if(!D.fx)return;const fy=y0+FH-22;
+  if(D.fx==='sparkle'||D.fx==='stars'){const n=D.fx==='stars'?9:6;c.save();c.globalCompositeOperation='lighter';
+    for(let k=0;k<n;k++){const ph=(T*.7+k*.37)%1,a=Math.sin(ph*Math.PI),hx=Math.sin(k*91.7)*.5+.5,hy=Math.sin(k*47.3)*.5+.5,x=x0+16+hx*(ROOM-32),y=D.fx==='stars'?y0+6+hy*(FH-40):fy-6-hy*(FH-40)*(k%2?.25:.9),r=(D.fx==='stars'?2.4:3)*a;
+      c.fillStyle=D.fx==='stars'?`rgba(200,225,255,${a})`:`rgba(255,240,180,${a})`;c.beginPath();for(let q=0;q<8;q++){const rr2=q%2?r*.25:r*1.6,an=q*.785;c.lineTo(x+Math.cos(an)*rr2,y+Math.sin(an)*rr2)}c.closePath();c.fill()}c.restore()}
+  else if(D.fx==='petals'){c.save();c.beginPath();c.rect(x0+12,y0,ROOM-24,FH-22);c.clip();for(let k=0;k<7;k++){const ph=(T*.12+k/7)%1,x=x0+20+((Math.sin(k*13.1)*.5+.5)*(ROOM-40))+Math.sin(T*1.3+k)*10,y=y0-6+ph*(FH-12);
+    c.save();c.translate(x,y);c.rotate(T*1.5+k);c.globalAlpha=Math.min(1,(1-ph)*4);c.fillStyle=k%2?'#ffb7cb':'#ff9bb7';c.beginPath();c.ellipse(0,0,3.4,2.2,0,0,7);c.fill();c.restore()}c.restore()}}
+// the dial on the door seam, coloured to match the design
+function vaultDialGrad(c,D){const k=D.dial||D.frame,F=VFRAME[k]||VFRAME.gold,gg=c.createRadialGradient(-3,-3,1,0,0,11);gg.addColorStop(0,F[0]);gg.addColorStop(1,F[2]);return gg}
+// a closed vault, as it stands in your own manor on the hub (and in the upgrade preview)
+function drawVaultStatic(c,f,cc,d,ax,ay){const D=VAULT_DESIGNS[vdClamp(d)],I=vaultImgs(d),x0=ax!=null?ax:cellX0(cc),y0=ay!=null?ay:floorTop(f),cx=x0+V_CX,dw=V_DW/2,dh=FH-22-V_TOP;
+  c.drawImage(I.bg,x0,y0,ROOM,FH);
+  if(D.glow){c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.18*D.glow+.05*Math.sin(T*2);c.drawImage(glowW,cx-80,y0+FH-22-120,160,130);c.restore()}
+  c.drawImage(I.door,cx-dw,y0+V_TOP,dw,dh);c.save();c.translate(cx+dw,y0+V_TOP);c.scale(-1,1);c.drawImage(I.door,0,0,dw,dh);c.restore();
+  const dcy=y0+V_TOP+dh*.48;c.save();c.translate(cx,dcy);c.beginPath();c.arc(0,0,11,0,7);c.fillStyle=vaultDialGrad(c,D);c.fill();c.lineWidth=2.4;c.strokeStyle=OUT;c.stroke();
+  for(let k=0;k<12;k++){c.rotate(Math.PI/6);c.fillStyle=k%3?'rgba(60,40,10,.75)':'#2a1a0e';c.fillRect(-.8,-10,1.6,k%3?2.5:4)}c.beginPath();c.arc(0,0,4,0,7);c.fillStyle='rgba(40,25,8,.85)';c.fill();c.fillStyle='#fff3c4';c.fillRect(-1,-9,2,5);c.restore();
+  drawVaultFx(c,D,x0,y0)}
 // moving/landing into the vault room right now: a tap gets buffered and opens the vault once the cat can (touch version of the E-key buffer)
 function vaultSoon(ct){return !!(ct&&ct.cell&&!isOut(ct)&&isVault(ct.cell.f,ct.cell.c)&&(ct.mv||ct.land||ct.bump||(ct.act&&(ct.act.type==='slip'||ct.act.type==='free')))&&!vault.opened&&!vault.opening&&!vault.cracking)}
 function vaultAction(ct){
@@ -1653,18 +1771,19 @@ function drawChest(c,cx,fy,sc,glow){
 function drawVault(c,all,pos){
   if(!all&&!fogAt(VF,VC).disc)return;               // undiscovered: its contents stay hidden
   const x0=cellX0(pos?pos.c:VC),y0=floorTop(pos?pos.f:VF),cx=x0+V_CX,fy=y0+FH-22,dw=V_DW/2,dh=FH-22-V_TOP;
-  c.drawImage(vaultBg,x0,y0,ROOM,FH);
+  const VDD=VAULT_DESIGNS[VD],VI=vaultImgs(VD);c.drawImage(VI.bg,x0,y0,ROOM,FH);
   if(!vault.looted&&vault.fly<0)drawChest(c,cx,fy,1,0);
   const o=easeIO(vault.open);
   if(o>0&&!vault.looted){c.globalCompositeOperation='lighter';c.globalAlpha=vault.opening?1:.6+.15*Math.sin(T*3);c.drawImage(glowW,cx-70,fy-100,140,120);c.globalAlpha=1;c.globalCompositeOperation='source-over'}
   // doors slide apart (left one to the left, right one to the right)
-  c.drawImage(doorImg,cx-dw-o*dw*.95,y0+V_TOP,dw,dh);
-  c.save();c.translate(cx+dw+o*dw*.95,y0+V_TOP);c.scale(-1,1);c.drawImage(doorImg,0,0,dw,dh);c.restore();
+  if(o<.02&&VDD.glow){c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.18*VDD.glow+.05*Math.sin(T*2);c.drawImage(glowW,cx-80,fy-120,160,130);c.restore()}
+  c.drawImage(VI.door,cx-dw-o*dw*.95,y0+V_TOP,dw,dh);
+  c.save();c.translate(cx+dw+o*dw*.95,y0+V_TOP);c.scale(-1,1);c.drawImage(VI.door,0,0,dw,dh);c.restore();if(!vault.opened)drawVaultFx(c,VDD,x0,y0);
   // combination dial on the seam: spins while the cat works it, light leaks out, then it pops off
   const dcx=cx,dcy=y0+V_TOP+dh*.48;
   if(!vault.opened&&!vault.opening){const t=vault.cracking?vault.crackT:0,rot=vault.cracking?Math.sin(t*7)*2.2+t*3:0;
     if(vault.cracking&&t>.75){const q=Math.min(1,(t-.75)/.4);c.globalCompositeOperation='lighter';c.fillStyle=`rgba(255,220,120,${.7*q})`;c.fillRect(dcx-1.5-q*1.5,y0+V_TOP,3+q*3,dh);c.globalAlpha=q*.8;c.drawImage(glowW,dcx-40,dcy-60,80,120);c.globalAlpha=1;c.globalCompositeOperation='source-over'}
-    c.save();c.translate(dcx,dcy);c.beginPath();c.arc(0,0,11,0,7);let gg=c.createRadialGradient(-3,-3,1,0,0,11);gg.addColorStop(0,'#fff2a8');gg.addColorStop(1,'#a8761e');c.fillStyle=gg;c.fill();c.lineWidth=2.4;c.strokeStyle=OUT;c.stroke();
+    c.save();c.translate(dcx,dcy);c.beginPath();c.arc(0,0,11,0,7);c.fillStyle=vaultDialGrad(c,VDD);c.fill();c.lineWidth=2.4;c.strokeStyle=OUT;c.stroke();
     c.rotate(rot);for(let k=0;k<12;k++){c.rotate(Math.PI/6);c.fillStyle=k%3?'#7a4e10':'#3a2414';c.fillRect(-.8,-10,1.6,k%3?2.5:4)}
     c.beginPath();c.arc(0,0,4,0,7);c.fillStyle='#5a3a10';c.fill();c.fillStyle='#fff3c4';c.fillRect(-1,-9,2,5);c.restore()}
   else if(vault.popT!=null&&vault.popT<.6){const q=vault.popT/.6;c.save();c.translate(dcx+q*30,dcy-Math.sin(q*Math.PI)*40+q*q*30);c.rotate(q*8);c.globalAlpha=1-q;c.beginPath();c.arc(0,0,11,0,7);c.fillStyle='#e0ab45';c.fill();c.lineWidth=2.4;c.strokeStyle=OUT;c.stroke();c.restore();c.globalAlpha=1}
@@ -3033,7 +3152,7 @@ function hubUp(e){hubPtrs.delete(e.pointerId);if(hubPress&&hubPress.pid===e.poin
   if(hubCarry&&hubCarry.carry&&hubCarry.carry.pid===e.pointerId){hubCarryEnd(hubCarry);hubDrag=null;hubVel=hubVelY=0;return}if(hubPtrs.size<2)hubPinch=null;const d=hubDrag;
   if(hubPtrs.size===1){hubDrag=null;hubVel=hubVelY=0;return}   // after a pinch the finger left on screen doesn't drag the camera (easy to fling it by accident)
   if(hubPtrs.size>0)return;hubDrag=null;if(!d)return;if(performance.now()-d.lt>90)hubVel=hubVelY=0;
-  if(!d.moved&&MODE==='hub'){hubVel=hubVelY=0;const h=hubCatAt(e.clientX,e.clientY);if(h)openInfo(h)}}
+  if(!d.moved&&MODE==='hub'){hubVel=hubVelY=0;const h=hubCatAt(e.clientX,e.clientY);if(h)openInfo(h);else{const p=toWorld(e.clientX,e.clientY),at=hubCellAtWorld(p.x,p.y);if(at&&at.f===MY_VAULT.f&&at.c===MY_VAULT.c)openVaultUp()}}}
 cv.addEventListener('wheel',e=>{if(!isHub()||modalOpen)return;e.preventDefault();hubZoomAt(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
 
 /* ---- team: which cats go on the heist (max 3), remembered on this device ---- */
@@ -3083,8 +3202,36 @@ function openTeam(){modalOpen=true;const grid=teamEl.querySelector('.grid');grid
   refreshTeam();teamEl.style.display='flex'}
 function refreshTeam(){teamEl.querySelectorAll('.tm').forEach(b=>{const j=team.indexOf(b.dataset.n);b.classList.toggle('on',j>=0);b.querySelector('.num').textContent=j>=0?j+1:''});
   teamEl.querySelector('.count').textContent=`${team.length} / ${TEAM_MAX}`;saveTeam();drawTeamChips()}
-function closeModals(){modalOpen=mkEl&&mkEl.style.display==='flex';infoEl.style.display='none';teamEl.style.display='none'}
-for(const el of [infoEl,teamEl]){el.addEventListener('pointerdown',e=>{el._bd=e.target===el;e.stopPropagation()});el.addEventListener('click',e=>{if(e.target.closest('.x')||e.target.classList.contains('done')||(e.target===el&&el._bd))closeModals()})}
+function closeModals(){modalOpen=mkEl&&mkEl.style.display==='flex';infoEl.style.display='none';teamEl.style.display='none';vaultEl.style.display='none'}
+/* ---- vault upgrades (tap the vault on the hub) ---- */
+const vaultEl=document.getElementById('vaultUp');let vuIdx=0,vuRaf=0;
+function openVaultUp(){modalOpen=true;vuIdx=vaultDesign;renderVaultUp();vaultEl.style.display='flex';const card=vaultEl.querySelector('.card');card.style.animation='none';void card.offsetWidth;card.style.animation='';
+  cancelAnimationFrame(vuRaf);const loop=()=>{if(vaultEl.style.display!=='flex')return;drawVaultPreview();vuRaf=requestAnimationFrame(loop)};loop();sfx('click')}
+function drawVaultPreview(){const cv2=vaultEl.querySelector('canvas'),m=cv2.getContext('2d'),s=cv2.width/(ROOM+20);m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,cv2.width,cv2.height);
+  m.fillStyle='#2b1d11';m.fillRect(0,0,cv2.width,cv2.height);m.setTransform(s,0,0,s,0,0);
+  drawVaultStatic(m,0,0,vuIdx,10,10);const fl=10+FH-22;m.fillStyle='#5a3c20';m.fillRect(0,fl,ROOM+20,40);m.fillStyle='rgba(255,220,160,.12)';m.fillRect(0,fl+3,ROOM+20,2);m.fillStyle=OUT;m.fillRect(0,fl,ROOM+20,2);
+  if(vuIdx>vaultLevel){m.setTransform(1,0,0,1,0,0);m.fillStyle=vuIdx>vaultLevel+1?'rgba(10,8,14,.62)':'rgba(10,8,14,.28)';m.fillRect(0,0,cv2.width,cv2.height);
+    const cx=cv2.width/2,cy=cv2.height/2;m.fillStyle='#ffd45a';m.strokeStyle=OUT;m.lineWidth=4;rr(m,cx-17,cy-6,34,28,6);m.fill();m.stroke();m.beginPath();m.arc(cx,cy-8,11,Math.PI,0);m.lineWidth=7;m.stroke();m.lineWidth=4;m.strokeStyle='#ffd45a';m.stroke();
+    m.fillStyle=OUT;m.beginPath();m.arc(cx,cy+6,4,0,7);m.fill()}}
+function renderVaultUp(){const D=VAULT_DESIGNS[vuIdx],btn=vaultEl.querySelector('.vbuy'),st=vaultEl.querySelector('.vstate');
+  vaultEl.querySelector('.vname').textContent=D.name;vaultEl.querySelector('.vnum').textContent=`Design ${vuIdx+1} of ${VD_N}`;
+  vaultEl.querySelector('.prev').disabled=vuIdx<=0;vaultEl.querySelector('.next').disabled=vuIdx>=VD_N-1;
+  vaultEl.querySelector('.dots').innerHTML=VAULT_DESIGNS.map((_,i)=>`<i class="${i===vuIdx?'cur ':''}${i<=vaultLevel?'own':''}"></i>`).join('');
+  btn.className='vbuy';btn.disabled=false;
+  if(vuIdx===vaultDesign){btn.textContent='In use';btn.disabled=true;btn.classList.add('own');st.textContent='This is the vault raiders see.'}
+  else if(vuIdx<=vaultLevel){btn.textContent='Use this design';st.textContent='You own this design.'}
+  else if(vuIdx===vaultLevel+1){btn.innerHTML=`Upgrade <i class="coin"></i>${D.price.toLocaleString()}`;if(COINS<D.price)btn.classList.add('poor');st.textContent=COINS<D.price?`You have ${COINS.toLocaleString()} gold.`:'Unlocks this design and puts it in your manor.'}
+  else{btn.textContent=`Unlock ${VAULT_DESIGNS[vuIdx-1].name} first`;btn.disabled=true;btn.classList.add('locked');st.innerHTML=`<i class="coin"></i>${D.price.toLocaleString()}`}}
+vaultEl.querySelector('.prev').onclick=()=>{if(vuIdx>0){vuIdx--;renderVaultUp();sfx('tap')}};
+vaultEl.querySelector('.next').onclick=()=>{if(vuIdx<VD_N-1){vuIdx++;renderVaultUp();sfx('tap')}};
+vaultEl.querySelector('.vbuy').onclick=()=>{const b=vaultEl.querySelector('.vbuy'),D=VAULT_DESIGNS[vuIdx];
+  if(vuIdx<=vaultLevel){vaultDesign=vuIdx;prog.set('vaultDesign',vaultDesign);publishBase();sfx('place');renderVaultUp();return}
+  if(vuIdx!==vaultLevel+1)return;if(COINS<D.price){shakeEl(b);sfx('nope');return}
+  COINS-=D.price;vaultLevel=vuIdx;vaultDesign=vuIdx;prog.set('vaultLevel',vaultLevel);prog.set('vaultDesign',vaultDesign);saveProg();refreshLeagueUI();sfx('buy');
+  toast(`${D.name} installed!`);renderVaultUp()};
+// swipe the preview left/right to browse
+{let sx=null;const cv2=vaultEl.querySelector('canvas');cv2.addEventListener('pointerdown',e=>{sx=e.clientX});cv2.addEventListener('pointerup',e=>{if(sx==null)return;const d=e.clientX-sx;sx=null;if(Math.abs(d)>30)vaultEl.querySelector(d<0?'.next':'.prev').click()})}
+for(const el of [infoEl,teamEl,vaultEl]){el.addEventListener('pointerdown',e=>{el._bd=e.target===el;e.stopPropagation()});el.addEventListener('click',e=>{if(e.target.closest('.x')||e.target.classList.contains('done')||(e.target===el&&el._bd))closeModals()})}
 function drawTeamChips(){const box=document.getElementById('teamChips');box.innerHTML='';team.forEach(n=>{const k=COATS.find(q=>q.name===n),i=COATS.indexOf(k);const cv2=document.createElement('canvas');cv2.width=72;cv2.height=72;portraitInto(cv2,{k,slot:i},78);box.appendChild(cv2)})}
 
 /* ---- leaving the hub for a heist ---- */
@@ -3191,7 +3338,7 @@ function cleanBase(d){if(!d||!Array.isArray(d.traps)||!d.vault||!Array.isArray(d
   const used=new Set(),take=o=>{const k=o.f+','+o.c;if(used.has(k))return false;used.add(k);return true};
   if(!okCell(d.vault)||!take(d.vault))return null;const dogs=d.dogs.filter(okCell).slice(0,3);if(dogs.length!==3||!dogs.every(take))return null;
   let pts=0;const traps=[];for(const o of d.traps.slice(0,40)){if(!okCell(o)||!TRAP_IDS.has(o.type))continue;const c=trapCost(o.type);if(pts+c>SEC_LIMIT||!take(o))continue;pts+=c;traps.push({type:o.type,f:o.f,c:o.c})}
-  return{traps,vault:{f:d.vault.f,c:d.vault.c},dogs:dogs.map(g=>({f:g.f,c:g.c}))}}
+  return{traps,vault:{f:d.vault.f,c:d.vault.c,d:vdClamp(d.vault.d)},dogs:dogs.map(g=>({f:g.f,c:g.c}))}}
 // ---- online backend: Claude when running as a Claude artifact, Firebase everywhere else (website, phone and desktop builds) ----
 // Firebase settings live in the NEKO_FIREBASE block at the top of this file. With none set, the game simply plays offline.
 const FB_VER='10.12.2';let BACKEND=null;const FB={auth:null,mods:null};
@@ -3336,7 +3483,7 @@ async function cloudInit(db){try{csDoc=db.collection('data/users/'+MYID).doc('sa
 setInterval(()=>csPush(false),5000);
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')csPush(false)});addEventListener('pagehide',()=>csPush(false));
 let pubT=null;
-function publishBase(){if(!ONLINE||!MYID||TEST_HEIST||!CLOUD_READY||freshGuest()||window.__OUTDATED)return;clearTimeout(pubT);pubT=setTimeout(()=>{try{ONLINE.doc('bases/'+MYID).set({traps:myTraps.map(o=>({type:o.type,f:o.f,c:o.c})),vault:{f:MY_VAULT.f,c:MY_VAULT.c},
+function publishBase(){if(!ONLINE||!MYID||TEST_HEIST||!CLOUD_READY||freshGuest()||window.__OUTDATED)return;clearTimeout(pubT);pubT=setTimeout(()=>{try{ONLINE.doc('bases/'+MYID).set({traps:myTraps.map(o=>({type:o.type,f:o.f,c:o.c})),vault:{f:MY_VAULT.f,c:MY_VAULT.c,d:vaultDesign},
   dogs:MY_DOGS.map(d=>({f:d.f,c:d.c})),rank:RANK,league:LEAGUE.n,name:PNAME,updated:Date.now(),v:1}).catch(()=>{})}catch(e){}},800)}
 // ---- computer manors: 10 per league, made with the same rules as a player's base (40 points, vault + 3 guards, one piece a room) ----
 const CPU_NAMES=['Lord Tanuki','Lady Kitsune','Old Man Kappa','Baron Fugu','Madam Koi','Sir Hachi','Auntie Tsuru','Count Mogura','Duchess Usagi','Master Kame'];
@@ -3361,7 +3508,8 @@ function cpuLayout(league,idx){const rnd=mulberry(league*1009+idx*7919+17),ri=n=
 function firstManor(){return{id:'first_manor',name:'Grandma Tama',rank:RANK,cpu:true,first:true,base:cleanBase({
   vault:{f:2,c:NC-2},dogs:[{f:0,c:6},{f:4,c:3},{f:3,c:8}],traps:[{type:'caltrops',f:2,c:3},{type:'cans',f:2,c:5},{type:'shroom',f:2,c:7}]})}}
 function cpuOpponent(){const recent=new Set(prog.get('recentOpps',[])),n=LEAGUE.n;let ids=[...Array(10).keys()].filter(i=>!recent.has('cpu'+n+'_'+i));if(!ids.length){const order=prog.get('recentOpps',[]);ids=[[...Array(10).keys()].sort((a,b)=>order.indexOf('cpu'+n+'_'+a)-order.indexOf('cpu'+n+'_'+b))[0]]}  // all seen recently: the one played longest ago
-  const i=ids[Math.floor(Math.random()*ids.length)];return{id:'cpu'+n+'_'+i,name:CPU_NAMES[(i+n*3)%10],rank:LEAGUE.min,base:cleanBase(cpuLayout(n,i)),cpu:true}}
+  const i=ids[Math.floor(Math.random()*ids.length)];const base=cleanBase(cpuLayout(n,i));if(base){const h=Math.abs(Math.sin(n*12.9898+i*78.233)*43758.5453)%1;base.vault.d=Math.min(VD_N-1,Math.floor(h*(n*1.7+.5)))}   // computer manors show fancier vaults in higher leagues
+  return{id:'cpu'+n+'_'+i,name:CPU_NAMES[(i+n*3)%10],rank:LEAGUE.min,base,cpu:true}}
 const RECENT_N=10; // don't face the same player again within this many heists
 async function pickOpponent(){if(!ONLINE||!MYID)return null;const rows=async q=>{const snap=await q.get();const docs=snap.docs||snap||[];return docs.map(d=>({id:d.id,data:typeof d.data==='function'?d.data():d.data}))};
   const recent=new Set(prog.get('recentOpps',[]));let bases=[];try{bases=(await rows(ONLINE.collection('bases').limit(200))).filter(r=>r.id!==MYID&&r.data&&cleanBase(r.data))}catch(e){}
@@ -3422,7 +3570,7 @@ function replayEnd(win,ct){sfx(win?'lose':'win');const ov=document.getElementByI
   ov.querySelector('.chestBox').style.display='none';ov.querySelector('.tapHint').style.display='none';ov.querySelector('.reveal').innerHTML='<div class="testNote">Replay</div>';
   const row=ov.querySelector('.row');row.innerHTML='';const a=document.createElement('button');a.className='retry';a.textContent='Watch again';a.onclick=()=>{if(trans)return;sfx('whoosh');ov.classList.remove('show');setTimeout(()=>ov.style.display='none',350);trans={t:0,phase:'close',retry:true,replay:true}};row.appendChild(a);
   const h=document.createElement('button');h.textContent='Home';h.onclick=goHome;row.appendChild(h)}
-function applyTestBase(){applyBase({traps:myTraps,vault:MY_VAULT,dogs:MY_DOGS.map(d=>({f:d.f,c:d.c}))})}
+function applyTestBase(){applyBase({traps:myTraps,vault:{f:MY_VAULT.f,c:MY_VAULT.c,d:vaultDesign},dogs:MY_DOGS.map(d=>({f:d.f,c:d.c}))})}
 function applyBase(B){
   const lists=[TRAPS,CALTROPS,SHROOMS,LIGHTS,BANANAS,TREES,NESTS,ICES,NETS,TATAMI,BALLOONS,ALARMS,WINDUPS,HAUNTERS,LANTERNS,DRUMS];for(const L of lists)L.length=0;
   for(let i=DOGS.length-1;i>=0;i--)if(DOGS[i].robot)DOGS.splice(i,1);
@@ -3434,7 +3582,7 @@ function applyBase(B){
     bomber:()=>{const b={...BOMBERS_ICON,name:'Unit-'+(7+i),f,c,ph};b.cell={f,c};b.state='sleep';b.t=0;b.x=dogHomeX(b);b.face=-1;b.walk=0;b.step=null;b.target=null;b.alertT=0;DOGS.push(b)}
   }[o.type]||(()=>{}))()});
   B.dogs.forEach((d,i)=>{const g=DOGS[i];if(!g)return;g.f=d.f;g.c=d.c;g.cell={f:d.f,c:d.c};g.x=dogHomeX(g);g.state='sleep';g.t=0;g.step=null});
-  VF=B.vault.f;VC=B.vault.c}
+  VF=B.vault.f;VC=B.vault.c;VD=vdClamp(B.vault.d)}
 for(const b of BOMBERS){b.cell={f:b.f,c:b.c};b.state='sleep';b.t=0;b.x=dogHomeX(b);b.face=-1;b.walk=0;b.step=null;b.target=null;b.alertT=0;DOGS.push(b)}
 function saveBase(){publishBase();try{localStorage.setItem('myBase',JSON.stringify(myTraps));localStorage.setItem('myBaseFixed',JSON.stringify({vault:MY_VAULT,dogs:MY_DOGS.map(d=>({f:d.f,c:d.c}))}))}catch(e){}}
 const trapCost=id=>(TRAP_DEFS.find(d=>d.id===id)||{cost:0}).cost;
@@ -3446,7 +3594,7 @@ if(TEST_HEIST)applyTestBase();
 function myDrawLists(){const cans=[],cal=[],sh=[];myTraps.forEach((o,i)=>{if(o.type==='cans')cans.push({f:o.f,c:o.c,t:9,seed:i});else if(o.type==='caltrops')cal.push({f:o.f,c:o.c,spikes:spikeSet(i)});else sh.push({f:o.f,c:o.c,t:9,ph:i*1.3})});return{cans,cal,sh}}
 function drawMyBase(c,z){
   const hideV=secDrag&&secDrag.kind==='vault';if(!hideV&&isSec())vaultMarker(c,MY_VAULT.f,MY_VAULT.c);
-  if(!isSec())return;
+  if(!isSec()){drawVaultStatic(c,MY_VAULT.f,MY_VAULT.c,vaultDesign);return}
   // while editing, every placed piece is shown as an icon on a marker so the layout reads at a glance
   MY_DOGS.forEach((d,i)=>{if(secDrag&&secDrag.kind==='dog'&&secDrag.idx===i)return;secMarker(c,d.f,d.c,'guard',guardIconCv(d))});
   for(const o of myTraps)secMarker(c,o.f,o.c,'trap',trapIconCv(o.type));
