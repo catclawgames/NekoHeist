@@ -55,6 +55,7 @@ window.NEKO_FIREBASE = null;
   .topBtn{border:3px solid #17120e;border-radius:14px;background:linear-gradient(#7a5530,#4e341b);box-shadow:inset 0 3px 0 rgba(255,220,160,.25),0 5px 0 #17120e;color:#f3e2b8;padding:0;position:relative}
   .topBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #17120e}
   .topBtn.sq{width:48px;height:48px;display:flex;align-items:center;justify-content:center}.topBtn.sq svg{width:28px;height:28px}
+  #raidBtn.hl{animation:hlRing 1.2s ease-in-out infinite}@keyframes hlRing{0%,100%{box-shadow:inset 0 3px 0 rgba(255,220,160,.25),0 5px 0 #17120e,0 2.5px 0 2.5px rgba(255,228,138,.95)}55%{box-shadow:inset 0 3px 0 rgba(255,220,160,.25),0 5px 0 #17120e,0 2.5px 0 14px rgba(255,228,138,0)}}
   .topBtn .dot{position:absolute;top:-5px;right:-5px;width:14px;height:14px;border-radius:50%;background:#e3402a;border:2px solid #17120e}
   .topBtn.prof{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;height:48px;font-family:system-ui,-apple-system,sans-serif}
   .topBtn.prof canvas{width:38px;height:38px;border-radius:10px;border:2px solid #17120e;background:radial-gradient(#3a4f7a,#141a33)}
@@ -206,7 +207,7 @@ window.NEKO_FIREBASE = null;
   #hubUI .btns{display:flex;align-items:flex-end;gap:10px}
   #heistBtn{font:900 22px system-ui,-apple-system,sans-serif;letter-spacing:1px;color:#2a1c10;padding:16px 28px;border:4px solid #17120e;border-radius:16px;
     background:linear-gradient(#ffe48a,#e3a21f);box-shadow:inset 0 3px 0 rgba(255,255,255,.5),0 6px 0 #17120e;text-shadow:0 1px 0 rgba(255,255,255,.5)}
-  #heistBtn{position:relative}
+  #heistBtn{position:relative}#heistBtn .hb1,#heistBtn .hb2{display:none}#heistBtn.finding .hb0,#heistBtn.found .hb0,#heistBtn.found .hb1{display:none}#heistBtn.finding .hb1,#heistBtn.found .hb2{display:inline}
   #heistBtn.hl,#secBtn.hl{animation:hlPulse 1.2s ease-in-out infinite}
   @keyframes hlPulse{0%,100%{box-shadow:inset 0 3px 0 rgba(255,255,255,.45),0 6px 0 #17120e,0 3px 0 3px rgba(255,228,138,.95)}55%{box-shadow:inset 0 3px 0 rgba(255,255,255,.45),0 6px 0 #17120e,0 3px 0 17px rgba(255,228,138,0)}}   /* ring shifted down 3px and grown 3px so it wraps the button and its 6px base evenly */
   #heistBtn.hl::before{content:'Start here!';position:absolute;left:50%;bottom:calc(100% + 14px);transform:translateX(-50%);white-space:nowrap;font:900 13px system-ui,-apple-system,sans-serif;letter-spacing:.3px;color:#2a1c10;background:#fff3c4;border:3px solid #17120e;border-radius:10px;padding:4px 10px;box-shadow:0 3px 0 #17120e;animation:hlBob 1s ease-in-out infinite;pointer-events:none;text-shadow:none}
@@ -244,6 +245,7 @@ window.NEKO_FIREBASE = null;
   #catInfo canvas{width:120px;height:120px;border-radius:14px;border:3px solid #17120e;background:radial-gradient(#3a4f7a,#141a33)}#catInfo.trapInfo canvas{background:radial-gradient(#4a3a28,#2a1d11)}
   #catInfo h2,#teamPick h2{margin:8px 0 0;font:900 24px system-ui,-apple-system,sans-serif;color:#ffd45a;text-shadow:0 3px 0 #17120e}
   .sub{font-weight:700;font-size:12px;letter-spacing:.5px;opacity:.75;text-transform:uppercase}
+  .volRow input{width:46%;accent-color:#ffd45a}
   #catInfo .bio{font-size:13.5px;line-height:1.4;margin:10px 0 12px;opacity:.92}
   #catInfo .skill{background:rgba(0,0,0,.28);border:2px solid #17120e;border-radius:12px;padding:10px 12px;text-align:left}
   #catInfo .sk-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
@@ -289,8 +291,7 @@ window.NEKO_FIREBASE = null;
 <canvas id="tc"></canvas>
 <div id="safe" style="position:fixed;visibility:hidden;pointer-events:none;padding-top:var(--sa-top,env(safe-area-inset-top));padding-bottom:var(--sa-bottom,env(safe-area-inset-bottom))"></div>
 <div id="hubTop"><div class="tl"><button id="profBtn" class="topBtn prof"><canvas width="96" height="96"></canvas><span class="pn"><b id="pName">Player</b><small></small></span></button><div id="leagueBar"></div><div id="coinPill"></div></div>
-  <div class="tr"><button id="lbBtn" class="topBtn sq" aria-label="Leaderboard"><svg viewBox="0 0 24 24" fill="#f3e2b8" stroke="#17120e" stroke-width="1.4" stroke-linejoin="round"><path d="M7 3h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3" fill="none" stroke-width="1.6"/><path d="M10 13h4l1 4H9z"/><path d="M7.5 17h9v3.5h-9z"/></svg></button><button id="raidBtn" class="topBtn sq" aria-label="Defense log"><svg viewBox="0 0 24 24" fill="#f3e2b8" stroke="#17120e" stroke-width="1.4" stroke-linejoin="round"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2h-1z"/><path d="M7 8h7M7 11h7M7 14h4" stroke-width="1.6"/></svg><i class="dot" style="display:none"></i></button>
-  <button id="setBtn" class="topBtn sq" aria-label="Settings"><svg viewBox="0 0 24 24" fill="#f3e2b8" stroke="#17120e" stroke-width="1.4" stroke-linejoin="round"><path d="M10.3 2.5h3.4l.5 2.6 1.9.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.9 2.6.5v3.4l-2.6.5-.8 1.9 1.5 2.2-2.4 2.4-2.2-1.5-1.9.8-.5 2.6h-3.4l-.5-2.6-1.9-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.9-2.6-.5v-3.4l2.6-.5.8-1.9-1.5-2.2 2.4-2.4 2.2 1.5 1.9-.8z"/><circle cx="12" cy="12" r="3.2" fill="#7a5530"/></svg></button></div></div>
+  <div class="tr"><button id="lbBtn" class="topBtn sq" aria-label="Leaderboard"><svg viewBox="0 0 24 24" fill="#f3e2b8" stroke="#17120e" stroke-width="1.4" stroke-linejoin="round"><path d="M7 3h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3" fill="none" stroke-width="1.6"/><path d="M10 13h4l1 4H9z"/><path d="M7.5 17h9v3.5h-9z"/></svg></button><button id="raidBtn" class="topBtn sq" aria-label="Defense log"><svg viewBox="0 0 24 24" fill="#f3e2b8" stroke="#17120e" stroke-width="1.4" stroke-linejoin="round"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2h-1z"/><path d="M7 8h7M7 11h7M7 14h4" stroke-width="1.6"/></svg><i class="dot" style="display:none"></i></button></div></div>
 <div id="title"><canvas></canvas></div>
 <div id="welcome"><div class="wcard"><div class="wlogo"><span class="w1">NEKO</span><span class="w2">HEIST</span></div><div class="wpage"></div><div class="wdots"></div><button class="wnext">Next</button></div></div>
 <div id="panel"><div class="card"><button class="x" aria-label="Close">✕</button><h2></h2><div class="body"></div></div></div>
@@ -303,7 +304,7 @@ window.NEKO_FIREBASE = null;
 <div id="secBar"><div class="ttl">Security</div><div class="bar"><div class="fill"></div></div><div class="val"></div><button id="secClear" class="clr">Clear all</button><button id="secDone">Done</button></div>
 <div id="secTray"><div class="hintTxt">Drag a trap into a room · drag a placed trap here to remove it · the vault and dogs can be moved</div><div class="items"></div></div>
 <div id="toast"></div>
-<div id="hubUI"><div id="teamChips"></div><div class="btns"><button id="teamBtn" aria-label="Change team"><svg viewBox="0 0 24 24" fill="#f3e2b8" stroke="#17120e" stroke-width="1.4"><circle cx="8" cy="9" r="3.4"/><path d="M2.5 19c.6-3.6 3-5.4 5.5-5.4s4.9 1.8 5.5 5.4z"/><circle cx="16" cy="9" r="3.4"/><path d="M10.5 19c.6-3.6 3-5.4 5.5-5.4s4.9 1.8 5.5 5.4z"/></svg><span>TEAM</span></button><button id="heistBtn">HEIST</button></div></div>
+<div id="hubUI"><div id="teamChips"></div><div class="btns"><button id="teamBtn" aria-label="Change team"><svg viewBox="0 0 24 24" fill="#f3e2b8" stroke="#17120e" stroke-width="1.4"><circle cx="8" cy="9" r="3.4"/><path d="M2.5 19c.6-3.6 3-5.4 5.5-5.4s4.9 1.8 5.5 5.4z"/><circle cx="16" cy="9" r="3.4"/><path d="M10.5 19c.6-3.6 3-5.4 5.5-5.4s4.9 1.8 5.5 5.4z"/></svg><span>TEAM</span></button><button id="heistBtn"><span class="hb0">HEIST</span><span class="hb1">Finding…</span><span class="hb2">GO!</span></button></div></div>
 <div id="catInfo"><div class="card"><button class="x" aria-label="Close">✕</button><canvas width="240" height="240"></canvas>
   <h2></h2><div class="sub"></div><p class="bio"></p><div class="skill"><div class="sk-head"><span class="badge"></span><b></b><span class="tag"></span></div><p></p></div></div></div>
 <div id="vaultUp"><div class="card"><button class="x" aria-label="Close">✕</button><h2>Your Vault</h2><div class="sub">Upgrades are only visual · raiders see your design</div><div class="vprev"><button class="prev" aria-label="Previous design">◀</button><canvas width="440" height="320"></canvas><button class="next" aria-label="Next design">▶</button></div><div class="vname"></div><div class="vnum"></div><div class="dots"></div><button class="vbuy"></button><div class="vstate"></div></div></div>
@@ -338,7 +339,7 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
   function unlock(){if(ac&&backFromHidden&&!document.hidden){backFromHidden=false;if(matchMedia('(pointer:coarse)').matches)rebuild()}
     init();if(ac&&ac.state!=='running'){try{ac.resume()}catch(e){}}startMusic();if(ac&&!document.hidden)focusMute(false)}
   ['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,unlock,{capture:true}));
-  function apply(){if(!ac)return;const sn=st().sound?1:0,mu=st().music?1:0;sfxG.gain.setTargetAtTime(sn,ac.currentTime,.05);sfxRev.gain.setTargetAtTime(sn,ac.currentTime,.05);musG.gain.setTargetAtTime(mu*.32,ac.currentTime,.15);musRev.gain.setTargetAtTime(mu,ac.currentTime,.15)}
+  function apply(){if(!ac)return;const vv=typeof st().vol==='number'?st().vol:1,sn=(st().sound?1:0)*vv,mu=(st().music?1:0)*vv;sfxG.gain.setTargetAtTime(sn,ac.currentTime,.05);sfxRev.gain.setTargetAtTime(sn,ac.currentTime,.05);musG.gain.setTargetAtTime(mu*.32,ac.currentTime,.15);musRev.gain.setTargetAtTime(mu,ac.currentTime,.15)}
   const ok=()=>ac&&st().sound&&ac.state==='running';
   // building blocks
   function tone(f,dur,{type='triangle',vol=.3,at=0,f2=null,att=.005,rev=0,dest=sfxG}={}){if(!ac)return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
@@ -3269,11 +3270,11 @@ function startHeist(instant){markHeistStart();if(!instant&&!trans){sfx('whoosh')
   MODE='heist';closeModals();document.getElementById('hubUI').style.display='none';document.getElementById('hubLeft').style.display='none';document.getElementById('hubTop').style.display='none';
   const chosen=team.map(n=>cats.find(c=>c.k.name===n)).filter(Boolean);cats.splice(0,cats.length,...chosen);cats.forEach((c,i)=>c.slot=i);
   hintT=0;hint.style.display='none';Object.assign(cam,selView());clampCam();camTw=null}
-document.getElementById('heistBtn').addEventListener('click',async e=>{if(trans||finding)return;const b=e.currentTarget,txt=b.textContent;finding=true;document.documentElement.classList.add('uilock');b.textContent='Finding…';
+document.getElementById('heistBtn').addEventListener('click',async e=>{if(trans||finding)return;const b=e.currentTarget;finding=true;document.documentElement.classList.add('uilock');b.classList.add('finding');
   if(!hasWon())OPP=firstManor();else{let failed=false;OPP=await withTimeout(pickOpponent(),6000).catch(()=>{failed=true;return null});if(!OPP){OPP=cpuOpponent();if(failed)OPP.practice=true}}try{OPP?SS.setItem('opp',JSON.stringify(OPP)):SS.removeItem('opp')}catch(err){}
   // found someone: a quick "GO!" pop on the button, then into the heist
-  b.textContent='GO!';b.classList.remove('go');void b.offsetWidth;b.classList.add('go');sfx('heistGo');
-  setTimeout(()=>{startHeist();finding=false;setTimeout(()=>{b.classList.remove('go');b.textContent=txt},1200)},380)});   // everything stays locked from the first tap until the transition takes over
+  b.classList.add('found');b.classList.remove('go');void b.offsetWidth;b.classList.add('go');sfx('heistGo');
+  setTimeout(()=>{startHeist();finding=false;setTimeout(()=>{b.classList.remove('go','finding','found')},1200)},380)});   // everything stays locked from the first tap until the transition takes over
 let trans=null;
 function goHome(){if(trans)return;sfx('whoosh');const ov=document.getElementById('endScreen');ov.classList.remove('show');setTimeout(()=>ov.style.display='none',350);trans={t:0,phase:'close',home:true}}const T_CLOSE=.45,T_HOLD=.55,T_OPEN=.6,HOME_HOLD=.6;  // HOME_HOLD: a beat on the closed screen so the home riff can finish before the reload
 // which riff plays on the way home: none from the editor / test heists, a glum one after a loss, the happy one otherwise
@@ -3594,16 +3595,16 @@ async function loadRaids(){if(!ONLINE||!MYID)return;try{const snap=await ONLINE.
   // tidy up: raids older than RAID_KEEP_DAYS are deleted unread; the rest count toward rank, then only the newest RAID_KEEP_MAX are kept
   const cut=Date.now()-RAID_KEEP_DAYS*864e5,expired=RAIDS.filter(r=>r.at<cut||r.dormant);RAIDS=RAIDS.filter(r=>r.at>=cut&&!r.dormant);   // dormant: made while you were away 10+ raids, never counted
   if(!CLOUD_READY){updateRaidDot();return}   // save not settled yet (just signed in): list only, rank changes are applied once it is
-  const seen=new Set(prog.get('seenRaids',[]));let delta=0,fresh=0;for(const r of RAIDS){if(seen.has(r.id))continue;seen.add(r.id);fresh++;delta+=defDelta(r)}
+  const seen=new Set(prog.get('seenRaids',[]));let delta=0,fresh=0,held=0;for(const r of RAIDS){if(seen.has(r.id))continue;seen.add(r.id);fresh++;delta+=defDelta(r);if(!r.win)held++}if(held)store.set('defHeld',(store.get('defHeld',0)|0)+held);
   if(fresh){prog.set('seenRaids',[...seen].slice(-300));prog.set('unreadRaids',(prog.get('unreadRaids',0)|0)+fresh);
     const oldL=LEAGUE;RANK=Math.max(0,RANK+delta);BEST=Math.max(BEST,RANK);saveProg();const L2=leagueOf(RANK);
     refreshLeagueUI();notify(()=>{if(L2.n!==oldL.n)playLeagueChange(oldL.n,L2.n);toast(delta>=0?`Your base held off ${fresh>1?'raids':'a raid'}! +${delta} rank`:`You were robbed! ${delta} rank`)})}
   const extra=RAIDS.slice(RAID_KEEP_MAX);RAIDS=RAIDS.slice(0,RAID_KEEP_MAX);
   for(const r of [...expired,...extra].slice(0,60)){try{Promise.resolve(ONLINE.doc('raids/'+r.id).delete()).catch(()=>{})}catch(e){}}
   updateRaidDot()}catch(e){}}
-function updateRaidDot(){const d=document.querySelector('#raidBtn .dot');if(d)d.style.display=(prog.get('unreadRaids',0)|0)>0?'':'none'}
+function updateRaidDot(){const un=(prog.get('unreadRaids',0)|0)>0,d=document.querySelector('#raidBtn .dot');if(d)d.style.display=un?'':'none';const b=document.getElementById('raidBtn');if(b)b.classList.toggle('hl',un&&!store.get('logsSeen',false))}   // the first break-in also rings the button, until the log has been opened once
 function timeAgo(t){const s=(Date.now()-t)/1000;return s<60?'just now':s<3600?Math.floor(s/60)+'m ago':s<86400?Math.floor(s/3600)+'h ago':Math.floor(s/86400)+'d ago'}
-async function openRaidLog(){prog.set('unreadRaids',0);updateRaidDot();
+async function openRaidLog(){store.set('logsSeen',true);prog.set('unreadRaids',0);updateRaidDot();
   if(!ONLINE){openPanel('Defense log','<p class="muted">Raids on your base show up here once you are online.</p>');return}
   openPanel('Defense log','<p class="muted">Loading…</p>');await loadRaids();prog.set('unreadRaids',0);updateRaidDot();   /* raids that arrived while it loaded are being looked at right now */
   const ids=[...new Set(RAIDS.map(r=>r.attacker))];let ps={};try{ps=await USERS.profiles(ids)}catch(e){}
@@ -3861,7 +3862,7 @@ document.getElementById('secClear').addEventListener('click',()=>{if(!myTraps.le
 
 /* ============ TOP BAR: profile, news, settings ============ */
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let settings=Object.assign({sound:true,music:true,shake:true,hints:true},store.get('settings',{}));
+let settings={sound:true,music:true,shake:true,hints:true,vol:(()=>{const v=(store.get('settings',{})||{}).vol;return typeof v==='number'&&v>=0&&v<=1?v:1})()};   // no toggles any more: just a master volume
 const panel=document.getElementById('panel');
 function openPanel(title,html){modalOpen=true;panel.querySelector('h2').textContent=title;panel.querySelector('.body').innerHTML=html;panel.style.display='flex';const card=panel.querySelector('.card');card.style.animation='none';void card.offsetWidth;card.style.animation=''}
 function closePanel(){panel.style.display='none';modalOpen=false}
@@ -3872,11 +3873,10 @@ function showName(){document.getElementById('pName').textContent=PNAME||'Player'
 document.getElementById('profBtn').addEventListener('click',()=>{if(document.getElementById('profBtn').classList.contains('nudge')){store.set('itchNudgeSeen',true);itchNudge()}const w=store.get('heistWins',0),l=store.get('heistLosses',0),L=LEAGUE,N=nextGoal(RANK);
   openPanel('Profile',`<div class="row nameRow"><span>Name<small>Shown to players who raid you</small></span><input id="nameIn" maxlength="16" placeholder="Player"></div><div class="row acctRow" id="acctRow" style="display:none"></div><div class="row" style="justify-content:flex-start;gap:12px">${leagueBadge(L,46)}<span style="flex:1">${leagueTitle(RANK)}<small>Rank ${RANK}${N?` · ${N.min-RANK} to ${N.name}`:' · Top league'}</small><div class="pb big" style="margin-top:6px"><i style="width:${Math.round(leagueProgress(RANK)*100)}%"></i></div></span></div>
   <div class="stats"><div><b>${RANK}</b><span>Rank</span></div><div><b>${BEST}</b><span>Best rank</span></div><div><b>${COINS}</b><span>Coins</span></div></div>
-  <div class="stats"><div><b>${w+l}</b><span>Heists</span></div><div><b>${w}</b><span>Wins</span></div><div><b>${l}</b><span>Losses</span></div></div>
-  <div class="row"><span>Cats<small>${OWNED.join(', ')}</small></span><b>${OWNED.length}</b></div><div class="row"><span>Base security<small>Traps placed</small></span><b>${myTraps.length}</b></div>`);renderAccount();const ni=document.getElementById('nameIn');ni.value=PNAME;ni.addEventListener('input',()=>{PNAME=ni.value.replace(/[\u0000-\u001f<>]/g,'').slice(0,16);store.set('playerName',PNAME);showName();publishBase()});ni.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')ni.blur()})});
-document.getElementById('setBtn').addEventListener('click',()=>{const tg=(k,l,sub)=>`<div class="row"><span>${l}<small>${sub}</small></span><button class="tg${settings[k]?' on':''}" data-k="${k}" aria-label="${l}"></button></div>`;
-  openPanel('Settings',tg('sound','Sound effects','Clanks, barks, coins and more')+tg('music','Music','Koto melodies and taiko drums')+tg('shake','Screen shake','Camera shakes on impacts')+
-    `<div class="row dbg"><span>Debug: reset data<small>Erase all progress, here and in the cloud, and sign out</small></span><button class="btn" id="dbgReset">Reset</button></div>`);
+  <div class="stats"><div><b>${w}</b><span>Heists won</span></div><div><b>${store.get('defHeld',0)|0}</b><span>Raids held off</span></div><div><b>${Math.max(1,prog.get('loginDays',1)|0)}</b><span>Days played</span></div></div>
+  <div class="row"><span>Cats<small>${OWNED.join(', ')}</small></span><b>${OWNED.length}</b></div><div class="row volRow"><span>Volume<small>Sound effects and music</small></span><input id="volIn" type="range" min="0" max="100" value="${Math.round(settings.vol*100)}" aria-label="Master volume"></div>
+  <div class="row dbg"><span>Debug: reset data<small>Erase all progress, here and in the cloud, and sign out</small></span><button class="btn" id="dbgReset">Reset</button></div>`);
+  {const vi=document.getElementById('volIn');vi.addEventListener('input',()=>{settings.vol=vi.value/100;store.set('settings',{vol:settings.vol});SFX.apply()});vi.addEventListener('change',()=>sfx('coin'))}
   {let arm=0;const b=document.getElementById('dbgReset');b.onclick=async()=>{if(Date.now()-arm>3000){arm=Date.now();b.textContent='Tap again';return}b.textContent='Resetting…';b.disabled=true;
     try{CLOUD_READY=false;csDoc=null;clearTimeout(pubT)}catch(e){}
     // also wipe this account's copy on the server (cloud save, public manor, defense log) so the save can't come back on reload
@@ -3885,16 +3885,14 @@ document.getElementById('setBtn').addEventListener('click',()=>{const tg=(k,l,su
       await withTimeout(Promise.all(jobs),6000).catch(()=>{})}
     try{if(FB.auth&&FB.auth.currentUser)await FB.mods.auth.signOut(FB.auth)}catch(e){}
     try{localStorage.clear()}catch(e){}try{sessionStorage.clear()}catch(e){}location.hash='';location.reload()}}
-  if(0)(`<div class="row dbg dbgLg"><span>Debug: league<small>Jump to the start of a league (sets your rank)</small></span><span class="dbgL">${LEAGUES.map(L=>`<button class="btn${L.n===LEAGUE.n?' on':''}" data-l="${L.n}">${L.n}</button>`).join('')}</span></div>`+
-  `<div class="row dbg"><span>Debug: coins<small>Add 1000 coins</small></span><button class="btn" id="dbgCoins">+1000</button></div>`);
-  panel.querySelectorAll('.tg').forEach(b=>b.addEventListener('click',()=>{settings[b.dataset.k]=!settings[b.dataset.k];b.classList.toggle('on',settings[b.dataset.k]);store.set('settings',settings);SFX.apply()}));
-});
+ renderAccount();const ni=document.getElementById('nameIn');ni.value=PNAME;ni.addEventListener('input',()=>{PNAME=ni.value.replace(/[\u0000-\u001f<>]/g,'').slice(0,16);store.set('playerName',PNAME);showName();publishBase()});ni.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')ni.blur()})});
 portraitInto(document.querySelector('#profBtn canvas'),{k:COATS[0],slot:0},104);
 // ---- onboarding nudges: the Heist button glows until the first game; after 3 heists without opening Security, Security glows once with a tip ----
 function onboardUI(){const hb=document.getElementById('heistBtn'),sb=document.getElementById('secBtn');hb.classList.toggle('hl',!prog.get('firstRunDone',false));
   const showSec=prog.get('firstRunDone',false)&&!store.get('secVisited',false)&&!store.get('secHintDone',false)&&(store.get('heistsNoSec',0)|0)>=3;sb.classList.toggle('hl',showSec);
   let tip=sb.querySelector('.tipB');if(showSec&&!tip){tip=document.createElement('span');tip.className='tipB';tip.innerHTML='<b>Protect your manor</b>Place traps and move your vault and guard dogs so raiders have a harder time.';sb.appendChild(tip)}else if(!showSec&&tip)tip.remove()}
 onboardUI();
+{const d=dayOf(Date.now());if((prog.get('lastPlayDay',-1)|0)!==d){prog.set('lastPlayDay',d);prog.set('loginDays',(prog.get('loginDays',0)|0)+1)}}   // days played (profile stat)
 {const iv=setInterval(()=>{const H=document.documentElement;if(MODE==='hub'&&BOOT.title&&BOOT.net&&!trans)checkDaily();
   if(MODE!=='hub'||(BOOT.title&&((BOOT.net&&!BOOT.raids&&!trans&&(!notifyHold||modalOpen))||Date.now()-BOOT.t0>8000))){BOOT.done=true;H.classList.remove('bootlock');clearInterval(iv);if(MODE!=='hub'||!dailyStarted){dailyStarted=true;releaseNotify()}}else H.classList.add('bootlock')},100)}
 document.getElementById('secBtn').addEventListener('click',()=>{store.set('secVisited',true);onboardUI()});
@@ -3948,7 +3946,7 @@ function toast(t){const el=document.getElementById('toast');el.textContent=t;el.
 let result=null;
 /* ---- daily login chest: once per day, from your first finished heist on. Needs a connection: the day comes from the server's clock ---- */
 const DAILY_GOLD=[40,80,130,200,300];let dailyStarted=false;
-const dayOf=t=>Math.floor((t-new Date().getTimezoneOffset()*6e4)/864e5);
+function dayOf(t){return Math.floor((t-new Date().getTimezoneOffset()*6e4)/864e5)}
 async function serverNow(){if(window.__serverNow)return window.__serverNow();if(BACKEND==='claude')return Date.now();
   try{const r=await withTimeout(fetch(location.href.split('#')[0],{method:'HEAD',cache:'no-store'}),5000),d=r.headers.get('date'),t=d?Date.parse(d):NaN;if(isFinite(t))return t}catch(e){}return null}
 async function checkDaily(){if(dailyStarted)return;dailyStarted=true;
