@@ -1489,7 +1489,7 @@ function toWorld(sx,sy){return{x:(sx-SW/2)/cam.z+cam.x,y:(sy-SHh/2)/cam.z+cam.y}
 function toScreen(wx,wy){return{x:(wx-cam.x)*cam.z+SW/2,y:(wy-cam.y)*cam.z+SHh/2}}
 // is a world point inside the visible part of the screen (below the minimap, above the bottom bar)?
 function inView(wx,wy,pad=0){const s=toScreen(wx,wy),top=(typeof isPOV==='function'&&isPOV()&&typeof mmH==='function')?mmH():0;return s.x>=-pad&&s.x<=SW+pad&&s.y>=top-pad&&s.y<=SHh-BOT()+pad}
-const dogInView=d=>inView(d.x,floorBottom(d.cell.f)-40,20);
+const dogInView=d=>{try{if(!fogAt(d.cell.f,d.cell.c).disc)return false}catch(e){}return inView(d.x,floorBottom(d.cell.f)-40,20)};   // dog sounds only when the dog is on screen and its room is uncovered
 function balconyAt(sx,sy){if(sy>roadTop()-4)return -1;const p=toWorld(sx,sy);
   for(let i=0;i<FLOORS;i++)if(p.x>=-70&&p.x<=BAL+10&&p.y>=floorTop(i)-BEAM&&p.y<=floorBottom(i)+6)return i;return -1}
 function catAt(sx,sy){
@@ -2884,9 +2884,9 @@ function updateHub(dt){
   // swipe scrolling with a little glide
   if(!hubDrag&&(Math.abs(hubVel)>2||Math.abs(hubVelY)>2)){hubX+=hubVel*dt;hubY+=hubVelY*dt;const k=Math.exp(-dt*4);hubVel*=k;hubVelY*=k}
   if(isSec()&&secDrag){const z=hubZ()*hubZf,E=56,sp=520*dt/z,p=hubPads();let mv=false;
-    // dragging a part to the edge pans only up to a border just around the rooms (RM world px past the outer room edges): once that border
+    // dragging a part to the edge pans only up to a border just around the rooms (RMX/RMT/RMB world px past the outer room edges): once that border
     // is on screen in a direction, holding the part there stops panning that way. The normal camera limits (hubCamApply) stay wider
-    const RM=16,rL=cellX0(1)-RM,rR=cellX0(NC-1)+RM,rT=floorTop(FLOORS-1)-BEAM-RM,rB=floorBottom(0)+RM,hw=SW/2/z,ot=(p.t-SHh/2)/z,ob=(SHh-p.b-SHh/2)/z,x0=hubX,y0=hubY;
+    const RMX=64,RMT=56,RMB=48,rL=cellX0(1)-RMX,rR=cellX0(NC-1)+RMX,rT=floorTop(FLOORS-1)-BEAM-RMT,rB=floorBottom(0)+RMB,   /* stops at the last room with a glimpse of the balcony / roof / base beyond, so you can tell it's the edge */hw=SW/2/z,ot=(p.t-SHh/2)/z,ob=(SHh-p.b-SHh/2)/z,x0=hubX,y0=hubY;
     if(secDrag.x<E)hubX=Math.max(hubX-sp*(1-secDrag.x/E),Math.min(hubX,rL+hw));
     else if(secDrag.x>SW-E)hubX=Math.min(hubX+sp*(1-(SW-secDrag.x)/E),Math.max(hubX,rR-hw));
     if(secDrag.y<p.t+E&&secDrag.y>0)hubY=Math.max(hubY-sp*(1-(secDrag.y-p.t)/E),Math.min(hubY,rT-ot));
@@ -3488,7 +3488,7 @@ function buildTray(){const box=secTray.querySelector('.items');box.innerHTML='';
   for(const d of TRAP_DEFS){if(!d.unlocked)continue;const b=document.createElement('div');b.className='ti';b.dataset.id=d.id;
     const cv2=document.createElement('canvas');cv2.width=120;cv2.height=120;b.appendChild(cv2);trapIcon(cv2,d.id);
     b.insertAdjacentHTML('beforeend',`<span class="nm">${d.name}</span><span class="cost">${d.cost}</span>`);
-    b.addEventListener('pointerdown',e=>{e.preventDefault();trayPend={d,x0:e.clientX,y0:e.clientY,sl:box.scrollLeft,box,mode:null}});
+    b.addEventListener('pointerdown',e=>{e.preventDefault();cancelAnimationFrame(trayFling);trayPend={d,x0:e.clientX,y0:e.clientY,sl:box.scrollLeft,box,mode:null}});
     box.appendChild(b)}}
 function refreshSec(){const u=secUsed();secBar.querySelector('.fill').style.width=Math.min(100,u/SEC_LIMIT*100)+'%';secBar.querySelector('.val').textContent=`${u} / ${SEC_LIMIT}`;
   secBar.querySelector('.fill').classList.toggle('full',u>=SEC_LIMIT);
@@ -3496,11 +3496,25 @@ function refreshSec(){const u=secUsed();secBar.querySelector('.fill').style.widt
 let secDrag=null,trayPend=null;
 // tray gesture: sideways drag scrolls the tray, an upward drag picks the trap up
 addEventListener('pointermove',e=>{const p=trayPend;if(!p)return;const dx=e.clientX-p.x0,dy=e.clientY-p.y0;
-  if(!p.mode){if(Math.hypot(dx,dy)<8)return;p.mode=(dy<0&&-dy>Math.abs(dx))?'pick':'scroll'}
-  if(p.mode==='scroll'){p.box.scrollLeft=p.sl-dx;return}
+  // ...unless the tray can't slide that way: then the drag picks the trap up in whatever direction it's going (a tray that fits on
+  // screen, e.g. landscape with few traps, can't slide at all, so any direction picks up)
+  const maxS=Math.max(0,p.box.scrollWidth-p.box.clientWidth);
+  if(!p.mode){if(Math.hypot(dx,dy)<8)return;
+    if(dy<0&&-dy>Math.abs(dx))p.mode='pick';
+    else if(maxS<=1)p.mode='pick';
+    else if(Math.abs(dx)>=Math.abs(dy))p.mode=(dx>0?p.sl>1:p.sl<maxS-1)?'scroll':'pick';
+    else p.mode='scroll'}
+  if(p.mode==='scroll'){const t=p.sl-dx;p.box.scrollLeft=t;
+    {const now=performance.now(),dt=Math.max(1,now-(p.lt||now-16));const v=-(e.clientX-(p.lx==null?p.x0:p.lx))/dt;p.v=p.v==null?v:p.v*.6+v*.4;p.lx=e.clientX;p.lt=now}   // finger speed for the fling
+    if(t<-30||t>maxS+30)p.mode='pick';else return}   // kept dragging past the end of the tray: pick the trap up
   if(p.mode==='pick'){trayPend=null;const d=p.d;if(!d.unlocked){shakeEl&&shakeEl(p.box.querySelector(`[data-id="${d.id}"]`));return}
     secDrag={type:d.id,x:e.clientX,y:e.clientY,hover:null};secTray.classList.add('dragging')}},true);
-addEventListener('pointerup',()=>{trayPend=null},true);addEventListener('pointercancel',()=>{trayPend=null},true);
+// letting go of a sideways swipe: the tray keeps gliding and slows down (a flick scrolls further), like other scrolling menus
+let trayFling=0;
+function flingTray(box,v){cancelAnimationFrame(trayFling);let last=performance.now();const step=now=>{const dt=Math.min(40,now-last);last=now;
+    const before=box.scrollLeft;box.scrollLeft+=v*dt;v*=Math.exp(-dt/325);if(Math.abs(v)>.02&&box.scrollLeft!==before)trayFling=requestAnimationFrame(step)};trayFling=requestAnimationFrame(step)}
+addEventListener('pointerup',()=>{const p=trayPend;trayPend=null;if(p&&p.mode==='scroll'&&p.v&&performance.now()-(p.lt||0)<80&&Math.abs(p.v)>.15)flingTray(p.box,p.v)},true);
+addEventListener('pointercancel',()=>{trayPend=null},true);
 function secCellAt(sx,sy){const p=toWorld(sx,sy);for(let f=0;f<FLOORS;f++){if(p.y<floorTop(f)-(f<FLOORS-1?BEAM:0)||p.y>floorBottom(f)+(f===0?BEAM:0))continue;for(let cc=1;cc<NC-1;cc++)if(p.x>=cellX0(cc)&&p.x<cellX0(cc)+ROOM)return{f,c:cc}}return null}
 addEventListener('pointermove',e=>{if(!secDrag)return;secDrag.x=e.clientX;secDrag.y=e.clientY;secDrag.hover=e.clientY<SHh-secTray.offsetHeight-8?secCellAt(e.clientX,e.clientY):null});
 addEventListener('pointerup',e=>{if(!secDrag)return;const d=secDrag,h=d.hover;
@@ -4058,6 +4072,7 @@ function draw(){
     const a=Math.pow(Math.max(0,Math.sin(T*f.bl+f.ph)),2);if(a<.02)continue;c.globalAlpha=a*.55;c.drawImage(glowG,x-f.r,y-f.r,f.r*2,f.r*2)}
   c.globalAlpha=1;c.globalCompositeOperation='source-over';
   if(mmE>.003)drawMinimap(c);
+  drawOppBanner(c);
   if(safeTop>0){c.fillStyle='#0f1328';c.fillRect(0,0,SW,safeTop);c.fillStyle='rgba(0,0,0,.35)';c.fillRect(0,safeTop,SW,2)}
   if(drag){const sz=drag.sz,bx=drag.x,by=drag.y+sz*.45;c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(bx,by+sz*.12,sz*.4,sz*.07,0,0,7);c.fill();
     drawCat(c,bx,by,sz,1,drag.cat,1,true)}
@@ -4149,6 +4164,15 @@ function mmVaultIcon(c,x,y,s,bright){c.save();c.translate(x,y);c.lineJoin='round
   rr(c,-s*.08,-s*.18,s*.16,s*.18,s*.03);c.fill();c.lineWidth=1.1;c.stroke();
   if(!dim){c.globalCompositeOperation='lighter';c.globalAlpha=.35+.2*Math.sin(T*3);c.drawImage(glowW,-s,-s,s*2,s*2);c.globalAlpha=1;c.globalCompositeOperation='source-over'}
   c.restore()}
+// cat-select view (west side, no cat being controlled): whose manor this is, with their rank. Fades out as the minimap comes in
+function drawOppBanner(c){if(MODE!=='heist'||gameOver||!OPP&&!REPLAY&&!TEST_HEIST)return;const a=(1-mmE)*(trans&&trans.phase!=='open'?0:1);if(a<.02)return;
+  let t1,t2;if(REPLAY){t1=`${REPLAY.name||'A thief'} robbing your manor`;t2='Replay'}else if(TEST_HEIST){t1='Your own manor';t2='Test heist · no rank or rewards'}
+  else{const r=typeof OPP.rank==='number'?OPP.rank:0;t1=`${!ONLINE?'Practice: ':'Raiding '}${OPP.name}'s manor`;t2=`Rank ${r} · ${leagueTitle(r)}`}
+  c.save();c.setTransform(dpr,0,0,dpr,0,0);c.globalAlpha=a;c.font='900 15px system-ui,-apple-system,sans-serif';const w1=c.measureText(t1).width;c.font='700 12px system-ui,-apple-system,sans-serif';const w2=c.measureText(t2).width;
+  const w=Math.min(SW-24,Math.max(w1,w2)+36),h=46,x=(SW-w)/2,y=safeTop+10;
+  rr(c,x,y+4,w,h,14);c.fillStyle='#17120e';c.fill();rr(c,x,y,w,h,14);const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#4e341b');g.addColorStop(1,'#2b1d11');c.fillStyle=g;c.fill();
+  c.lineWidth=3;c.strokeStyle='#17120e';c.stroke();c.textAlign='center';c.textBaseline='middle';
+  c.font='900 15px system-ui,-apple-system,sans-serif';c.fillStyle='#ffd45a';c.fillText(t1,SW/2,y+17,w-20);c.font='700 12px system-ui,-apple-system,sans-serif';c.fillStyle='#f3e2b8';c.fillText(t2,SW/2,y+33,w-20);c.restore()}
 function drawMinimap(c){
   const H=mmH(),e=1-Math.pow(1-mmE,3),y0=-(1-e)*(H+8);
   c.save();c.translate(0,y0);
