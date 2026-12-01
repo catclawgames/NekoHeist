@@ -396,6 +396,7 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
     smack(){noise(.12,{vol:.45,f:1800,q:.7});tone(220,.12,{type:'square',vol:.12,f2:110})},
     disarm(){[0,.07,.14].forEach((at,i)=>tone(1800+i*400,.06,{type:'square',vol:.06,at}));[1047,1319,1568].forEach((f,i)=>tone(f,.25,{type:'sine',vol:.1,at:.22+i*.06}))},
     pop(){noise(.12,{vol:.5,f:2500,q:.6,att:.002});tone(900,.08,{type:'square',vol:.1,f2:200});noise(.5,{vol:.08,f:800,q:.5,at:.05,rev:.4})},
+    mew(s){const p=1+(((s||0)*37)%7-3)*.045;tone(560*p,.13,{type:'triangle',vol:.06,f2:880*p,att:.01});tone(880*p,.16,{type:'triangle',vol:.05,f2:600*p,at:.11,rev:.25});tone(1700*p,.1,{type:'sine',vol:.012,f2:1300*p,at:.05})},
     squeak(s){tone(500+(s||0)*700,.09,{type:'sine',vol:.05,f2:700+(s||0)*900})},
     unlock(){tone(1200,.05,{type:'square',vol:.08});tone(700,.12,{type:'triangle',vol:.12,at:.06});tone(1400,.2,{type:'sine',vol:.08,at:.12,rev:.3})},
     alarm(){for(let i=0;i<12;i++){tone(i%2?660:880,.24,{type:'square',vol:.05,at:i*.25});tone(i%2?1320:1760,.06,{type:'square',vol:.02,at:i*.25})}},
@@ -1507,13 +1508,13 @@ cv.addEventListener('pointerdown',e=>{if(e.isPrimary&&e.pointerType==='touch'&&(
     tap={x:e.clientX,y:e.clientY,t:performance.now()}}
   else{tap=null;press=null;swipe=null}});
 cv.addEventListener('pointermove',e=>{if(isHub()){hubMove(e);return}const p=ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
-  if(drag){if(e.pointerId===drag.id){drag.x=e.clientX;drag.y=e.clientY;drag.hover=balconyAt(e.clientX,e.clientY)}return}
+  if(drag){if(e.pointerId===drag.id){hubDangleVel(drag,e.clientX);drag.x=e.clientX;drag.y=e.clientY;drag.hover=balconyAt(e.clientX,e.clientY)}return}
   if(press&&e.pointerId===press.id){if(Math.hypot(e.clientX-press.x,e.clientY-press.y)<9)return;
     const c=press.cat,press_card=press.card;press=null;
     if(c.cell&&press_card){selectCat(c);camFollow=true;anim=null;swipe=null;tap=null;vel={x:0,y:0};return} // dragging a placed cat's portrait just switches to it
     if(c.cell){if(c!==selCat){selectCat(c);camFollow=true;anim=null}tap=null} // a swipe that starts on a cat in the manor still swipes (that cat)
     else if(REPLAY){}   // watching a replay: cats waiting on their cards can't be dragged in
-    else{const sz=c.cell?CAT_WORLD*cam.z:roadCatSize();drag={cat:c,from:c.cell,x:e.clientX,y:e.clientY,sz,hover:-1,id:e.pointerId};c.dragging=true;swipe=null;hideHint();return}}
+    else{const sz=c.cell?CAT_WORLD*cam.z:roadCatSize();drag={cat:c,from:c.cell,x:e.clientX,y:e.clientY,sz,hover:-1,id:e.pointerId,vx:0,sw:0,sv:0,lift:0};c.dragging=true;swipe=null;hideHint();return}}
   if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>9)tap=null;
   if(swipe&&isPOV()&&ptrs.size===1){const sx=e.clientX-swipe.x,sy=e.clientY-swipe.y;
     if(Math.hypot(sx,sy)>32){if(Math.abs(sx)>Math.abs(sy))moveCat(selCat,sx>0?1:-1,0);else moveCat(selCat,0,sy<0?1:-1);swipe=null;tap=null}}
@@ -1539,7 +1540,7 @@ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 // stuck "ghost finger" guard: iOS sometimes never delivers a finger's pointerup (a notification, rotation or overlay mid-touch). The ghost then
 // stays in the pointer lists and a single finger reads as a pinch. Clean up from every angle:
 function forgetPointer(id){ptrs.delete(id);if(ptrs.size<2)pinch=null;if(typeof hubPtrs!=='undefined'){hubPtrs.delete(id);if(hubPtrs.size<2)hubPinch=null}}
-function forgetAllPointers(){ptrs.clear();pinch=null;if(typeof hubPtrs!=='undefined'){hubPtrs.clear();hubPinch=null;hubDrag=null}}
+function forgetAllPointers(){ptrs.clear();pinch=null;if(typeof hubPtrs!=='undefined'){hubPtrs.clear();hubPinch=null;hubDrag=null;hubPress=null;if(hubCarry&&hubCarry.carry)hubCarryEnd(hubCarry)}}
 // any pointer released anywhere (even over a button or overlay), handled after the canvas has had its own pointerup
 for(const ev of ['pointerup','pointercancel'])addEventListener(ev,e=>{const id=e.pointerId;setTimeout(()=>forgetPointer(id),0)},true);
 // no fingers on the screen at all: nothing can still be pressed
@@ -2856,33 +2857,105 @@ function drawLootDrop(c){const L=lootDrop;if(!L||!fogAt(L.f,L.c).vis&&!fogAt(L.f
 let MODE='hub';const isHub=()=>MODE==='hub'||MODE==='security',isSec=()=>MODE==='security';
 const HUB_SPOTS=[{f:1,c:2},{f:3,c:5},{f:2,c:7},{f:0,c:4},{f:4,c:3},{f:1,c:8},{f:3,c:1},{f:4,c:8},{f:0,c:9}]; // future cats fill these
 function makeHubCat(k,i){const s=HUB_SPOTS[i%HUB_SPOTS.length];return{k,slot:i,f:s.f,c:s.c,x:cellX0(s.c)+ROOM*(.35+.3*Math.random()),act:'idle',t:0,dur:1,face:Math.random()<.5?1:-1,
-  walk:0,tailT:Math.random()*6,blink:0,blinkT:1+Math.random()*3,earT:0,hp:1,pose:{},tx:0,ball:null}}
+  walk:0,tailT:Math.random()*6,blink:0,blinkT:1+Math.random()*3,earT:0,hp:1,pose:{},tx:0,ball:null,placed:false,hop:0}}
 const hubCats=COATS.map((k,i)=>({k,i})).filter(o=>owns(o.k.name)).map(o=>makeHubCat(o.k,o.i));
 const HUB_ACTS=['wander','nap','groom','play','stretch','idle'];
-function hubPick(h){const prev=h.act;let a;do{a=HUB_ACTS[Math.floor(Math.random()*HUB_ACTS.length)]}while(a===prev&&Math.random()<.7);
-  h.act=a;h.t=0;h.dur=a==='nap'?6+Math.random()*5:a==='wander'?3+Math.random()*3:a==='play'?4+Math.random()*2:a==='stretch'?1.6:2.5+Math.random()*2.5;
-  const x0=cellX0(h.c)+34,x1=cellX0(h.c)+ROOM-34;h.tx=x0+Math.random()*(x1-x0);
+/* ---- where each hub cat lives: saved per cat, max 2 per room, never the vault room ---- */
+let hubRoomsDirty=true,hubCarry=null,hubPress=null;const hubHearts=[];
+const hubVaultAt=(f,c)=>typeof MY_VAULT!=='undefined'&&MY_VAULT.f===f&&MY_VAULT.c===c;
+function hubRoomCats(f,c,ex){return hubCats.filter(o=>o!==ex&&!o.carry&&o.f===f&&o.c===c)}
+function hubRoomFull(f,c,ex){return hubVaultAt(f,c)||hubRoomCats(f,c,ex).length>=2}
+function hubNearest(f,c,ex){let best=null,bd=1e9;for(let ff=0;ff<FLOORS;ff++)for(let cc=1;cc<NC-1;cc++){if(hubRoomFull(ff,cc,ex))continue;
+  const d=Math.abs(ff-f)*1.3+Math.abs(cc-c)+(hubRoomCats(ff,cc,ex).length?.05:0);if(d<bd){bd=d;best={f:ff,c:cc}}}return best}
+function hubRandomEmpty(ex){const e=[],one=[];for(let ff=0;ff<FLOORS;ff++)for(let cc=1;cc<NC-1;cc++){if(hubVaultAt(ff,cc))continue;const n=hubRoomCats(ff,cc,ex).length;if(!n)e.push({f:ff,c:cc});else if(n<2)one.push({f:ff,c:cc})}
+  const L=e.length?e:one;return L.length?L[Math.floor(Math.random()*L.length)]:{f:0,c:1}}
+function hubSaveRooms(){const o={};for(const h of hubCats)o[h.k.name]=[h.f,h.c];prog.set('hubRooms',o)}
+// a room with two cats is split down the middle so they never overlap (each stays tappable)
+function hubBounds(h){const x0=cellX0(h.c)+30,x1=cellX0(h.c)+ROOM-30,mid=cellX0(h.c)+ROOM/2,m=h.carry?null:hubRoomCats(h.f,h.c,h)[0];if(!m)return[x0,x1];
+  if(!h.side||h.side===m.side){h.side=(h.x<m.x||(h.x===m.x&&h.slot<m.slot))?'L':'R';m.side=h.side==='L'?'R':'L'}
+  return h.side==='L'?[x0,mid-34]:[mid+34,x1]}
+function hubFixRooms(){hubRoomsDirty=false;const saved=prog.get('hubRooms',null)||{};let ch=false;
+  for(const h of hubCats){if(h.placed)continue;h.placed=true;const s=saved[h.k.name];
+    if(Array.isArray(s)&&s[0]>=0&&s[0]<FLOORS&&s[1]>=1&&s[1]<NC-1){h.f=s[0];h.c=s[1]}else ch=true}
+  for(const h of hubCats){if(h.carry)continue;
+    if(hubRoomFull(h.f,h.c,h)){const t=hubNearest(h.f,h.c,h);if(t){h.f=t.f;h.c=t.c;h.side=null;ch=true}}
+    if(h.x<cellX0(h.c)||h.x>cellX0(h.c)+ROOM){h.drop=null;const b=hubBounds(h);h.x=b[0]+Math.random()*(b[1]-b[0]);h.ball=null;h.mate=null;hubPick(h)}}
+  if(ch)hubSaveRooms()}
+function hubAddCat(k,i){if(hubRoomsDirty)hubFixRooms();const h=makeHubCat(k,i);h.placed=true;hubCats.push(h);const r=hubRandomEmpty(h);h.f=r.f;h.c=r.c;
+  const b=hubBounds(h);h.x=b[0]+Math.random()*(b[1]-b[0]);hubPick(h);hubSaveRooms()}
+function hubShareEnd(h){if(h&&h.act==='share'){h.blink=0;h.mate=null;hubPick(h,true)}}
+function hubStartShare(a,b){hubBounds(a);for(const [x,y] of [[a,b],[b,a]]){x.act='share';x.t=0;x.st=0;x.dur=5.5;x.mate=y;x.ball=null;x.heartT=.25;x.blink=0}}
+function hubFree(h){return h&&!h.carry&&!h.drop}
+function hubPick(h,noShare){const prev=h.act;let a;
+  const m=hubRoomCats(h.f,h.c,h)[0];if(!noShare&&prev!=='share'&&m&&hubFree(h)&&hubFree(m)&&m.act!=='share'&&Math.random()<.3){hubStartShare(h,m);return}
+  do{a=HUB_ACTS[Math.floor(Math.random()*HUB_ACTS.length)]}while(a===prev&&Math.random()<.7);
+  h.act=a;h.t=0;h.mate=null;h.dur=a==='nap'?6+Math.random()*5:a==='wander'?3+Math.random()*3:a==='play'?4+Math.random()*2:a==='stretch'?1.6:2.5+Math.random()*2.5;
+  const [x0,x1]=hubBounds(h);h.tx=x0+Math.random()*(x1-x0);
   if(a==='play')h.ball={x:h.x+h.face*30,vx:0,y:0,vy:0}}
-hubCats.forEach(h=>hubPick(h));
+hubCats.forEach(h=>hubPick(h,true));
 // the ball bounces off the visible pillars between rooms (16px wide inside, 20px at the balcony ends), not an invisible line inside the room
 function ballWall(c){const R=7,x0=cellX0(c),x1=x0+ROOM,hl=c===1?10:8,hr=c===NR?10:8;return[x0+hl+R,x1-hr-R]}
+function hubBallWall(h){const w=ballWall(h.c),m=hubRoomCats(h.f,h.c,h)[0];if(!m)return w;hubBounds(h);const mid=cellX0(h.c)+ROOM/2;return h.side==='L'?[w[0],mid-17]:[mid+17,w[1]]}
+const CARRY_MS=420;
+function hubCarryStart(h,pid,x,y){if(h.mate)hubShareEnd(h.mate);h.mate=null;h.ball=null;h.react=null;h.hop=0;h.act='idle';h.t=0;h.dur=1;h.blink=0;h.side=null;
+  h.carry={pid,x,y,vx:0,sw:0,sv:0,lift:0,lt:performance.now(),fx:h.x,fy:floorBottom(h.f)-7};hubCarry=h;hubPress=null;hubDrag=null;hubVel=hubVelY=0;
+  sfx('squeak',.6);try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
+function hubCellAtWorld(x,y){for(let f=0;f<FLOORS;f++){if(y<floorTop(f)-(f<FLOORS-1?BEAM:0)||y>floorBottom(f)+(f===0?BEAM:0))continue;for(let cc=1;cc<NC-1;cc++)if(x>=cellX0(cc)&&x<cellX0(cc)+ROOM)return{f,c:cc}}return null}
+function hubDropTarget(h){const p=toWorld(h.carry.x,h.carry.y),at=hubCellAtWorld(p.x,p.y);
+  if(!at)return{f:h.f,c:h.c,home:true};if(!hubRoomFull(at.f,at.c,h))return at;return hubNearest(at.f,at.c,h)||{f:h.f,c:h.c,home:true}}
+function hubCarryEnd(h){const C=h.carry;if(!C)return;const t=hubDropTarget(h),p=toWorld(C.x,C.y);h.carry=null;hubCarry=null;
+  const moved=t.f!==h.f||t.c!==h.c;h.f=t.f;h.c=t.c;const m=hubRoomCats(h.f,h.c,h)[0];
+  if(m){h.side=p.x<m.x?'L':'R';m.side=h.side==='L'?'R':'L'}else h.side=null;
+  const b=hubBounds(h),over=!t.home&&p.x>=cellX0(h.c)&&p.x<cellX0(h.c)+ROOM,x1=over?Math.max(b[0],Math.min(b[1],p.x)):b[0]+Math.random()*(b[1]-b[0]);
+  const x0=C.px!=null?C.px:p.x,y0=C.py!=null?C.py:p.y,px1=x1+.08*CAT_WORLD*h.face,py1=floorBottom(h.f)-7-.62*CAT_WORLD,dist=Math.hypot(px1-x0,py1-y0);
+  h.drop={t:0,dur:.3+Math.min(.45,dist/1100),x0,y0,x1:px1,y1:py1,fx:x1,sw:C.sw,lift:C.lift,up:py1<y0-20,land:0,pair:m||null};h.pose={};hubSaveRooms()}
+function hubDangleSwing(o,dt){const tgt=Math.max(-.55,Math.min(.55,-o.vx*.0011));o.sv+=((tgt-o.sw)*70-o.sv*7)*dt;o.sw+=o.sv*dt;o.vx*=Math.exp(-dt*7)}
+function hubDangleVel(o,x){const now=performance.now(),dt=Math.max(8,now-(o.lt||now));o.vx=o.vx*.6+(x-(o.lx==null?x:o.lx))/dt*1000*.4;o.lx=x;o.lt=now}
 function updateHub(dt){
+  if(hubRoomsDirty&&typeof MY_VAULT!=='undefined')hubFixRooms();
+  if(hubCarry&&(MODE!=='hub'||modalOpen)){const h=hubCarry;h.carry=null;hubCarry=null;h.drop=null;h.x=hubBounds(h)[0];hubPick(h)}
+  if(hubPress&&MODE==='hub'&&!modalOpen&&!hubCarry&&hubPtrs.size===1&&performance.now()-hubPress.t0>=CARRY_MS&&hubFree(hubPress.h)){const p=hubPtrs.get(hubPress.pid);if(p)hubCarryStart(hubPress.h,hubPress.pid,p.x,p.y);else hubPress=null}
+  for(let i=hubHearts.length-1;i>=0;i--){const o=hubHearts[i];o.t+=dt;o.y-=20*dt;if(o.t>1.5)hubHearts.splice(i,1)}
   for(const h of hubCats){h.t+=dt;h.tailT+=dt*2;h.blinkT-=dt;if(h.blinkT<0){h.blink=.13;h.blinkT=2+Math.random()*4}if(h.blink>0)h.blink-=dt;
     h.earT=(h.earT||0)-dt;if(h.earT<-.2&&Math.random()<dt*.25)h.earT=.22;
-    const x0=cellX0(h.c)+30,x1=cellX0(h.c)+ROOM-30;let P={};h.moving=false;
+    if(h.carry){const C=h.carry;C.lift=Math.min(1,C.lift+dt/.22);hubDangleSwing(C,dt);h.moving=false;h.pose={};
+      // hold the cat near a screen edge to pan, within the normal camera limits
+      const z=hubZ()*hubZf,E=56,sp=520*dt/z;if(C.x<E)hubX-=sp*(1-C.x/E);else if(C.x>SW-E)hubX+=sp*(1-(SW-C.x)/E);
+      if(C.y<E)hubY-=sp*(1-C.y/E);else{const bot=SHh-BOT();if(C.y>bot-E)hubY+=sp*Math.min(1,(C.y-(bot-E))/E)}continue}
+    if(h.drop){const D=h.drop;D.t+=dt;const q=Math.min(1,D.t/D.dur);h.moving=false;
+      if(q>=1){D.land+=dt;const u=Math.min(1,D.land/.2);if(!D.landed){D.landed=true;h.x=D.fx;sfx('place')}
+        const s=Math.sin(u*Math.PI);h.pose={sy:1-.16*s,sx:1+.1*s,crouch:.3*s};
+        if(u>=1){h.drop=null;h.pose={};const m=D.pair;if(m&&hubFree(m)&&m.f===h.f&&m.c===h.c)hubStartShare(h,m);else hubPick(h,true)}}
+      else h.pose={};
+      continue}
+    const [x0,x1]=hubBounds(h);let P={};h.moving=false;
     if(h.act==='wander'){const d=h.tx-h.x;if(Math.abs(d)>2){h.face=Math.sign(d);h.x+=h.face*Math.min(Math.abs(d),45*dt);h.walk+=dt*12;h.moving=true}else if(h.t<h.dur-.5){h.tx=x0+Math.random()*(x1-x0)}}
     else if(h.act==='nap'){const q=Math.min(1,h.t/.6),out=Math.max(0,1-(h.dur-h.t)/.5);const k=q*(1-out);P={crouch:k,sy:1-.14*k,sx:1+.08*k,headRot:.35*k,tailA:-2.9,tailCurl:.2};if(k>.5)h.blink=1;
       if(out>0&&h.blink===1)h.blink=0}
     else if(h.act==='groom'){const q=Math.min(1,h.t/.4)*Math.min(1,(h.dur-h.t)/.4);P={crouch:.45*q,reach:q*(.55+.35*Math.sin(h.t*9)),headRot:.25*q+Math.sin(h.t*9)*.05*q,tailA:-2.6,tailCurl:.5};if(q>.6&&Math.sin(h.t*4)>.3)h.blink=1;else if(h.blink===1)h.blink=0}
-    else if(h.act==='play'){const b=h.ball;b.vy+=900*dt;b.y+=b.vy*dt;if(b.y>0){b.y=0;b.vy*=-.4}b.x+=b.vx*dt;b.vx*=Math.exp(-dt*2.2);const bl=ballWall(h.c);if(b.x<bl[0]||b.x>bl[1]){b.vx=(b.x<bl[0]?1:-1)*Math.max(Math.abs(b.vx)*1.05,Math.min(140,Math.abs(b.vx)*3));b.x=Math.max(bl[0],Math.min(bl[1],b.x))}
+    else if(h.act==='play'){const b=h.ball;b.vy+=900*dt;b.y+=b.vy*dt;if(b.y>0){b.y=0;b.vy*=-.4}b.x+=b.vx*dt;b.vx*=Math.exp(-dt*2.2);const bl=hubBallWall(h);if(b.x<bl[0]||b.x>bl[1]){b.vx=(b.x<bl[0]?1:-1)*Math.max(Math.abs(b.vx)*1.05,Math.min(140,Math.abs(b.vx)*3));b.x=Math.max(bl[0],Math.min(bl[1],b.x))}
       const d=b.x-h.x;if(Math.abs(d)>14)h.face=Math.sign(d); // hysteresis: no flip-flopping when the ball is right underfoot
-      if(Math.abs(d)>34){h.x+=h.face*Math.min(Math.abs(d)-30,90*dt);h.walk+=dt*20;h.moving=true;P={crouch:.35,tailA:-2.4}}
-      else{const s=Math.sin(h.t*7);P={crouch:.5-.3*Math.max(0,s),reach:Math.max(0,s),tailA:-2.2+Math.sin(h.t*12)*.3,tailCurl:.2,headRot:-.1};if(s>.95&&Math.abs(b.vx)<40){b.vx=h.face*(120+Math.random()*120);b.vy=-160-Math.random()*120}}}
+      if(Math.abs(d)>34&&(h.face>0?h.x<x1:h.x>x0)){h.x=Math.max(x0,Math.min(x1,h.x+h.face*Math.min(Math.abs(d)-30,90*dt)));h.walk+=dt*20;h.moving=true;P={crouch:.35,tailA:-2.4}}
+      else{const s=Math.sin(h.t*7);P={crouch:.5-.3*Math.max(0,s),reach:Math.max(0,s),tailA:-2.2+Math.sin(h.t*12)*.3,tailCurl:.2,headRot:-.1};if(s>.95&&Math.abs(b.vx)<40&&Math.abs(d)<60){b.vx=h.face*(120+Math.random()*120);b.vy=-160-Math.random()*120}}}
     else if(h.act==='stretch'){const q=Math.sin(Math.min(1,h.t/h.dur)*Math.PI);P={stretch:1.2*q,crouch:.5*q,reach:.6*q,reach2:.6*q,headRot:-.2*q,tailA:-1.9,tailCurl:.1};if(q>.7)h.blink=1;else if(h.blink===1)h.blink=0}
+    else if(h.act==='share'){const m=h.mate;if(!m||m.act!=='share'||m.f!==h.f||m.c!==h.c){hubShareEnd(h);P={}}
+      else{hubBounds(h);const mid=cellX0(h.c)+ROOM/2,tx=h.side==="L"?mid-33:mid+33,d=tx-h.x;
+        if(Math.abs(d)>2&&h.t<h.dur-.6&&!h.st){h.face=Math.sign(d);h.x+=h.face*Math.min(Math.abs(d),50*dt);h.walk+=dt*12;h.moving=true}
+        else{h.st=(h.st||0)+dt;h.face=h.side==='L'?1:-1;const k=Math.min(1,h.st/.35)*Math.max(0,Math.min(1,(h.dur-h.t)/.45)),s=Math.sin(h.st*4.2+(h.side==='L'?0:Math.PI*.5));
+          // nuzzle: lean in and rub heads, eyes closed, tails curled up happily
+          P={crouch:.18*k,headRot:(.2+.16*s)*k,tilt:.05*k*s,tailA:-2.5+.3*Math.sin(h.t*3)*k,tailCurl:.75+.25*k};if(k>.55)h.blink=1;else if(h.blink===1)h.blink=0;
+          if(h.side==='L'&&k>.8){h.heartT-=dt;if(h.heartT<=0){h.heartT=.75+Math.random()*.35;hubHearts.push({x:(h.x+m.x)/2+(Math.random()-.5)*16,y:floorBottom(h.f)-7-CAT_WORLD*.92,t:0,s:.8+Math.random()*.4})}}}}}
     else{P={headRot:Math.sin(h.t*.8)*.08}}
-    h.pose=P;if(h.t>=h.dur){if(h.act==='nap'||h.act==='groom'||h.act==='stretch')h.blink=0;h.ball=null;hubPick(h)}}
+    if(h.act!=='share'&&h.act!=='wander'&&(h.x<x0-2||h.x>x1+2)){h.act='wander';h.t=0;h.dur=3;h.tx=Math.max(x0,Math.min(x1,h.x));h.ball=null}
+    // tapped: a quick squash, a startled little hop with ears up, then settle
+    if(h.react){const r=h.react;r.t+=dt;const q=r.t;let sq=0,hop=0;
+      if(q<.08)sq=q/.08;else if(q<.36){const u=(q-.08)/.28;hop=Math.sin(u*Math.PI);sq=1-Math.min(1,u*4)-hop*.6}else{const u=Math.min(1,(q-.36)/.14);sq=.45*Math.sin(u*Math.PI)}
+      P=Object.assign({},P,{earUp:1,sy:(P.sy||1)*(1-.16*sq),sx:(P.sx||1)*(1+.1*sq),headRot:(P.headRot||0)-.1*(1-Math.min(1,q/.5))});h.hop=hop*10;if(q>=.5){h.react=null;h.hop=0}}
+    h.pose=P;if(h.t>=h.dur&&!(h.act==='share'&&h.side==='R'&&h.mate&&h.mate.act==='share')){if(h.act==='nap'||h.act==='groom'||h.act==='stretch'||h.act==='share')h.blink=0;h.ball=null;
+      if(h.act==='share'){const m=h.mate;h.mate=null;hubPick(h,true);if(m&&m.act==='share'){m.blink=0;m.mate=null;hubPick(m,true)}}else hubPick(h)}}
+
   // swipe scrolling with a little glide
-  if(!hubDrag&&(Math.abs(hubVel)>2||Math.abs(hubVelY)>2)){hubX+=hubVel*dt;hubY+=hubVelY*dt;const k=Math.exp(-dt*4);hubVel*=k;hubVelY*=k}
+  if(!hubDrag&&!hubCarry&&(Math.abs(hubVel)>2||Math.abs(hubVelY)>2)){hubX+=hubVel*dt;hubY+=hubVelY*dt;const k=Math.exp(-dt*4);hubVel*=k;hubVelY*=k}
   if(isSec()&&secDrag){const z=hubZ()*hubZf,E=56,sp=520*dt/z,p=hubPads();let mv=false;
     // dragging a part to the edge pans only up to a border just around the rooms (RMX/RMT/RMB world px past the outer room edges): once that border
     // is on screen in a direction, holding the part there stops panning that way. The normal camera limits (hubCamApply) stay wider
@@ -2912,31 +2985,52 @@ function hubCamEase(dt){if(!hubT)return;
   cam.z=Math.exp(Math.log(cam.z)+(Math.log(hubT.z)-Math.log(cam.z))*k);cam.x+=(hubT.x-cam.x)*k;cam.y+=(hubT.y-cam.y)*k}
 function hubZoomAt(f,sx,sy){const z0=hubZ()*hubZf,w={x:(sx-SW/2)/z0+hubX,y:(sy-SHh/2)/z0+hubY};hubZf=Math.max(1,Math.min(HUB_ZMAX,hubZf*f));const z=hubZ()*hubZf;
   hubX=w.x-(sx-SW/2)/z;hubY=w.y-(sy-SHh/2)/z;hubCamApply()}
+// a cat held by the scruff: pivot (px,py) is the scruff, body tilts nose-up and swings, legs and tail dangle
+function drawDangle(c,px,py,sz,ppu,cat,face,sw,lift){const sv=cat.pose;
+  cat.pose=Object.assign({},sv,{hang:lift,tailA:-2.25-1.4*lift+Math.sin(cat.tailT*1.3)*.15*lift,tailCurl:.75-.45*lift,headRot:(sv&&sv.headRot||0)+.28*lift*face*face,earsBack:.25*lift});
+  c.save();c.translate(px,py);c.rotate(sw-.45*lift*face);drawCat(c,-.08*sz*face,.62*sz,sz,ppu,cat,face,false);c.restore();cat.pose=sv}
+function drawHeart(c,x,y,s){c.save();c.translate(x,y);c.scale(s,s);c.beginPath();c.moveTo(0,4);c.bezierCurveTo(-9,-2,-6,-10,0,-5);c.bezierCurveTo(6,-10,9,-2,0,4);c.closePath();
+  c.fillStyle='#ff6f91';c.fill();c.lineWidth=1.6;c.strokeStyle=OUT;c.stroke();c.fillStyle='rgba(255,255,255,.6)';c.beginPath();c.arc(-3.2,-4.6,1.3,0,7);c.fill();c.restore()}
 function drawHubCats(c,z){
-  for(const h of hubCats){const y=floorBottom(h.f)-7;
-    c.fillStyle='rgba(0,0,0,.33)';c.beginPath();c.ellipse(h.x,y-1,CAT_WORLD*.36,5,0,0,7);c.fill();
+  if(hubCarry&&hubCarry.carry){const h=hubCarry,t=hubDropTarget(h);if(!t.home){const x=cellX0(t.c),y=floorTop(t.f),hh=floorBottom(t.f)-y,pulse=.5+.5*Math.sin(T*6);
+    c.save();rr(c,x+6,y+6,ROOM-12,hh-12,10);c.fillStyle=`rgba(255,212,90,${.07+.05*pulse})`;c.fill();c.setLineDash([10,7]);c.lineWidth=3;c.strokeStyle=`rgba(255,212,90,${.55+.3*pulse})`;c.stroke();c.restore()}}
+  for(const h of hubCats){if(h.carry)continue;const y=floorBottom(h.f)-7;let x=h.x,yy=y-(h.hop||0);
+    if(h.drop&&h.drop.t<h.drop.dur){const D=h.drop,q=D.t/D.dur,e=q*q*(3-2*q),px=D.x0+(D.x1-D.x0)*e,py=D.up?D.y0+(D.y1-D.y0)*e-Math.sin(q*Math.PI)*40:D.y0+(D.y1-D.y0)*q*q,
+        fy=py+.62*CAT_WORLD,sh=Math.max(0,1-(y-fy)/260);c.fillStyle=`rgba(0,0,0,${.33*sh})`;c.beginPath();c.ellipse(px-.08*CAT_WORLD*h.face,y-1,CAT_WORLD*.36*(.5+.5*sh),5,0,0,7);c.fill();
+        drawDangle(c,px,py,CAT_WORLD,z,h,h.face,D.sw*(1-q),D.lift*(1-e));continue}
+    c.fillStyle='rgba(0,0,0,.33)';c.beginPath();c.ellipse(x,y-1,CAT_WORLD*.36*(1-(h.hop||0)/40),5,0,0,7);c.fill();
     if(h.ball){const b=h.ball;c.save();c.translate(b.x,y-8+b.y);c.rotate(b.x*.08);c.beginPath();c.arc(0,0,7,0,7);c.fillStyle=h.k.sack;c.fill();c.lineWidth=2;c.strokeStyle=OUT;c.stroke();
       c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=1.2;c.beginPath();c.arc(0,0,4,0,4);c.stroke();c.restore()}
-    const P=h.pose||{};c.save();c.translate(h.x,y);c.scale(P.sx||1,P.sy||1);drawCat(c,0,0,CAT_WORLD,z,h,h.face,h.moving);c.restore();
+    const P=h.pose||{};c.save();c.translate(x,yy);c.scale(P.sx||1,P.sy||1);drawCat(c,0,0,CAT_WORLD,z,h,h.face,h.moving);c.restore();
     if(h.act==='nap'&&h.t>.8)drawZzz(c,h.x+h.face*20,y-CAT_WORLD*.75,h.slot)}
+  for(const o of hubHearts){const a=Math.min(1,o.t/.2)*Math.max(0,Math.min(1,(1.5-o.t)/.5));c.globalAlpha=a;drawHeart(c,o.x+Math.sin(o.t*5)*3,o.y,o.s*(.7+.3*Math.min(1,o.t/.25)));c.globalAlpha=1}
+  if(hubCarry&&hubCarry.carry){const h=hubCarry,C=h.carry,p=toWorld(C.x,C.y),t=hubDropTarget(h);p.y-=CAT_WORLD*.5;   // held a little above the finger so it stays visible
+    if(!t.home){const fy=floorBottom(t.f)-8,fx=Math.max(cellX0(t.c)+30,Math.min(cellX0(t.c)+ROOM-30,p.x)),d=Math.max(0,fy-p.y);c.fillStyle=`rgba(0,0,0,${.28*Math.max(.25,1-d/400)})`;c.beginPath();c.ellipse(fx,fy,CAT_WORLD*.3,4,0,0,7);c.fill()}
+    // lifted from where it stood up to the finger
+    const L=C.lift,e=1-Math.pow(1-L,3),sx=C.fx+.08*CAT_WORLD*h.face+(p.x-C.fx-.08*CAT_WORLD*h.face)*e,sy=(C.fy-CAT_WORLD*.62)+(p.y-(C.fy-CAT_WORLD*.62))*e;C.px=sx;C.py=sy;drawDangle(c,sx,sy,CAT_WORLD,z,h,h.face,C.sw,L)}
 }
 function hubCatAt(sx,sy){const p=toWorld(sx,sy);let best=null,bd=1e9;
-  for(const h of hubCats){const y=floorBottom(h.f)-7,d=Math.hypot(p.x-h.x,p.y-(y-CAT_WORLD*.45));if(Math.abs(p.x-h.x)<CAT_WORLD*.75&&p.y<y+10&&p.y>y-CAT_WORLD*1.15&&d<bd){bd=d;best=h}}return best}
+  for(const h of hubCats){if(h.carry||h.drop)continue;const y=floorBottom(h.f)-7-(h.hop||0),d=Math.hypot(p.x-h.x,p.y-(y-CAT_WORLD*.45));if(Math.abs(p.x-h.x)<CAT_WORLD*.75&&p.y<y+10&&p.y>y-CAT_WORLD*1.15&&d<bd){bd=d;best=h}}return best}
 function hubDown(e){if(modalOpen||trans||finding)return;hubIntro=null;
   // a second finger while the first is holding a placed part: put the part back and treat both fingers as a camera gesture
   if(isSec()&&secDrag&&secDrag.pid!=null&&secDrag.pid!==e.pointerId){const d=secDrag;secCancel();hubPtrs.set(d.pid,{x:d.x,y:d.y})}
   else if(isSec()&&hubPtrs.size===0&&secDown(e)){secDrag.pid=e.pointerId;return}
+  if(hubCarry)return;   // holding a cat: other fingers are ignored
   hubPtrs.set(e.pointerId,{x:e.clientX,y:e.clientY});hubVel=hubVelY=0;
+  if(hubPtrs.size===1&&MODE==='hub'){const h=hubCatAt(e.clientX,e.clientY);if(h){h.react={t:0};h.hop=0;sfx('mew',h.slot);if(h.act==='nap'){h.blink=0;hubPick(h,true)}hubPress={h,pid:e.pointerId,t0:performance.now(),x0:e.clientX,y0:e.clientY}}else hubPress=null}else hubPress=null;
   if(hubPtrs.size===1)hubDrag={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,moved:false,lt:performance.now()};
   else{const [a,b]=[...hubPtrs.values()];hubPinch={d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,my:(a.y+b.y)/2};hubDrag=null}}
 function secCancel(){const d=secDrag;if(!d)return;if(d.picked&&d.from)myTraps.push({type:d.type,f:d.from.f,c:d.from.c});secDrag=null;secTray.classList.remove('dragging');refreshSec()}
 function hubMove(e){const p=hubPtrs.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;
+  if(hubCarry&&hubCarry.carry&&hubCarry.carry.pid===e.pointerId){const C=hubCarry.carry;hubDangleVel(C,e.clientX);C.x=e.clientX;C.y=e.clientY;return}
+  if(hubPress&&hubPress.pid===e.pointerId&&Math.hypot(e.clientX-hubPress.x0,e.clientY-hubPress.y0)>8)hubPress=null;
   // two fingers: pinch zooms around the midpoint and sliding both fingers pans
   if(hubPtrs.size>=2&&hubPinch){const [a,b]=[...hubPtrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;hubZoomAt(d/hubPinch.d,mx,my);
     const z=hubZ()*hubZf;hubX-=(mx-hubPinch.mx)/z;hubY-=(my-hubPinch.my)/z;hubCamApply();hubPinch.d=d;hubPinch.mx=mx;hubPinch.my=my;hubVel=hubVelY=0;return}
   const d=hubDrag;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;d.x=e.clientX;d.y=e.clientY;if(Math.hypot(e.clientX-d.x0,e.clientY-d.y0)>8)d.moved=true;
   const now=performance.now(),z=hubZ()*hubZf,dt=Math.max(1,now-d.lt);hubX-=dx/z;hubY-=dy/z;hubVel=-dx/z/dt*1000;hubVelY=-dy/z/dt*1000;d.lt=now;hubCamApply()}
-function hubUp(e){hubPtrs.delete(e.pointerId);if(hubPtrs.size<2)hubPinch=null;const d=hubDrag;
+function hubUp(e){hubPtrs.delete(e.pointerId);if(hubPress&&hubPress.pid===e.pointerId)hubPress=null;
+  if(hubCarry&&hubCarry.carry&&hubCarry.carry.pid===e.pointerId){hubCarryEnd(hubCarry);hubDrag=null;hubVel=hubVelY=0;return}if(hubPtrs.size<2)hubPinch=null;const d=hubDrag;
   if(hubPtrs.size===1){hubDrag=null;hubVel=hubVelY=0;return}   // after a pinch the finger left on screen doesn't drag the camera (easy to fling it by accident)
   if(hubPtrs.size>0)return;hubDrag=null;if(!d)return;if(performance.now()-d.lt>90)hubVel=hubVelY=0;
   if(!d.moved&&MODE==='hub'){hubVel=hubVelY=0;const h=hubCatAt(e.clientX,e.clientY);if(h)openInfo(h)}}
@@ -3439,7 +3533,7 @@ function secCanAfford(type,from){const extra=from!=null?trapCost(myTraps[from]?m
 const secBar=document.getElementById('secBar'),secTray=document.getElementById('secTray');
 function enterSecurity(){document.getElementById('secTest').style.display='flex';MODE='security';closeModals();document.getElementById('hubTop').style.display='none';document.getElementById('hubUI').style.display='none';document.getElementById('hubLeft').style.display='none';
   secBar.style.display='flex';secTray.style.display='flex';buildTray();refreshSec();measureSecBand()}
-function exitSecurity(){document.getElementById('secTest').style.display='none';MODE='hub';secBand=0;saveBase();secBar.style.display='none';secTray.style.display='none';document.getElementById('hubUI').style.display='';document.getElementById('hubLeft').style.display='';document.getElementById('hubTop').style.display=''}
+function exitSecurity(){hubRoomsDirty=true;document.getElementById('secTest').style.display='none';MODE='hub';secBand=0;saveBase();secBar.style.display='none';secTray.style.display='none';document.getElementById('hubUI').style.display='';document.getElementById('hubLeft').style.display='';document.getElementById('hubTop').style.display=''}
 function trapIcon(cv2,id){const m=cv2.getContext('2d');m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,cv2.width,cv2.height);const k=cv2.width/90;m.setTransform(k,0,0,k,0,0);
   if(id==='cans'){for(const [x,y,col] of [[30,72,'#c8323c'],[46,72,'#2f7bd5'],[62,72,'#e3a21f'],[38,54,'#2f9e6a'],[54,54,'#8a48d0']])drawCan(m,x,y,0,col)}
   else if(id==='caltrops'){for(const [x,y,r,s] of [[28,66,.4,1.1],[50,72,1.7,1],[66,62,3,1.15],[40,52,2.2,.9]])drawCaltrop(m,x,y,r,s)}
@@ -3593,7 +3687,7 @@ function renderMarket(){mkEl.querySelector('.bal').innerHTML=`<i class="coin"></
       if(own){btn.textContent=CAT_PRICE[k.name]?'Owned':'Starter';btn.disabled=true;btn.classList.add('own')}
       else if(!unlocked){btn.innerHTML='🔒';btn.disabled=true}
       else{btn.innerHTML=`<i class="coin"></i>${price}`;if(COINS<price)btn.classList.add('poor');btn.onclick=()=>{if(COINS<price){shakeEl(btn);return}COINS-=price;OWNED.push(k.name);prog.set('ownedCats',OWNED);saveProg();if(!prog.get('teamChanged',false))prog.set('teamNudge',true);teamNudgeUI();
-        hubCats.push(makeHubCat(k,i));sfx('buy');refreshLeagueUI();renderMarket();toast(`${k.name} joined your crew!`)}}
+        hubAddCat(k,i);sfx('buy');refreshLeagueUI();renderMarket();toast(`${k.name} joined your crew!`)}}
       g.appendChild(btn);g.onclick=e=>{if(e.target===btn)return;openInfo({k,slot:i})};goods.appendChild(g)}
     const lt=TRAP_DEFS.filter(d=>d.league===L.n);
     if(lt.length){for(const d of lt){const g=document.createElement('div');g.className='good trap';const cv2=document.createElement('canvas');cv2.width=120;cv2.height=120;g.appendChild(cv2);trapIcon(cv2,d.id);
@@ -3936,7 +4030,7 @@ function frameRest(dt){
     if(!camTw||Math.abs(camTw.to.x-v.x)>.5||Math.abs(camTw.to.y-v.y)>.5||Math.abs(camTw.to.z-v.z)>.0005)camTw={from:{...cam},to:v,t:0,dur:isPOV()&&!drag?.3:.75};
     camTw.t=Math.min(1,camTw.t+dt/camTw.dur);const k=easeIO(camTw.t),A=camTw.from,B=camTw.to;
     cam.z=Math.exp(Math.log(A.z)+(Math.log(B.z)-Math.log(A.z))*k);cam.x=A.x+(B.x-A.x)*k;cam.y=A.y+(B.y-A.y)*k;clampCam()}
-  if(drag){const target=drag.y<roadTop()-4?CAT_WORLD*cam.z:roadCatSize();drag.sz+=(target-drag.sz)*Math.min(1,dt*14);drag.cat.walk+=dt*6}
+  if(drag){const target=drag.y<roadTop()-4?CAT_WORLD*cam.z:roadCatSize();drag.sz+=(target-drag.sz)*Math.min(1,dt*14);drag.lift=Math.min(1,(drag.lift||0)+dt/.16);hubDangleSwing(drag,dt)}
   if(hintT>0){hintT-=dt;hint.style.opacity=Math.min(1,Math.max(0,hintT))}
   if(MODE==='security'){const b=document.getElementById('secTest');b.style.top=Math.round(secBar.getBoundingClientRect().bottom+8)+'px'}
   if(TEST_HEIST){const b=document.getElementById('testEdit');b.style.display=gameOver||trans?'none':'flex';b.style.top=Math.round(Math.max(safeTop+10,mmH()*mmE+8))+'px'}
@@ -4074,8 +4168,8 @@ function draw(){
   if(mmE>.003)drawMinimap(c);
   drawOppBanner(c);
   if(safeTop>0){c.fillStyle='#0f1328';c.fillRect(0,0,SW,safeTop);c.fillStyle='rgba(0,0,0,.35)';c.fillRect(0,safeTop,SW,2)}
-  if(drag){const sz=drag.sz,bx=drag.x,by=drag.y+sz*.45;c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(bx,by+sz*.12,sz*.4,sz*.07,0,0,7);c.fill();
-    drawCat(c,bx,by,sz,1,drag.cat,1,true)}
+  if(drag){const sz=drag.sz,bx=drag.x,by=drag.y+sz*.45;c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(bx,by+sz*.16,sz*.36,sz*.06,0,0,7);c.fill();
+    drawDangle(c,bx+.08*sz,drag.y-sz*.17,sz,1,drag.cat,1,drag.sw,drag.lift)}   // carried by the scruff, swinging with the drag
   drawSecDrag(c);
   // the transition layer only holds a full-size canvas while a transition is actually on screen
   if(trans){const w=Math.round(SW*dpr),h=Math.round(SHh*dpr);if(tcv.width!==w||tcv.height!==h){tcv.width=w;tcv.height=h}tctx.setTransform(1,0,0,1,0,0);tctx.clearRect(0,0,w,h);tcDirty=true;drawTrans(tctx)}
