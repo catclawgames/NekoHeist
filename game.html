@@ -2980,14 +2980,13 @@ function makeHubCat(k,i){const s=HUB_SPOTS[i%HUB_SPOTS.length];return{k,slot:i,f
   walk:0,tailT:Math.random()*6,blink:0,blinkT:1+Math.random()*3,earT:0,hp:1,pose:{},tx:0,ball:null,placed:false,hop:0}}
 const hubCats=COATS.map((k,i)=>({k,i})).filter(o=>owns(o.k.name)).map(o=>makeHubCat(o.k,o.i));
 const HUB_ACTS=['wander','nap','groom','play','stretch','idle'];
-/* ---- where each hub cat lives: saved per cat, max 2 per room, never the vault room ---- */
+/* ---- where each hub cat lives: saved per cat, max 2 per room ---- */
 let hubRoomsDirty=true,hubCarry=null,hubPress=null;const hubHearts=[];
-const hubVaultAt=(f,c)=>typeof MY_VAULT!=='undefined'&&MY_VAULT.f===f&&MY_VAULT.c===c;
 function hubRoomCats(f,c,ex){return hubCats.filter(o=>o!==ex&&!o.carry&&o.f===f&&o.c===c)}
-function hubRoomFull(f,c,ex){return hubVaultAt(f,c)||hubRoomCats(f,c,ex).length>=2}
+function hubRoomFull(f,c,ex){return hubRoomCats(f,c,ex).length>=2}
 function hubNearest(f,c,ex){let best=null,bd=1e9;for(let ff=0;ff<FLOORS;ff++)for(let cc=1;cc<NC-1;cc++){if(hubRoomFull(ff,cc,ex))continue;
   const d=Math.abs(ff-f)*1.3+Math.abs(cc-c)+(hubRoomCats(ff,cc,ex).length?.05:0);if(d<bd){bd=d;best={f:ff,c:cc}}}return best}
-function hubRandomEmpty(ex){const e=[],one=[];for(let ff=0;ff<FLOORS;ff++)for(let cc=1;cc<NC-1;cc++){if(hubVaultAt(ff,cc))continue;const n=hubRoomCats(ff,cc,ex).length;if(!n)e.push({f:ff,c:cc});else if(n<2)one.push({f:ff,c:cc})}
+function hubRandomEmpty(ex){const e=[],one=[];for(let ff=0;ff<FLOORS;ff++)for(let cc=1;cc<NC-1;cc++){const n=hubRoomCats(ff,cc,ex).length;if(!n)e.push({f:ff,c:cc});else if(n<2)one.push({f:ff,c:cc})}
   const L=e.length?e:one;return L.length?L[Math.floor(Math.random()*L.length)]:{f:0,c:1}}
 function hubSaveRooms(){const o={};for(const h of hubCats)o[h.k.name]=[h.f,h.c];prog.set('hubRooms',o)}
 // a room with two cats is split down the middle so they never overlap (each stays tappable)
@@ -3032,7 +3031,7 @@ function hubCarryEnd(h){const C=h.carry;if(!C)return;const t=hubDropTarget(h),p=
 function hubDangleSwing(o,dt){const tgt=Math.max(-.55,Math.min(.55,-o.vx*.0011));o.sv+=((tgt-o.sw)*70-o.sv*7)*dt;o.sw+=o.sv*dt;o.vx*=Math.exp(-dt*7)}
 function hubDangleVel(o,x){const now=performance.now(),dt=Math.max(8,now-(o.lt||now));o.vx=o.vx*.6+(x-(o.lx==null?x:o.lx))/dt*1000*.4;o.lx=x;o.lt=now}
 function updateHub(dt){
-  if(hubRoomsDirty&&typeof MY_VAULT!=='undefined')hubFixRooms();
+  if(hubRoomsDirty)hubFixRooms();
   if(hubCarry&&(MODE!=='hub'||modalOpen)){const h=hubCarry;h.carry=null;hubCarry=null;h.drop=null;h.x=hubBounds(h)[0];hubPick(h)}
   if(hubPress&&MODE==='hub'&&!modalOpen&&!hubCarry&&hubPtrs.size===1&&performance.now()-hubPress.t0>=CARRY_MS&&hubFree(hubPress.h)){const p=hubPtrs.get(hubPress.pid);if(p)hubCarryStart(hubPress.h,hubPress.pid,p.x,p.y);else hubPress=null}
   for(let i=hubHearts.length-1;i>=0;i--){const o=hubHearts[i];o.t+=dt;o.y-=20*dt;if(o.t>1.5)hubHearts.splice(i,1)}
