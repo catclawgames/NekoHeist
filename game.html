@@ -214,6 +214,13 @@ window.NEKO_FIREBASE = null;
   #heistBtn{font:900 22px system-ui,-apple-system,sans-serif;letter-spacing:1px;color:#2a1c10;padding:16px 28px;border:4px solid #17120e;border-radius:16px;
     background:linear-gradient(#ffe48a,#e3a21f);box-shadow:inset 0 3px 0 rgba(255,255,255,.5),0 6px 0 #17120e;text-shadow:0 1px 0 rgba(255,255,255,.5)}
   #heistBtn{position:relative}
+  #heistBtn.hl,#secBtn.hl{animation:hlPulse 1.2s ease-in-out infinite}
+  @keyframes hlPulse{0%,100%{box-shadow:inset 0 3px 0 rgba(255,255,255,.45),0 6px 0 #17120e,0 0 0 0 rgba(255,228,138,.95)}55%{box-shadow:inset 0 3px 0 rgba(255,255,255,.45),0 6px 0 #17120e,0 0 0 14px rgba(255,228,138,0)}}
+  #heistBtn.hl::before{content:'Start here!';position:absolute;left:50%;bottom:calc(100% + 14px);transform:translateX(-50%);white-space:nowrap;font:900 13px system-ui,-apple-system,sans-serif;letter-spacing:.3px;color:#2a1c10;background:#fff3c4;border:3px solid #17120e;border-radius:10px;padding:4px 10px;box-shadow:0 3px 0 #17120e;animation:hlBob 1s ease-in-out infinite;pointer-events:none;text-shadow:none}
+  @keyframes hlBob{0%,100%{margin-bottom:0}50%{margin-bottom:6px}}
+  #secBtn{position:relative}#hubLeft:has(.hl){z-index:6}#secBtn .tipB{position:absolute;left:-2px;bottom:calc(100% + 14px);width:200px;text-align:left;font:700 12px/1.35 system-ui,-apple-system,sans-serif;letter-spacing:0;color:#2a1c10;background:#fff3c4;border:3px solid #17120e;border-radius:12px;padding:8px 10px;box-shadow:0 4px 0 #17120e;pointer-events:none;animation:tipIn .35s cubic-bezier(.2,1.6,.4,1)}
+  #secBtn .tipB b{display:block;font:900 13px system-ui;margin-bottom:2px}#secBtn .tipB::before{content:'';position:absolute;left:28px;bottom:-12px;border:9px solid transparent;border-top:10px solid #17120e;border-bottom:0}
+  @keyframes tipIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
   #heistBtn.go{animation:heistGo .5s cubic-bezier(.3,1.5,.5,1) forwards}
   #heistBtn.go::after{content:'';position:absolute;inset:-6px;border-radius:20px;border:4px solid #ffe48a;pointer-events:none;animation:heistRing .55s ease-out forwards}
   @keyframes heistGo{0%{transform:scale(1)}30%{transform:scale(1.16) rotate(-2deg);filter:brightness(1.35)}60%{transform:scale(.95) rotate(1deg)}100%{transform:scale(1.05);filter:brightness(1.1)}}
@@ -311,7 +318,7 @@ window.NEKO_FIREBASE = null;
 <div id="leagueUp"></div>
 <div id="market"><div class="shop"><div class="awning"></div><button class="x" aria-label="Close">✕</button><div class="lanterns"><i></i><i></i><i></i></div>
   <div class="mk-head"><h2>Neko Market</h2><div class="bal"></div></div><div class="mk-sub">Fresh cats & cunning traps. New stock each league.</div><div class="shelves"></div></div></div>
-<div id="hint">Drag a portrait to a left balcony, or tap one then a balcony<br>Tap a cat to select · move with WASD, arrows or a swipe · tap the vault to crack it</div>
+<div id="hint"></div>
 <script>
 "use strict";
 /* ============ CONFIG ============ */
@@ -1499,6 +1506,8 @@ function roadCatSize(){return cardP()*.95}
 /* ============ INPUT ============ */
 const ptrs=new Map();let pinch=null,tap=null,vel={x:0,y:0},anim=null,lastMove=0,drag=null,press=null,swipe=null;
 const hint=document.getElementById('hint');let hintT=9;
+const TOUCH_UI=matchMedia('(pointer:coarse)').matches;   // phones/tablets get swipe wording, computers get WASD
+hint.innerHTML=TOUCH_UI?'Drag a portrait to a left balcony, or tap one then a balcony<br>Tap a cat to select · swipe to move · tap the vault to crack it':'Drag a portrait to a left balcony, or click one then a balcony<br>Click a cat to select · WASD to move · click the vault or press E to crack it';
 function toWorld(sx,sy){return{x:(sx-SW/2)/cam.z+cam.x,y:(sy-SHh/2)/cam.z+cam.y}}
 function toScreen(wx,wy){return{x:(wx-cam.x)*cam.z+SW/2,y:(wy-cam.y)*cam.z+SHh/2}}
 // is a world point inside the visible part of the screen (below the minimap, above the bottom bar)?
@@ -1766,6 +1775,20 @@ function drawVault(c,all,pos){
   if(a){const bx=cx,by=y0+V_TOP-26+Math.sin(T*4)*3;rr(c,bx-13,by-13,26,26,13);c.fillStyle='#fff3d6';c.fill();c.lineWidth=2;c.strokeStyle=OUT;c.stroke();
     c.fillStyle='#4a3119';for(const [px,py,r] of [[0,3,5],[-6,-3,2],[-2,-7,2],[2,-7,2],[6,-3,2]]){c.beginPath();c.arc(bx+px,by+py,r,0,7);c.fill()}}
 }
+// until a player's first win: after grabbing the treasure, arrows lead to the balcony exit; a dropped treasure gets marked to pick back up
+let tutOn=null;
+function tutLabel(c,t,x,y,sz){c.font=`900 ${sz||15}px system-ui,-apple-system,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.lineWidth=5;c.strokeStyle=OUT;c.strokeText(t,x,y);c.fillStyle='#ffd45a';c.fillText(t,x,y);c.textBaseline='alphabetic'}
+function tutArrow(c,x,y){c.save();c.translate(x,y);c.beginPath();c.moveTo(-9,-16);c.lineTo(9,-16);c.lineTo(9,-4);c.lineTo(17,-4);c.lineTo(0,13);c.lineTo(-17,-4);c.lineTo(-9,-4);c.closePath();
+  c.fillStyle='#ffd45a';c.fill();c.lineWidth=3.5;c.strokeStyle=OUT;c.lineJoin='round';c.stroke();c.fillStyle='rgba(255,255,255,.55)';c.fillRect(-6,-13,3,8);c.restore()}
+function drawTutorialGuide(c){if(tutOn===null)tutOn=!hasWon();if(!tutOn||MODE!=='heist'||REPLAY||TEST_HEIST||gameOver)return;const bob=Math.sin(T*5)*5;
+  const car=cats.find(ct=>ct.loot&&ct.cell&&!isOut(ct)&&!ct.escape);
+  if(car){const p=catWorldPos(car),f=vcellOf(car).f,ex=cellX0(0)+BAL*.42,fy=floorBottom(f)-10,dir=ex<p.x?-1:1,dist=Math.abs(p.x-ex);
+    // chevrons running along the floor toward the balcony
+    c.lineCap='round';c.lineJoin='round';for(let d=46,k=0;d<dist-24;d+=40,k++){const x=p.x+dir*d,ph=((T*1.4-k*.18)%1+1)%1,a=.3+.7*Math.max(0,Math.sin(ph*Math.PI));c.globalAlpha=a;
+      c.beginPath();c.moveTo(x-dir*6,fy-9);c.lineTo(x+dir*5,fy);c.lineTo(x-dir*6,fy+9);c.lineWidth=7;c.strokeStyle=OUT;c.stroke();c.lineWidth=4;c.strokeStyle='#ffd45a';c.stroke()}c.globalAlpha=1;
+    const ay=floorTop(f)+46+bob;tutArrow(c,ex,ay);tutLabel(c,'ESCAPE HERE',ex,ay-30,15);
+    if(Math.abs(p.x-ex)>90)tutLabel(c,'Run to the balcony!',p.x,p.y-CAT_WORLD*1.25,12)}
+  else if(lootDrop&&lootDrop.state==='ground'&&(fogAt(lootDrop.f,lootDrop.c).disc||fogAt(lootDrop.f,lootDrop.c).vis)){const L=lootDrop,ay=L.gy-44+bob;tutArrow(c,L.gx,ay);tutLabel(c,'Grab the treasure!',L.gx,ay-30,14)}}
 function drawTreasureFlight(c){ // drawn after the cats so it passes in front of them
   if(vault.fly<0||!vault.catRef)return;
   const ct=vault.catRef,p=catWorldPos(ct),x0=cellX0(VC),fy=floorTop(VF)+FH-22,start={x:x0+V_CX,y:fy},hover={x:p.x,y:p.y-CAT_WORLD-40},
@@ -1833,6 +1856,13 @@ function drawDog(c,x,y,sz,ppu,d,lp){
   c.restore();
   c.restore();
 }
+// a chunky cartoon bone resting on the bowl: one outlined silhouette (stroke first, then fill over it so only the outer edge shows)
+function drawBone(c,x,y,rot){const L=17,r=3.3,t=1.9;c.save();c.translate(x,y);c.rotate(rot);
+  const P=()=>{c.beginPath();c.rect(-L/2,-t,L,t*2);for(const s of [-1,1])for(const u of [-1,1]){c.moveTo(s*L/2+r,u*r*.72);c.arc(s*L/2,u*r*.72,r,0,7)}};
+  P();c.lineJoin='round';c.lineWidth=2.6;c.strokeStyle=OUT;c.stroke();const g=c.createLinearGradient(0,-r*1.7,0,r*1.7);g.addColorStop(0,'#fffaf0');g.addColorStop(.55,'#f1e6cc');g.addColorStop(1,'#d6c49c');c.fillStyle=g;c.fill();
+  c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=1;c.lineCap='round';c.beginPath();c.moveTo(-L/2+2.5,-t+.7);c.lineTo(L/2-2.5,-t+.7);c.stroke();
+  for(const s of [-1,1]){c.beginPath();c.arc(s*L/2-.6,-r*.72-.8,1.1,0,7);c.fillStyle='rgba(255,255,255,.9)';c.fill()}
+  c.strokeStyle='rgba(120,90,40,.35)';c.beginPath();c.moveTo(-L/2+3,t-.6);c.lineTo(L/2-3,t-.6);c.stroke();c.restore()}
 function drawZzz(c,x,y,ph){
   c.font='800 16px system-ui,-apple-system,sans-serif';c.textAlign='center';c.lineJoin='round';
   for(let k=0;k<3;k++){const t=((T*.45+ph*.1+k/3)%1),a=Math.sin(t*Math.PI);
@@ -1848,8 +1878,7 @@ function drawDogRooms(c,z,list=DOGS,all=false){
     // food bowl with a bone
     const bx=x0+34;c.beginPath();c.moveTo(bx-14,fy-10);c.lineTo(bx+14,fy-10);c.lineTo(bx+10,fy);c.lineTo(bx-10,fy);c.closePath();c.fillStyle='#3d6fb8';c.fill();c.lineWidth=2;c.strokeStyle=OUT;c.stroke();
     c.fillStyle='rgba(255,255,255,.3)';c.fillRect(bx-11,fy-8,22,2);
-    c.save();c.translate(bx,fy-14);c.rotate(-.2);c.fillStyle='#f1e9d6';c.fillRect(-8,-2,16,4);for(const s of [-1,1])for(const t of [-1,1]){c.beginPath();c.arc(s*8,t*2.2,2.6,0,7);c.fill()}
-    c.strokeStyle=OUT;c.lineWidth=1.2;c.strokeRect(-8,-2,16,4);c.restore();
+    drawBone(c,bx+1,fy-14,-.22);
     // name plate on the wall
     const px=x0+ROOM/2+18,py=floorTop(d.f)+34;rr(c,px-20,py-8,40,16,3);c.fillStyle='#d9c08a';c.fill();c.lineWidth=1.8;c.strokeStyle=OUT;c.stroke();
     c.fillStyle='#3a2414';c.font='700 9px system-ui,sans-serif';c.textAlign='center';c.fillText(d.name,px,py+3);
@@ -3217,7 +3246,7 @@ function startHeist(instant){markHeistStart();if(!instant&&!trans){sfx('whoosh')
   const chosen=team.map(n=>cats.find(c=>c.k.name===n)).filter(Boolean);cats.splice(0,cats.length,...chosen);cats.forEach((c,i)=>c.slot=i);
   hintT=0;hint.style.display='none';Object.assign(cam,selView());clampCam();camTw=null}
 document.getElementById('heistBtn').addEventListener('click',async e=>{if(trans||finding)return;const b=e.currentTarget,txt=b.textContent;finding=true;document.documentElement.classList.add('uilock');b.textContent='Finding…';
-  OPP=!prog.get('firstRunDone',false)?firstManor():await withTimeout(pickOpponent(),5000).catch(()=>null);if(!OPP)OPP=cpuOpponent();try{OPP?SS.setItem('opp',JSON.stringify(OPP)):SS.removeItem('opp')}catch(err){}
+  OPP=!hasWon()?firstManor():await withTimeout(pickOpponent(),5000).catch(()=>null);if(!OPP)OPP=cpuOpponent();try{OPP?SS.setItem('opp',JSON.stringify(OPP)):SS.removeItem('opp')}catch(err){}
   // found someone: a quick "GO!" pop on the button, then into the heist
   b.textContent='GO!';b.classList.remove('go');void b.offsetWidth;b.classList.add('go');sfx('heistGo');
   setTimeout(()=>{startHeist();finding=false;setTimeout(()=>{b.classList.remove('go');b.textContent=txt},1200)},380)});   // everything stays locked from the first tap until the transition takes over
@@ -3319,7 +3348,7 @@ async function initFirebase(){const cfg=window.NEKO_FIREBASE;if(!cfg||!cfg.apiKe
   const base='https://www.gstatic.com/firebasejs/'+FB_VER+'/',[app,auth,fs]=await Promise.all(['firebase-app.js','firebase-auth.js','firebase-firestore.js'].map(f=>import(base+f)));
   const a=app.initializeApp(cfg),au=auth.getAuth(a),db=fs.getFirestore(a);FB.auth=au;FB.mods={auth,fs};
   await new Promise(r=>{const un=auth.onAuthStateChanged(au,u=>{un();r(u)})});
-  if(!au.currentUser)await auth.signInAnonymously(au);setTimeout(()=>{try{itchNudge()}catch(e){}},0);   // guest first: everyone gets an account instantly, linking Google/Apple is optional
+  if(!au.currentUser&&hasWon())await auth.signInAnonymously(au);setTimeout(   /* the guest account is only made after the first win (linking Google makes one any time) */()=>{try{itchNudge()}catch(e){}},0);   // guest first: everyone gets an account instantly, linking Google/Apple is optional
   const wrapD=ref=>({set:v=>fs.setDoc(ref,v),get:async()=>{const d=await fs.getDoc(ref);return{exists:d.exists(),data:()=>d.data()}},delete:()=>fs.deleteDoc(ref)});
   const wrapQ=(q,coll)=>({where:(f,op,v)=>wrapQ(fs.query(q,fs.where(f,op,v)),coll),limit:n=>wrapQ(fs.query(q,fs.limit(n)),coll),orderBy:(f,dir)=>wrapQ(fs.query(q,fs.orderBy(f,dir)),coll),
     get:async()=>{const r=await fs.getDocs(q);return{docs:r.docs.map(d=>({id:d.id,data:()=>d.data()}))}},doc:id=>wrapD(fs.doc(coll,id))});
@@ -3358,12 +3387,16 @@ function appleOn(){return isNativeApp()||!!(window.NEKO_FIREBASE&&window.NEKO_FI
 const ON_ITCH=/(^|\.)itch\.zone$/.test(location.hostname)||/(^|\.)itch\.io$/.test(location.hostname);
 function itchNudge(){try{const b=document.getElementById('profBtn');if(!b)return;const show=ON_ITCH&&BACKEND==='firebase'&&FB.auth&&FB.auth.currentUser&&FB.auth.currentUser.isAnonymous&&canLink()
     &&(store.get('heistWins',0)+store.get('heistLosses',0))>=1&&!store.get('itchNudgeSeen',false);b.classList.toggle('nudge',!!show)}catch(e){}}
-function canLink(){return BACKEND==='firebase'&&FB.auth&&FB.auth.currentUser&&(!isNativeApp()||!!nativeAuth())}
+function canLink(){return BACKEND==='firebase'&&FB.auth&&(!isNativeApp()||!!nativeAuth())}
 async function providerCred(kind,err){const A=FB.mods.auth;
   if(err)return kind==='google'?A.GoogleAuthProvider.credentialFromError(err):A.OAuthProvider.credentialFromError(err);
   const P=nativeAuth();if(kind==='google'){const r=await P.signInWithGoogle({skipNativeAuth:true});return A.GoogleAuthProvider.credential(r.credential.idToken)}
   const r=await P.signInWithApple({skipNativeAuth:true});return new A.OAuthProvider('apple.com').credential({idToken:r.credential.idToken,rawNonce:r.credential.nonce})}
 async function linkAccount(kind){const A=FB.mods.auth,au=FB.auth;let cred=null;
+  // no account yet (new player before their first win): signing in with Google/Apple creates or opens one, then the game reloads onto it
+  if(!au.currentUser){try{if(nativeAuth()){cred=await providerCred(kind);await A.signInWithCredential(au,cred)}else await A.signInWithPopup(au,kind==='google'?new A.GoogleAuthProvider():new A.OAuthProvider('apple.com'));
+      SS.setItem('forceCloud','1');SS.setItem('acctMsg','in');location.hash='home';location.reload()}
+    catch(e){const code=e&&e.code||'';if(code!=='auth/popup-closed-by-user'&&code!=='auth/cancelled-popup-request')toast('Could not sign in'+(code?' ('+code.replace('auth/','')+')':''))}return}
   try{if(nativeAuth()){cred=await providerCred(kind);await A.linkWithCredential(au.currentUser,cred)}else await A.linkWithPopup(au.currentUser,kind==='google'?new A.GoogleAuthProvider():new A.OAuthProvider('apple.com'));
     sfx('coin');toast('Account linked · your progress is now saved to it');csPush(true);publishBase();renderAccount();itchNudge()}
   catch(e){const code=e&&e.code||'';
@@ -3388,7 +3421,12 @@ function confirmSwitch(){return new Promise(res=>{const row=document.getElementB
   const sp=document.createElement('span');sp.textContent='That account is already registered.';const sm=document.createElement('small');sm.textContent='Sign in to it? If it has a save, it replaces this device\'s guest progress.';sp.appendChild(sm);row.appendChild(sp);
   const box=document.createElement('span');box.className='acctBtns';for(const [t,v] of [['Switch',true],['Cancel',false]]){const b=document.createElement('button');b.className='btn'+(v?'':' ghost');b.textContent=t;b.onclick=()=>{renderAccount();res(v)};box.appendChild(b)}row.appendChild(box)})}
 let signOutArm=0;
-function renderAccount(){const row=document.getElementById('acctRow');if(!row)return;row.innerHTML='';if(BACKEND!=='firebase'||!FB.auth||!FB.auth.currentUser){row.style.display='none';const dl=document.getElementById('acctDel');if(dl)dl.remove();return}row.style.display='';
+function renderAccount(){const row=document.getElementById('acctRow');if(!row)return;row.innerHTML='';
+  if(BACKEND==='firebase'&&FB.auth&&!FB.auth.currentUser&&canLink()){row.style.display='';const sp=document.createElement('span'),sm=document.createElement('small'),box=document.createElement('span');box.className='acctBtns';
+    sp.textContent='No account yet';sm.textContent='One is made after your first win, or sign in now to keep your progress';
+    for(const [k,t] of [['google','Google'],['apple','Apple']]){if(k==='apple'&&!appleOn())continue;const b=document.createElement('button');b.className='btn';b.textContent=t;b.onclick=()=>linkAccount(k);box.appendChild(b)}
+    sp.appendChild(sm);row.appendChild(sp);row.appendChild(box);return}
+  if(BACKEND!=='firebase'||!FB.auth||!FB.auth.currentUser){row.style.display='none';const dl=document.getElementById('acctDel');if(dl)dl.remove();return}row.style.display='';
   const u=FB.auth.currentUser,sp=document.createElement('span'),sm=document.createElement('small'),box=document.createElement('span');box.className='acctBtns';
   if(u.isAnonymous){sp.textContent='Guest account';sm.textContent=canLink()?(ON_ITCH?'On itch.io your browser may clear guest progress. Link Google to keep it':'Link an account to keep your progress on other devices'):'Saved on this device';
     if(canLink())for(const [k,t] of [['google','Google'],['apple','Apple']]){if(k==='apple'&&!appleOn())continue;const b=document.createElement('button');b.className='btn';b.textContent=t;b.onclick=()=>linkAccount(k);box.appendChild(b)}}
@@ -3417,7 +3455,9 @@ function csSnap(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=
 function csHash(o){const str=JSON.stringify(Object.keys(o).sort().map(k=>[k,o[k]]));let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+'_'+str.length}
 // a brand-new guest (or the fresh guest you get after signing out) isn't written to the database until it has finished a heist:
 // visitors who leave straight away, and sign-out/sign-in cycles, no longer leave phantom accounts behind
-function freshGuest(){try{return BACKEND==='firebase'&&FB.auth&&FB.auth.currentUser&&FB.auth.currentUser.isAnonymous&&!prog.get('firstRunDone',false)}catch(e){return false}}
+// a player's first real win: until then they always get the starter manor, the escape tutorial shows, and no online account is made
+function hasWon(){return (store.get('heistWins',0)|0)>0||(prog.get('bestRank',0)|0)>0}
+function freshGuest(){try{return BACKEND==='firebase'&&FB.auth&&FB.auth.currentUser&&FB.auth.currentUser.isAnonymous&&!hasWon()}catch(e){return false}}
 // an awaited save (used before signing out, so the last progress isn't lost when the sign-in goes away mid-upload)
 async function csSaveNow(){if(!CLOUD_READY||!csDoc||TEST_HEIST||REPLAY||freshGuest()||window.__OUTDATED)return;const o=csSnap(),at=Date.now();
   try{await Promise.race([csDoc.set({data:o,at,v:1}),new Promise(r=>setTimeout(r,6000))])}catch(e){}}
@@ -3776,12 +3816,23 @@ document.getElementById('profBtn').addEventListener('click',()=>{if(document.get
   <div class="stats"><div><b>${w+l}</b><span>Heists</span></div><div><b>${w}</b><span>Wins</span></div><div><b>${l}</b><span>Losses</span></div></div>
   <div class="row"><span>Cats<small>${OWNED.join(', ')}</small></span><b>${OWNED.length}</b></div><div class="row"><span>Base security<small>Traps placed</small></span><b>${myTraps.length}</b></div>`);renderAccount();const ni=document.getElementById('nameIn');ni.value=PNAME;ni.addEventListener('input',()=>{PNAME=ni.value.replace(/[\u0000-\u001f<>]/g,'').slice(0,16);store.set('playerName',PNAME);showName();publishBase()});ni.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')ni.blur()})});
 document.getElementById('setBtn').addEventListener('click',()=>{const tg=(k,l,sub)=>`<div class="row"><span>${l}<small>${sub}</small></span><button class="tg${settings[k]?' on':''}" data-k="${k}" aria-label="${l}"></button></div>`;
-  openPanel('Settings',tg('sound','Sound effects','Clanks, barks, coins and more')+tg('music','Music','Koto melodies and taiko drums')+tg('shake','Screen shake','Camera shakes on impacts'));
+  openPanel('Settings',tg('sound','Sound effects','Clanks, barks, coins and more')+tg('music','Music','Koto melodies and taiko drums')+tg('shake','Screen shake','Camera shakes on impacts')+
+    `<div class="row dbg"><span>Debug: reset data<small>Erase all progress on this device and sign out</small></span><button class="btn" id="dbgReset">Reset</button></div>`);
+  {let arm=0;const b=document.getElementById('dbgReset');b.onclick=async()=>{if(Date.now()-arm>3000){arm=Date.now();b.textContent='Tap again';return}b.textContent='Resetting…';b.disabled=true;
+    try{CLOUD_READY=false;csDoc=null;clearTimeout(pubT)}catch(e){}try{if(FB.auth&&FB.auth.currentUser)await FB.mods.auth.signOut(FB.auth)}catch(e){}
+    try{localStorage.clear()}catch(e){}try{sessionStorage.clear()}catch(e){}location.hash='';location.reload()}}
   if(0)(`<div class="row dbg dbgLg"><span>Debug: league<small>Jump to the start of a league (sets your rank)</small></span><span class="dbgL">${LEAGUES.map(L=>`<button class="btn${L.n===LEAGUE.n?' on':''}" data-l="${L.n}">${L.n}</button>`).join('')}</span></div>`+
   `<div class="row dbg"><span>Debug: coins<small>Add 1000 coins</small></span><button class="btn" id="dbgCoins">+1000</button></div>`);
   panel.querySelectorAll('.tg').forEach(b=>b.addEventListener('click',()=>{settings[b.dataset.k]=!settings[b.dataset.k];b.classList.toggle('on',settings[b.dataset.k]);store.set('settings',settings);SFX.apply()}));
 });
 portraitInto(document.querySelector('#profBtn canvas'),{k:COATS[0],slot:0},104);
+// ---- onboarding nudges: the Heist button glows until the first game; after 3 heists without opening Security, Security glows once with a tip ----
+function onboardUI(){const hb=document.getElementById('heistBtn'),sb=document.getElementById('secBtn');hb.classList.toggle('hl',!prog.get('firstRunDone',false));
+  const showSec=prog.get('firstRunDone',false)&&!store.get('secVisited',false)&&!store.get('secHintDone',false)&&(store.get('heistsNoSec',0)|0)>=3;sb.classList.toggle('hl',showSec);
+  let tip=sb.querySelector('.tipB');if(showSec&&!tip){tip=document.createElement('span');tip.className='tipB';tip.innerHTML='<b>Protect your manor</b>Place traps and move your vault and guard dogs so raiders have a harder time.';sb.appendChild(tip)}else if(!showSec&&tip)tip.remove()}
+onboardUI();
+document.getElementById('secBtn').addEventListener('click',()=>{store.set('secVisited',true);onboardUI()});
+document.getElementById('heistBtn').addEventListener('click',()=>{if(trans||finding||store.get('secVisited',false))return;if(document.getElementById('secBtn').classList.contains('hl'))store.set('secHintDone',true);store.set('heistsNoSec',(store.get('heistsNoSec',0)|0)+1)},true);
 
 /* ============ PROGRESSION UI: league bar, coins, market, results ============ */
 const LCOL=L=>L.th.roofA;
@@ -3891,7 +3942,7 @@ document.getElementById('replayExit').addEventListener('click',e=>{e.stopPropaga
 function showWelcome(){const el=document.getElementById('welcome'),page=el.querySelector('.wpage'),dots=el.querySelector('.wdots'),btn=el.querySelector('.wnext');let i=0;modalOpen=true;
   const pages=[
     {art:()=>[['cat',0,true],['cat',1],['cat',2]],h:'Welcome, thief!',p:'Your crew of cat burglars sneaks into rival manors at night to steal their treasure.'},
-    {art:()=>[['trap','cans'],['trap','banana'],['trap','caltrops']],h:'Sneak, don\'t get caught',p:'Drag a cat onto a balcony, then swipe or use WASD to move room to room. Watch out for traps and sleeping guard dogs. Crack the vault and escape with the loot!'},
+    {art:()=>[['trap','cans'],['trap','banana'],['trap','caltrops']],h:'Sneak, don\'t get caught',p:(TOUCH_UI?'Drag a cat onto a balcony, then swipe to move room to room.':'Drag a cat onto a balcony, then use WASD to move room to room.')+' Watch out for traps and sleeping guard dogs. Crack the vault and escape with the loot!'},
     {art:()=>[['trap','light'],['trap','apple'],['trap','net']],h:'Guard your own manor',p:'Other players will try to rob you too. Use Security to place traps and move your vault and dogs. Check your Defense log to see who raided you and watch the replay.'},
     {art:()=>[],h:'What should we call you?',p:'Other players see this name when they raid your manor.',name:true}];
   const render=()=>{const P=pages[i];page.innerHTML='';const art=document.createElement('div');art.className='wart';
@@ -4268,7 +4319,7 @@ function draw(){
   for(const ct of cats)if(ct.arrested){const a=ct.arrested;if(a.t>.34&&a.t<1.2){const p=catWorldPos(ct),hx=p.x+ct.face*14,hy=p.y-CAT_WORLD*1.02,al=Math.min(1,(a.t-.34)/.08,(1.2-a.t)/.15);
     c.globalAlpha=al;c.lineCap='round';for(let k=-1;k<=1;k++){const an=-Math.PI/2+k*.5;c.beginPath();c.moveTo(hx+Math.cos(an)*12,hy+Math.sin(an)*12);c.lineTo(hx+Math.cos(an)*22,hy+Math.sin(an)*22);c.lineWidth=5;c.strokeStyle=OUT;c.stroke();c.lineWidth=2.6;c.strokeStyle='#fff';c.stroke()}
     c.beginPath();c.moveTo(hx-ct.face*26,hy+8);c.quadraticCurveTo(hx-ct.face*31,hy+16,hx-ct.face*26,hy+19);c.quadraticCurveTo(hx-ct.face*21,hy+16,hx-ct.face*26,hy+8);c.fillStyle='#8fd8ff';c.fill();c.lineWidth=1.6;c.strokeStyle=OUT;c.stroke();c.globalAlpha=1}}
-  drawPassiveFx(c);drawFaintStars(c);drawSickFx(c);drawFallingApples(c);drawBonk(c);if(!HUB){drawSwarms(c);drawNetHints(c);drawBooms(c);drawConfused(c);drawDisarmFx(c);drawPickFx(c);drawCurseFx(c);drawHaunters(c)}drawTreasureFlight(c);drawSparks(c);
+  drawPassiveFx(c);drawFaintStars(c);drawSickFx(c);drawFallingApples(c);drawBonk(c);if(!HUB){drawSwarms(c);drawNetHints(c);drawBooms(c);drawConfused(c);drawDisarmFx(c);drawPickFx(c);drawCurseFx(c);drawHaunters(c)}drawTreasureFlight(c);drawSparks(c);if(!HUB)drawTutorialGuide(c);
   const t0=Math.floor(vx0/TILE)*TILE;
   for(let x=t0;x<vx1;x+=TILE){c.drawImage(wallTile,x,-64,TILE+.5,64);c.drawImage(groundTile,x,0,TILE+.5,26)}
   for(const ct of cats)if(ct.escape)drawEscaper(c,ct,z);
