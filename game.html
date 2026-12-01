@@ -4165,17 +4165,20 @@ function mmVaultIcon(c,x,y,s,bright){c.save();c.translate(x,y);c.lineJoin='round
   if(!dim){c.globalCompositeOperation='lighter';c.globalAlpha=.35+.2*Math.sin(T*3);c.drawImage(glowW,-s,-s,s*2,s*2);c.globalAlpha=1;c.globalCompositeOperation='source-over'}
   c.restore()}
 // cat-select view (west side, no cat being controlled): whose manor this is, with their rank. Fades out as the minimap comes in
-let oppBE=0,oppBT=0;
+let oppBE=0,oppBT=0,oppBX=0,oppBOn=false;
 function drawOppBanner(c){const now=performance.now(),dt=Math.min(.05,(now-(oppBT||now))/1000);oppBT=now;
   const has=OPP||REPLAY||TEST_HEIST,on=!!(MODE==='heist'&&!gameOver&&has&&mmE<.35&&!(trans&&trans.phase!=='open'));
-  oppBE=Math.max(0,Math.min(1,oppBE+(on?dt/.6:-dt/.4)));if(oppBE<=0||!has)return;
+  const bo=t=>{const s=1.5;t-=1;return 1+t*t*((s+1)*t+s)};
+  if(on!==oppBOn){if(!on)oppBE=Math.sqrt(Math.max(0,Math.min(1,oppBX)));else{let lo=0,hi=.62;for(let i=0;i<20;i++){const m=(lo+hi)/2;if(bo(m)<oppBX)lo=m;else hi=m}oppBE=oppBX>=1?.62:lo}oppBOn=on}
+  oppBE=Math.max(0,Math.min(1,oppBE+(on?dt/.6:-dt/.28)));if(oppBE<=0||!has){oppBX=0;return}
+  const e=on?bo(oppBE):oppBE*oppBE;oppBX=e;
   let t1,t1b='',t2;if(REPLAY){t1=REPLAY.name||'A thief';t1b=' robbed you';t2='REPLAY'}else if(TEST_HEIST){t1='Your manor';t2='TEST HEIST · NO REWARDS'}
   else{const r=typeof OPP.rank==='number'?OPP.rank:0;t1=OPP.name||'Rival';t1b='’s manor';t2=`${!ONLINE?'PRACTICE · ':''}RANK ${r} · ${leagueTitle(r).toUpperCase()}`}
   const F1='900 19px system-ui,-apple-system,sans-serif',F1b='800 13px system-ui,-apple-system,sans-serif',F2='800 11px system-ui,-apple-system,sans-serif';
   c.save();c.setTransform(dpr,0,0,dpr,0,0);
   c.font=F1;const w1=c.measureText(t1).width;c.font=F1b;const w1b=t1b?c.measureText(t1b).width:0;c.font=F2;const w2=c.measureText(t2).width*1.08;
   const h=54,y=safeTop+12,sr=19,scx=34,tx=scx+sr+13,maxT=SW-tx-48,tw=Math.min(maxT,Math.max(w1+w1b,w2)),xe=tx+tw+22;
-  const bo=t=>{const s=1.5;t-=1;return 1+t*t*((s+1)*t+s)},e=bo(oppBE);c.translate(-(1-e)*(xe+60),0);
+  c.translate(-(1-e)*(xe+60),0);
   c.translate(0,y+h/2);c.rotate(-.035);c.translate(0,-h/2);
   const hs=i=>{const v=Math.sin(i*12.9898+4.1)*43758.5453;return v-Math.floor(v)};
   const swash=(ox,oy)=>{c.beginPath();c.moveTo(-40+ox,4+oy);const N=8;
