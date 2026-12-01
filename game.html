@@ -45,6 +45,7 @@ window.NEKO_FIREBASE = null;
   html.uiBuild .ub{animation:ubIn .55s cubic-bezier(.25,1.55,.45,1) both;animation-delay:var(--d,0s)}
   @keyframes ubIn{0%{opacity:0;transform:translate(var(--fx,0px),var(--fy,24px)) scale(.55) rotate(var(--fr,0deg))}60%{opacity:1}100%{opacity:1;transform:none}}
   #tc{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:18}  /* the circle transition, above every button */
+  html.bootlock #hubTop,html.bootlock #hubTop *,html.bootlock #hubLeft,html.bootlock #hubLeft *,html.bootlock #hubUI,html.bootlock #hubUI *{pointer-events:none!important}
   html.uilock #hubTop,html.uilock #hubTop *,html.uilock #hubLeft,html.uilock #hubLeft *,html.uilock #hubUI,html.uilock #hubUI *,html.uilock #secBar,html.uilock #secBar *,html.uilock #secTray,html.uilock #secTray *,html.uilock #secTest{pointer-events:none!important}
   .corner{position:fixed;bottom:0;border:3px solid #17120e;padding:0;margin:0;background:linear-gradient(160deg,#7a5530,#4e341b);
     box-shadow:inset 0 3px 0 rgba(255,220,160,.25),inset 0 -4px 0 rgba(0,0,0,.25);color:#f3e2b8;font:800 12px system-ui,-apple-system,sans-serif;letter-spacing:.5px;z-index:3}
@@ -481,6 +482,9 @@ const LEAGUES=[
   {n:5,name:'Legend League',min:1100,reward:[350,460],retry:200,
    th:{roofA:'#c8952e',roofB:'#6e4a12',cap:'#ffd45a',post:'#1a1410',inner:'#14100c',wallRoof:'#8a6420',wallTop:'#4a3410',wallCap:'#ffd45a',sky:['#120a1e','#2e1a3e','#6a3a50'],mtn:['#3a2440','#281a2e'],tree:'sakura',
        chest:{body:'#f2e6c8',lid:'#fff4dc',band:'#e0ab45',lock:'#ffd45a',gem:'#b46cff'}}}];
+// startup popups (welcome, abandoned-heist notice, defense results / league changes) can arrive a moment after the hub appears:
+// the hub's buttons stay locked until those checks have run, so nothing can be tapped underneath them (gives up after 8s on a slow network)
+var BOOT={t0:Date.now(),net:false,raids:false,title:true,done:false};   // t0 restarts when the title screen is dismisseddocument.documentElement.classList.add('bootlock');
 const prog={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const TEST_HEIST=location.hash==='#test'; // a practice run against your own base: no rewards, no rank
 let RANK=prog.get('rank',0),BEST=prog.get('bestRank',0),COINS=prog.get('coins',100);
@@ -3134,7 +3138,7 @@ function drawHubCats(c,z){
 }
 function hubCatAt(sx,sy){const p=toWorld(sx,sy);let best=null,bd=1e9;
   for(const h of hubCats){if(h.carry||h.drop)continue;const y=floorBottom(h.f)-7-(h.hop||0),d=Math.hypot(p.x-h.x,p.y-(y-CAT_WORLD*.45));if(Math.abs(p.x-h.x)<CAT_WORLD*.75&&p.y<y+10&&p.y>y-CAT_WORLD*1.15&&d<bd){bd=d;best=h}}return best}
-function hubDown(e){if(modalOpen||trans||finding)return;hubIntro=null;
+function hubDown(e){if(modalOpen||trans||finding||!BOOT.done)return;hubIntro=null;
   // a second finger while the first is holding a placed part: put the part back and treat both fingers as a camera gesture
   if(isSec()&&secDrag&&secDrag.pid!=null&&secDrag.pid!==e.pointerId){const d=secDrag;secCancel();hubPtrs.set(d.pid,{x:d.x,y:d.y})}
   else if(isSec()&&hubPtrs.size===0&&secDown(e)){secDrag.pid=e.pointerId;return}
@@ -3364,7 +3368,7 @@ function markHeistStart(){if(TEST_HEIST||REPLAY)return;const d=scaledRankDelta(f
   prog.set('heistInProgress',{d,opp:String(OPP&&OPP.name||'').replace(/[<>&"]/g,'').slice(0,16),at:Date.now()})}
 function clearHeistMark(){if(prog.get('heistInProgress',null))prog.set('heistInProgress',null)}
 let quitChecked=false;
-function applyQuitPenalty(){if(quitChecked||MODE!=='hub'||TEST_HEIST||REPLAY)return;quitChecked=true;const m=prog.get('heistInProgress',null);if(!m)return;
+function applyQuitPenalty(){BOOT.net=true;if(quitChecked||MODE!=='hub'||TEST_HEIST||REPLAY)return;quitChecked=true;const m=prog.get('heistInProgress',null);if(!m)return;
   prog.set('heistInProgress',null);const loss=Math.min(-1,Math.round((typeof m.d==='number'?m.d:-2)*QUIT_MUL)),oldL=LEAGUE;RANK=Math.max(0,RANK+loss);saveProg();try{refreshLeagueUI()}catch(e){}
   // dropped below the league: play the league-change scene (same as losing rank to raids), then show the notice once home
   const L2=leagueOf(RANK);if(L2.n!==oldL.n){SS.setItem('quitNotice',JSON.stringify({opp:m.opp,loss}));playLeagueChange(oldL.n,L2.n);return}
@@ -3492,7 +3496,7 @@ async function cloudInit(db){try{csDoc=db.collection('data/users/'+MYID).doc('sa
     if(useCloud){try{localStorage.setItem('_syncUid',MYID);localStorage.setItem('_syncedHash',lh);localStorage.setItem('_saveAt',String(+cloud.at||0))}catch(e){}}
     CLOUD_READY=true;publishBase();if(!cloud||!useCloud)csPush(true);
     applyQuitPenalty();
-    if(MODE==='hub'&&!REPLAY)loadRaids();   // only now: raid rank changes are applied against this account's own list of already-seen raids
+    if(MODE==='hub'&&!REPLAY){BOOT.raids=true;Promise.resolve(loadRaids()).finally(()=>{BOOT.raids=false})}   // only now: raid rank changes are applied against this account's own list of already-seen raids
     {const m=SS.getItem('acctMsg');SS.removeItem('acctMsg');if(m==='loaded')toast('Signed in · your saved progress is loaded');else if(m==='in')toast(cloud?'Signed in':'Signed in · your progress is now saved to this account');else if(m==='out')toast('Signed out · playing as a guest')}
   }catch(e){applyQuitPenalty()}}
 setInterval(()=>csPush(false),5000);
@@ -3852,6 +3856,7 @@ function onboardUI(){const hb=document.getElementById('heistBtn'),sb=document.ge
   const showSec=prog.get('firstRunDone',false)&&!store.get('secVisited',false)&&!store.get('secHintDone',false)&&(store.get('heistsNoSec',0)|0)>=3;sb.classList.toggle('hl',showSec);
   let tip=sb.querySelector('.tipB');if(showSec&&!tip){tip=document.createElement('span');tip.className='tipB';tip.innerHTML='<b>Protect your manor</b>Place traps and move your vault and guard dogs so raiders have a harder time.';sb.appendChild(tip)}else if(!showSec&&tip)tip.remove()}
 onboardUI();
+{const iv=setInterval(()=>{const H=document.documentElement;if(MODE!=='hub'||(BOOT.title&&((BOOT.net&&!BOOT.raids&&!trans)||Date.now()-BOOT.t0>8000))){BOOT.done=true;H.classList.remove('bootlock');clearInterval(iv)}else H.classList.add('bootlock')},100)}
 document.getElementById('secBtn').addEventListener('click',()=>{store.set('secVisited',true);onboardUI()});
 document.getElementById('heistBtn').addEventListener('click',()=>{if(trans||finding||store.get('secVisited',false))return;if(document.getElementById('secBtn').classList.contains('hl'))store.set('secHintDone',true);store.set('heistsNoSec',(store.get('heistsNoSec',0)|0)+1)},true);
 
@@ -3981,7 +3986,7 @@ function buildHubUI(){const H=document.documentElement,list=[['profBtn',-60,0,-6
     ['marketBtn',-70,20,-8],['secBtn',-70,20,6],['teamChips',40,30,0],['teamBtn',0,50,-6],['heistBtn',30,60,4]];
   list.forEach(([id,fx,fy,fr],i)=>{const el=document.getElementById(id);if(!el)return;el.classList.add('ub');el.style.setProperty('--d',(.06*i)+'s');el.style.setProperty('--fx',fx+'px');el.style.setProperty('--fy',fy+'px');el.style.setProperty('--fr',fr+'deg')});
   H.classList.remove('uiPre');H.classList.add('uiBuild');setTimeout(()=>{H.classList.remove('uiBuild');list.forEach(([id])=>{const el=document.getElementById(id);if(el)el.classList.remove('ub')})},1400)}
-function showTitle(){document.documentElement.classList.add('uiPre');
+function showTitle(){BOOT.title=false;document.documentElement.classList.add('uiPre');
   const el=document.getElementById('title'),cv=el.querySelector('canvas');let m=cv.getContext('2d');modalOpen=true;titleCovers=true;
   let W=0,H=0,dpr=1,t=0,last=performance.now(),run=true,gone=false,grain,shoot=null,nextShoot=2.5,fdt=1/60,tCap=+SS.getItem('titleCap')||2,tEma=1/60,tSlow=0,layA=null,layB=null,layO=null,starIn=null,logoC=null,logoU=0;
   const R=Math.random,cats=[1,0,2].map(i=>({k:COATS[i],slot:i,pose:{},walk:0,tailT:i*1.7,blink:0,earT:0,hp:1,bt:1+R()*3}));
@@ -4094,7 +4099,7 @@ function showTitle(){document.documentElement.classList.add('uiPre');
     draw();requestAnimationFrame(loop)}
   requestAnimationFrame(loop);
   setTimeout(()=>{try{window.draw()}catch(e){}},400);   // one hidden frame of the hub under the title, so its manor tiles are ready when the title lifts
-  const go=()=>{if(gone||t<.35)return;gone=true;titleCovers=false;try{startHubIntro()}catch(e){}try{sfx('tap')}catch(e){}if(store.get('welcomed',false))setTimeout(buildHubUI,250);el.classList.add('out');modalOpen=false;removeEventListener('keydown',key,true);
+  const go=()=>{if(gone||t<.35)return;gone=true;setTimeout(()=>{BOOT.title=true;BOOT.t0=Date.now()},450);titleCovers=false;try{startHubIntro()}catch(e){}try{sfx('tap')}catch(e){}if(store.get('welcomed',false))setTimeout(buildHubUI,250);el.classList.add('out');modalOpen=false;removeEventListener('keydown',key,true);
     setTimeout(()=>{run=false;el.remove();removeEventListener('resize',resize);for(const c of [layA,layB,layO,logoC,cv])if(c)c.width=c.height=0},500);if(!store.get('welcomed',false))setTimeout(showWelcome,350)};
   const key=e=>{e.stopPropagation();e.preventDefault();go()};
   el.addEventListener('pointerdown',e=>e.stopPropagation());el.addEventListener('pointerup',e=>{e.stopPropagation();go()});addEventListener('keydown',key,true)}
