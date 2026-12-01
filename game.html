@@ -424,6 +424,11 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
     disarm(){[0,.07,.14].forEach((at,i)=>tone(1800+i*400,.06,{type:'square',vol:.06,at}));[1047,1319,1568].forEach((f,i)=>tone(f,.25,{type:'sine',vol:.1,at:.22+i*.06}))},
     pop(){noise(.12,{vol:.5,f:2500,q:.6,att:.002});tone(900,.08,{type:'square',vol:.1,f2:200});noise(.5,{vol:.08,f:800,q:.5,at:.05,rev:.4})},
     mew(s){const p=1+(((s||0)*37)%7-3)*.045;tone(560*p,.13,{type:'triangle',vol:.06,f2:880*p,att:.01});tone(880*p,.16,{type:'triangle',vol:.05,f2:600*p,at:.11,rev:.25});tone(1700*p,.1,{type:'sine',vol:.012,f2:1300*p,at:.05})},
+    laserOn(){tone(2400,.18,{type:'square',vol:.04,f2:500});tone(220,.6,{type:'sawtooth',vol:.03,at:.05});tone(440,.6,{type:'sine',vol:.03,at:.05})},
+    laserOff(){tone(600,.25,{type:'square',vol:.035,f2:120})},
+    zap(){noise(.08,{vol:.18,f:3200,q:1.5});tone(1600,.1,{type:'square',vol:.05,f2:300})},
+    fwoosh(){noise(.45,{vol:.22,f:900,f2:3500,q:.8})},
+    crackle(){for(let i=0;i<6;i++)noise(.04,{vol:.28,f:1800+sr()*2000,q:.9,at:i*.05+sr()*.03});tone(140,.12,{type:'sine',vol:.15,f2:60})},
     squeak(s){tone(500+(s||0)*700,.09,{type:'sine',vol:.05,f2:700+(s||0)*900})},
     unlock(){tone(1200,.05,{type:'square',vol:.08});tone(700,.12,{type:'triangle',vol:.12,at:.06});tone(1400,.2,{type:'sine',vol:.08,at:.12,rev:.3})},
     alarm(){for(let i=0;i<12;i++){tone(i%2?660:880,.24,{type:'square',vol:.05,at:i*.25});tone(i%2?1320:1760,.06,{type:'square',vol:.02,at:i*.25})}},
@@ -1307,6 +1312,7 @@ function moveCat(ct,dc,df,src){src=src==='k'?'k':'s';const Q=lock=>[dc,df,T,src,
     if((c===NC-2&&nc===NC-1)||(c===NC-1&&nc===NC-2)){if(shutterAt(f,1).target===0){blocked=true;shBlk=shutterAt(f,1)}}}
   if(blocked&&shBlk&&PASSIVE[ct.k.name]==='pick'){hideHint();startPick(ct,shBlk,dc);return}
   if(!blocked&&dc){const rl=redAt(f,c)||redAt(nf,nc);if(rl){blocked=true;rl.flashT=.45;sfx('lightBuzz')}}
+  if(!blocked&&df&&(laserBlocks(f,c)||laserBlocks(nf,nc))){blocked=true;const lz=laserOn(laserAt(f,c))?laserAt(f,c):laserAt(nf,nc);lz.zapT=0;sfx('zap')}   // laser firecracker: the ceiling and floor are sealed
   if(blocked){ct.bump={type:'nojump',dx:dc,dy:df,t:0};hideHint();sfx('nope');if(shBlk)shBlk.rt=0;return}   // a locked shutter rattles
   const from=catWorldPos(ct),fromCell={...ct.cell};ct.cell={f:nf,c:nc};const to=catRestPos(ct);
   const bx=dc>0?cellX0(c+1):cellX0(c);
@@ -1371,7 +1377,7 @@ function updateCat(cat,dt,roam){
     const h=heldDir();if(h&&cat===selCat&&isPOV())moveCat(cat,h[0],h[1],'k')}; // a held key keeps the cat going without a pause
   if(cat.mv){const m=cat.mv;m.t+=dt*catSpeed(cat);
     if(m.type==='fall'){cat.moving=false;if(!m.crossed&&m.t>=TD_WAIT+TD_FALL*.55){m.crossed=true;camFollow=true}
-      if(m.t>=TD_WAIT+TD_FALL&&!m.landed){m.landed=true;landFx(m.to.x,m.to.y);landFx(m.to.x,m.to.y);shake=Math.max(shake,.14);emitNoise(cat.cell.f,cat.cell.c,m.to.x,m.to.y);triggerTrap(cat.cell.f,cat.cell.c,cat);triggerShroom(cat);triggerTree(cat);triggerNest(cat);triggerAlarm(cat);triggerLantern(cat);triggerDrum(cat)}
+      if(m.t>=TD_WAIT+TD_FALL&&!m.landed){m.landed=true;landFx(m.to.x,m.to.y);landFx(m.to.x,m.to.y);shake=Math.max(shake,.14);emitNoise(cat.cell.f,cat.cell.c,m.to.x,m.to.y);triggerTrap(cat.cell.f,cat.cell.c,cat);triggerShroom(cat);triggerTree(cat);triggerNest(cat);triggerAlarm(cat);triggerLantern(cat);triggerDrum(cat);triggerLaser(cat)}
       if(m.t>=TD_WAIT+TD_FALL+TD_LAND){cat.mv=null;if(!arrive(cat))next()}return}
     if(m.type==='slide'){cat.moving=false;const p=catWorldPos(cat);if(Math.random()<dt*20)puff(p.x-m.dc*10,p.y-2,-m.dc*40,-6,2+Math.random()*2,.25);
       if(!m.crossed&&(m.dc>0?p.x>=m.bx:p.x<=m.bx)){m.crossed=true;camFollow=true;if(m.ice.uses>=3)breakIce(m.ice);triggerTrap(cat.cell.f,cat.cell.c,cat);triggerShroom(cat);triggerTree(cat);triggerNest(cat);triggerAlarm(cat);triggerLantern(cat);triggerDrum(cat);
@@ -1389,7 +1395,7 @@ function updateCat(cat,dt,roam){
       if(m.t>=H_DUR){cat.mv=null;cat.moving=false;if(!arrive(cat))next()}}
     else{cat.moving=false;if(!m.camX&&m.t>=J_WIND+J_LEAP*.5)m.camX=true;if(!m.crossed&&m.t>=J_WIND+J_LEAP*(m.df<0?.8:.5)){m.crossed=true;camFollow=true}   // dropping down: only counts as in the lower room once it's nearly on that floor
       if(m.t>=J_WIND+J_LEAP&&!m.landed){m.landed=true;if(PASSIVE[cat.k.name]==='silent'){sfx('hush');shadowLand(m.to.x,m.to.y)}else{sfx('bigLand');landFx(m.to.x,m.to.y);landFx(m.to.x,m.to.y);landFx(m.to.x,m.to.y);shake=Math.max(shake,.16);
-        for(let k=0;k<6;k++){const d=k%2?1:-1;puff(m.to.x+d*(20+Math.random()*10),m.to.y-2,d*(120+Math.random()*80),-4-Math.random()*10,3+Math.random()*2,.3)}}if(PASSIVE[cat.k.name]!=='silent')emitNoise(cat.cell.f,cat.cell.c,m.to.x,m.to.y);triggerTrap(cat.cell.f,cat.cell.c,cat);triggerShroom(cat);triggerTree(cat);triggerNest(cat);triggerAlarm(cat);triggerLantern(cat);triggerDrum(cat);
+        for(let k=0;k<6;k++){const d=k%2?1:-1;puff(m.to.x+d*(20+Math.random()*10),m.to.y-2,d*(120+Math.random()*80),-4-Math.random()*10,3+Math.random()*2,.3)}}if(PASSIVE[cat.k.name]!=='silent')emitNoise(cat.cell.f,cat.cell.c,m.to.x,m.to.y);triggerTrap(cat.cell.f,cat.cell.c,cat);triggerShroom(cat);triggerTree(cat);triggerNest(cat);triggerAlarm(cat);triggerLantern(cat);triggerDrum(cat);triggerLaser(cat);
         {const ic=iceAt(cat.cell.f,cat.cell.c);if(ic)breakIce(ic)}
         if(bananaAt(cat.cell.f,cat.cell.c)&&!(cat.loot&&isExitCol(cat.cell.c))){cat.mv=null;checkBanana(cat);return}
         {const nt=netAt(cat.cell.f,cat.cell.c);if(nt&&(nt.state==='set'||nt.state==='reset')&&!(cat.loot&&isExitCol(cat.cell.c))){checkNet(cat);return}}}
@@ -2115,7 +2121,7 @@ function drawNoise(c){
 // Each room holds at most one element: a guard dog, the vault, or a trap.
 const TRAPS=[[0,3],[1,4],[2,6],[3,2],[3,8],[4,4]].map(([f,c],i)=>({f,c,t:9,hits:0,seed:i}));
 const trapAt=(f,c)=>TRAPS.find(t=>t.f===f&&t.c===c);
-function elementAt(f,c){if(isVault(f,c))return'vault';if(dogAt(f,c))return'dog';if(trapAt(f,c))return'cans';if(typeof calAt!=='undefined'&&calAt(f,c))return'caltrops';if(typeof shroomAt!=='undefined'&&shroomAt(f,c))return'mushroom';if(typeof tdoorAt!=='undefined'&&tdoorAt(f,c))return'trapdoor';if(typeof lightAt!=='undefined'){if(lightAt(f,c))return'light';if(bananaAt(f,c))return'banana';if(treeAt(f,c))return'apple'}if(typeof nestAt!=='undefined'){const n=nestAt(f,c);if(n&&n.state!=='gone')return'hornet';if(iceAt(f,c))return'ice';if(netAt(f,c))return'net'}if(typeof tatamiAt!=='undefined'&&tatamiAt(f,c))return'tatami';if(typeof balloonAt!=='undefined'&&balloonAt(f,c))return'balloon';if(typeof alarmAt!=='undefined'&&alarmAt(f,c))return'alarm';if(typeof windupAt!=='undefined'){if(windupAt(f,c))return'windup';if(haunterAt(f,c))return'haunter';if(lanternAt(f,c))return'lantern';if(drumAt(f,c))return'drum'}return null}
+function elementAt(f,c){if(isVault(f,c))return'vault';if(dogAt(f,c))return'dog';if(trapAt(f,c))return'cans';if(typeof calAt!=='undefined'&&calAt(f,c))return'caltrops';if(typeof shroomAt!=='undefined'&&shroomAt(f,c))return'mushroom';if(typeof tdoorAt!=='undefined'&&tdoorAt(f,c))return'trapdoor';if(typeof lightAt!=='undefined'){if(lightAt(f,c))return'light';if(bananaAt(f,c))return'banana';if(treeAt(f,c))return'apple'}if(typeof nestAt!=='undefined'){const n=nestAt(f,c);if(n&&n.state!=='gone')return'hornet';if(iceAt(f,c))return'ice';if(netAt(f,c))return'net'}if(typeof tatamiAt!=='undefined'&&tatamiAt(f,c))return'tatami';if(typeof balloonAt!=='undefined'&&balloonAt(f,c))return'balloon';if(typeof alarmAt!=='undefined'&&alarmAt(f,c))return'alarm';if(typeof windupAt!=='undefined'){if(windupAt(f,c))return'windup';if(haunterAt(f,c))return'haunter';if(lanternAt(f,c))return'lantern';if(laserAt(f,c))return'firecracker';if(drumAt(f,c))return'drum'}return null}
 const CAN_COLS=['#c8323c','#2f7bd5','#e3a21f','#2f9e6a','#8a48d0'];
 // tin-can alarm line: cans hang on a cord strung across the room; brushing it rattles them (every time)
 const CAN_N=5;
@@ -2949,6 +2955,72 @@ function drawLanterns(c,list=LANTERNS,all=false){
     c.restore();
     if(fl>0){c.save();c.translate(cx+30,y0+40-(1-fl)*12);c.globalAlpha=fl;c.font='900 20px system-ui,-apple-system,sans-serif';c.textAlign='center';c.lineJoin='round';c.lineWidth=6;c.strokeStyle=OUT;c.strokeText('SPOTTED!',0,0);c.fillStyle='#ffb03a';c.fillText('SPOTTED!',0,0);c.restore()}}}
 
+/* --- LASER FIRECRACKER (Burglar League): walking in from the side does nothing, but a cat that jumps or drops onto it sets it off.
+       Lasers seal the ceiling and the floor of the room (no jumping in or out), and two firecrackers race left and right along the floor;
+       each room's guards hear it only when a firecracker reaches that room. Staying in the room for 3 seconds switches the lasers off.
+       It reloads and fires again every time a cat jumps in --- */
+const LASERS=[];
+const laserAt=(f,c)=>LASERS.find(l=>l.f===f&&l.c===c);
+const LASER_HOLD=3,ROCKET_SPD=360,laserFx=[];   // laserFx: cosmetic bursts / sparks only (never read by the simulation)
+const colAtX=x=>x<BAL?0:x>=W-BAL?NC-1:1+Math.floor((x-BAL)/ROOM);
+function laserOn(l){return !!(l&&l.on)}
+function laserBlocks(f,c){return laserOn(laserAt(f,c))}
+function triggerLaser(ct){const vc=vcellOf(ct),l=laserAt(vc.f,vc.c);if(!l)return;if(tryDisarm(ct,LASERS,l,'Laser firecracker'))return;
+  l.on=true;l.hold=0;l.t=0;l.offT=null;const cx=cellX0(l.c)+ROOM/2+58;l.rk=[{x:cx,dir:-1,c:l.c,done:false},{x:cx,dir:1,c:l.c,done:false}];
+  emitNoise(l.f,l.c,cx,floorBottom(l.f)-30,0,{f:l.f,c:l.c},true,true);laserFx.push({kind:'launch',f:l.f,c:l.c,x:cx,t:0});
+  const vis=inView(cx,floorBottom(l.f)-40,60);if(vis){sfx('laserOn');sfx('fwoosh');shake=Math.max(shake,.12)}}
+function updateLasers(dt){for(const l of LASERS){l.t+=dt;if(l.offT!=null)l.offT+=dt;if(l.zapT!=null)l.zapT+=dt;
+    if(l.on){const inside=cats.some(ct=>{if(!ct.cell||isOut(ct)||ct.escape)return false;const v=vcellOf(ct);return v.f===l.f&&v.c===l.c});
+      if(inside){l.hold+=dt;if(l.hold>=LASER_HOLD){l.on=false;l.offT=0;if(inView(cellX0(l.c)+ROOM/2,floorBottom(l.f)-40,60))sfx('laserOff')}}else{l.on=false;l.offT=0}}
+    for(const r of (l.rk||[])){if(r.done)continue;r.x+=r.dir*ROCKET_SPD*dt;const nc=colAtX(r.x);if(nc===r.c)continue;r.c=nc;
+      if(nc<1||nc>NC-2){r.done=true;laserFx.push({kind:'pop',f:l.f,c:nc,x:r.x,t:0,last:true});continue}
+      emitNoise(l.f,nc,r.x,floorBottom(l.f)-30,0,{f:l.f,c:nc},true,true);laserFx.push({kind:'pop',f:l.f,c:nc,x:r.x,t:0});if(inView(r.x,floorBottom(l.f)-40,80))sfx('crackle')}}}
+// the box of paper rockets on a jump pad, with laser rails along the ceiling and the floor
+function drawLasers(c,list=LASERS,all=false){
+  for(const l of list){const show=all||fogAt(l.f,l.c).disc;if(!show)continue;const x0=cellX0(l.c)+12,x1=cellX0(l.c)+ROOM-12,cx=cellX0(l.c)+ROOM/2,fy=floorBottom(l.f)-7,top=floorTop(l.f)+5;
+    const on=l.on,off=l.offT!=null&&l.offT<.35?1-l.offT/.35:0,beam=on?1:off;
+    // emitters at both ends of both rails
+    if(!l.icon)for(const y of [top,fy+3])for(const ex of [x0,x1]){rr(c,ex-7,y-5,14,10,3);c.fillStyle='#3a3d44';c.fill();c.lineWidth=2;c.strokeStyle=OUT;c.stroke();
+      c.beginPath();c.arc(ex,y,2.6,0,7);c.fillStyle=on?'#ff3a3a':(Math.sin(T*3+l.f)>.6?'#a02020':'#5a1414');c.fill()}
+    // rails (always visible, so the room reads as "vertical is guarded")
+    if(!l.icon)for(const y of [top,fy+3]){c.fillStyle='rgba(255,80,80,.18)';c.fillRect(x0+7,y-1,x1-x0-14,2)}
+    // the beams
+    if(beam>0){const half=(x1-x0-14)/2*beam,mid=(x0+x1)/2;c.save();c.globalCompositeOperation='lighter';
+      for(const y of [top,fy+3]){const fl=.75+.25*Math.sin(T*47+y);c.fillStyle=`rgba(255,40,40,${.35*fl})`;c.fillRect(mid-half,y-6,half*2,12);c.fillStyle=`rgba(255,120,120,${.8*fl})`;c.fillRect(mid-half,y-2,half*2,4);c.fillStyle=`rgba(255,240,240,${fl})`;c.fillRect(mid-half,y-.8,half*2,1.6);
+        for(let k=0;k<4;k++){const px=mid-half+((T*220+k*97+y)%(half*2||1));c.beginPath();c.arc(px,y,2.4,0,7);c.fillStyle='rgba(255,255,255,.9)';c.fill()}}   // light running along the beam
+      if(l.zapT!=null&&l.zapT<.3){const q=1-l.zapT/.3;c.globalAlpha=q;c.fillStyle='rgba(255,90,90,.35)';c.fillRect(x0,top,x1-x0,fy-top+6)}c.restore()}
+    // jump pad: arrows up and down show it's set off from above or below
+    c.save();c.translate(cx,fy);c.beginPath();c.ellipse(0,0,34,7,0,0,7);c.fillStyle='#2e3238';c.fill();c.lineWidth=2.2;c.strokeStyle=OUT;c.stroke();
+    c.beginPath();c.ellipse(0,-1,26,4.5,0,0,7);c.fillStyle=on?'rgba(255,90,90,.85)':`rgba(110,230,255,${.35+.25*Math.sin(T*3)})`;c.fill();
+    // firework crate with a fan of paper rockets
+    if(!l.icon){c.beginPath();c.moveTo(26,-1);c.quadraticCurveTo(40,4,52,-2);c.lineWidth=2;c.strokeStyle='#2a1c10';c.stroke()}   // fuse wire from the pad to the crate
+    c.translate(l.icon?0:58,-8);const shk=l.t<.4?Math.sin(l.t*60)*2*(1-l.t/.4):0;c.translate(shk,0);
+    for(let k=-2;k<=2;k++){const loaded=!(l.t<1.2&&Math.abs(k)===2);if(!loaded)continue;c.save();c.rotate(k*.16);rr(c,-4,-34,8,26,2);c.fillStyle=k%2?'#e8483c':'#c8323c';c.fill();c.lineWidth=1.8;c.strokeStyle=OUT;c.stroke();
+      c.fillStyle='#ffd45a';c.fillRect(-4,-26,8,3);c.beginPath();c.moveTo(-4,-34);c.lineTo(0,-41);c.lineTo(4,-34);c.closePath();c.fillStyle='#ffd45a';c.fill();c.stroke();c.restore()}
+    rr(c,-22,-16,44,18,3);let g=c.createLinearGradient(0,-16,0,2);g.addColorStop(0,'#b0302a');g.addColorStop(1,'#6e1814');c.fillStyle=g;c.fill();c.lineWidth=2.4;c.strokeStyle=OUT;c.stroke();
+    c.fillStyle='#ffd45a';c.font='900 10px system-ui';c.textAlign='center';c.fillText('火',0,-3);
+    c.beginPath();c.arc(16,-11,2.2,0,7);c.fillStyle=on?'#ff3a3a':(Math.sin(T*6)>0?'#3dff8a':'#1e6a3a');c.fill();
+    c.restore();
+    // countdown: a ring that fills over the 3 seconds a cat has to wait for the lasers to switch off
+    if(on){const q=Math.min(1,l.hold/LASER_HOLD),ry=top+30;c.beginPath();c.arc(cx,ry,11,0,7);c.fillStyle='rgba(15,10,6,.75)';c.fill();c.lineWidth=2;c.strokeStyle=OUT;c.stroke();
+      c.beginPath();c.arc(cx,ry,8,-Math.PI/2,-Math.PI/2+q*Math.PI*2);c.lineWidth=4;c.strokeStyle='#ff6a5a';c.stroke();
+      c.fillStyle='#fff3d6';c.font='900 9px system-ui';c.textAlign='center';c.fillText(String(Math.max(1,Math.ceil(LASER_HOLD-l.hold))),cx,ry+3.2)}}}
+// firecrackers flying along the floor, and the bang each makes as it reaches a room (the noise for this trap)
+function drawLaserFx(c){
+  for(const l of LASERS)for(const r of (l.rk||[])){if(r.done)continue;const y=floorBottom(l.f)-34+Math.sin(r.x*.05)*3;
+    for(let k=0;k<3;k++)laserFx.push({kind:'spark',x:r.x-r.dir*(8+visRand()*6),y:y+(visRand()-.5)*6,vx:-r.dir*(40+visRand()*80),vy:(visRand()-.5)*60,t:0,life:.35+visRand()*.25,col:visRand()<.5?'#ffd45a':'#ff8a3a'});
+    c.save();c.translate(r.x,y);c.scale(r.dir,1);rr(c,-12,-4,22,8,2);c.fillStyle='#e8483c';c.fill();c.lineWidth=1.8;c.strokeStyle=OUT;c.stroke();c.fillStyle='#ffd45a';c.fillRect(-4,-4,3,8);
+    c.beginPath();c.moveTo(10,-4);c.lineTo(17,0);c.lineTo(10,4);c.closePath();c.fillStyle='#ffd45a';c.fill();c.stroke();c.restore()}
+  const dt=_dt||1/60;
+  for(let i=laserFx.length-1;i>=0;i--){const e=laserFx[i];e.t+=dt;
+    if(e.kind==='spark'){if(e.t>e.life){laserFx.splice(i,1);continue}e.x+=e.vx*dt;e.y+=e.vy*dt;e.vy+=200*dt;c.globalAlpha=1-e.t/e.life;c.fillStyle=e.col;c.fillRect(e.x-1.5,e.y-1.5,3,3);c.globalAlpha=1;continue}
+    const fy=floorBottom(e.f)-34,dur=e.kind==='launch'?.6:.85;if(e.t>dur){laserFx.splice(i,1);continue}const q=e.t/dur;
+    c.save();c.globalCompositeOperation='lighter';
+    // starburst: colored rays + ring that fills the room
+    const cols=['#ff6a5a','#ffd45a','#7ad8ff','#c38aff'];for(let k=0;k<12;k++){const a=k/12*Math.PI*2+(e.c*.7),r0=8+q*20,r1=18+q*(e.kind==='launch'?40:70);c.strokeStyle=cols[k%4];c.globalAlpha=(1-q);c.lineWidth=3*(1-q)+1;c.beginPath();c.moveTo(e.x+Math.cos(a)*r0,fy+Math.sin(a)*r0*.8);c.lineTo(e.x+Math.cos(a)*r1,fy+Math.sin(a)*r1*.8);c.stroke()}
+    c.globalAlpha=(1-q)*.6;c.lineWidth=5;c.strokeStyle='#ffd45a';c.beginPath();c.ellipse(e.x,fy,20+q*90,14+q*60,0,0,7);c.stroke();c.restore();
+    if(e.kind==='pop'){c.save();c.translate(e.x,fy-40-q*16);const s=.7+Math.min(1,q*4)*.5;c.scale(s,s);c.globalAlpha=1-q;c.font='900 20px system-ui,-apple-system,sans-serif';c.textAlign='center';c.lineJoin='round';c.lineWidth=6;c.strokeStyle=OUT;
+      const w=e.last?'BOOM!':['BANG!','POP!','CRACK!'][(e.c+e.f)%3];c.strokeText(w,0,0);c.fillStyle=e.last?'#ffd45a':'#ff8a5a';c.fillText(w,0,0);c.restore()}}}
 /* --- TAIKO DRUM (Legend League): a cat that walks into the room bumps the big drum — BOOM. The sound carries
        up and down the whole column, every floor. It needs a few seconds to stop humming before it can boom again --- */
 const DRUMS=(L5ON?[[4,3],[1,1]]:[]).map(([f,c],i)=>({f,c,t:9,ph:i}));
@@ -3337,6 +3409,7 @@ const TRAP_DEFS=[
   {id:'hornet',name:'Hornet nest',cost:6,price:780,league:3,desc:'Drops when a cat walks in. The swarm knocks that cat out cold. One use. Hana is tough enough to survive it.'},
   {id:'ice',name:'Icy floor',cost:2,price:600,league:3,desc:'A cat walking in from the side slides right through into the next room. If the way is blocked it slams into the wall and gets hurt. Breaks after 3 slides, or if a cat lands on it.'},
   {id:'haunter',name:'Haunter',cost:3,price:720,league:3,desc:'A ghost dog follows any cat that enters its room. Once the cat has left the room, it strikes as soon as the cat stops in the next room, stunning it for a moment.'},
+  {id:'laser',name:'Laser firecracker',cost:4,price:840,league:3,desc:'Walking in from the side does nothing, but a cat that jumps or drops onto it sets it off: lasers seal the ceiling and floor so nobody can jump in or out, and firecrackers race left and right along the whole floor, waking each room\'s guards as they arrive. Wait 3 seconds in the room to switch the lasers off. Fires every time a cat jumps in.'},
   {id:'net',name:'Cat trap',cost:3,price:660,league:3,desc:'A box drops over a cat that stops in the middle of the room, heard 2 rooms away. Guards can\'t see a cat in the box. Tap to bust out. The crash is heard 2 floors up and down, then it sets itself back up.'},
   {id:'tatami',name:'Tatami mat',cost:3,price:840,league:4,desc:'A cat walking in from the side gets smacked by the mat flipping up. Heavy damage, and the cat is left dizzy, so its next move may go the wrong way.'},
   {id:'lantern',name:'Watchful lantern',cost:2,price:780,league:4,desc:'A paper lantern with a painted eye that lights up and goes dark during the heist. Any cat in the room while it\'s lit is spotted: noise 2 rooms either side, and a burst of damage.'},
@@ -3382,7 +3455,7 @@ function applyEv(e){const [,ty,a,b,c2,d2]=e,ct=cats[a];
   if(ty==='h')SIMHELD=a;else if(ty==='m'&&ct)moveCat(ct,b,c2,d2);else if(ty==='s')selectCat(a<0?null:cats[a]);else if(ty==='d'&&ct)deployCat(ct,b);else if(ty==='i')doInteract();else if(ty==='n'&&ct)netTap(ct)}
 try{if(location.hash==='#heist')OPP=JSON.parse(SS.getItem('opp')||'null')}catch(e){}
 const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r('timeout'),ms))]);
-const TRAP_IDS=new Set(['cans','caltrops','shroom','light','banana','apple','hornet','ice','net','tatami','balloon','bomber','alarm','windup','haunter','lantern','drum']);
+const TRAP_IDS=new Set(['cans','caltrops','shroom','light','banana','apple','hornet','ice','net','tatami','balloon','bomber','alarm','windup','haunter','lantern','drum','laser']);
 // someone else's layout is untrusted: keep only known traps on real rooms, one piece per room, within the points limit
 function cleanBase(d){if(!d||!Array.isArray(d.traps)||!d.vault||!Array.isArray(d.dogs))return null;const okCell=o=>o&&Number.isInteger(o.f)&&Number.isInteger(o.c)&&o.f>=0&&o.f<FLOORS&&o.c>=1&&o.c<=NC-2;
   const used=new Set(),take=o=>{const k=o.f+','+o.c;if(used.has(k))return false;used.add(k);return true};
@@ -3550,8 +3623,8 @@ let pubT=null;
 function publishBase(){if(!ONLINE||!MYID||TEST_HEIST||!CLOUD_READY||freshGuest()||window.__OUTDATED)return;clearTimeout(pubT);pubT=setTimeout(()=>{try{const L=pubLayout();ONLINE.doc('bases/'+MYID).set({traps:L.traps,vault:{f:L.vault.f,c:L.vault.c,d:vaultDesign},
   dogs:L.dogs,rank:RANK,league:LEAGUE.n,name:PNAME,updated:Date.now(),v:1}).catch(()=>{})}catch(e){}},800)}
 const CPU_NAMES=['Lord Tanuki','Lady Kitsune','Old Man Kappa','Baron Fugu','Madam Koi','Sir Hachi','Auntie Tsuru','Count Mogura','Duchess Usagi','Master Kame'];
-const LEAGUE_TRAPS={1:['cans','caltrops','shroom'],2:['windup','light','banana','apple'],3:['hornet','ice','haunter','net'],4:['tatami','lantern','balloon','bomber'],5:['drum','alarm']};
-const NOISY=new Set(['cans','banana','net','balloon','alarm','windup','lantern','drum']);
+const LEAGUE_TRAPS={1:['cans','caltrops','shroom'],2:['windup','light','banana','apple'],3:['hornet','ice','haunter','net','laser'],4:['tatami','lantern','balloon','bomber'],5:['drum','alarm']};
+const NOISY=new Set(['cans','banana','net','balloon','alarm','windup','lantern','drum','laser']);
 // computer manors: 10 per league, built the way a good player builds (vault tucked away, a crowd of traps on the approach to it, the rest
 // scattered on the routes in, noisy traps next to a guard). Difficulty climbs with the league: more of the 40 points spent, a tighter crowd
 // round the vault, a deeper vault and more guards close to it. Each league keeps its own trap theme.
@@ -3666,13 +3739,13 @@ function replayEnd(win,ct){sfx(win?'lose':'win');const ov=document.getElementByI
   const h=document.createElement('button');h.textContent='Home';h.onclick=goHome;row.appendChild(h)}
 function applyTestBase(){applyBase({traps:myTraps,vault:{f:MY_VAULT.f,c:MY_VAULT.c,d:vaultDesign},dogs:MY_DOGS.map(d=>({f:d.f,c:d.c}))})}
 function applyBase(B){
-  const lists=[TRAPS,CALTROPS,SHROOMS,LIGHTS,BANANAS,TREES,NESTS,ICES,NETS,TATAMI,BALLOONS,ALARMS,WINDUPS,HAUNTERS,LANTERNS,DRUMS];for(const L of lists)L.length=0;
+  const lists=[TRAPS,CALTROPS,SHROOMS,LIGHTS,BANANAS,TREES,NESTS,ICES,NETS,TATAMI,BALLOONS,ALARMS,WINDUPS,HAUNTERS,LANTERNS,DRUMS,LASERS];for(const L of lists)L.length=0;laserFx.length=0;
   for(let i=DOGS.length-1;i>=0;i--)if(DOGS[i].robot)DOGS.splice(i,1);
   B.traps.forEach((o,i)=>{const f=o.f,c=o.c,ph=i*1.3;({
     cans:()=>TRAPS.push({f,c,t:9,hits:0,seed:i}),caltrops:()=>CALTROPS.push({f,c,spikes:spikeSet(i)}),shroom:()=>SHROOMS.push({f,c,t:9,ph}),
     light:()=>LIGHTS.push({f,c,state:'y',t:0,flashT:0,last:'y'}),banana:()=>BANANAS.push({f,c,t:9,rot:0}),apple:()=>TREES.push({f,c,apples:1,target:1,next:2,grow:0,shakeT:9,regrow:0,ph}),
     hornet:()=>NESTS.push({f,c,state:'hang',t:0,ph,bugs:[]}),ice:()=>ICES.push({f,c,uses:0,broken:false,t:9,shards:[]}),net:()=>NETS.push({f,c,state:'set',t:0,cat:null,wob:0,dx:0,armed:true}),
-    tatami:()=>TATAMI.push({f,c,t:9,dir:1}),alarm:()=>ALARMS.push({f,c,t:9,ph}),windup:()=>WINDUPS.push({f,c,state:'idle',t:0,cat:null,dir:1,tc:c,ph}),drum:()=>DRUMS.push({f,c,t:9,ph}),lantern:()=>LANTERNS.push({f,c,t:9,ph,flash:9}),haunter:()=>HAUNTERS.push({f,c,state:'home',t:0,cat:null,x:0,y:0,ph,left:false}),balloon:()=>BALLOONS.push({f,c,s:.35,state:'idle',t:0,ph,bits:[],seen:false}),
+    tatami:()=>TATAMI.push({f,c,t:9,dir:1}),alarm:()=>ALARMS.push({f,c,t:9,ph}),windup:()=>WINDUPS.push({f,c,state:'idle',t:0,cat:null,dir:1,tc:c,ph}),drum:()=>DRUMS.push({f,c,t:9,ph}),laser:()=>LASERS.push({f,c,on:false,hold:0,t:9,rk:[],offT:null,zapT:null}),lantern:()=>LANTERNS.push({f,c,t:9,ph,flash:9}),haunter:()=>HAUNTERS.push({f,c,state:'home',t:0,cat:null,x:0,y:0,ph,left:false}),balloon:()=>BALLOONS.push({f,c,s:.35,state:'idle',t:0,ph,bits:[],seen:false}),
     bomber:()=>{const b={...BOMBERS_ICON,name:'Unit-'+(7+i),f,c,ph};b.cell={f,c};b.state='sleep';b.t=0;b.x=dogHomeX(b);b.face=-1;b.walk=0;b.step=null;b.target=null;b.alertT=0;DOGS.push(b)}
   }[o.type]||(()=>{}))()});
   B.dogs.forEach((d,i)=>{const g=DOGS[i];if(!g)return;g.f=d.f;g.c=d.c;g.cell={f:d.f,c:d.c};g.x=dogHomeX(g);g.state='sleep';g.t=0;g.step=null});
@@ -3724,6 +3797,7 @@ function guardIconCv(d){const key='g'+d.name;if(_icons[key])return _icons[key];c
 function noiseFootprint(type,f,c){const cells=[],add=(ff,cc)=>{if(ff>=0&&ff<FLOORS&&cc>=1&&cc<=NC-2&&!cells.some(q=>q.f===ff&&q.c===cc))cells.push({f:ff,c:cc})};
   if(type==='cans'){for(let d=-2;d<=2;d++)add(f,c+d)}
   else if(type==='drum'){for(let ff=0;ff<FLOORS;ff++)add(ff,c)}
+  else if(type==='laser'){for(let cc=1;cc<=NC-2;cc++)add(f,cc)}
   else if(type==='lantern'){for(let d=-2;d<=2;d++)add(f,c+d)}
   else if(type==='windup'){for(const d of [-2,2])for(let k=-1;k<=1;k++)add(f,c+d+k)}
   else if(type==='banana'){const fb=Math.max(0,f-1);for(let cc=1;cc<=NC-2;cc++)add(fb,cc)}
@@ -3796,6 +3870,8 @@ function trapIcon(cv2,id){const m=cv2.getContext('2d');m.setTransform(1,0,0,1,0,
     m.fillStyle='#ffe28a';m.strokeStyle=OUT;m.lineWidth=1.6;const st=(x,y,r)=>{m.beginPath();for(let k=0;k<10;k++){const rr2=k%2?r*.45:r,an=k*Math.PI/5-Math.PI/2;m.lineTo(x+Math.cos(an)*rr2,y+Math.sin(an)*rr2)}m.closePath();m.fill();m.stroke()};st(84,12,6);
     m.restore()}
   else if(id==='windup'){m.save();m.translate(46,62);drawToyMouse(m,0,0,1.6,1,.6);m.restore();m.strokeStyle='rgba(255,240,200,.85)';m.lineWidth=2.4;m.lineCap='round';for(let k=0;k<3;k++){m.beginPath();m.moveTo(6,46+k*7);m.lineTo(16-k*2,46+k*7);m.stroke()}}
+  else if(id==='laser'){m.save();m.translate(45,74);m.scale(1.05,1.05);m.translate(-(cellX0(1)+ROOM*.5),-(floorBottom(0)-7));drawLasers(m,[{f:0,c:1,on:false,hold:0,t:9,rk:[],icon:true}],true);m.restore();
+    m.save();m.globalCompositeOperation='lighter';for(const y of [14,84]){m.fillStyle='rgba(255,60,60,.5)';m.fillRect(8,y-4,74,8);m.fillStyle='rgba(255,230,230,.95)';m.fillRect(8,y-1,74,2)}m.restore()}
   else if(id==='drum'){m.save();m.translate(45,82);m.scale(.9,.9);m.translate(-(cellX0(1)+ROOM*.5),-(floorBottom(0)-7));drawDrums(m,[{f:0,c:1,t:9,ph:0}],true);m.restore()}
   else if(id==='lantern'){m.save();m.translate(45,4);m.scale(1.05,1.05);m.translate(-(cellX0(1)+ROOM/2),-floorTop(0));drawLanterns(m,[{f:0,c:1,t:9,ph:0,flash:9,lit:1}],true);m.restore()}
   else if(id==='haunter'){drawGhostDog(m,46,50,1.25,1,1)}
@@ -4318,7 +4394,7 @@ function simStep(dt){
   for(let i=puffs.length-1;i>=0;i--)if(puffs[i].life<=0)puffs.splice(i,1);
   if(shake>0)shake-=dt;
   for(const c of cats){updateCat(c,dt,!c.cell&&!c.dragging&&!c.ret);c.pose=hissPose(c,painPose(c,hurtPose(c,catPose(c))));if(c.smack)c.pose=smackPose(c,c.pose);if(c.hissT>0)c.hissT-=dt;if(c.shieldT>0)c.shieldT-=dt;if(c.ret){c.ret.t+=dt/.35;if(c.ret.t>=1)c.ret=null}}
-  updateFog(dt);updateVault(dt);updateDogs(dt);updateTraps(dt);updateHealth(dt);updateShrooms(dt);updateL2(dt);updateL3(dt);updateL4(dt);updateL5(dt);updateL23b(dt);updateTdoors(dt);updateLootDrop(dt);updateEscape(dt);
+  updateFog(dt);updateVault(dt);updateDogs(dt);updateTraps(dt);updateHealth(dt);updateShrooms(dt);updateL2(dt);updateL3(dt);updateL4(dt);updateL5(dt);updateLasers(dt);updateL23b(dt);updateTdoors(dt);updateLootDrop(dt);updateEscape(dt);
 }
 function frameRest(dt){
   {const mt=isPOV()&&!drag?1:0;mmE+=(mt-mmE)*Math.min(1,dt*7);if(Math.abs(mmE-mt)<.002)mmE=mt;}
@@ -4417,7 +4493,7 @@ function draw(){
   const HUB=isHub();
   if(HUB){drawMyBase(c,z);if(isSec())drawNoisePreview(c)}
   if(!HUB){drawVault(c);
-    drawTraps(c);drawCaltrops(c);drawShrooms(c);drawIce(c);drawLights(c);drawBananas(c);drawTrees(c);drawNests(c);drawTatami(c);drawBalloons(c);drawAlarms(c);drawLanterns(c);drawDrums(c);drawNets(c);drawNets(c,NETS,false,true);drawTdoors(c);drawLootDrop(c);
+    drawTraps(c);drawCaltrops(c);drawShrooms(c);drawIce(c);drawLights(c);drawBananas(c);drawTrees(c);drawNests(c);drawTatami(c);drawBalloons(c);drawAlarms(c);drawLanterns(c);drawDrums(c);drawLasers(c);drawNets(c);drawNets(c,NETS,false,true);drawTdoors(c);drawLootDrop(c);
     drawDogRooms(c,z);drawDogs(c,z);
     for(const ct of cats)if(ct.cell&&isOut(ct)&&!ct.dragging&&!ct.escape){drawManorCat(c,ct,z);if(ct.arrested)drawCage(c,ct.arrested)} // caged / fainted cats: in front of dog beds and dogs, behind active cats
     drawWindups(c);}  // the wind-up mouse zips around in front of the guards
@@ -4447,7 +4523,7 @@ function draw(){
   for(const ct of cats)if(ct.arrested){const a=ct.arrested;if(a.t>.34&&a.t<1.2){const p=catWorldPos(ct),hx=p.x+ct.face*14,hy=p.y-CAT_WORLD*1.02,al=Math.min(1,(a.t-.34)/.08,(1.2-a.t)/.15);
     c.globalAlpha=al;c.lineCap='round';for(let k=-1;k<=1;k++){const an=-Math.PI/2+k*.5;c.beginPath();c.moveTo(hx+Math.cos(an)*12,hy+Math.sin(an)*12);c.lineTo(hx+Math.cos(an)*22,hy+Math.sin(an)*22);c.lineWidth=5;c.strokeStyle=OUT;c.stroke();c.lineWidth=2.6;c.strokeStyle='#fff';c.stroke()}
     c.beginPath();c.moveTo(hx-ct.face*26,hy+8);c.quadraticCurveTo(hx-ct.face*31,hy+16,hx-ct.face*26,hy+19);c.quadraticCurveTo(hx-ct.face*21,hy+16,hx-ct.face*26,hy+8);c.fillStyle='#8fd8ff';c.fill();c.lineWidth=1.6;c.strokeStyle=OUT;c.stroke();c.globalAlpha=1}}
-  drawPassiveFx(c);drawFaintStars(c);drawSickFx(c);drawFallingApples(c);drawBonk(c);if(!HUB){drawSwarms(c);drawNetHints(c);drawBooms(c);drawConfused(c);drawDisarmFx(c);drawPickFx(c);drawCurseFx(c);drawHaunters(c)}drawTreasureFlight(c);drawSparks(c);if(!HUB)drawTutorialGuide(c);
+  drawPassiveFx(c);drawFaintStars(c);drawSickFx(c);drawFallingApples(c);drawBonk(c);if(!HUB){drawSwarms(c);drawNetHints(c);drawBooms(c);drawConfused(c);drawDisarmFx(c);drawPickFx(c);drawCurseFx(c);drawHaunters(c)}drawTreasureFlight(c);drawSparks(c);if(!HUB){drawLaserFx(c);drawTutorialGuide(c)}
   const t0=Math.floor(vx0/TILE)*TILE;
   for(let x=t0;x<vx1;x+=TILE){c.drawImage(yardTile,x,26,TILE+.5,200);c.drawImage(wallTile,x,-64,TILE+.5,64);c.drawImage(groundTile,x,0,TILE+.5,26)}
   for(const ct of cats)if(ct.escape)drawEscaper(c,ct,z);
@@ -4528,6 +4604,7 @@ function roomInfo(f,cc){const o=fogAt(f,cc);
   if(tatamiAt(f,cc))return`Room ${cc}  ·  Trap: tatami mat`;
   if(windupAt(f,cc))return`Room ${cc}  ·  Trap: wind-up mouse`;
   if(drumAt(f,cc))return`Room ${cc}  ·  Trap: taiko drum`;
+  {const lz=laserAt(f,cc);if(lz)return`Room ${cc}  ·  Laser firecracker${lz.on?'  ·  LASERS ON':''}`}
   {const ln=lanternAt(f,cc);if(ln)return`Room ${cc}  ·  Watchful lantern  ·  ${lanternOn(ln)?'LIT':'dark'}`}
   if(haunterAt(f,cc))return`Room ${cc}  ·  Haunted`;
   {const al=alarmAt(f,cc);if(al)return`Room ${cc}  ·  Trap: alarm${al.t<ALARM_RING?'  ·  RINGING!':''}`}
@@ -4631,7 +4708,7 @@ function drawMinimap(c){
     rr(c,x,y,w,h,cr);c.lineWidth=1;c.strokeStyle='rgba(0,0,0,.55)';c.stroke();
     if(!o.disc)continue;
     const mx=x+w/2,my=y+h*.54,tp=trapAt(f,cc),cl=calAt(f,cc);
-    const sm=shroomAt(f,cc),td=tdoorAt(f,cc),lt=lightAt(f,cc),bn=bananaAt(f,cc),tr=treeAt(f,cc),ns=nestAt(f,cc),ic=iceAt(f,cc),nt=netAt(f,cc),nsOk=ns&&ns.state!=='gone',tm=tatamiAt(f,cc),bl=balloonAt(f,cc),al=alarmAt(f,cc),wu=windupAt(f,cc),hn=haunterAt(f,cc),ln=lanternAt(f,cc),dr=drumAt(f,cc);if(tp||cl||sm||td||lt||bn||tr||nsOk||ic||nt||tm||bl||al||wu||hn||ln||dr)mmTrapIcon(c,mx,my,S*.62,(tp&&tp.t<1.5)||(sm&&sm.t<1.5)||(td&&td.open>.5)||(bn&&bn.t<1.2)||(tr&&tr.shakeT<1)||(ns&&ns.state!=='hang')||(ic&&ic.t<.8)||(nt&&nt.state!=='set')||(tm&&tm.t<.9)||(bl&&(bl.s>BAL_BASE+.02||bl.state==='popped'))||(al&&al.t<ALARM_RING)||(wu&&wu.state!=='idle')||(hn&&hn.state!=='home')||(ln&&lanternOn(ln))||(dr&&dr.t<1));
+    const sm=shroomAt(f,cc),td=tdoorAt(f,cc),lt=lightAt(f,cc),bn=bananaAt(f,cc),tr=treeAt(f,cc),ns=nestAt(f,cc),ic=iceAt(f,cc),nt=netAt(f,cc),nsOk=ns&&ns.state!=='gone',tm=tatamiAt(f,cc),bl=balloonAt(f,cc),al=alarmAt(f,cc),wu=windupAt(f,cc),hn=haunterAt(f,cc),ln=lanternAt(f,cc),dr=drumAt(f,cc),lz=laserAt(f,cc);if(tp||cl||sm||td||lt||bn||tr||nsOk||ic||nt||tm||bl||al||wu||hn||ln||dr||lz)mmTrapIcon(c,mx,my,S*.62,(tp&&tp.t<1.5)||(sm&&sm.t<1.5)||(td&&td.open>.5)||(bn&&bn.t<1.2)||(tr&&tr.shakeT<1)||(ns&&ns.state!=='hang')||(ic&&ic.t<.8)||(nt&&nt.state!=='set')||(tm&&tm.t<.9)||(bl&&(bl.s>BAL_BASE+.02||bl.state==='popped'))||(al&&al.t<ALARM_RING)||(wu&&wu.state!=='idle')||(hn&&hn.state!=='home')||(ln&&lanternOn(ln))||(dr&&dr.t<1));
     if(lt){const st=lightState(lt);c.beginPath();c.arc(x+w-S*.22,y+S*.22,Math.max(2.5,S*.14),0,7);c.fillStyle=st==='r'?'#ff4a4a':st==='y'?'#ffcf3a':'#3dff8a';c.fill();c.lineWidth=1.2;c.strokeStyle=OUT;c.stroke()}
     if(isVault(f,cc))mmVaultIcon(c,mx,my,S*.66)}
   // escape routes light up while someone carries the treasure
