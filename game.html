@@ -3544,23 +3544,36 @@ addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')
 let pubT=null;
 function publishBase(){if(!ONLINE||!MYID||TEST_HEIST||!CLOUD_READY||freshGuest()||window.__OUTDATED)return;clearTimeout(pubT);pubT=setTimeout(()=>{try{const L=pubLayout();ONLINE.doc('bases/'+MYID).set({traps:L.traps,vault:{f:L.vault.f,c:L.vault.c,d:vaultDesign},
   dogs:L.dogs,rank:RANK,league:LEAGUE.n,name:PNAME,updated:Date.now(),v:1}).catch(()=>{})}catch(e){}},800)}
-// ---- computer manors: 10 per league, made with the same rules as a player's base (40 points, vault + 3 guards, one piece a room) ----
 const CPU_NAMES=['Lord Tanuki','Lady Kitsune','Old Man Kappa','Baron Fugu','Madam Koi','Sir Hachi','Auntie Tsuru','Count Mogura','Duchess Usagi','Master Kame'];
 const LEAGUE_TRAPS={1:['cans','caltrops','shroom'],2:['windup','light','banana','apple'],3:['hornet','ice','haunter','net'],4:['tatami','lantern','balloon','bomber'],5:['drum','alarm']};
 const NOISY=new Set(['cans','banana','net','balloon','alarm','windup','lantern','drum']);
+// computer manors: 10 per league, built the way a good player builds (vault tucked away, a crowd of traps on the approach to it, the rest
+// scattered on the routes in, noisy traps next to a guard). Difficulty climbs with the league: more of the 40 points spent, a tighter crowd
+// round the vault, a deeper vault and more guards close to it. Each league keeps its own trap theme.
+const CPU_DIFF={1:{pts:22,crowd:.35,jit:2.6,guardsNear:0,deep:0},2:{pts:28,crowd:.48,jit:2.0,guardsNear:1,deep:.3},3:{pts:33,crowd:.58,jit:1.5,guardsNear:1,deep:.55},
+  4:{pts:37,crowd:.66,jit:1.1,guardsNear:2,deep:.8},5:{pts:40,crowd:.74,jit:.8,guardsNear:2,deep:1}};
 function cpuLayout(league,idx){const rnd=mulberry(league*1009+idx*7919+17),ri=n=>Math.floor(rnd()*n),taken=new Set(),key=(f,c)=>f+','+c,free=(f,c)=>f>=0&&f<FLOORS&&c>=1&&c<=NC-2&&!taken.has(key(f,c)),take=(f,c)=>taken.add(key(f,c));
-  // vault deep inside, away from the west entrance
-  const vault={f:ri(FLOORS),c:5+ri(5)};take(vault.f,vault.c);
-  // guards: one near the vault, the others spread across different floors
-  const dogs=[];const near=[[0,-1],[0,-2],[1,0],[-1,0],[1,-1],[-1,-1]];for(const [df,dc] of near.sort(()=>rnd()-.5)){if(free(vault.f+df,vault.c+dc)){dogs.push({f:vault.f+df,c:vault.c+dc});take(vault.f+df,vault.c+dc);break}}
-  let guard=0;while(dogs.length<3&&guard++<200){const f=ri(FLOORS),c=2+ri(7);if(free(f,c)&&!dogs.some(d=>d.f===f)){dogs.push({f,c});take(f,c)}}
+  const D=CPU_DIFF[league]||CPU_DIFF[5],style=rnd(),crowd=Math.max(.2,Math.min(.8,D.crowd+(style-.5)*.3));   // some manors are fortresses, some are mazes
+  // vault: low leagues keep it within reach in the middle floors; higher leagues push it into the far east corners and the top/bottom floors
+  const deepSpots=[[4,9],[0,9],[4,8],[0,8],[2,9],[3,9],[1,9]],midSpots=[[2,6],[2,7],[1,7],[3,7],[2,8],[1,6],[3,6],[2,5]];
+  const vs=rnd()<D.deep?deepSpots[ri(deepSpots.length)]:midSpots[ri(midSpots.length)],vault={f:vs[0],c:vs[1]};take(vault.f,vault.c);
+  // guards: in higher leagues one or two sit on the approach (west of the vault, or above/below it); the rest roam other floors
+  const dogs=[],app=[[0,-1],[0,-2],[1,0],[-1,0],[1,-1],[-1,-1],[0,-3]].sort(()=>rnd()-.5);
+  for(const [df,dc] of app){if(dogs.length>=D.guardsNear)break;const f=vault.f+df,c=vault.c+dc;if(free(f,c)){dogs.push({f,c});take(f,c)}}
+  let g=0;while(dogs.length<3&&g++<300){const f=ri(FLOORS),c=2+ri(7);if(free(f,c)&&!dogs.some(d=>d.f===f)&&Math.abs(f-vault.f)+Math.abs(c-vault.c)>(dogs.length<D.guardsNear?0:2)){dogs.push({f,c});take(f,c)}}
   while(dogs.length<3){const f=ri(FLOORS),c=1+ri(9);if(free(f,c)){dogs.push({f,c});take(f,c)}}
-  // traps: favour the newest league's toys, put noisy ones where a guard will hear them, keep the rest on the way in and around the vault
+  // trap types: this league's own toys most, the previous league's often, older ones now and then
   const pool=[];for(let L=1;L<=league;L++)for(const t of LEAGUE_TRAPS[L])for(let w=0;w<(L===league?3:L>=league-1?2:1);w++)pool.push(t);
-  const traps=[];let pts=0,tries=0,bombers=0,alarms=0;
-  while(tries++<400&&pts<SEC_LIMIT-1){const type=pool[ri(pool.length)],cost=trapCost(type);if(pts+cost>SEC_LIMIT)continue;if(type==='bomber'&&bombers>=2||type==='alarm'&&alarms>=1)continue;
-    let f,c;if(NOISY.has(type)&&rnd()<.75){const d=dogs[ri(3)];f=d.f;c=d.c+(rnd()<.5?-1:1)*(1+ri(2))}else if(rnd()<.4){f=vault.f+ri(3)-1;c=vault.c-1-ri(3)}else{f=ri(FLOORS);c=1+ri(9)}
-    if(!free(f,c))continue;take(f,c);traps.push({type,f,c});pts+=cost;if(type==='bomber')bombers++;if(type==='alarm')alarms++}
+  const cap={bomber:2,alarm:1,hornet:3,haunter:2,drum:2},cnt={};const pickType=room=>{for(let k=0;k<30;k++){const t=pool[ri(pool.length)];if((cnt[t]||0)>=(cap[t]||9))continue;if(room&&NOISY.has(t)&&rnd()<.5)continue;return t}return pool[0]};
+  // rooms ranked by how close they sit on the way into the vault (the west side and the floors next to it count as "on the way")
+  const near=[];for(let f=0;f<FLOORS;f++)for(let c=1;c<=NC-2;c++){if(!free(f,c))continue;const dc=c-vault.c,df=Math.abs(f-vault.f);near.push({f,c,d:df*1.5+Math.abs(dc)+(dc>0?1.2:0)+rnd()*D.jit})}near.sort((a,b)=>a.d-b.d);
+  const traps=[];let pts=0;const put=(type,f,c)=>{const cost=trapCost(type);if(pts+cost>D.pts||!free(f,c))return false;take(f,c);traps.push({type,f,c});pts+=cost;cnt[type]=(cnt[type]||0)+1;return true};
+  // 1) the crowd round the vault
+  const crowdPts=D.pts*crowd;for(const r of near){if(pts>=crowdPts)break;put(pickType(true),r.f,r.c)}
+  // 2) noisy traps next to the guards, so a slip wakes them
+  for(const d of dogs){if(pts>D.pts-3)break;if(rnd()<.35+league*.1){const t=[...pool].filter(x=>NOISY.has(x)&&(cnt[x]||0)<(cap[x]||9));if(t.length){const ty=t[ri(t.length)];for(const dc of [-1,1,-2,2])if(put(ty,d.f,d.c+dc))break}}}
+  // 3) the rest scattered on the routes in from the west balconies
+  let tries=0;while(pts<D.pts-2&&tries++<300){const f=ri(FLOORS),c=1+Math.min(8,Math.floor(Math.pow(rnd(),1.3)*9));put(pickType(false),f,c)}
   return{traps,vault,dogs}}
 // a gentle manor for a brand-new player's very first heist: vault at the far right of the middle floor,
 // one of each Sneak League trap along the way, and the guards tucked away on other floors
