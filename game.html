@@ -427,8 +427,9 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
     laserOn(){tone(2400,.18,{type:'square',vol:.04,f2:500});tone(220,.6,{type:'sawtooth',vol:.03,at:.05});tone(440,.6,{type:'sine',vol:.03,at:.05})},
     laserOff(){tone(600,.25,{type:'square',vol:.035,f2:120})},
     zap(){noise(.08,{vol:.18,f:3200,q:1.5});tone(1600,.1,{type:'square',vol:.05,f2:300})},
-    fwoosh(){noise(.45,{vol:.22,f:900,f2:3500,q:.8})},
-    crackle(){for(let i=0;i<6;i++)noise(.04,{vol:.28,f:1800+sr()*2000,q:.9,at:i*.05+sr()*.03});tone(140,.12,{type:'sine',vol:.15,f2:60})},
+    plate(){tone(180,.12,{type:'square',vol:.08,f2:90});noise(.06,{vol:.2,f:600,q:1});tone(900,.05,{type:'square',vol:.05,at:.04})},
+    mortar(){tone(90,.35,{type:'sine',vol:.45,f2:40});noise(.25,{vol:.35,f:500,q:.6});noise(.9,{vol:.08,f:2200,f2:5200,q:3,at:.05});tone(900,.9,{type:'sine',vol:.035,f2:2600,at:.05})},
+    fireworkBoom(){tone(70,.7,{type:'sine',vol:.5,f2:30,rev:.5});noise(.5,{vol:.4,f:350,q:.5,rev:.5});for(let i=0;i<14;i++)noise(.035,{vol:.12,f:2500+sr()*2500,q:1,at:.25+i*.06+sr()*.05,rev:.4})},
     squeak(s){tone(500+(s||0)*700,.09,{type:'sine',vol:.05,f2:700+(s||0)*900})},
     unlock(){tone(1200,.05,{type:'square',vol:.08});tone(700,.12,{type:'triangle',vol:.12,at:.06});tone(1400,.2,{type:'sine',vol:.08,at:.12,rev:.3})},
     alarm(){for(let i=0;i<12;i++){tone(i%2?660:880,.24,{type:'square',vol:.05,at:i*.25});tone(i%2?1320:1760,.06,{type:'square',vol:.02,at:i*.25})}},
@@ -2955,72 +2956,98 @@ function drawLanterns(c,list=LANTERNS,all=false){
     c.restore();
     if(fl>0){c.save();c.translate(cx+30,y0+40-(1-fl)*12);c.globalAlpha=fl;c.font='900 20px system-ui,-apple-system,sans-serif';c.textAlign='center';c.lineJoin='round';c.lineWidth=6;c.strokeStyle=OUT;c.strokeText('SPOTTED!',0,0);c.fillStyle='#ffb03a';c.fillText('SPOTTED!',0,0);c.restore()}}}
 
-/* --- LASER FIRECRACKER (Burglar League): walking in from the side does nothing, but a cat that jumps or drops onto it sets it off.
-       Lasers seal the ceiling and the floor of the room (no jumping in or out), and two firecrackers race left and right along the floor;
-       each room's guards hear it only when a firecracker reaches that room. Staying in the room for 3 seconds switches the lasers off.
-       It reloads and fires again every time a cat jumps in --- */
+/* --- LASER FIRECRACKER (Burglar League): walking in from the side does nothing, but a cat that jumps or drops onto the big pressure plate sets
+       it off. Lasers seal the ceiling and the floor of the room (no jumping in or out; a rail is left off where there's no floor above/below),
+       and the launchers on both sides fire a firework each way. A firework flies 3 rooms out, alerting each room's guards as it passes (they
+       head for the room the cat set it off in), and bursts in a big explosion at the end. Staying 3 seconds in the room switches the lasers off.
+       It reloads and fires every time a cat jumps in --- */
 const LASERS=[];
 const laserAt=(f,c)=>LASERS.find(l=>l.f===f&&l.c===c);
-const LASER_HOLD=3,ROCKET_SPD=360,laserFx=[];   // laserFx: cosmetic bursts / sparks only (never read by the simulation)
+const LASER_HOLD=3,ROCKET_SPD=430,ROCKET_RANGE=3,laserFx=[];   // laserFx: cosmetic bursts / sparks only (never read by the simulation)
 const colAtX=x=>x<BAL?0:x>=W-BAL?NC-1:1+Math.floor((x-BAL)/ROOM);
 function laserOn(l){return !!(l&&l.on)}
 function laserBlocks(f,c){return laserOn(laserAt(f,c))}
 function triggerLaser(ct){const vc=vcellOf(ct),l=laserAt(vc.f,vc.c);if(!l)return;if(tryDisarm(ct,LASERS,l,'Laser firecracker'))return;
-  l.on=true;l.hold=0;l.t=0;l.offT=null;const cx=cellX0(l.c)+ROOM/2+58;l.rk=[{x:cx,dir:-1,c:l.c,done:false},{x:cx,dir:1,c:l.c,done:false}];
-  emitNoise(l.f,l.c,cx,floorBottom(l.f)-30,0,{f:l.f,c:l.c},true,true);laserFx.push({kind:'launch',f:l.f,c:l.c,x:cx,t:0});
-  const vis=inView(cx,floorBottom(l.f)-40,60);if(vis){sfx('laserOn');sfx('fwoosh');shake=Math.max(shake,.12)}}
+  l.on=true;l.hold=0;l.t=0;l.offT=null;const x0=cellX0(l.c),src={f:l.f,c:l.c};
+  // each firework flies 3 rooms out (or to the last room before the balcony) and bursts over that room's centre
+  const tgt=dir=>{const tc=Math.max(1,Math.min(NC-2,l.c+dir*ROCKET_RANGE));return{tc,tx:cellX0(tc)+ROOM/2}};
+  l.rk=[-1,1].map(dir=>{const T2=tgt(dir);return{x:dir<0?x0+20:x0+ROOM-20,dir,c:l.c,tc:T2.tc,tx:T2.tx,done:T2.tc===l.c}});
+  emitNoise(l.f,l.c,x0+ROOM/2,floorBottom(l.f)-30,0,src,true,true);
+  for(const r of l.rk)if(r.done){laserFx.push({kind:'boom',f:l.f,c:r.tc,x:r.x,t:0});emitNoise(l.f,r.tc,r.x,floorBottom(l.f)-30,0,src,true,true)}
+  laserFx.push({kind:'launch',f:l.f,c:l.c,x:x0+20,t:0,dir:-1},{kind:'launch',f:l.f,c:l.c,x:x0+ROOM-20,t:0,dir:1});
+  if(inView(x0+ROOM/2,floorBottom(l.f)-40,80)){sfx('laserOn');sfx('plate');sfx('mortar');shake=Math.max(shake,.16)}}
 function updateLasers(dt){for(const l of LASERS){l.t+=dt;if(l.offT!=null)l.offT+=dt;if(l.zapT!=null)l.zapT+=dt;
     if(l.on){const inside=cats.some(ct=>{if(!ct.cell||isOut(ct)||ct.escape)return false;const v=vcellOf(ct);return v.f===l.f&&v.c===l.c});
       if(inside){l.hold+=dt;if(l.hold>=LASER_HOLD){l.on=false;l.offT=0;if(inView(cellX0(l.c)+ROOM/2,floorBottom(l.f)-40,60))sfx('laserOff')}}else{l.on=false;l.offT=0}}
-    for(const r of (l.rk||[])){if(r.done)continue;r.x+=r.dir*ROCKET_SPD*dt;const nc=colAtX(r.x);if(nc===r.c)continue;r.c=nc;
-      if(nc<1||nc>NC-2){r.done=true;laserFx.push({kind:'pop',f:l.f,c:nc,x:r.x,t:0,last:true});continue}
-      emitNoise(l.f,nc,r.x,floorBottom(l.f)-30,0,{f:l.f,c:nc},true,true);laserFx.push({kind:'pop',f:l.f,c:nc,x:r.x,t:0});if(inView(r.x,floorBottom(l.f)-40,80))sfx('crackle')}}}
-// the box of paper rockets on a jump pad, with laser rails along the ceiling and the floor
+    const src={f:l.f,c:l.c};
+    for(const r of (l.rk||[])){if(r.done)continue;r.x+=r.dir*ROCKET_SPD*dt;const nc=Math.max(1,Math.min(NC-2,colAtX(r.x)));
+      if(nc!==r.c&&(r.dir>0?nc<=r.tc:nc>=r.tc)){r.c=nc;if(nc!==r.tc){emitNoise(l.f,nc,r.x,floorBottom(l.f)-30,0,src,true,true);laserFx.push({kind:'pop',f:l.f,c:nc,x:r.x,t:0})}}
+      if(r.dir>0?r.x>=r.tx:r.x<=r.tx){r.x=r.tx;r.done=true;emitNoise(l.f,r.tc,r.x,floorBottom(l.f)-30,0,src,true,true);laserFx.push({kind:'boom',f:l.f,c:r.tc,x:r.x,t:0});sfx('fireworkBoom');shake=Math.max(shake,.1)}}}}
+function drawLauncher(c,x,fy,dir,kick){c.save();c.translate(x-dir*kick*5,fy);c.lineJoin='round';
+  for(const sd of [-1,1]){c.beginPath();c.moveTo(sd*9,0);c.lineTo(sd*4,-16);c.lineWidth=5;c.strokeStyle=OUT;c.stroke();c.lineWidth=2.6;c.strokeStyle='#7a2a22';c.stroke()}   // stand
+  c.translate(0,-20);c.rotate(dir*-1.15);   // tube aimed outward and a little up
+  rr(c,-7,-26,14,30,3);const g=c.createLinearGradient(-7,0,7,0);g.addColorStop(0,'#3a3d44');g.addColorStop(.5,'#6c727c');g.addColorStop(1,'#2e3138');c.fillStyle=g;c.fill();c.lineWidth=2.4;c.strokeStyle=OUT;c.stroke();
+  c.fillStyle='#c8323c';c.fillRect(-7,-20,14,4);c.fillRect(-7,-6,14,4);c.fillStyle='#ffd45a';c.fillRect(-7,-16,14,2);
+  rr(c,-9,-30,18,6,2);c.fillStyle='#2a2d33';c.fill();c.stroke();c.restore()}
+// pressure plate in the middle, a firework launcher at each side, laser rails on the ceiling/floor (only where there is a floor beyond)
 function drawLasers(c,list=LASERS,all=false){
   for(const l of list){const show=all||fogAt(l.f,l.c).disc;if(!show)continue;const x0=cellX0(l.c)+12,x1=cellX0(l.c)+ROOM-12,cx=cellX0(l.c)+ROOM/2,fy=floorBottom(l.f)-7,top=floorTop(l.f)+5;
-    const on=l.on,off=l.offT!=null&&l.offT<.35?1-l.offT/.35:0,beam=on?1:off;
-    // emitters at both ends of both rails
-    if(!l.icon)for(const y of [top,fy+3])for(const ex of [x0,x1]){rr(c,ex-7,y-5,14,10,3);c.fillStyle='#3a3d44';c.fill();c.lineWidth=2;c.strokeStyle=OUT;c.stroke();
-      c.beginPath();c.arc(ex,y,2.6,0,7);c.fillStyle=on?'#ff3a3a':(Math.sin(T*3+l.f)>.6?'#a02020':'#5a1414');c.fill()}
-    // rails (always visible, so the room reads as "vertical is guarded")
-    if(!l.icon)for(const y of [top,fy+3]){c.fillStyle='rgba(255,80,80,.18)';c.fillRect(x0+7,y-1,x1-x0-14,2)}
-    // the beams
-    if(beam>0){const half=(x1-x0-14)/2*beam,mid=(x0+x1)/2;c.save();c.globalCompositeOperation='lighter';
-      for(const y of [top,fy+3]){const fl=.75+.25*Math.sin(T*47+y);c.fillStyle=`rgba(255,40,40,${.35*fl})`;c.fillRect(mid-half,y-6,half*2,12);c.fillStyle=`rgba(255,120,120,${.8*fl})`;c.fillRect(mid-half,y-2,half*2,4);c.fillStyle=`rgba(255,240,240,${fl})`;c.fillRect(mid-half,y-.8,half*2,1.6);
-        for(let k=0;k<4;k++){const px=mid-half+((T*220+k*97+y)%(half*2||1));c.beginPath();c.arc(px,y,2.4,0,7);c.fillStyle='rgba(255,255,255,.9)';c.fill()}}   // light running along the beam
-      if(l.zapT!=null&&l.zapT<.3){const q=1-l.zapT/.3;c.globalAlpha=q;c.fillStyle='rgba(255,90,90,.35)';c.fillRect(x0,top,x1-x0,fy-top+6)}c.restore()}
-    // jump pad: arrows up and down show it's set off from above or below
-    c.save();c.translate(cx,fy);c.beginPath();c.ellipse(0,0,34,7,0,0,7);c.fillStyle='#2e3238';c.fill();c.lineWidth=2.2;c.strokeStyle=OUT;c.stroke();
-    c.beginPath();c.ellipse(0,-1,26,4.5,0,0,7);c.fillStyle=on?'rgba(255,90,90,.85)':`rgba(110,230,255,${.35+.25*Math.sin(T*3)})`;c.fill();
-    // firework crate with a fan of paper rockets
-    if(!l.icon){c.beginPath();c.moveTo(26,-1);c.quadraticCurveTo(40,4,52,-2);c.lineWidth=2;c.strokeStyle='#2a1c10';c.stroke()}   // fuse wire from the pad to the crate
-    c.translate(l.icon?0:58,-8);const shk=l.t<.4?Math.sin(l.t*60)*2*(1-l.t/.4):0;c.translate(shk,0);
-    for(let k=-2;k<=2;k++){const loaded=!(l.t<1.2&&Math.abs(k)===2);if(!loaded)continue;c.save();c.rotate(k*.16);rr(c,-4,-34,8,26,2);c.fillStyle=k%2?'#e8483c':'#c8323c';c.fill();c.lineWidth=1.8;c.strokeStyle=OUT;c.stroke();
-      c.fillStyle='#ffd45a';c.fillRect(-4,-26,8,3);c.beginPath();c.moveTo(-4,-34);c.lineTo(0,-41);c.lineTo(4,-34);c.closePath();c.fillStyle='#ffd45a';c.fill();c.stroke();c.restore()}
-    rr(c,-22,-16,44,18,3);let g=c.createLinearGradient(0,-16,0,2);g.addColorStop(0,'#b0302a');g.addColorStop(1,'#6e1814');c.fillStyle=g;c.fill();c.lineWidth=2.4;c.strokeStyle=OUT;c.stroke();
-    c.fillStyle='#ffd45a';c.font='900 10px system-ui';c.textAlign='center';c.fillText('火',0,-3);
-    c.beginPath();c.arc(16,-11,2.2,0,7);c.fillStyle=on?'#ff3a3a':(Math.sin(T*6)>0?'#3dff8a':'#1e6a3a');c.fill();
-    c.restore();
-    // countdown: a ring that fills over the 3 seconds a cat has to wait for the lasers to switch off
+    const on=l.on,off=l.offT!=null&&l.offT<.35?1-l.offT/.35:0,beam=on?1:off,rails=l.icon?[]:[...(l.f<FLOORS-1?[top]:[]),...(l.f>0?[fy+3]:[])];
+    for(const y of rails){for(const ex of [x0,x1]){rr(c,ex-7,y-5,14,10,3);c.fillStyle='#3a3d44';c.fill();c.lineWidth=2;c.strokeStyle=OUT;c.stroke();c.beginPath();c.arc(ex,y,2.6,0,7);c.fillStyle=on?'#ff3a3a':(Math.sin(T*3+l.f)>.6?'#a02020':'#5a1414');c.fill()}
+      c.fillStyle='rgba(255,80,80,.18)';c.fillRect(x0+7,y-1,x1-x0-14,2)}
+    if(beam>0&&rails.length){const half=(x1-x0-14)/2*beam,mid=(x0+x1)/2;c.save();c.globalCompositeOperation='lighter';
+      for(const y of rails){const fl=.75+.25*Math.sin(T*47+y);c.fillStyle=`rgba(255,40,40,${.35*fl})`;c.fillRect(mid-half,y-6,half*2,12);c.fillStyle=`rgba(255,120,120,${.8*fl})`;c.fillRect(mid-half,y-2,half*2,4);c.fillStyle=`rgba(255,240,240,${fl})`;c.fillRect(mid-half,y-.8,half*2,1.6);
+        for(let k=0;k<4;k++){const px=mid-half+((T*220+k*97+y)%(half*2||1));c.beginPath();c.arc(px,y,2.4,0,7);c.fillStyle='rgba(255,255,255,.9)';c.fill()}}
+      if(l.zapT!=null&&l.zapT<.3){c.globalAlpha=1-l.zapT/.3;c.fillStyle='rgba(255,90,90,.35)';c.fillRect(x0,top,x1-x0,fy-top+6)}c.restore()}
+    // launchers on both walls, recoiling when they fire
+    const kick=l.t<.3?Math.sin(l.t/.3*Math.PI):0;
+    if(l.icon){drawLauncher(c,cx-62,fy,-1,0);drawLauncher(c,cx+62,fy,1,0)}else{drawLauncher(c,x0+20,fy,-1,kick);drawLauncher(c,x1-20,fy,1,kick)}
+    // fuses from the plate to each launcher
+    c.lineWidth=2;c.strokeStyle='#2a1c10';for(const sd of [-1,1]){const lx=l.icon?cx+sd*62:sd<0?x0+20:x1-20;c.beginPath();c.moveTo(cx+sd*50,fy-2);c.quadraticCurveTo((cx+sd*50+lx)/2,fy+3,lx,fy-2);c.stroke()}
+    if(l.t<.35){for(const sd of [-1,1]){const q=l.t/.35,lx=l.icon?cx+sd*62:sd<0?x0+20:x1-20,px=cx+sd*50+(lx-cx-sd*50)*q;c.save();c.globalCompositeOperation='lighter';c.beginPath();c.arc(px,fy-2,5,0,7);c.fillStyle='rgba(255,220,120,.95)';c.fill();c.restore()}}   // the spark racing along the fuse
+    // the big pressure plate: squashes down when landed on, then springs back up
+    const press=l.t<.18?l.t/.18:l.t<.5?1-(l.t-.18)/.32*1.15:l.t<.65?-.15*(1-(l.t-.5)/.15):0,lift=7*(1-Math.max(0,press));
+    c.save();c.translate(cx,fy);c.beginPath();c.ellipse(0,1,54,10,0,0,7);c.fillStyle='#24272c';c.fill();c.lineWidth=2.6;c.strokeStyle=OUT;c.stroke();
+    c.beginPath();c.ellipse(0,0,50,8,0,0,7);c.fillStyle='#8a6a2a';c.fill();c.lineWidth=2;c.stroke();   // brass rim
+    c.fillStyle='#5a1414';c.fillRect(-44,-lift,88,lift);   // the plate's side, shows how far it is raised
+    c.beginPath();c.ellipse(0,-lift,44,7,0,0,7);const pg=c.createRadialGradient(-10,-lift-3,2,0,-lift,46);pg.addColorStop(0,on?'#ff8a7a':'#ff6a5a');pg.addColorStop(1,on?'#b0201a':'#a0281e');c.fillStyle=pg;c.fill();c.lineWidth=2.4;c.strokeStyle=OUT;c.stroke();
+    c.save();c.beginPath();c.ellipse(0,-lift,44,7,0,0,7);c.clip();c.strokeStyle='rgba(255,212,90,.9)';c.lineWidth=3;for(let k=-50;k<50;k+=12){c.beginPath();c.moveTo(k,-lift-8);c.lineTo(k+8,-lift+8);c.stroke()}c.restore();   // hazard stripes
+    c.beginPath();c.ellipse(0,-lift,30,4.6,0,0,7);c.fillStyle=on?'#ff3a2a':'#e8483c';c.fill();c.lineWidth=1.6;c.strokeStyle='rgba(60,10,10,.6)';c.stroke();
+    c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.ellipse(-12,-lift-2,10,1.6,0,0,7);c.fill();c.restore();
     if(on){const q=Math.min(1,l.hold/LASER_HOLD),ry=top+30;c.beginPath();c.arc(cx,ry,11,0,7);c.fillStyle='rgba(15,10,6,.75)';c.fill();c.lineWidth=2;c.strokeStyle=OUT;c.stroke();
       c.beginPath();c.arc(cx,ry,8,-Math.PI/2,-Math.PI/2+q*Math.PI*2);c.lineWidth=4;c.strokeStyle='#ff6a5a';c.stroke();
       c.fillStyle='#fff3d6';c.font='900 9px system-ui';c.textAlign='center';c.fillText(String(Math.max(1,Math.ceil(LASER_HOLD-l.hold))),cx,ry+3.2)}}}
-// firecrackers flying along the floor, and the bang each makes as it reaches a room (the noise for this trap)
-function drawLaserFx(c){
-  for(const l of LASERS)for(const r of (l.rk||[])){if(r.done)continue;const y=floorBottom(l.f)-34+Math.sin(r.x*.05)*3;
-    for(let k=0;k<3;k++)laserFx.push({kind:'spark',x:r.x-r.dir*(8+visRand()*6),y:y+(visRand()-.5)*6,vx:-r.dir*(40+visRand()*80),vy:(visRand()-.5)*60,t:0,life:.35+visRand()*.25,col:visRand()<.5?'#ffd45a':'#ff8a3a'});
-    c.save();c.translate(r.x,y);c.scale(r.dir,1);rr(c,-12,-4,22,8,2);c.fillStyle='#e8483c';c.fill();c.lineWidth=1.8;c.strokeStyle=OUT;c.stroke();c.fillStyle='#ffd45a';c.fillRect(-4,-4,3,8);
-    c.beginPath();c.moveTo(10,-4);c.lineTo(17,0);c.lineTo(10,4);c.closePath();c.fillStyle='#ffd45a';c.fill();c.stroke();c.restore()}
-  const dt=_dt||1/60;
+const FW_COLS=[['#ff5a4a','#ffd0c0'],['#ffd45a','#fff6c8'],['#7ad8ff','#e0f6ff'],['#c38aff','#f0e0ff'],['#6dff9a','#e0ffe8']];
+function fwBurst(x,y,big){const n=big?64:18,pal=FW_COLS[(Math.abs(x|0)>>3)%FW_COLS.length],pal2=FW_COLS[((Math.abs(x|0)>>3)+2)%FW_COLS.length];
+  for(let k=0;k<n;k++){const a=k/n*Math.PI*2+visRand()*.08,sp=(big?260:120)*(.75+visRand()*.4),p=k%3===0?pal2:pal;laserFx.push({kind:'star',x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,t:0,life:(big?1.5:.7)+visRand()*.4,col:p[0],hot:p[1],tr:[]})}}
+// fireworks flying along the floor, a pop as each reaches a room, and a big burst at the end (with a flash at the screen edge if it's off screen)
+function drawLaserFx(c){const dt=_dt||1/60;
+  for(const l of LASERS)for(const r of (l.rk||[])){if(r.done)continue;const y=floorBottom(l.f)-48+Math.sin(r.x*.045)*5;
+    for(let k=0;k<4;k++)laserFx.push({kind:'spark',x:r.x-r.dir*(6+visRand()*8),y:y+(visRand()-.5)*7,vx:-r.dir*(60+visRand()*120),vy:(visRand()-.5)*80+30,t:0,life:.4+visRand()*.35,col:visRand()<.5?'#ffd45a':visRand()<.5?'#ff8a3a':'#ffffff'});
+    c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(r.x,y,1,r.x,y,26);g.addColorStop(0,'rgba(255,250,220,1)');g.addColorStop(.3,'rgba(255,200,90,.8)');g.addColorStop(1,'rgba(255,120,40,0)');c.fillStyle=g;c.beginPath();c.arc(r.x,y,26,0,7);c.fill();
+    c.strokeStyle='rgba(255,210,120,.55)';c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(r.x,y);c.lineTo(r.x-r.dir*70,y+4);c.stroke();c.restore();
+    c.beginPath();c.arc(r.x,y,5,0,7);c.fillStyle='#fffbe8';c.fill()}
   for(let i=laserFx.length-1;i>=0;i--){const e=laserFx[i];e.t+=dt;
-    if(e.kind==='spark'){if(e.t>e.life){laserFx.splice(i,1);continue}e.x+=e.vx*dt;e.y+=e.vy*dt;e.vy+=200*dt;c.globalAlpha=1-e.t/e.life;c.fillStyle=e.col;c.fillRect(e.x-1.5,e.y-1.5,3,3);c.globalAlpha=1;continue}
-    const fy=floorBottom(e.f)-34,dur=e.kind==='launch'?.6:.85;if(e.t>dur){laserFx.splice(i,1);continue}const q=e.t/dur;
-    c.save();c.globalCompositeOperation='lighter';
-    // starburst: colored rays + ring that fills the room
-    const cols=['#ff6a5a','#ffd45a','#7ad8ff','#c38aff'];for(let k=0;k<12;k++){const a=k/12*Math.PI*2+(e.c*.7),r0=8+q*20,r1=18+q*(e.kind==='launch'?40:70);c.strokeStyle=cols[k%4];c.globalAlpha=(1-q);c.lineWidth=3*(1-q)+1;c.beginPath();c.moveTo(e.x+Math.cos(a)*r0,fy+Math.sin(a)*r0*.8);c.lineTo(e.x+Math.cos(a)*r1,fy+Math.sin(a)*r1*.8);c.stroke()}
-    c.globalAlpha=(1-q)*.6;c.lineWidth=5;c.strokeStyle='#ffd45a';c.beginPath();c.ellipse(e.x,fy,20+q*90,14+q*60,0,0,7);c.stroke();c.restore();
-    if(e.kind==='pop'){c.save();c.translate(e.x,fy-40-q*16);const s=.7+Math.min(1,q*4)*.5;c.scale(s,s);c.globalAlpha=1-q;c.font='900 20px system-ui,-apple-system,sans-serif';c.textAlign='center';c.lineJoin='round';c.lineWidth=6;c.strokeStyle=OUT;
-      const w=e.last?'BOOM!':['BANG!','POP!','CRACK!'][(e.c+e.f)%3];c.strokeText(w,0,0);c.fillStyle=e.last?'#ffd45a':'#ff8a5a';c.fillText(w,0,0);c.restore()}}}
+    if(e.kind==='spark'){if(e.t>e.life){laserFx.splice(i,1);continue}e.x+=e.vx*dt;e.y+=e.vy*dt;e.vy+=160*dt;c.globalAlpha=1-e.t/e.life;c.fillStyle=e.col;c.fillRect(e.x-1.6,e.y-1.6,3.2,3.2);c.globalAlpha=1;continue}
+    if(e.kind==='star'){if(e.t>e.life){laserFx.splice(i,1);continue}e.tr.push(e.x,e.y);if(e.tr.length>12)e.tr.splice(0,2);const dr=Math.exp(-dt*2.2);e.vx*=dr;e.vy=e.vy*dr+70*dt;e.x+=e.vx*dt;e.y+=e.vy*dt;
+      const q=e.t/e.life,a=q<.7?1:1-(q-.7)/.3,tw=q>.6&&Math.sin(e.t*40+e.x)>.3?.4:1;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=a*tw;c.strokeStyle=e.col;c.lineWidth=2.6;c.lineCap='round';c.beginPath();c.moveTo(e.tr[0],e.tr[1]);for(let k=2;k<e.tr.length;k+=2)c.lineTo(e.tr[k],e.tr[k+1]);c.lineTo(e.x,e.y);c.stroke();
+      c.fillStyle=e.hot;c.beginPath();c.arc(e.x,e.y,2.4,0,7);c.fill();c.restore();continue}
+    const fy=floorBottom(e.f)-48;
+    if(e.kind==='launch'){if(e.t>.45){laserFx.splice(i,1);continue}if(!e.fired){e.fired=true;for(let k=0;k<14;k++){const a=(e.dir>0?-.35:Math.PI+.35)+(visRand()-.5)*.9;laserFx.push({kind:'spark',x:e.x+e.dir*14,y:fy+10,vx:Math.cos(a)*(150+visRand()*150),vy:Math.sin(a)*(150+visRand()*150),t:0,life:.35+visRand()*.3,col:visRand()<.5?'#ffd45a':'#ffffff'})}}
+      const q=e.t/.45;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=1-q;const g=c.createRadialGradient(e.x+e.dir*14,fy+10,1,e.x+e.dir*14,fy+10,40);g.addColorStop(0,'rgba(255,240,200,1)');g.addColorStop(1,'rgba(255,140,40,0)');c.fillStyle=g;c.beginPath();c.arc(e.x+e.dir*14,fy+10,40,0,7);c.fill();c.restore();
+      c.globalAlpha=(1-q)*.6;c.fillStyle='#cfd5e3';for(let k=0;k<3;k++){c.beginPath();c.arc(e.x+e.dir*(18+q*30+k*8),fy+6-q*14-k*4,8+q*10,0,7);c.fill()}c.globalAlpha=1;continue}
+    if(e.kind==='pop'){if(e.t>.6){laserFx.splice(i,1);continue}if(!e.fired){e.fired=true;fwBurst(e.x,fy,false)}const q=e.t/.6;
+      c.save();c.globalCompositeOperation='lighter';c.globalAlpha=(1-q)*.6;c.lineWidth=4;c.strokeStyle='#ffd45a';c.beginPath();c.ellipse(e.x,fy,16+q*80,12+q*54,0,0,7);c.stroke();c.restore();
+      c.save();c.translate(e.x,fy-36-q*14);c.scale(.7+Math.min(1,q*4)*.4,.7+Math.min(1,q*4)*.4);c.globalAlpha=1-q;c.font='900 18px system-ui,-apple-system,sans-serif';c.textAlign='center';c.lineJoin='round';c.lineWidth=6;c.strokeStyle=OUT;
+      const w=['BANG!','POP!','CRACK!'][(e.c+e.f)%3];c.strokeText(w,0,0);c.fillStyle='#ff8a5a';c.fillText(w,0,0);c.restore();continue}
+    if(e.kind==='boom'){const dur=1.4;if(e.t>dur){laserFx.splice(i,1);continue}if(!e.fired){e.fired=true;fwBurst(e.x,fy-20,true);fwBurst(e.x,fy-20,false)}const q=e.t/dur;
+      c.save();c.globalCompositeOperation='lighter';if(e.t<.25){const g=c.createRadialGradient(e.x,fy-20,4,e.x,fy-20,260);g.addColorStop(0,`rgba(255,250,230,${.9*(1-e.t/.25)})`);g.addColorStop(1,'rgba(255,200,120,0)');c.fillStyle=g;c.beginPath();c.arc(e.x,fy-20,260,0,7);c.fill()}
+      c.globalAlpha=(1-q)*.8;c.lineWidth=7*(1-q)+1;c.strokeStyle='#fff3c8';c.beginPath();c.arc(e.x,fy-20,30+q*220,0,7);c.stroke();c.restore();
+      c.save();c.translate(e.x,fy-110-q*30);const s=.6+Math.min(1,q*5)*.7;c.scale(s,s);c.globalAlpha=q<.7?1:1-(q-.7)/.3;c.font='900 30px system-ui,-apple-system,sans-serif';c.textAlign='center';c.lineJoin='round';c.lineWidth=8;c.strokeStyle=OUT;c.strokeText('BOOM!',0,0);c.fillStyle='#ffd45a';c.fillText('BOOM!',0,0);c.restore();
+      // off screen: a flash and a marker on that edge of the screen
+      const sp=toScreen(e.x,fy-20);if(e.t<1&&(sp.x<0||sp.x>SW||sp.y<0||sp.y>SHh)){const ex=Math.max(18,Math.min(SW-18,sp.x)),ey=Math.max(70,Math.min(SHh-140,sp.y)),wp=toWorld(ex,ey),z=cam.z,a=1-e.t;
+        c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(wp.x,wp.y,2,wp.x,wp.y,110/z);g.addColorStop(0,`rgba(255,230,160,${.85*a})`);g.addColorStop(1,'rgba(255,160,60,0)');c.fillStyle=g;c.beginPath();c.arc(wp.x,wp.y,110/z,0,7);c.fill();c.restore();
+        c.save();c.translate(wp.x,wp.y);c.scale(1/z,1/z);c.globalAlpha=a;c.font='900 16px system-ui';c.textAlign='center';c.lineJoin='round';c.lineWidth=5;c.strokeStyle=OUT;const lbl=sp.x<0?'◀ BOOM':sp.x>SW?'BOOM ▶':'BOOM';c.strokeText(lbl,0,5);c.fillStyle='#ffd45a';c.fillText(lbl,0,5);c.restore()}}}}
 /* --- TAIKO DRUM (Legend League): a cat that walks into the room bumps the big drum — BOOM. The sound carries
        up and down the whole column, every floor. It needs a few seconds to stop humming before it can boom again --- */
 const DRUMS=(L5ON?[[4,3],[1,1]]:[]).map(([f,c],i)=>({f,c,t:9,ph:i}));
@@ -3409,7 +3436,7 @@ const TRAP_DEFS=[
   {id:'hornet',name:'Hornet nest',cost:6,price:780,league:3,desc:'Drops when a cat walks in. The swarm knocks that cat out cold. One use. Hana is tough enough to survive it.'},
   {id:'ice',name:'Icy floor',cost:2,price:600,league:3,desc:'A cat walking in from the side slides right through into the next room. If the way is blocked it slams into the wall and gets hurt. Breaks after 3 slides, or if a cat lands on it.'},
   {id:'haunter',name:'Haunter',cost:3,price:720,league:3,desc:'A ghost dog follows any cat that enters its room. Once the cat has left the room, it strikes as soon as the cat stops in the next room, stunning it for a moment.'},
-  {id:'laser',name:'Laser firecracker',cost:4,price:840,league:3,desc:'Walking in from the side does nothing, but a cat that jumps or drops onto it sets it off: lasers seal the ceiling and floor so nobody can jump in or out, and firecrackers race left and right along the whole floor, waking each room\'s guards as they arrive. Wait 3 seconds in the room to switch the lasers off. Fires every time a cat jumps in.'},
+  {id:'laser',name:'Laser firecracker',cost:4,price:840,league:3,desc:'A big pressure plate: walking in from the side is safe, but a cat that jumps or drops onto it sets it off. Lasers seal the ceiling and floor so nobody can jump in or out, and fireworks fly 3 rooms out each way, waking each room\'s guards as they pass and sending them to this room, then burst in a big explosion. Wait 3 seconds in the room to switch the lasers off. Fires every time a cat jumps in.'},
   {id:'net',name:'Cat trap',cost:3,price:660,league:3,desc:'A box drops over a cat that stops in the middle of the room, heard 2 rooms away. Guards can\'t see a cat in the box. Tap to bust out. The crash is heard 2 floors up and down, then it sets itself back up.'},
   {id:'tatami',name:'Tatami mat',cost:3,price:840,league:4,desc:'A cat walking in from the side gets smacked by the mat flipping up. Heavy damage, and the cat is left dizzy, so its next move may go the wrong way.'},
   {id:'lantern',name:'Watchful lantern',cost:2,price:780,league:4,desc:'A paper lantern with a painted eye that lights up and goes dark during the heist. Any cat in the room while it\'s lit is spotted: noise 2 rooms either side, and a burst of damage.'},
@@ -3797,7 +3824,7 @@ function guardIconCv(d){const key='g'+d.name;if(_icons[key])return _icons[key];c
 function noiseFootprint(type,f,c){const cells=[],add=(ff,cc)=>{if(ff>=0&&ff<FLOORS&&cc>=1&&cc<=NC-2&&!cells.some(q=>q.f===ff&&q.c===cc))cells.push({f:ff,c:cc})};
   if(type==='cans'){for(let d=-2;d<=2;d++)add(f,c+d)}
   else if(type==='drum'){for(let ff=0;ff<FLOORS;ff++)add(ff,c)}
-  else if(type==='laser'){for(let cc=1;cc<=NC-2;cc++)add(f,cc)}
+  else if(type==='laser'){for(let d=-3;d<=3;d++)add(f,c+d)}
   else if(type==='lantern'){for(let d=-2;d<=2;d++)add(f,c+d)}
   else if(type==='windup'){for(const d of [-2,2])for(let k=-1;k<=1;k++)add(f,c+d+k)}
   else if(type==='banana'){const fb=Math.max(0,f-1);for(let cc=1;cc<=NC-2;cc++)add(fb,cc)}
