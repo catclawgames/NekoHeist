@@ -1279,7 +1279,7 @@ function moveCat(ct,dc,df){
     if((c===NC-2&&nc===NC-1)||(c===NC-1&&nc===NC-2)){if(shutterAt(f,1).target===0){blocked=true;shBlk=shutterAt(f,1)}}}
   if(blocked&&shBlk&&PASSIVE[ct.k.name]==='pick'){hideHint();startPick(ct,shBlk,dc);return}
   if(!blocked&&dc){const rl=redAt(f,c)||redAt(nf,nc);if(rl){blocked=true;rl.flashT=.45;sfx('lightBuzz')}}
-  if(blocked){ct.bump={type:'nojump',dx:dc,dy:df,t:0};hideHint();sfx('nope');if(shBlk)shBlk.rt=0return}   // a locked shutter rattles
+  if(blocked){ct.bump={type:'nojump',dx:dc,dy:df,t:0};hideHint();sfx('nope');if(shBlk)shBlk.rt=0;return}   // a locked shutter rattles
   const from=catWorldPos(ct),fromCell={...ct.cell};ct.cell={f:nf,c:nc};const to=catRestPos(ct);
   const bx=dc>0?cellX0(c+1):cellX0(c);
   ct.mv={type:df?'jump':'walk',from,to,fromCell,t:0,dc,df,bx,crossed:false};hideHint();if(df)setTimeout(()=>sfx('jump'),J_WIND*1000/catSpeed(ct));
