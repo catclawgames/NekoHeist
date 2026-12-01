@@ -309,7 +309,7 @@ window.NEKO_FIREBASE = null;
 <div id="secBar"><div class="ttl">Security</div><div class="bar"><div class="fill"></div></div><div class="val"></div><button id="secClear" class="clr">Clear all</button><button id="secDone">Done</button></div>
 <div id="secTray"><div class="hintTxt">Drag a trap into a room · drag a placed trap here to remove it · the vault and dogs can be moved</div><div class="items"></div></div>
 <div id="toast"></div>
-<div id="hubUI"><div id="teamChips"></div><div class="btns"><button id="teamBtn" aria-label="Change team"><svg viewBox="0 0 24 24" fill="#f3e2b8" stroke="#17120e" stroke-width="1.4"><circle cx="8" cy="9" r="3.4"/><circle cx="16" cy="9" r="3.4"/><path d="M2.5 19c.6-3.6 3-5.4 5.5-5.4s4.9 1.8 5.5 5.4zM10.5 19c.6-3.6 3-5.4 5.5-5.4s4.9 1.8 5.5 5.4z"/></svg><span>TEAM</span></button><button id="heistBtn">HEIST</button></div></div>
+<div id="hubUI"><div id="teamChips"></div><div class="btns"><button id="teamBtn" aria-label="Change team"><svg viewBox="0 0 24 24" fill="#f3e2b8" stroke="#17120e" stroke-width="1.4"><circle cx="8" cy="9" r="3.4"/><path d="M2.5 19c.6-3.6 3-5.4 5.5-5.4s4.9 1.8 5.5 5.4z"/><circle cx="16" cy="9" r="3.4"/><path d="M10.5 19c.6-3.6 3-5.4 5.5-5.4s4.9 1.8 5.5 5.4z"/></svg><span>TEAM</span></button><button id="heistBtn">HEIST</button></div></div>
 <div id="catInfo"><div class="card"><button class="x" aria-label="Close">✕</button><canvas width="240" height="240"></canvas>
   <h2></h2><div class="sub"></div><p class="bio"></p><div class="skill"><div class="sk-head"><span class="badge"></span><b></b><span class="tag"></span></div><p></p></div></div></div>
 <div id="vaultUp"><div class="card"><button class="x" aria-label="Close">✕</button><h2>Your Vault</h2><div class="sub">Upgrades are only visual · raiders see your design</div><div class="vprev"><button class="prev" aria-label="Previous design">◀</button><canvas width="440" height="320"></canvas><button class="next" aria-label="Next design">▶</button></div><div class="vname"></div><div class="vnum"></div><div class="dots"></div><button class="vbuy"></button><div class="vstate"></div></div></div>
@@ -3246,7 +3246,7 @@ function startHeist(instant){markHeistStart();if(!instant&&!trans){sfx('whoosh')
   const chosen=team.map(n=>cats.find(c=>c.k.name===n)).filter(Boolean);cats.splice(0,cats.length,...chosen);cats.forEach((c,i)=>c.slot=i);
   hintT=0;hint.style.display='none';Object.assign(cam,selView());clampCam();camTw=null}
 document.getElementById('heistBtn').addEventListener('click',async e=>{if(trans||finding)return;const b=e.currentTarget,txt=b.textContent;finding=true;document.documentElement.classList.add('uilock');b.textContent='Finding…';
-  OPP=!hasWon()?firstManor():await withTimeout(pickOpponent(),5000).catch(()=>null);if(!OPP)OPP=cpuOpponent();try{OPP?SS.setItem('opp',JSON.stringify(OPP)):SS.removeItem('opp')}catch(err){}
+  if(!hasWon())OPP=firstManor();else{let failed=false;OPP=await withTimeout(pickOpponent(),6000).catch(()=>{failed=true;return null});if(!OPP){OPP=cpuOpponent();if(failed)OPP.practice=true}}try{OPP?SS.setItem('opp',JSON.stringify(OPP)):SS.removeItem('opp')}catch(err){}
   // found someone: a quick "GO!" pop on the button, then into the heist
   b.textContent='GO!';b.classList.remove('go');void b.offsetWidth;b.classList.add('go');sfx('heistGo');
   setTimeout(()=>{startHeist();finding=false;setTimeout(()=>{b.classList.remove('go');b.textContent=txt},1200)},380)});   // everything stays locked from the first tap until the transition takes over
@@ -3272,7 +3272,7 @@ function drawTrans(c){if(!trans)return;const R=Math.hypot(SW,SHh)*.6;let r;
   const ta=trans.phase==='wait'||(trans.phase==='hold'&&trans.short)?1:trans.phase==='hold'?Math.min(1,trans.t/.15):trans.phase==='close'?Math.max(0,(trans.t/T_CLOSE-.7)/.3):Math.max(0,1-trans.t/.25);
   if(ta>0&&!(trans.home&&!trans.league)&&!trans.retry){c.globalAlpha=ta;const sc=trans.phase==='hold'?1+.08*Math.sin(Math.min(1,trans.t/.3)*Math.PI):1;c.translate(cx,cy);c.scale(sc,sc);
     const T1=trans.league?trans.league.toUpperCase():trans.home?'HOME':'HEIST!';c.font=`900 ${trans.league?32:44}px system-ui,-apple-system,sans-serif`;c.textAlign='center';c.lineJoin='round';c.lineWidth=10;c.strokeStyle=OUT;c.strokeText(T1,0,0);c.fillStyle='#ffd45a';c.fillText(T1,0,0);if(trans.home&&!trans.league){c.restore();return}if(trans.league){c.font='800 15px system-ui';c.lineWidth=5;c.strokeText('Welcome to a new manor',0,32);c.fillStyle='#f3e2b8';c.fillText('Welcome to a new manor',0,32);c.restore();return}
-    const SUB=REPLAY?`Replay: ${REPLAY.name} robbing your manor`:TEST_HEIST?'Testing your own base':!ONLINE&&OPP?`Practice: ${OPP.name}\'s manor (offline)`:OPP?`Robbing ${OPP.name}\'s manor`:'Steal the treasure. Don\'t get caught.';c.font='700 14px system-ui,-apple-system,sans-serif';c.lineWidth=5;c.strokeText(SUB,0,30);c.fillStyle='#f3e2b8';c.fillText(SUB,0,30)}
+    const SUB=REPLAY?`Replay: ${REPLAY.name} robbing your manor`:TEST_HEIST?'Testing your own base':isPractice()&&OPP?`Practice: ${OPP.name}\'s manor (offline)`:OPP?`Robbing ${OPP.name}\'s manor`:'Steal the treasure. Don\'t get caught.';c.font='700 14px system-ui,-apple-system,sans-serif';c.lineWidth=5;c.strokeText(SUB,0,30);c.fillStyle='#f3e2b8';c.fillText(SUB,0,30)}
   c.restore()}
 document.getElementById('teamBtn').addEventListener('click',openTeam);
 
@@ -3523,27 +3523,40 @@ function cpuOpponent(){const recent=new Set(prog.get('recentOpps',[])),n=LEAGUE.
   const i=ids[Math.floor(Math.random()*ids.length)];const base=cleanBase(cpuLayout(n,i));if(base){const h=Math.abs(Math.sin(n*12.9898+i*78.233)*43758.5453)%1;base.vault.d=Math.min(VD_N-1,Math.floor(h*(n*1.7+.5)))}   // computer manors show fancier vaults in higher leagues
   return{id:'cpu'+n+'_'+i,name:CPU_NAMES[(i+n*3)%10],rank:LEAGUE.min,base,cpu:true}}
 const RECENT_N=10; // don't face the same player again within this many heists
-async function pickOpponent(){if(!ONLINE||!MYID)return null;const rows=async q=>{const snap=await q.get();const docs=snap.docs||snap||[];return docs.map(d=>({id:d.id,data:typeof d.data==='function'?d.data():d.data}))};
-  const recent=new Set(prog.get('recentOpps',[]));let bases=[];try{bases=(await rows(ONLINE.collection('bases').limit(200))).filter(r=>r.id!==MYID&&r.data&&cleanBase(r.data))}catch(e){}
-  const byId=new Map(bases.map(r=>[r.id,r])),ok=id=>id&&id!==MYID&&!recent.has(id)&&byId.has(id);
-  const near=list=>list.sort((a,b)=>Math.abs((a.data.rank||0)-RANK)-Math.abs((b.data.rank||0)-RANK));
-  const pickFrom=ids=>{const c=near([...new Set(ids)].filter(ok).map(id=>byId.get(id))).slice(0,5);return c.length?c[Math.floor(Math.random()*c.length)]:null};
-  let pick=null;
-  // 1) revenge: players who robbed you
-  let revenge=null;try{const done=new Set(prog.get('avenged',[])),mine=(await rows(ONLINE.collection('raids').where('defender','==',MYID).limit(60))).filter(r=>r.data&&r.data.win&&!done.has(r.id));
-    pick=pickFrom(mine.sort((a,b)=>b.data.at-a.data.at).map(r=>r.data.attacker));if(pick)revenge=mine.filter(r=>r.data.attacker===pick.id).map(r=>r.id)}catch(e){}
-  // 2) players who have raided anyone in the last 24 hours
-  if(!pick){try{const since=Date.now()-864e5,act=await rows(ONLINE.collection('raids').where('at','>',since).limit(200));pick=pickFrom(act.map(r=>r.data&&r.data.attacker))}catch(e){}}
-  // 3) anyone with a base
-  if(!pick)pick=pickFrom(bases.map(r=>r.id));
-  if(!pick)return null; // 4) a computer manor (picked by the caller)
+// ---- matchmaking ----
+// Pools in priority order: revenge (robbed you in your last 10 defenses, not yet avenged) > active (raided someone in the last 24h) > semi-active
+// (played in the last week) > inactive. Within a pool the pick is random, weighted by league: your own league is most likely, a neighbouring
+// league less so (and the only option if your league has none left). Players under rank 100 only ever draw league-1 manors.
+// Returns a player, or null when no player fits (the caller then uses a computer manor from your league, which counts as an online heist).
+// Throws when the search itself fails (no connection): the caller then runs an offline practice heist.
+const MM_NEIGHBOR_W=.22,MM_NEWBIE_RANK=100,MM_DORMANT_HITS=10;
+async function pickOpponent(){if(!ONLINE||!MYID)throw new Error('offline');const rows=async q=>{const snap=await q.get();const docs=snap.docs||snap||[];return docs.map(d=>({id:d.id,data:typeof d.data==='function'?d.data():d.data}))};
+  const bases=(await rows(ONLINE.collection('bases').limit(500))).filter(r=>r.id!==MYID&&r.data&&cleanBase(r.data));   // a failure here throws: practice heist
+  const recent=new Set(prog.get('recentOpps',[])),myL=LEAGUE.n,newbie=RANK<MM_NEWBIE_RANK,lg=r=>leagueOf(r.data.rank|0).n;
+  const w=r=>{const d=Math.abs(lg(r)-myL);return newbie?(lg(r)===1?1:0):d===0?1:d===1?MM_NEIGHBOR_W:0};
+  const byId=new Map(bases.map(r=>[r.id,r])),ok=r=>r&&!recent.has(r.id)&&w(r)>0;
+  const weighted=list=>{const c=[...new Map(list.filter(ok).map(r=>[r.id,r])).values()];const tot=c.reduce((s,r)=>s+w(r),0);if(!tot)return null;let x=Math.random()*tot;for(const r of c){x-=w(r);if(x<=0)return r}return c[c.length-1]};
+  // how many raids hit this player since they last played (their base's "updated" time); 10+ means dormant
+  const hitsSince=async r=>{try{const t=+r.data.updated||0,rs=await rows(ONLINE.collection('raids').where('defender','==',r.id).limit(60));return rs.filter(x=>x.data&&(+x.data.at||0)>t).length}catch(e){return 0}};
+  const now=Date.now(),upd=r=>+r.data.updated||0;let pick=null,revenge=null,dormant=false;
+  // 1) revenge
+  try{const done=new Set(prog.get('avenged',[])),mine=(await rows(ONLINE.collection('raids').where('defender','==',MYID).limit(60))).filter(r=>r.data&&r.data.at).sort((a,b)=>b.data.at-a.data.at).slice(0,10).filter(r=>r.data.win&&!done.has(r.id));
+    pick=weighted(mine.map(r=>byId.get(r.data.attacker)).filter(Boolean));if(pick)revenge=mine.filter(r=>r.data.attacker===pick.id).map(r=>r.id)}catch(e){}
+  // 2) active, 3) semi-active (a semi-active player raided 10+ times since they last played drops to the inactive pool)
+  if(!pick){let act=new Set();try{const rs=await rows(ONLINE.collection('raids').where('at','>',now-864e5).limit(300));act=new Set(rs.map(r=>r.data&&r.data.attacker))}catch(e){}
+    pick=weighted(bases.filter(r=>act.has(r.id)));
+    if(!pick){let semi=bases.filter(r=>!act.has(r.id)&&upd(r)>now-7*864e5);for(let k=0;k<4&&!pick;k++){const c=weighted(semi);if(!c)break;if(await hitsSince(c)>=MM_DORMANT_HITS){semi=semi.filter(r=>r!==c);continue}pick=c}}
+    // 4) inactive
+    if(!pick){const inact=bases.filter(r=>!act.has(r.id));pick=weighted(inact.filter(r=>upd(r)<=now-7*864e5))||weighted(inact)}}
+  if(!pick)return null;
+  dormant=(await hitsSince(pick))>=MM_DORMANT_HITS;   // still robbable, but the raid won't change their rank or reach their defense log
   const r=pick,base=cleanBase(r.data);let name=typeof r.data.name==='string'&&r.data.name.trim()?r.data.name.slice(0,16):'';if(!name){try{const ps=await USERS.profiles([r.id]);name=(ps&&ps[r.id]&&ps[r.id].name)||'Someone'}catch(e){name='Someone'}}
-  return{id:r.id,name,rank:r.data.rank|0,base,revenge}}
+  return{id:r.id,name,rank:r.data.rank|0,base,revenge,dormant}}
 function noteOpponent(id){const L=prog.get('recentOpps',[]).filter(x=>x!==id);L.push(id);prog.set('recentOpps',L.slice(-RECENT_N))}
 // replay input log: stored as JSON text (Firestore can't hold arrays inside arrays); older raids in the Claude version stored the array itself
 function raidEvents(r){try{return typeof r.ev==='string'?JSON.parse(r.ev):Array.isArray(r.ev)?r.ev:[]}catch(e){return[]}}
 function sendRaid(win){if(!ONLINE||!MYID||!OPP)return;try{const id=MYID+'_'+Date.now().toString(36);
-  ONLINE.doc('raids/'+id).set({attacker:MYID,attackerName:PNAME,defender:OPP.id,win:!!win,at:Date.now(),arank:RANK,drank:typeof OPP.rank==='number'?OPP.rank:RANK,league:LEAGUE.n,seed:REC.seed,dt:SIM_DT,ev:JSON.stringify(REC.ev),team:cats.map(c=>c.k.name),base:OPP.base,v:1,gv:GAME_V}).catch(()=>{})}catch(e){}}
+  ONLINE.doc('raids/'+id).set({attacker:MYID,attackerName:PNAME,defender:OPP.id,win:!!win,at:Date.now(),arank:RANK,drank:typeof OPP.rank==='number'?OPP.rank:RANK,league:LEAGUE.n,dormant:!!OPP.dormant,seed:REC.seed,dt:SIM_DT,ev:JSON.stringify(REC.ev),team:cats.map(c=>c.k.name),base:OPP.base,v:1,gv:GAME_V}).catch(()=>{})}catch(e){}}
 const GAME_V=17; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
 const RAID_KEEP_DAYS=30,RAID_KEEP_MAX=40;
 const DEF_WIN=12,DEF_LOSS=10; // your rank when someone raids you, at equal ranks: + for a base that held, - for a robbery
@@ -3553,7 +3566,7 @@ let RAIDS=[];
 async function loadRaids(){if(!ONLINE||!MYID)return;try{const snap=await ONLINE.collection('raids').where('defender','==',MYID).limit(200).get();const docs=snap.docs||snap||[];
   RAIDS=docs.map(d=>({id:d.id,...(typeof d.data==='function'?d.data():d.data)})).filter(r=>r&&r.at).sort((a,b)=>b.at-a.at);
   // tidy up: raids older than RAID_KEEP_DAYS are deleted unread; the rest count toward rank, then only the newest RAID_KEEP_MAX are kept
-  const cut=Date.now()-RAID_KEEP_DAYS*864e5,expired=RAIDS.filter(r=>r.at<cut);RAIDS=RAIDS.filter(r=>r.at>=cut);
+  const cut=Date.now()-RAID_KEEP_DAYS*864e5,expired=RAIDS.filter(r=>r.at<cut||r.dormant);RAIDS=RAIDS.filter(r=>r.at>=cut&&!r.dormant);   // dormant: made while you were away 10+ raids, never counted
   if(!CLOUD_READY){updateRaidDot();return}   // save not settled yet (just signed in): list only, rank changes are applied once it is
   const seen=new Set(prog.get('seenRaids',[]));let delta=0,fresh=0;for(const r of RAIDS){if(seen.has(r.id))continue;seen.add(r.id);fresh++;delta+=defDelta(r)}
   if(fresh){prog.set('seenRaids',[...seen].slice(-300));prog.set('unreadRaids',(prog.get('unreadRaids',0)|0)+fresh);
@@ -3889,7 +3902,8 @@ function setEbal(v){document.querySelector('#endScreen .ebal').innerHTML=`<i cla
 // rank only fully counts online against real players: offline heists are practice (no rank, half coins); a computer manor used as a
 // fallback while online moves rank half as much. Stops farming the fixed computer manors offline to climb the leagues
 const OFFLINE_COIN_MUL=.5,CPU_RANK_MUL=1;   // computer manors found while online count fully
-function heistKind(){return !ONLINE?'offline':OPP&&OPP.cpu?'cpu':'real'}
+function heistKind(){return !ONLINE||(OPP&&OPP.practice)?'offline':OPP&&OPP.cpu?'cpu':'real'}
+const isPractice=()=>!ONLINE||!!(OPP&&OPP.practice);
 function scaledRankDelta(win){const k=heistKind();if(k==='offline')return 0;const d=rankDelta(win,OPP&&!OPP.cpu&&typeof OPP.rank==='number'?OPP.rank:RANK);
   return k==='cpu'?Math.sign(d)*Math.max(1,Math.round(Math.abs(d)*CPU_RANK_MUL)):d}
 function startResults(win,ct){sfx(win?'win':'lose');const kind=heistKind(),oldR=RANK,oldL=LEAGUE,d=scaledRankDelta(win),newR=Math.max(0,RANK+d),L2=leagueOf(newR),gold0=win?Math.round(oldL.reward[0]+Math.random()*(oldL.reward[1]-oldL.reward[0])):0,gold=kind==='offline'?Math.round(gold0*OFFLINE_COIN_MUL):gold0;
@@ -4443,7 +4457,7 @@ function drawOppBanner(c){const now=performance.now(),dt=Math.min(.05,(now-(oppB
   oppBE=Math.max(0,Math.min(1,oppBE+(on?dt/.6:-dt/.28)));if(oppBE<=0||!has){oppBX=0;return}
   const e=on?bo(oppBE):oppBE*oppBE;oppBX=e;
   let t1,t1b='',t2;if(REPLAY){t1=REPLAY.name||'A thief';t1b=' robbed you';t2='REPLAY'}else if(TEST_HEIST){t1='Your manor';t2='TEST HEIST · NO REWARDS'}
-  else{const r=typeof OPP.rank==='number'?OPP.rank:0;t1=OPP.name||'Rival';t1b='’s manor';t2=`${!ONLINE?'PRACTICE · ':''}RANK ${r} · ${leagueTitle(r).toUpperCase()}`}
+  else{const r=typeof OPP.rank==='number'?OPP.rank:0;t1=OPP.name||'Rival';t1b='’s manor';t2=`${isPractice()?'PRACTICE · ':''}RANK ${r} · ${leagueTitle(r).toUpperCase()}`}
   const F1='900 19px system-ui,-apple-system,sans-serif',F1b='800 13px system-ui,-apple-system,sans-serif',F2='800 11px system-ui,-apple-system,sans-serif';
   c.save();c.setTransform(dpr,0,0,dpr,0,0);
   c.font=F1;const w1=c.measureText(t1).width;c.font=F1b;const w1b=t1b?c.measureText(t1b).width:0;c.font=F2;const w2=c.measureText(t2).width*1.08;
