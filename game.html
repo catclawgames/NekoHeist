@@ -4165,14 +4165,39 @@ function mmVaultIcon(c,x,y,s,bright){c.save();c.translate(x,y);c.lineJoin='round
   if(!dim){c.globalCompositeOperation='lighter';c.globalAlpha=.35+.2*Math.sin(T*3);c.drawImage(glowW,-s,-s,s*2,s*2);c.globalAlpha=1;c.globalCompositeOperation='source-over'}
   c.restore()}
 // cat-select view (west side, no cat being controlled): whose manor this is, with their rank. Fades out as the minimap comes in
-function drawOppBanner(c){if(MODE!=='heist'||gameOver||!OPP&&!REPLAY&&!TEST_HEIST)return;const a=(1-mmE)*(trans&&trans.phase!=='open'?0:1);if(a<.02)return;
-  let t1,t2;if(REPLAY){t1=`${REPLAY.name||'A thief'} robbing your manor`;t2='Replay'}else if(TEST_HEIST){t1='Your own manor';t2='Test heist · no rank or rewards'}
-  else{const r=typeof OPP.rank==='number'?OPP.rank:0;t1=`${!ONLINE?'Practice: ':'Raiding '}${OPP.name}'s manor`;t2=`Rank ${r} · ${leagueTitle(r)}`}
-  c.save();c.setTransform(dpr,0,0,dpr,0,0);c.globalAlpha=a;c.font='900 15px system-ui,-apple-system,sans-serif';const w1=c.measureText(t1).width;c.font='700 12px system-ui,-apple-system,sans-serif';const w2=c.measureText(t2).width;
-  const w=Math.min(SW-24,Math.max(w1,w2)+36),h=46,x=(SW-w)/2,y=safeTop+10;
-  rr(c,x,y+4,w,h,14);c.fillStyle='#17120e';c.fill();rr(c,x,y,w,h,14);const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#4e341b');g.addColorStop(1,'#2b1d11');c.fillStyle=g;c.fill();
-  c.lineWidth=3;c.strokeStyle='#17120e';c.stroke();c.textAlign='center';c.textBaseline='middle';
-  c.font='900 15px system-ui,-apple-system,sans-serif';c.fillStyle='#ffd45a';c.fillText(t1,SW/2,y+17,w-20);c.font='700 12px system-ui,-apple-system,sans-serif';c.fillStyle='#f3e2b8';c.fillText(t2,SW/2,y+33,w-20);c.restore()}
+let oppBE=0,oppBT=0;
+function drawOppBanner(c){const now=performance.now(),dt=Math.min(.05,(now-(oppBT||now))/1000);oppBT=now;
+  const has=OPP||REPLAY||TEST_HEIST,on=!!(MODE==='heist'&&!gameOver&&has&&mmE<.35&&!(trans&&trans.phase!=='open'));
+  oppBE=Math.max(0,Math.min(1,oppBE+(on?dt/.6:-dt/.4)));if(oppBE<=0||!has)return;
+  let t1,t1b='',t2;if(REPLAY){t1=REPLAY.name||'A thief';t1b=' robbed you';t2='REPLAY'}else if(TEST_HEIST){t1='Your manor';t2='TEST HEIST · NO REWARDS'}
+  else{const r=typeof OPP.rank==='number'?OPP.rank:0;t1=OPP.name||'Rival';t1b='’s manor';t2=`${!ONLINE?'PRACTICE · ':''}RANK ${r} · ${leagueTitle(r).toUpperCase()}`}
+  const F1='900 19px system-ui,-apple-system,sans-serif',F1b='800 13px system-ui,-apple-system,sans-serif',F2='800 11px system-ui,-apple-system,sans-serif';
+  c.save();c.setTransform(dpr,0,0,dpr,0,0);
+  c.font=F1;const w1=c.measureText(t1).width;c.font=F1b;const w1b=t1b?c.measureText(t1b).width:0;c.font=F2;const w2=c.measureText(t2).width*1.08;
+  const h=54,y=safeTop+12,sr=19,scx=34,tx=scx+sr+13,maxT=SW-tx-48,tw=Math.min(maxT,Math.max(w1+w1b,w2)),xe=tx+tw+22;
+  const bo=t=>{const s=1.5;t-=1;return 1+t*t*((s+1)*t+s)},e=bo(oppBE);c.translate(-(1-e)*(xe+60),0);
+  c.translate(0,y+h/2);c.rotate(-.035);c.translate(0,-h/2);
+  const hs=i=>{const v=Math.sin(i*12.9898+4.1)*43758.5453;return v-Math.floor(v)};
+  const swash=(ox,oy)=>{c.beginPath();c.moveTo(-40+ox,4+oy);const N=8;
+    for(let i=1;i<=N;i++){const x=-40+(xe+40)*i/N;c.lineTo(x+ox,(i/N)*3+hs(i)*2.5+oy)}
+    const B=7;for(let i=0;i<=B;i++){const yy=6+(h-12)*i/B,out=i%2===0;c.lineTo(xe+(out?8+hs(i+20)*18:-3-hs(i+30)*6)+ox,yy+oy)}
+    for(let i=N;i>=1;i--){const x=-40+(xe+40)*i/N;c.lineTo(x+ox,h-(i/N)*5-hs(i+40)*2.5+oy)}c.lineTo(-40+ox,h+oy);c.closePath()};
+  swash(5,6);c.fillStyle='#b3262b';c.fill();
+  swash(0,0);let g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#2e231c');g.addColorStop(1,'#120d0a');c.fillStyle=g;c.fill();
+  c.save();c.clip();c.lineCap='round';for(let i=0;i<9;i++){const yy=5+(h-10)*hs(i+60),len=xe*(.55+.5*hs(i+70));c.globalAlpha=.05+.07*hs(i+80);c.strokeStyle='#f3e2b8';c.lineWidth=.8+hs(i+90)*1.6;c.beginPath();c.moveTo(-40,yy);c.lineTo(len,yy+(hs(i+95)-.5)*3);c.stroke()}c.restore();
+  // hanko seal with paw
+  c.save();c.translate(scx,h/2);c.rotate(-.14);c.beginPath();c.arc(0,0,sr,0,7);c.fillStyle='#c8322f';c.fill();c.lineWidth=2.5;c.strokeStyle=OUT;c.stroke();
+  c.beginPath();c.arc(0,0,sr-4.5,0,7);c.lineWidth=1.4;c.strokeStyle='#f6e6c4';c.stroke();
+  c.fillStyle='#f6e6c4';c.beginPath();c.ellipse(0,3.5,6.2,5,0,0,7);c.fill();
+  for(const [px,py,r] of [[-7,-2.5,2.4],[-2.6,-6.6,2.5],[2.6,-6.6,2.5],[7,-2.5,2.4]]){c.beginPath();c.ellipse(px,py,r,r*1.2,px*.05,0,7);c.fill()}
+  c.fillStyle='rgba(120,20,20,.35)';for(let i=0;i<6;i++){c.beginPath();c.arc((hs(i+100)-.5)*sr*1.5,(hs(i+110)-.5)*sr*1.5,.7+hs(i+120),0,7);c.fill()}c.restore();
+  // text
+  c.textAlign='left';c.textBaseline='alphabetic';c.lineJoin='round';
+  const nm=tw-w1b>0?Math.min(w1,tw-w1b):w1;c.font=F1;c.lineWidth=4;c.strokeStyle=OUT;c.strokeText(t1,tx,25,nm);c.fillStyle='#ffd45a';c.fillText(t1,tx,25,nm);
+  if(t1b){c.font=F1b;c.fillStyle='#f3e2b8';c.fillText(t1b,tx+Math.min(w1,nm),25)}
+  c.fillStyle='#d9a848';c.fillRect(tx,31,Math.min(tw,Math.max(28,w2*.25)),1.5);
+  c.font=F2;if('letterSpacing' in c)c.letterSpacing='1px';c.fillStyle='rgba(243,226,184,.82)';c.fillText(t2,tx,45,tw);if('letterSpacing' in c)c.letterSpacing='0px';
+  c.restore()}
 function drawMinimap(c){
   const H=mmH(),e=1-Math.pow(1-mmE,3),y0=-(1-e)*(H+8);
   c.save();c.translate(0,y0);
