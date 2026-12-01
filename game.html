@@ -911,7 +911,7 @@ function buildShutter(){
 }
 
 /* ============ BACKGROUND SPRITES ============ */
-let wallTile, groundTile, treeImg, cloudImgs=[], moonImg, glowG, glowW;
+let wallTile, groundTile, yardTile, treeImg, cloudImgs=[], moonImg, glowG, glowW;
 const TILE=128;
 function buildBG(){
   seed=7;
@@ -943,6 +943,11 @@ function buildBG(){
   for(let k=0;k<6;k++){m.fillStyle=`rgba(0,0,0,${.05+R()*.08})`;m.beginPath();m.ellipse(R()*TILE,30+R()*110,10+R()*20,4+R()*8,0,0,7);m.fill()}
   m.strokeStyle='rgba(10,10,12,.35)';m.lineWidth=1.2;for(let k=0;k<3;k++){let x=R()*TILE,y=40+R()*100;m.beginPath();m.moveTo(x,y);for(let s=0;s<4;s++){x+=4+R()*8;y+=R()*6-3;m.lineTo(x,y)}m.stroke()}
   m.strokeStyle=OUT;m.lineWidth=2.4;[0,17,26].forEach(y=>{m.beginPath();m.moveTo(0,y);m.lineTo(TILE,y);m.stroke()});
+  // below the curb: a stone-paved forecourt that runs down under the road (seen in Security, between the grass and the road)
+  yardTile=mk(TILE*RES,200*RES);m=yardTile.getContext('2d');m.scale(RES,RES);stones(m,0,0,TILE,200,'#6b7176',16,8);
+  g=m.createLinearGradient(0,0,0,200);g.addColorStop(0,'rgba(5,8,20,.55)');g.addColorStop(.25,'rgba(5,8,20,.2)');g.addColorStop(1,'rgba(5,8,20,.6)');m.fillStyle=g;m.fillRect(0,0,TILE,200);
+  for(let k=0;k<5;k++){const x=R()*TILE,y=16+R()*170;m.fillStyle='rgba(60,100,45,.55)';for(let q=0;q<6;q++){m.beginPath();m.ellipse(x+(R()-.5)*14,y+(R()-.5)*5,2+R()*3,1.2+R(),0,0,7);m.fill()}}   // moss in the joints
+  grain(yardTile,.45,.35);
   grain(wallTile,.5,.3);grain(groundTile,.5,.35);
   // tree sprite (200x230 world, base at bottom center)
   treeImg=mk(260*RES,230*RES);m=treeImg.getContext('2d');m.scale(RES,RES);m.translate(30,0); // 30px spare on each side so wide canopies aren't clipped
@@ -1414,10 +1419,10 @@ const isPOV=()=>!!(selCat&&selCat.cell&&!povOff&&!selCat.escape&&!gameOver);
 let gameOver=null;
 function BOT(){return bandCur||RHv+UB}
 // landscape phones in edit mode: the trap tray is shrunk, so the road's top edge comes down to meet it (eased, see frame())
-let secBand=0,bandCur=0;
+let secBand=0,secPadB=0,bandCur=0;
 function bandTarget(){return isSec()&&secBand>0?secBand:RHv+UB}
 // editing: a strip of road sits right under the grass, just above the trap tray (like the road under the manor on the main screen)
-function measureSecBand(){secBand=0;if(!isSec())return;const r=secTray.getBoundingClientRect();if(r.height>0)secBand=Math.round(SHh-r.top+Math.max(34,Math.min(60,RHv*.4)))}
+function measureSecBand(){secBand=0;secPadB=0;if(!isSec())return;const r=secTray.getBoundingClientRect();if(r.height>0){secBand=Math.round(SHh-r.top);secPadB=secBand+Math.round(Math.max(34,Math.min(60,RHv*.4)))}}   // road starts at the tray; the strip above it shows the forecourt
 function roadTop(){return SHh-(bandCur||RHv+UB)}
 function mmH(){return Math.round(Math.max(140,Math.min(210,SHh*.22)))+safeTop}
 function zSel(){return Math.min((SHh-BOT())/(GROUND_Y-(BY0+30)),SW/420)}
@@ -3133,7 +3138,7 @@ function updateHub(dt){
 }
 let hubX=W*.25,hubY=null,hubVel=0,hubVelY=0,hubDrag=null,hubZf=1,hubPinch=null;const hubPtrs=new Map();
 const HUB_ZMAX=3;
-function hubPads(){return isSec()?{b:secBand||(secTray.offsetHeight||140)+6,t:safeTop+(secBar.offsetHeight||50)+16}:{b:BOT(),t:0}}
+function hubPads(){return isSec()?{b:secPadB||(secTray.offsetHeight||140)+6,t:safeTop+(secBar.offsetHeight||50)+16}:{b:BOT(),t:0}}
 function hubZ(){const p=hubPads();return (SHh-p.b-p.t)/(GROUND_Y-(BY0-40))}   // same top edge as hubCamApply's scroll limit, so fully zoomed out fills it exactly (no leftover vertical scroll)
 function hubCamApply(){const z=hubZ()*hubZf,hw=SW/2/z,hh=SHh/2/z,lo=-260+hw,hi=W+260-hw;hubX=lo>hi?W/2:Math.max(lo,Math.min(hi,hubX));
   const yBot=GROUND_Y+hubPads().b/z-hh,yTop=Math.min(yBot,BY0-40+hh);if(hubY==null)hubY=yBot;hubY=Math.max(yTop,Math.min(yBot,hubY));
@@ -3239,7 +3244,7 @@ function openTrapInfo(d){modalOpen=true;const L=LEAGUES[d.league-1];
   infoEl.classList.add('trapInfo');infoEl.querySelector('.badge').style.background='#e8a33a';const cv2=infoEl.querySelector('canvas');cv2.width=cv2.height=250;trapIcon(cv2,d.id);
   infoEl.style.display='flex';const card=infoEl.querySelector('.card');card.style.animation='none';void card.offsetWidth;card.style.animation=''}
 function openTeam(){modalOpen=true;const grid=teamEl.querySelector('.grid');grid.innerHTML='';
-  COATS.map((k,i)=>[k,i]).sort((a,b)=>(CAT_LEAGUE[a[0].name]||9)-(CAT_LEAGUE[b[0].name]||9)||a[1]-b[1]).forEach(([k,i])=>{if(!owns(k.name))return;const b=document.createElement('button');b.className='tm';   // ordered by the league each cat comes fromb.dataset.n=k.name;const cv2=document.createElement('canvas');cv2.width=160;cv2.height=160;b.appendChild(cv2);
+  COATS.map((k,i)=>[k,i]).sort((a,b)=>(CAT_LEAGUE[a[0].name]||9)-(CAT_LEAGUE[b[0].name]||9)||a[1]-b[1]).forEach(([k,i])=>{if(!owns(k.name))return;const b=document.createElement('button');b.className='tm';   /* ordered by the league each cat comes from */b.dataset.n=k.name;const cv2=document.createElement('canvas');cv2.width=160;cv2.height=160;b.appendChild(cv2);
     const nm=document.createElement('span');nm.className='nm';nm.textContent=k.name;b.appendChild(nm);const num=document.createElement('span');num.className='num';b.appendChild(num);
     const sb=document.createElement('canvas');sb.width=sb.height=48;sb.className='sk';skillBadge(sb,PASSIVE[k.name]);b.appendChild(sb);
     portraitInto(cv2,{k,slot:i},170);b.onclick=()=>{const j=team.indexOf(k.name),n0=team.join();if(j>=0){if(team.length>1)team.splice(j,1)}else if(team.length<TEAM_MAX)team.push(k.name);if(team.join()!==n0&&!prog.get('teamChanged',false)){prog.set('teamChanged',true);prog.set('teamNudge',false);saveProg();teamNudgeUI()}refreshTeam()};grid.appendChild(b)});
@@ -3924,7 +3929,7 @@ function onboardUI(){const hb=document.getElementById('heistBtn'),sb=document.ge
 onboardUI();
 {const d=dayOf(Date.now());if((prog.get('lastPlayDay',-1)|0)!==d){prog.set('lastPlayDay',d);prog.set('loginDays',(prog.get('loginDays',0)|0)+1)}}   // days played (profile stat)
 {const iv=setInterval(()=>{const H=document.documentElement;if(MODE==='hub'&&BOOT.title&&BOOT.net&&!trans)checkDaily();
-  if(MODE!=='hub'||(BOOT.title&&((BOOT.net&&!BOOT.raids&&!trans&&(!notifyHold||modalOpen))||Date.now()-BOOT.t0>8000))){BOOT.done=true;H.classList.remove('bootlock');clearInterval(iv);if(MODE!=='hub'||!dailyStarted){dailyStarted=true;releaseNotify()}}else H.classList.add('bootlock')},100)}
+  if(MODE!=='hub'||(BOOT.title&&((BOOT.net&&!trans&&(!notifyHold||modalOpen))||Date.now()-BOOT.t0>8000))){BOOT.done=true;H.classList.remove('bootlock');clearInterval(iv);if(MODE!=='hub'||!dailyStarted){dailyStarted=true;releaseNotify()}}else H.classList.add('bootlock')},100)}
 document.getElementById('secBtn').addEventListener('click',()=>{store.set('secVisited',true);onboardUI()});
 document.getElementById('heistBtn').addEventListener('click',()=>{if(trans||finding||store.get('secVisited',false))return;if(document.getElementById('secBtn').classList.contains('hl'))store.set('secHintDone',true);store.set('heistsNoSec',(store.get('heistsNoSec',0)|0)+1)},true);
 
@@ -3977,10 +3982,10 @@ let result=null;
 /* ---- daily login chest: once per day, from your first finished heist on. Needs a connection: the day comes from the server's clock ---- */
 const DAILY_GOLD=[40,80,130,200,300];let dailyStarted=false;
 function dayOf(t){return Math.floor((t-new Date().getTimezoneOffset()*6e4)/864e5)}
-async function serverNow(){if(window.__serverNow)return window.__serverNow();if(BACKEND==='claude')return Date.now();
-  try{const r=await withTimeout(fetch(location.href.split('#')[0],{method:'HEAD',cache:'no-store'}),5000),d=r.headers.get('date'),t=d?Date.parse(d):NaN;if(isFinite(t))return t}catch(e){}return null}
+async function serverNow(){if(window.__serverNow)return window.__serverNow();if(BACKEND==='claude')return Date.now();const off=SS.getItem('srvOff');if(off!=null&&isFinite(+off))return Date.now()+(+off);   // already checked with the server this session
+  try{const r=await withTimeout(fetch(location.href.split('#')[0],{method:'HEAD',cache:'no-store'}),3000),d=r.headers.get('date'),t=d?Date.parse(d):NaN;if(isFinite(t)){SS.setItem('srvOff',String(t-Date.now()));return t}}catch(e){}return null}
 async function checkDaily(){if(dailyStarted)return;dailyStarted=true;
-  try{if(MODE!=='hub'||!prog.get('firstRunDone',false)){releaseNotify();return}const now=await serverNow();
+  try{if(MODE!=='hub'||!prog.get('firstRunDone',false)||(prog.get('dailyDay',-1)|0)>=dayOf(Date.now()+864e5*0)&&SS.getItem('srvOff')!=null){releaseNotify();return}const now=await serverNow();
     if(now==null||MODE!=='hub'){releaseNotify();return}const day=dayOf(now);if((prog.get('dailyDay',-1)|0)>=day){releaseNotify();return}showDaily(day)}catch(e){releaseNotify()}}
 function showDaily(day){const gold=DAILY_GOLD[LEAGUE.n-1]||40;prog.set('dailyDay',day);setEbal(COINS);COINS+=gold;SS.setItem('goldPend',String(goldPend()+gold));saveProg();
   result={win:true,daily:true,gold,t:0,opened:false};modalOpen=true;const ov=document.getElementById('endScreen');ov.classList.remove('lose');ov.querySelector('.card').classList.add('win');ov.style.display='flex';requestAnimationFrame(()=>ov.classList.add('show'));
@@ -4444,7 +4449,7 @@ function draw(){
     c.beginPath();c.moveTo(hx-ct.face*26,hy+8);c.quadraticCurveTo(hx-ct.face*31,hy+16,hx-ct.face*26,hy+19);c.quadraticCurveTo(hx-ct.face*21,hy+16,hx-ct.face*26,hy+8);c.fillStyle='#8fd8ff';c.fill();c.lineWidth=1.6;c.strokeStyle=OUT;c.stroke();c.globalAlpha=1}}
   drawPassiveFx(c);drawFaintStars(c);drawSickFx(c);drawFallingApples(c);drawBonk(c);if(!HUB){drawSwarms(c);drawNetHints(c);drawBooms(c);drawConfused(c);drawDisarmFx(c);drawPickFx(c);drawCurseFx(c);drawHaunters(c)}drawTreasureFlight(c);drawSparks(c);if(!HUB)drawTutorialGuide(c);
   const t0=Math.floor(vx0/TILE)*TILE;
-  for(let x=t0;x<vx1;x+=TILE){c.drawImage(wallTile,x,-64,TILE+.5,64);c.drawImage(groundTile,x,0,TILE+.5,26)}
+  for(let x=t0;x<vx1;x+=TILE){c.drawImage(yardTile,x,26,TILE+.5,200);c.drawImage(wallTile,x,-64,TILE+.5,64);c.drawImage(groundTile,x,0,TILE+.5,26)}
   for(const ct of cats)if(ct.escape)drawEscaper(c,ct,z);
   c.globalCompositeOperation='lighter';
   for(const f of flies){f.x=f.bx+Math.sin(T*f.sp+f.ph)*f.ax+Math.sin(T*f.sp*2.3+f.ph)*f.ax*.3;f.y=f.by+Math.cos(T*f.sp*.8+f.ph*1.7)*f.ay;
