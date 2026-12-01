@@ -822,6 +822,13 @@ function drawManorTiles(c,vx0,vx1){if(manorTilesOf!==manor){manorTilesOf=manor;m
     const x0=Math.max(wx,vx0),x1=Math.min(wx+ww,vx1),y0=Math.max(wy,vy0),y1=Math.min(wy+wh,vy1),sx=Math.max(0,Math.floor((x0-wx)/k)),sy=Math.max(0,Math.floor((y0-wy)/k)),sw=Math.min(t.w-sx,Math.ceil((x1-wx)/k)-sx+1),sh=Math.min(t.h-sy,Math.ceil((y1-wy)/k)-sy+1);
     if(sw>0&&sh>0)c.drawImage(t.cv,sx,sy,sw,sh,wx+sx*k,wy+sy*k,sw*k,sh*k)}
   c.imageSmoothingQuality=q0}
+// how the rooms look (type + decoration seed per room). Your own manor (hub, Security, test heists, replays of raids on you) uses a random
+// set made the first time you play and kept on this device; anyone else's manor gets a random set each time it is loaded (same for a retry)
+let ROOM_LAYOUT=null,ROOM_AWAY=location.hash==='#heist';
+function roomLayout(){if(ROOM_LAYOUT)return ROOM_LAYOUT;const gen=rnd=>{const a=[];for(let k=0;k<FLOORS*NR;k++){const r=rnd();a.push([r<.32?'green':r<.6?'lit':r<.86?'dark':'store',(rnd()*1e9)|0])}return a};
+  if(ROOM_AWAY){let id='';try{if(OPP&&OPP.id)id=OPP.id}catch(e){}if(!id){try{const o=JSON.parse(SS.getItem('opp')||'null');id=o&&o.id||''}catch(e){}}let h=(+SS.getItem('roomSalt')||7)|0;for(const ch of id)h=(h*33+ch.charCodeAt(0))|0;ROOM_LAYOUT=gen(mulberry(h))}
+  else{let L=null;try{L=JSON.parse(localStorage.getItem('roomLayout')||'null')}catch(e){}if(!Array.isArray(L)||L.length!==FLOORS*NR){L=gen(Math.random);try{localStorage.setItem('roomLayout',JSON.stringify(L))}catch(e){}}ROOM_LAYOUT=L}
+  return ROOM_LAYOUT}
 function buildManor(){
   seed=1337;
   manor=mk(BW*RES,BH*RES);const m=manor.getContext('2d');
@@ -834,11 +841,11 @@ function buildManor(){
   // base cap ledge
   m.save();rr(m,-22,-BASE_H,W+44,14,3);m.clip();stones(m,-22,-BASE_H,W+44,14,'#8a9498',14,0);m.restore();rr(m,-22,-BASE_H,W+44,14,3);strokeOut(m,3);
   // rooms
-  const types=['green','lit','dark','store'];rooms=[];
-  for(let i=0;i<FLOORS;i++)for(let c=0;c<NR;c++){
-    const r=R();const t=r<.32?'green':r<.6?'lit':r<.86?'dark':'store';
+  rooms=[];const RL=roomLayout();
+  for(let i=0;i<FLOORS;i++)for(let c=0;c<NR;c++){const [t,sd]=RL[i*NR+c];seed=sd;
     const x=BAL+c*ROOM,y=floorTop(i);drawRoom(m,x,y,ROOM,FH,t);rooms.push({i,c,t});
   }
+  seed=4242;
   // beams + balcony slabs
   for(let i=0;i<FLOORS;i++){
     const y=floorTop(i)-BEAM;
@@ -3251,6 +3258,7 @@ for(const [nm,ty,arg] of [['moveCat','m',(ct,dc,df)=>[cats.indexOf(ct),dc,df]],[
 function startHeist(instant){markHeistStart();if(!instant&&!trans){sfx('whoosh');trans={t:0,phase:'close'};document.getElementById('hubUI').style.pointerEvents='none';document.getElementById('hubLeft').style.pointerEvents='none';return}
   
   if(REPLAY)applyBase(REPLAY.base);else if(!TEST_HEIST&&OPP&&OPP.base){applyBase(OPP.base);if(location.hash!=='#heist'){noteOpponent(OPP.id);if(OPP.revenge)prog.set('avenged',[...prog.get('avenged',[]),...OPP.revenge].slice(-300))}}  // one revenge attempt per robbery
+  if(!REPLAY&&!TEST_HEIST&&OPP&&!ROOM_AWAY){SS.setItem('roomSalt',String(Math.random()*1e9|0));ROOM_AWAY=true;ROOM_LAYOUT=null;try{freeManor();buildManor()}catch(e){}}   // someone else's manor: its rooms get a random look
   startRecording(REPLAY?REPLAY.seed:(Math.random()*2**31)|0);
   MODE='heist';closeModals();document.getElementById('hubUI').style.display='none';document.getElementById('hubLeft').style.display='none';document.getElementById('hubTop').style.display='none';
   const chosen=team.map(n=>cats.find(c=>c.k.name===n)).filter(Boolean);cats.splice(0,cats.length,...chosen);cats.forEach((c,i)=>c.slot=i);
@@ -3459,7 +3467,7 @@ async function deleteAccount(btn){const A=FB.mods.auth,u=FB.auth.currentUser;if(
   catch(e){if(e&&e.code==='auth/requires-recent-login'){btn.disabled=false;btn.textContent='Delete my account and data';toast('For safety, sign out and back in, then delete again');CLOUD_READY=true;return}}
   try{const keep=new Set(['settings']);for(const k of Object.keys(localStorage))if(!keep.has(k))localStorage.removeItem(k)}catch(e){}toast('Account deleted');setTimeout(()=>location.reload(),900)}
 // ---- cloud save: progress follows the player's account across devices ----
-const CS_SKIP=k=>k.startsWith('ss_')||k.startsWith('firebase')||k.startsWith('__')||k==='_saveAt'||k==='_syncedHash'||k==='_syncUid';
+const CS_SKIP=k=>k==='roomLayout'||k.startsWith('ss_')||k.startsWith('firebase')||k.startsWith('__')||k==='_saveAt'||k==='_syncedHash'||k==='_syncUid';
 let CLOUD_READY=false,csDoc=null,csBusy=false;
 function csSnap(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&!CS_SKIP(k))o[k]=localStorage.getItem(k)}}catch(e){}return o}
 function csHash(o){const str=JSON.stringify(Object.keys(o).sort().map(k=>[k,o[k]]));let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+'_'+str.length}
@@ -4190,7 +4198,7 @@ function updateEscape(dt){
   for(const ct of cats){const e=ct.escape;if(!e)continue;e.t+=dt;e.pt+=dt;
     const D=e.dir||-1;if(e.phase==='run'){e.x+=e.vx*dt;ct.walk+=dt*22;ct.moving=true;if(D<0?e.x<=16:e.x>=W-16){sfx('jump');e.phase='air';e.pt=0;e.vx=D*190;e.vy=-300;ct.moving=false}}
     else if(e.phase==='air'){e.vy+=ESC_G*dt;e.x+=e.vx*dt;e.y+=e.vy*dt;
-      if(e.vy>0&&e.y>=GROUND_CAT_Y){e.y=GROUND_CAT_Y;e.phase='land';e.pt=0;landFx(e.x,e.y);landFx(e.x,e.y);escDustBurst(e.x,e.y,D);shake=Math.max(shake,.12)}}
+      if(e.vy>0&&e.y>=GROUND_CAT_Y){e.y=GROUND_CAT_Y;e.phase='land';e.pt=0;landFx(e.x,e.y);landFx(e.x,e.y);shake=Math.max(shake,.12)}}
     else if(e.phase==='land'){e.x+=e.vx*.35*dt;if(e.pt>=.2){e.phase='dash';e.pt=0;e.vx=D*120}}
     else if(e.phase==='dash'){e.vx=D*Math.min(360,Math.abs(e.vx)+700*dt);e.x+=e.vx*dt;ct.walk+=dt*(14+Math.abs(e.vx)*.04);ct.moving=true;
       if(!gameOver&&e.pt>.35)endGame(true,ct)}}
@@ -4220,15 +4228,6 @@ function slamFx(s){sfx('slam');const x0=s.side?W-BAL+10:BAL-10-SH_W,y=floorBotto
   for(let k=0;k<14;k++){const u=Math.random();const dir=u<.5?-1:1;puff(x0+u*SH_W,y-Math.random()*8,dir*(30+Math.random()*90),-10-Math.random()*45,5+Math.random()*7,.55+Math.random()*.45)}
   for(let k=0;k<5;k++)puff(x0+Math.random()*SH_W,y-FH*.3-Math.random()*FH*.4,(Math.random()-.5)*40,-20-Math.random()*20,4+Math.random()*4,.5+Math.random()*.3);
   shake=.18}
-// the big landing on the street after leaping out with the treasure: a cartoon dust cloud that billows out and settles (drawn over the road)
-const escDust=[];
-function escDustBurst(x,y,dir){for(let k=0;k<16;k++){const a=Math.PI*(k/15),sp=60+((k*37)%11)*12,side=Math.cos(a);
-  escDust.push({x:x+side*10,y:y-4,vx:side*sp*1.6+dir*25,vy:-Math.sin(a)*sp*.55-10,r:7+((k*13)%7),gr:22+((k*7)%5)*5,life:.75+((k*11)%5)*.08,max:.75+((k*11)%5)*.08})}
-  for(let k=0;k<5;k++)escDust.push({x:x+(k-2)*9,y:y-10,vx:(k-2)*14,vy:-35-k*6,r:10,gr:30,life:.9,max:.9})}
-function drawEscDust(c,dt){for(let i=escDust.length-1;i>=0;i--){const p=escDust[i];p.life-=dt;if(p.life<=0){escDust.splice(i,1);continue}
-    p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.exp(-dt*4);p.vy=p.vy*Math.exp(-dt*3)+8*dt;p.r+=p.gr*dt;p.gr*=Math.exp(-dt*2.5);
-    const q=p.life/p.max,a=Math.min(1,q*1.8)*.85;c.globalAlpha=a;c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.fillStyle='#d9cbb0';c.fill();c.lineWidth=2.2;c.strokeStyle='rgba(70,55,40,.55)';c.stroke();
-    c.beginPath();c.arc(p.x-p.r*.3,p.y-p.r*.3,p.r*.42,0,7);c.fillStyle='rgba(255,250,235,.55)';c.fill()}c.globalAlpha=1}
 function landFx(x,y){for(let k=0;k<10;k++){const d=k<5?-1:1;puff(x+d*(8+Math.random()*14),y-3,d*(40+Math.random()*70),-8-Math.random()*25,4+Math.random()*5,.45+Math.random()*.35)}}
 
 /* ============ RENDER ============ */
@@ -4383,7 +4382,7 @@ function draw(){
   drawPassiveFx(c);drawFaintStars(c);drawSickFx(c);drawFallingApples(c);drawBonk(c);if(!HUB){drawSwarms(c);drawNetHints(c);drawBooms(c);drawConfused(c);drawDisarmFx(c);drawPickFx(c);drawCurseFx(c);drawHaunters(c)}drawTreasureFlight(c);drawSparks(c);if(!HUB)drawTutorialGuide(c);
   const t0=Math.floor(vx0/TILE)*TILE;
   for(let x=t0;x<vx1;x+=TILE){c.drawImage(wallTile,x,-64,TILE+.5,64);c.drawImage(groundTile,x,0,TILE+.5,26)}
-  for(const ct of cats)if(ct.escape)drawEscaper(c,ct,z);drawEscDust(c,_dt);
+  for(const ct of cats)if(ct.escape)drawEscaper(c,ct,z);
   c.globalCompositeOperation='lighter';
   for(const f of flies){f.x=f.bx+Math.sin(T*f.sp+f.ph)*f.ax+Math.sin(T*f.sp*2.3+f.ph)*f.ax*.3;f.y=f.by+Math.cos(T*f.sp*.8+f.ph*1.7)*f.ay;
     const a=Math.pow(Math.max(0,Math.sin(T*f.bl+f.ph)),2);if(a<.02)continue;const r=Math.max(9/z,13);c.globalAlpha=a*.9;c.drawImage(glowG,f.x-r,f.y-r,r*2,r*2)}
