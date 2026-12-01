@@ -477,6 +477,9 @@ const LEAGUES=[
        chest:{body:'#f2e6c8',lid:'#fff4dc',band:'#e0ab45',lock:'#ffd45a',gem:'#b46cff'}}}];
 // startup popups (welcome, abandoned-heist notice, defense results / league changes) can arrive a moment after the hub appears:
 // the hub's buttons stay locked until those checks have run, so nothing can be tapped underneath them (gives up after 8s on a slow network)
+// startup notifications (raid results, league changes, abandoned-heist notice) wait in this queue until the daily chest has been dealt with
+var notifyQ=[],notifyHold=true;function notify(fn){if(notifyHold)notifyQ.push(fn);else fn()}
+function releaseNotify(){if(!notifyHold)return;notifyHold=false;for(const f of notifyQ.splice(0))try{f()}catch(e){}}
 var BOOT={t0:Date.now(),net:false,raids:false,title:true,done:false};   // t0 restarts when the title screen is dismisseddocument.documentElement.classList.add('bootlock');
 const prog={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const TEST_HEIST=location.hash==='#test'; // a practice run against your own base: no rewards, no rank
@@ -3002,18 +3005,21 @@ const HUB_ACTS=['wander','nap','groom','play','stretch','idle'];
 let hubRoomsDirty=true,hubCarry=null,hubPress=null;const hubHearts=[];
 function hubRoomCats(f,c,ex){return hubCats.filter(o=>o!==ex&&!o.carry&&o.f===f&&o.c===c)}
 function hubRoomFull(f,c,ex){return hubRoomCats(f,c,ex).length>=2}
-function hubNearest(f,c,ex){let best=null,bd=1e9;for(let ff=0;ff<FLOORS;ff++)for(let cc=1;cc<NC-1;cc++){if(hubRoomFull(ff,cc,ex))continue;
+function hubNearest(f,c,ex){let best=null,bd=1e9;for(let ff=0;ff<FLOORS;ff++)for(let cc=0;cc<NC-1;cc++){if(hubRoomFull(ff,cc,ex))continue;
   const d=Math.abs(ff-f)*1.3+Math.abs(cc-c)+(hubRoomCats(ff,cc,ex).length?.05:0);if(d<bd){bd=d;best={f:ff,c:cc}}}return best}
 function hubRandomEmpty(ex){const e=[],one=[];for(let ff=0;ff<FLOORS;ff++)for(let cc=1;cc<NC-1;cc++){const n=hubRoomCats(ff,cc,ex).length;if(!n)e.push({f:ff,c:cc});else if(n<2)one.push({f:ff,c:cc})}
   const L=e.length?e:one;return L.length?L[Math.floor(Math.random()*L.length)]:{f:0,c:1}}
 function hubSaveRooms(){const o={};for(const h of hubCats)o[h.k.name]=[h.f,h.c];prog.set('hubRooms',o)}
 // a room with two cats is split down the middle so they never overlap (each stays tappable)
-function hubBounds(h){const x0=cellX0(h.c)+30,x1=cellX0(h.c)+ROOM-30,mid=cellX0(h.c)+ROOM/2,m=h.carry?null:hubRoomCats(h.f,h.c,h)[0];if(!m)return[x0,x1];
+// where a cat can stand in a spot: a room, or the west balcony (left of its shutter; the east balcony is off limits)
+function hubSpan(c){return c===0?[30,BAL-SH_W-20]:[cellX0(c)+30,cellX0(c)+ROOM-30]}
+const hubMid=c=>{const s=hubSpan(c);return(s[0]+s[1])/2},hubFY=h=>floorBottom(h.f)-(h.c===0?0:7);
+function hubBounds(h){const [x0,x1]=hubSpan(h.c),mid=hubMid(h.c),m=h.carry?null:hubRoomCats(h.f,h.c,h)[0];if(!m)return[x0,x1];
   if(!h.side||h.side===m.side){h.side=(h.x<m.x||(h.x===m.x&&h.slot<m.slot))?'L':'R';m.side=h.side==='L'?'R':'L'}
   return h.side==='L'?[x0,mid-34]:[mid+34,x1]}
 function hubFixRooms(){hubRoomsDirty=false;const saved=prog.get('hubRooms',null)||{};let ch=false;
   for(const h of hubCats){if(h.placed)continue;h.placed=true;const s=saved[h.k.name];
-    if(Array.isArray(s)&&s[0]>=0&&s[0]<FLOORS&&s[1]>=1&&s[1]<NC-1){h.f=s[0];h.c=s[1]}else ch=true}
+    if(Array.isArray(s)&&s[0]>=0&&s[0]<FLOORS&&s[1]>=0&&s[1]<NC-1){h.f=s[0];h.c=s[1]}else ch=true}
   for(const h of hubCats){if(h.carry)continue;
     if(hubRoomFull(h.f,h.c,h)){const t=hubNearest(h.f,h.c,h);if(t){h.f=t.f;h.c=t.c;h.side=null;ch=true}}
     if(h.x<cellX0(h.c)||h.x>cellX0(h.c)+ROOM){h.drop=null;const b=hubBounds(h);h.x=b[0]+Math.random()*(b[1]-b[0]);h.ball=null;h.mate=null;hubPick(h)}}
@@ -3032,19 +3038,19 @@ function hubPick(h,noShare){const prev=h.act;let a;
 hubCats.forEach(h=>hubPick(h,true));
 // the ball bounces off the visible pillars between rooms (16px wide inside, 20px at the balcony ends), not an invisible line inside the room
 function ballWall(c){const R=7,x0=cellX0(c),x1=x0+ROOM,hl=c===1?10:8,hr=c===NR?10:8;return[x0+hl+R,x1-hr-R]}
-function hubBallWall(h){const w=ballWall(h.c),m=hubRoomCats(h.f,h.c,h)[0];if(!m)return w;hubBounds(h);const mid=cellX0(h.c)+ROOM/2;return h.side==='L'?[w[0],mid-17]:[mid+17,w[1]]}
+function hubBallWall(h){const sp=hubSpan(h.c),w=h.c===0?[sp[0]-14,sp[1]+14]:ballWall(h.c),m=hubRoomCats(h.f,h.c,h)[0];if(!m)return w;hubBounds(h);const mid=hubMid(h.c);return h.side==='L'?[w[0],mid-17]:[mid+17,w[1]]}
 const CARRY_MS=420;
 function hubCarryStart(h,pid,x,y){if(h.mate)hubShareEnd(h.mate);h.mate=null;h.ball=null;h.react=null;h.hop=0;h.act='idle';h.t=0;h.dur=1;h.blink=0;h.side=null;
-  h.carry={pid,x,y,vx:0,sw:0,sv:0,lift:0,lt:performance.now(),fx:h.x,fy:floorBottom(h.f)-7};hubCarry=h;hubPress=null;hubDrag=null;hubVel=hubVelY=0;
+  h.carry={pid,x,y,vx:0,sw:0,sv:0,lift:0,lt:performance.now(),fx:h.x,fy:hubFY(h)};hubCarry=h;hubPress=null;hubDrag=null;hubVel=hubVelY=0;
   sfx('squeak',.6);try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
-function hubCellAtWorld(x,y){for(let f=0;f<FLOORS;f++){if(y<floorTop(f)-(f<FLOORS-1?BEAM:0)||y>floorBottom(f)+(f===0?BEAM:0))continue;for(let cc=1;cc<NC-1;cc++)if(x>=cellX0(cc)&&x<cellX0(cc)+ROOM)return{f,c:cc}}return null}
+function hubCellAtWorld(x,y){for(let f=0;f<FLOORS;f++){if(y<floorTop(f)-(f<FLOORS-1?BEAM:0)||y>floorBottom(f)+(f===0?BEAM:0))continue;for(let cc=0;cc<NC-1;cc++)if(x>=cellX0(cc)&&x<cellX0(cc)+ROOM)return{f,c:cc}}return null}
 function hubDropTarget(h){const p=toWorld(h.carry.x,h.carry.y),at=hubCellAtWorld(p.x,p.y);
   if(!at)return{f:h.f,c:h.c,home:true};if(!hubRoomFull(at.f,at.c,h))return at;return hubNearest(at.f,at.c,h)||{f:h.f,c:h.c,home:true}}
 function hubCarryEnd(h){const C=h.carry;if(!C)return;const t=hubDropTarget(h),p=toWorld(C.x,C.y);h.carry=null;hubCarry=null;
   const moved=t.f!==h.f||t.c!==h.c;h.f=t.f;h.c=t.c;const m=hubRoomCats(h.f,h.c,h)[0];
   if(m){h.side=p.x<m.x?'L':'R';m.side=h.side==='L'?'R':'L'}else h.side=null;
   const b=hubBounds(h),over=!t.home&&p.x>=cellX0(h.c)&&p.x<cellX0(h.c)+ROOM,x1=over?Math.max(b[0],Math.min(b[1],p.x)):b[0]+Math.random()*(b[1]-b[0]);
-  const x0=C.px!=null?C.px:p.x,y0=C.py!=null?C.py:p.y,px1=x1+.08*CAT_WORLD*h.face,py1=floorBottom(h.f)-7-.62*CAT_WORLD,dist=Math.hypot(px1-x0,py1-y0);
+  const x0=C.px!=null?C.px:p.x,y0=C.py!=null?C.py:p.y,px1=x1+.08*CAT_WORLD*h.face,py1=hubFY(h)-.62*CAT_WORLD,dist=Math.hypot(px1-x0,py1-y0);
   h.drop={t:0,dur:.3+Math.min(.45,dist/1100),x0,y0,x1:px1,y1:py1,fx:x1,sw:C.sw,lift:C.lift,up:py1<y0-20,land:0,pair:m||null};h.pose={};hubSaveRooms()}
 function hubDangleSwing(o,dt){const tgt=Math.max(-.55,Math.min(.55,-o.vx*.0011));o.sv+=((tgt-o.sw)*70-o.sv*7)*dt;o.sw+=o.sv*dt;o.vx*=Math.exp(-dt*7)}
 function hubDangleVel(o,x){const now=performance.now(),dt=Math.max(8,now-(o.lt||now));o.vx=o.vx*.6+(x-(o.lx==null?x:o.lx))/dt*1000*.4;o.lx=x;o.lt=now}
@@ -3076,12 +3082,12 @@ function updateHub(dt){
       else{const s=Math.sin(h.t*7);P={crouch:.5-.3*Math.max(0,s),reach:Math.max(0,s),tailA:-2.2+Math.sin(h.t*12)*.3,tailCurl:.2,headRot:-.1};if(s>.95&&Math.abs(b.vx)<40&&Math.abs(d)<60){b.vx=h.face*(120+Math.random()*120);b.vy=-160-Math.random()*120}}}
     else if(h.act==='stretch'){const q=Math.sin(Math.min(1,h.t/h.dur)*Math.PI);P={stretch:1.2*q,crouch:.5*q,reach:.6*q,reach2:.6*q,headRot:-.2*q,tailA:-1.9,tailCurl:.1};if(q>.7)h.blink=1;else if(h.blink===1)h.blink=0}
     else if(h.act==='share'){const m=h.mate;if(!m||m.act!=='share'||m.f!==h.f||m.c!==h.c){hubShareEnd(h);P={}}
-      else{hubBounds(h);const mid=cellX0(h.c)+ROOM/2,tx=h.side==="L"?mid-33:mid+33,d=tx-h.x;
+      else{hubBounds(h);const mid=hubMid(h.c),tx=h.side==="L"?mid-33:mid+33,d=tx-h.x;
         if(Math.abs(d)>2&&h.t<h.dur-.6&&!h.st){h.face=Math.sign(d);h.x+=h.face*Math.min(Math.abs(d),50*dt);h.walk+=dt*12;h.moving=true}
         else{h.st=(h.st||0)+dt;h.face=h.side==='L'?1:-1;const k=Math.min(1,h.st/.35)*Math.max(0,Math.min(1,(h.dur-h.t)/.45)),s=Math.sin(h.st*4.2+(h.side==='L'?0:Math.PI*.5));
           // nuzzle: lean in and rub heads, eyes closed, tails curled up happily
           P={crouch:.18*k,headRot:(.2+.16*s)*k,tilt:.05*k*s,tailA:-2.5+.3*Math.sin(h.t*3)*k,tailCurl:.75+.25*k};if(k>.55)h.blink=1;else if(h.blink===1)h.blink=0;
-          if(h.side==='L'&&k>.8){h.heartT-=dt;if(h.heartT<=0){h.heartT=.75+Math.random()*.35;hubHearts.push({x:(h.x+m.x)/2+(Math.random()-.5)*16,y:floorBottom(h.f)-7-CAT_WORLD*.92,t:0,s:.8+Math.random()*.4})}}}}}
+          if(h.side==='L'&&k>.8){h.heartT-=dt;if(h.heartT<=0){h.heartT=.75+Math.random()*.35;hubHearts.push({x:(h.x+m.x)/2+(Math.random()-.5)*16,y:hubFY(h)-CAT_WORLD*.92,t:0,s:.8+Math.random()*.4})}}}}}
     else{P={headRot:Math.sin(h.t*.8)*.08}}
     if(h.act!=='share'&&h.act!=='wander'&&(h.x<x0-2||h.x>x1+2)){h.act='wander';h.t=0;h.dur=3;h.tx=Math.max(x0,Math.min(x1,h.x));h.ball=null}
     // tapped: a quick squash, a startled little hop with ears up, then settle
@@ -3131,7 +3137,7 @@ function drawHeart(c,x,y,s){c.save();c.translate(x,y);c.scale(s,s);c.beginPath()
 function drawHubCats(c,z){
   if(hubCarry&&hubCarry.carry){const h=hubCarry,t=hubDropTarget(h);if(!t.home){const x=cellX0(t.c),y=floorTop(t.f),hh=floorBottom(t.f)-y,pulse=.5+.5*Math.sin(T*6);
     c.save();rr(c,x+6,y+6,ROOM-12,hh-12,10);c.fillStyle=`rgba(255,212,90,${.07+.05*pulse})`;c.fill();c.setLineDash([10,7]);c.lineWidth=3;c.strokeStyle=`rgba(255,212,90,${.55+.3*pulse})`;c.stroke();c.restore()}}
-  for(const h of hubCats){if(h.carry)continue;const y=floorBottom(h.f)-7;let x=h.x,yy=y-(h.hop||0);
+  for(const h of hubCats){if(h.carry)continue;const y=hubFY(h);let x=h.x,yy=y-(h.hop||0);
     if(h.drop&&h.drop.t<h.drop.dur){const D=h.drop,q=D.t/D.dur,e=q*q*(3-2*q),px=D.x0+(D.x1-D.x0)*e,py=D.up?D.y0+(D.y1-D.y0)*e-Math.sin(q*Math.PI)*40:D.y0+(D.y1-D.y0)*q*q,
         fy=py+.62*CAT_WORLD,sh=Math.max(0,1-(y-fy)/260);c.fillStyle=`rgba(0,0,0,${.33*sh})`;c.beginPath();c.ellipse(px-.08*CAT_WORLD*h.face,y-1,CAT_WORLD*.36*(.5+.5*sh),5,0,0,7);c.fill();
         drawDangle(c,px,py,CAT_WORLD,z,h,h.face,D.sw*(1-q),D.lift*(1-e));continue}
@@ -3147,7 +3153,7 @@ function drawHubCats(c,z){
     const L=C.lift,e=1-Math.pow(1-L,3),sx=C.fx+.08*CAT_WORLD*h.face+(p.x-C.fx-.08*CAT_WORLD*h.face)*e,sy=(C.fy-CAT_WORLD*.62)+(p.y-(C.fy-CAT_WORLD*.62))*e;C.px=sx;C.py=sy;drawDangle(c,sx,sy,CAT_WORLD,z,h,h.face,C.sw,L)}
 }
 function hubCatAt(sx,sy){const p=toWorld(sx,sy);let best=null,bd=1e9;
-  for(const h of hubCats){if(h.carry||h.drop)continue;const y=floorBottom(h.f)-7-(h.hop||0),d=Math.hypot(p.x-h.x,p.y-(y-CAT_WORLD*.45));if(Math.abs(p.x-h.x)<CAT_WORLD*.75&&p.y<y+10&&p.y>y-CAT_WORLD*1.15&&d<bd){bd=d;best=h}}return best}
+  for(const h of hubCats){if(h.carry||h.drop)continue;const y=hubFY(h)-(h.hop||0),d=Math.hypot(p.x-h.x,p.y-(y-CAT_WORLD*.45));if(Math.abs(p.x-h.x)<CAT_WORLD*.75&&p.y<y+10&&p.y>y-CAT_WORLD*1.15&&d<bd){bd=d;best=h}}return best}
 function hubDown(e){if(modalOpen||trans||finding||!BOOT.done)return;hubIntro=null;
   // a second finger while the first is holding a placed part: put the part back and treat both fingers as a camera gesture
   if(isSec()&&secDrag&&secDrag.pid!=null&&secDrag.pid!==e.pointerId){const d=secDrag;secCancel();hubPtrs.set(d.pid,{x:d.x,y:d.y})}
@@ -3382,8 +3388,8 @@ let quitChecked=false;
 function applyQuitPenalty(){BOOT.net=true;if(quitChecked||MODE!=='hub'||TEST_HEIST||REPLAY)return;quitChecked=true;const m=prog.get('heistInProgress',null);if(!m)return;
   prog.set('heistInProgress',null);const loss=Math.min(-1,Math.round((typeof m.d==='number'?m.d:-2)*QUIT_MUL)),oldL=LEAGUE;RANK=Math.max(0,RANK+loss);saveProg();try{refreshLeagueUI()}catch(e){}
   // dropped below the league: play the league-change scene (same as losing rank to raids), then show the notice once home
-  const L2=leagueOf(RANK);if(L2.n!==oldL.n){SS.setItem('quitNotice',JSON.stringify({opp:m.opp,loss}));playLeagueChange(oldL.n,L2.n);return}
-  showQuitNotice(m.opp,loss)}
+  const L2=leagueOf(RANK);if(L2.n!==oldL.n){SS.setItem('quitNotice',JSON.stringify({opp:m.opp,loss}));notify(()=>playLeagueChange(oldL.n,L2.n));return}
+  notify(()=>showQuitNotice(m.opp,loss))}
 // a league change that happens on the home screen (raid results, abandoned-heist penalty): play the league scene as soon as the hub is
 // free - not during a transition, in Security/Market or with a window open - instead of silently updating the badge
 function playLeagueChange(from,to){prog.set('pendingLeague',{from,to});
@@ -3591,8 +3597,7 @@ async function loadRaids(){if(!ONLINE||!MYID)return;try{const snap=await ONLINE.
   const seen=new Set(prog.get('seenRaids',[]));let delta=0,fresh=0;for(const r of RAIDS){if(seen.has(r.id))continue;seen.add(r.id);fresh++;delta+=defDelta(r)}
   if(fresh){prog.set('seenRaids',[...seen].slice(-300));prog.set('unreadRaids',(prog.get('unreadRaids',0)|0)+fresh);
     const oldL=LEAGUE;RANK=Math.max(0,RANK+delta);BEST=Math.max(BEST,RANK);saveProg();const L2=leagueOf(RANK);
-    if(L2.n!==oldL.n)playLeagueChange(oldL.n,L2.n);
-    refreshLeagueUI();toast(delta>=0?`Your base held off ${fresh>1?'raids':'a raid'}! +${delta} rank`:`You were robbed! ${delta} rank`)}
+    refreshLeagueUI();notify(()=>{if(L2.n!==oldL.n)playLeagueChange(oldL.n,L2.n);toast(delta>=0?`Your base held off ${fresh>1?'raids':'a raid'}! +${delta} rank`:`You were robbed! ${delta} rank`)})}
   const extra=RAIDS.slice(RAID_KEEP_MAX);RAIDS=RAIDS.slice(0,RAID_KEEP_MAX);
   for(const r of [...expired,...extra].slice(0,60)){try{Promise.resolve(ONLINE.doc('raids/'+r.id).delete()).catch(()=>{})}catch(e){}}
   updateRaidDot()}catch(e){}}
@@ -3890,7 +3895,8 @@ function onboardUI(){const hb=document.getElementById('heistBtn'),sb=document.ge
   const showSec=prog.get('firstRunDone',false)&&!store.get('secVisited',false)&&!store.get('secHintDone',false)&&(store.get('heistsNoSec',0)|0)>=3;sb.classList.toggle('hl',showSec);
   let tip=sb.querySelector('.tipB');if(showSec&&!tip){tip=document.createElement('span');tip.className='tipB';tip.innerHTML='<b>Protect your manor</b>Place traps and move your vault and guard dogs so raiders have a harder time.';sb.appendChild(tip)}else if(!showSec&&tip)tip.remove()}
 onboardUI();
-{const iv=setInterval(()=>{const H=document.documentElement;if(MODE!=='hub'||(BOOT.title&&((BOOT.net&&!BOOT.raids&&!trans)||Date.now()-BOOT.t0>8000))){BOOT.done=true;H.classList.remove('bootlock');clearInterval(iv)}else H.classList.add('bootlock')},100)}
+{const iv=setInterval(()=>{const H=document.documentElement;if(MODE==='hub'&&BOOT.title&&BOOT.net&&!trans)checkDaily();
+  if(MODE!=='hub'||(BOOT.title&&((BOOT.net&&!BOOT.raids&&!trans&&(!notifyHold||modalOpen))||Date.now()-BOOT.t0>8000))){BOOT.done=true;H.classList.remove('bootlock');clearInterval(iv);if(MODE!=='hub'||!dailyStarted){dailyStarted=true;releaseNotify()}}else H.classList.add('bootlock')},100)}
 document.getElementById('secBtn').addEventListener('click',()=>{store.set('secVisited',true);onboardUI()});
 document.getElementById('heistBtn').addEventListener('click',()=>{if(trans||finding||store.get('secVisited',false))return;if(document.getElementById('secBtn').classList.contains('hl'))store.set('secHintDone',true);store.set('heistsNoSec',(store.get('heistsNoSec',0)|0)+1)},true);
 
@@ -3940,6 +3946,21 @@ function shakeEl(el){el.classList.remove('nope');void el.offsetWidth;el.classLis
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.remove('show');void el.offsetWidth;el.classList.add('show')}
 // ---- Results: chest reward, rank change, promotion / demotion ----
 let result=null;
+/* ---- daily login chest: once per day, from your first finished heist on. Needs a connection: the day comes from the server's clock ---- */
+const DAILY_GOLD=[40,80,130,200,300];let dailyStarted=false;
+const dayOf=t=>Math.floor((t-new Date().getTimezoneOffset()*6e4)/864e5);
+async function serverNow(){if(window.__serverNow)return window.__serverNow();if(BACKEND==='claude')return Date.now();
+  try{const r=await withTimeout(fetch(location.href.split('#')[0],{method:'HEAD',cache:'no-store'}),5000),d=r.headers.get('date'),t=d?Date.parse(d):NaN;if(isFinite(t))return t}catch(e){}return null}
+async function checkDaily(){if(dailyStarted)return;dailyStarted=true;
+  try{if(MODE!=='hub'||!prog.get('firstRunDone',false)){releaseNotify();return}const now=await serverNow();
+    if(now==null||MODE!=='hub'){releaseNotify();return}const day=dayOf(now);if((prog.get('dailyDay',-1)|0)>=day){releaseNotify();return}showDaily(day)}catch(e){releaseNotify()}}
+function showDaily(day){const gold=DAILY_GOLD[LEAGUE.n-1]||40;prog.set('dailyDay',day);setEbal(COINS);COINS+=gold;saveProg();
+  result={win:true,daily:true,gold,t:0,opened:false};modalOpen=true;const ov=document.getElementById('endScreen');ov.classList.remove('lose');ov.querySelector('.card').classList.add('win');ov.style.display='flex';requestAnimationFrame(()=>ov.classList.add('show'));
+  ov.querySelector('h2').textContent='Daily reward';ov.querySelector('p.sub2').textContent=`A gift for ${leagueTitle(RANK)} thieves. Tap the chest!`;ov.querySelector('.reveal').innerHTML='';ov.querySelector('.row').innerHTML='';
+  ov.querySelector('.chestBox').style.display='';ov.querySelector('.tapHint').style.display='';sfx('heistGo')}
+function dailyDone(){const ov=document.getElementById('endScreen');ov.querySelector('.reveal').insertAdjacentHTML('beforeend','<div class="testNote">Come back tomorrow for a new daily reward!</div>');
+  const row=ov.querySelector('.row');row.innerHTML='';const b=document.createElement('button');b.textContent='Collect';
+  b.onclick=()=>{sfx('coin');try{refreshLeagueUI()}catch(e){}ov.classList.remove('show');setTimeout(()=>{ov.style.display='none'},350);result=null;modalOpen=false;releaseNotify()};row.appendChild(b)}
 function setEbal(v){document.querySelector('#endScreen .ebal').innerHTML=`<i class="coin"></i><span id="ebalN">${v}</span>`}
 // rank only fully counts online against real players: offline heists are practice (no rank, half coins); a computer manor used as a
 // fallback while online moves rank half as much. Stops farming the fixed computer manors offline to climb the leagues
@@ -3956,7 +3977,7 @@ function startResults(win,ct){sfx(win?'win':'lose');const kind=heistKind(),oldR=
   const rv=ov.querySelector('.reveal');rv.innerHTML='';ov.querySelector('.row').innerHTML='';ov.querySelector('.chestBox').style.display=win?'':'none';ov.querySelector('.tapHint').style.display=win?'':'none';
   if(!win)showRank()}
 document.querySelector('#endScreen .chestBox').addEventListener('pointerdown',()=>{if(!result||result.opened)return;result.opened=true;result.t=0;sfx('chestShake');setTimeout(()=>sfx('chestOpen'),450);document.querySelector('#endScreen .tapHint').style.display='none';
-  setTimeout(()=>{const rv=document.querySelector('#endScreen .reveal');rv.innerHTML=`<div class="gold"><i class="coin big"></i><b>+<span id="goldN">0</span></b></div>`;countTo('goldN',result.gold,700);countTo('ebalN',COINS,700,COINS-result.gold);setTimeout(showRank,1100)},900)});
+  setTimeout(()=>{const rv=document.querySelector('#endScreen .reveal');rv.innerHTML=`<div class="gold"><i class="coin big"></i><b>+<span id="goldN">0</span></b></div>`;countTo('goldN',result.gold,700);countTo('ebalN',COINS,700,COINS-result.gold);setTimeout(result.daily?dailyDone:showRank,1100)},900)});
 function countTo(id,to,ms,from=0){const t0=performance.now(),el=()=>document.getElementById(id);const step=()=>{const q=Math.min(1,(performance.now()-t0)/ms),v=Math.round(from+(to-from)*(1-Math.pow(1-q,3)));if(el())el().textContent=v;if(q<1)requestAnimationFrame(step)};step()}
 function showRank(){const r=result,ov=document.getElementById('endScreen'),rv=ov.querySelector('.reveal');
   const N=nextLeague(r.oldL),p0=leagueProgress(r.oldR);
@@ -4638,8 +4659,10 @@ if(REPLAY){team.splice(0,team.length,...REPLAY.team.filter(n=>COATS.some(k=>k.na
 else if(location.hash==='#heist'&&!TEST_HEIST&&prog.get('heistInProgress',null)){location.hash='home';location.reload()}   // refreshed mid-heist: back home (the penalty is applied there), not a free restart
 else if(location.hash==='#heist'||TEST_HEIST){startHeist(true);trans={t:0,phase:'hold',retry:true,short:true,hold:TEST_HEIST?null:.8}}   // a real heist lingers on "Robbing X's manor" a moment longer
 if(location.hash==='#home'&&SS.getItem('openSecurity')){SS.removeItem('openSecurity');setTimeout(()=>enterSecurity(),50)}
-{const qn=SS.getItem('quitNotice');if(qn){SS.removeItem('quitNotice');try{const o=JSON.parse(qn);showQuitNotice(o.opp,o.loss)}catch(e){}}}   // abandoned-heist notice after a demotion scene
-if(location.hash==='#home'){const pl=prog.get('pendingLeague',null);prog.set('pendingLeague',null);if(pl)document.documentElement.className='booting';trans=pl?{t:0,phase:'hold',home:true,league:LEAGUE.name}:{t:0,phase:'hold',home:true,short:true}}
+{const qn=SS.getItem('quitNotice');if(qn){SS.removeItem('quitNotice');try{const o=JSON.parse(qn);notify(()=>showQuitNotice(o.opp,o.loss))}catch(e){}}}   // abandoned-heist notice after a demotion scene
+if(location.hash==='#home'){let pl=prog.get('pendingLeague',null);prog.set('pendingLeague',null);
+  if(pl&&prog.get('firstRunDone',false)&&(prog.get('dailyDay',-1)|0)<dayOf(Date.now())){const p=pl;notify(()=>playLeagueChange(p.from,p.to));pl=null}   // a daily chest may be due: it shows first, then the league scene
+  if(pl)document.documentElement.className='booting';trans=pl?{t:0,phase:'hold',home:true,league:LEAGUE.name}:{t:0,phase:'hold',home:true,short:true}}
 requestAnimationFrame(frame);
 </script>
 <script>if(window.parent===window){var s=document.createElement("script");s.src="pwa.js";document.body.appendChild(s)}</script>
