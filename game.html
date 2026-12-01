@@ -245,7 +245,11 @@ window.NEKO_FIREBASE = null;
   #catInfo canvas{width:120px;height:120px;border-radius:14px;border:3px solid #17120e;background:radial-gradient(#3a4f7a,#141a33)}#catInfo.trapInfo canvas{background:radial-gradient(#4a3a28,#2a1d11)}
   #catInfo h2,#teamPick h2{margin:8px 0 0;font:900 24px system-ui,-apple-system,sans-serif;color:#ffd45a;text-shadow:0 3px 0 #17120e}
   .sub{font-weight:700;font-size:12px;letter-spacing:.5px;opacity:.75;text-transform:uppercase}
-  .volRow input{width:46%;accent-color:#ffd45a}
+  .volRow input{-webkit-appearance:none;appearance:none;width:54%;height:40px;background:transparent;touch-action:none;margin:0}
+  .volRow input::-webkit-slider-runnable-track{height:12px;border-radius:8px;background:#17120e;border:2px solid #17120e;box-shadow:inset 0 0 0 2px #3a2715}
+  .volRow input::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;border-radius:50%;margin-top:-12px;background:radial-gradient(circle at 35% 35%,#fff2a8,#ffd45a 55%,#c4902a);border:3px solid #17120e;box-shadow:0 2px 0 #17120e}
+  .volRow input::-moz-range-track{height:12px;border-radius:8px;background:#17120e;border:2px solid #17120e}
+  .volRow input::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#ffd45a;border:3px solid #17120e}
   .flyCoin{position:fixed;left:-8px;top:-8px;z-index:30;pointer-events:none;width:18px;height:18px}
   .goldPop{position:fixed;z-index:30;pointer-events:none;display:flex;align-items:center;gap:8px;font:900 34px system-ui;color:#ffd45a;-webkit-text-stroke:7px #17120e;paint-order:stroke fill;transform:translate(-50%,-50%)}
   #catInfo .bio{font-size:13.5px;line-height:1.4;margin:10px 0 12px;opacity:.92}
@@ -341,7 +345,9 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
   function unlock(){if(ac&&backFromHidden&&!document.hidden){backFromHidden=false;if(matchMedia('(pointer:coarse)').matches)rebuild()}
     init();if(ac&&ac.state!=='running'){try{ac.resume()}catch(e){}}startMusic();if(ac&&!document.hidden)focusMute(false)}
   ['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,unlock,{capture:true}));
-  function apply(){if(!ac)return;const vv=typeof st().vol==='number'?st().vol:1,sn=(st().sound?1:0)*vv,mu=(st().music?1:0)*vv;sfxG.gain.setTargetAtTime(sn,ac.currentTime,.05);sfxRev.gain.setTargetAtTime(sn,ac.currentTime,.05);musG.gain.setTargetAtTime(mu*.32,ac.currentTime,.15);musRev.gain.setTargetAtTime(mu,ac.currentTime,.15)}
+  function apply(){if(!ac)return;const vv=typeof st().vol==='number'?st().vol:1,sn=(st().sound?1:0)*vv,mu=(st().music?1:0)*vv;
+    {const t=ac.currentTime;for(const g of [sfxG,sfxRev,musG,musRev]){g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t)}}   /* drop a fade-out still pending from before a reload, or it would silence the music after this */
+    sfxG.gain.setTargetAtTime(sn,ac.currentTime,.05);sfxRev.gain.setTargetAtTime(sn,ac.currentTime,.05);musG.gain.setTargetAtTime(mu*.32,ac.currentTime,.15);musRev.gain.setTargetAtTime(mu,ac.currentTime,.15)}
   const ok=()=>ac&&st().sound&&ac.state==='running';
   // building blocks
   function tone(f,dur,{type='triangle',vol=.3,at=0,f2=null,att=.005,rev=0,dest=sfxG}={}){if(!ac)return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
@@ -3614,8 +3620,8 @@ function updateRaidDot(){const un=(prog.get('unreadRaids',0)|0)>0,d=document.que
 function timeAgo(t){const s=(Date.now()-t)/1000;return s<60?'just now':s<3600?Math.floor(s/60)+'m ago':s<86400?Math.floor(s/3600)+'h ago':Math.floor(s/86400)+'d ago'}
 async function openRaidLog(){store.set('logsSeen',true);prog.set('unreadRaids',0);updateRaidDot();
   if(!ONLINE){openPanel('Defense log','<p class="muted">Raids on your base show up here once you are online.</p>');return}
-  openPanel('Defense log','<p class="muted">Loading…</p>');await loadRaids();prog.set('unreadRaids',0);updateRaidDot();   /* raids that arrived while it loaded are being looked at right now */
-  const LIST=raidList(),ids=[...new Set(LIST.map(r=>r.attacker))];let ps={};try{ps=await USERS.profiles(ids)}catch(e){}
+  openPanel('Defense log','<p class="muted">Loading…</p>');const mySeq=panel._seq;await loadRaids();prog.set('unreadRaids',0);updateRaidDot();if(panel._seq!==mySeq||panel.style.display!=='flex')return;   // closed or replaced by another panel while loading   /* raids that arrived while it loaded are being looked at right now */
+  const LIST=raidList(),ids=[...new Set(LIST.map(r=>r.attacker))];let ps={};try{ps=await USERS.profiles(ids)}catch(e){}if(panel._seq!==mySeq||panel.style.display!=='flex')return;
   const body=panel.querySelector('.body');body.innerHTML='';
   if(!LIST.length){body.innerHTML='<p class="muted">Nobody has tried to rob your manor yet.</p>';return}
   for(const r of LIST){const row=document.createElement('div');row.className='row raid'+(r.win?' lost':' held');
@@ -3872,8 +3878,8 @@ document.getElementById('secClear').addEventListener('click',()=>{if(!myTraps.le
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let settings={sound:true,music:true,shake:true,hints:true,vol:(()=>{const v=(store.get('settings',{})||{}).vol;return typeof v==='number'&&v>=0&&v<=1?v:1})()};   // no toggles any more: just a master volume
 const panel=document.getElementById('panel');
-function openPanel(title,html){modalOpen=true;panel.querySelector('h2').textContent=title;panel.querySelector('.body').innerHTML=html;panel.style.display='flex';const card=panel.querySelector('.card');card.style.animation='none';void card.offsetWidth;card.style.animation=''}
-function closePanel(){panel.style.display='none';modalOpen=false}
+function openPanel(title,html){panel._seq=(panel._seq||0)+1;modalOpen=true;panel.querySelector('h2').textContent=title;panel.querySelector('.body').innerHTML=html;panel.style.display='flex';const card=panel.querySelector('.card');card.style.animation='none';void card.offsetWidth;card.style.animation=''}
+function closePanel(){panel._seq=(panel._seq||0)+1;panel.style.display='none';modalOpen=false}
 panel.addEventListener('pointerdown',e=>{panel._bd=e.target===panel;e.stopPropagation()});panel.addEventListener('click',e=>{if(e.target.closest('.x')||(e.target===panel&&panel._bd))closePanel()});
 
 let PNAME=(store.get('playerName','')||'').slice(0,16);
@@ -3882,17 +3888,9 @@ document.getElementById('profBtn').addEventListener('click',()=>{if(document.get
   openPanel('Profile',`<div class="row nameRow"><span>Name<small>Shown to players who raid you</small></span><input id="nameIn" maxlength="16" placeholder="Player"></div><div class="row acctRow" id="acctRow" style="display:none"></div><div class="row" style="justify-content:flex-start;gap:12px">${leagueBadge(L,46)}<span style="flex:1">${leagueTitle(RANK)}<small>Rank ${RANK}${N?` · ${N.min-RANK} to ${N.name}`:' · Top league'}</small><div class="pb big" style="margin-top:6px"><i style="width:${Math.round(leagueProgress(RANK)*100)}%"></i></div></span></div>
   <div class="stats"><div><b>${RANK}</b><span>Rank</span></div><div><b>${BEST}</b><span>Best rank</span></div><div><b>${COINS}</b><span>Coins</span></div></div>
   <div class="stats"><div><b>${w}</b><span>Heists won</span></div><div><b>${store.get('defHeld',0)|0}</b><span>Raids held off</span></div><div><b>${Math.max(1,prog.get('loginDays',1)|0)}</b><span>Days played</span></div></div>
-  <div class="row"><span>Cats<small>${OWNED.join(', ')}</small></span><b>${OWNED.length}</b></div><div class="row volRow"><span>Volume<small>Sound effects and music</small></span><input id="volIn" type="range" min="0" max="100" value="${Math.round(settings.vol*100)}" aria-label="Master volume"></div>
-  <div class="row dbg"><span>Debug: reset data<small>Erase all progress, here and in the cloud, and sign out</small></span><button class="btn" id="dbgReset">Reset</button></div>`);
+  <div class="row"><span>Cats<small>${OWNED.join(', ')}</small></span><b>${OWNED.length}</b></div><div class="row volRow"><span>Volume<small>Sound effects and music</small></span><input id="volIn" type="range" min="0" max="100" value="${Math.round(settings.vol*100)}" aria-label="Master volume"></div>`);
   {const vi=document.getElementById('volIn');vi.addEventListener('input',()=>{settings.vol=vi.value/100;store.set('settings',{vol:settings.vol});SFX.apply()});vi.addEventListener('change',()=>sfx('coin'))}
-  {let arm=0;const b=document.getElementById('dbgReset');b.onclick=async()=>{if(Date.now()-arm>3000){arm=Date.now();b.textContent='Tap again';return}b.textContent='Resetting…';b.disabled=true;
-    try{CLOUD_READY=false;csDoc=null;clearTimeout(pubT)}catch(e){}
-    // also wipe this account's copy on the server (cloud save, public manor, defense log) so the save can't come back on reload
-    if(ONLINE&&MYID){const id=MYID,jobs=[ONLINE.doc('data/users/'+id+'/save').delete(),ONLINE.doc('bases/'+id).delete(),
-        (async()=>{const rs=await ONLINE.collection('raids').where('defender','==',id).limit(200).get();for(const d of (rs.docs||rs||[]))try{await ONLINE.doc('raids/'+d.id).delete()}catch(_){}})()].map(p=>Promise.resolve(p).catch(()=>{}));
-      await withTimeout(Promise.all(jobs),6000).catch(()=>{})}
-    try{if(FB.auth&&FB.auth.currentUser)await FB.mods.auth.signOut(FB.auth)}catch(e){}
-    try{localStorage.clear()}catch(e){}try{sessionStorage.clear()}catch(e){}location.hash='';location.reload()}}
+
  renderAccount();const ni=document.getElementById('nameIn');ni.value=PNAME;ni.addEventListener('input',()=>{PNAME=ni.value.replace(/[\u0000-\u001f<>]/g,'').slice(0,16);store.set('playerName',PNAME);showName();publishBase()});ni.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')ni.blur()})});
 portraitInto(document.querySelector('#profBtn canvas'),{k:COATS[0],slot:0},104);
 // ---- onboarding nudges: the Heist button glows until the first game; after 3 heists without opening Security, Security glows once with a tip ----
@@ -4025,12 +4023,12 @@ document.getElementById('raidBtn').addEventListener('click',openRaidLog);
 // ---- leaderboard: the highest-ranked real players' bases ----
 async function openLeaderboard(){
   if(!ONLINE){openPanel('Leaderboard','<p class="muted">The leaderboard shows up once you are online.</p>');return}
-  openPanel('Leaderboard','<p class="muted">Loading…</p>');
+  openPanel('Leaderboard','<p class="muted">Loading…</p>');const mySeq=panel._seq,stale=()=>panel._seq!==mySeq||panel.style.display!=='flex';
   const rows=async q=>{const snap=await q.get();return (snap.docs||snap||[]).map(d=>({id:d.id,data:typeof d.data==='function'?d.data():d.data})).filter(r=>r.data&&typeof r.data.rank==='number')};
   let list=[];try{list=await withTimeout(rows(ONLINE.collection('bases').orderBy('rank','desc').limit(50)),8000)}catch(e){try{list=await withTimeout(rows(ONLINE.collection('bases').limit(200)),8000)}catch(_){}}
   list.sort((a,b)=>b.data.rank-a.data.rank);list=list.slice(0,50);
   const need=list.filter(r=>!(typeof r.data.name==='string'&&r.data.name.trim())).map(r=>r.id);let ps={};if(need.length&&USERS)try{ps=await USERS.profiles(need)}catch(e){}
-  const body=panel.querySelector('.body');if(!body)return;body.innerHTML='';
+  if(stale())return;const body=panel.querySelector('.body');if(!body)return;body.innerHTML='';   /* closed, or another page opened meanwhile: don't draw over it */
   if(!list.length){body.innerHTML='<p class="muted">No ranked players yet. Win some heists!</p>';return}
   const row=(pos,name,rank,me)=>{const d=document.createElement('div');d.className='lbRow'+(me?' me':'');const p=document.createElement('span');p.className='pos'+(pos&&pos<=3?' g'+pos:'');p.textContent=pos?'#'+pos:'—';
     const w=document.createElement('span');w.className='who';const b=document.createElement('b');b.textContent=name+(me?' (you)':'');const sm=document.createElement('small');sm.textContent=leagueTitle(rank);w.append(b,sm);
