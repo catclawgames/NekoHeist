@@ -4736,16 +4736,18 @@ function draw(){
   drawLeagueBack(c,mY,true);
   // a far, hazy range of sharp peaks with moonlit snow on the tallest, behind the two rolling ridges
   const MX=LEAGUE.n===1;   // the extra mountain detail is Sneak League only; the other leagues keep their original plain ridges
-  if(MX){const N=15,py=k=>mY-SHh*.02-SHh*(.07+.11*phHash(k,51))*(k%2?.55:1),px=k=>(k-.5)/(N-2)*SW;c.save();c.beginPath();c.moveTo(-10,SHh+5);for(let k=0;k<N;k++)c.lineTo(px(k),py(k));c.lineTo(SW+10,SHh+5);c.closePath();
+  // the ridges keep a fixed spacing in screen pixels, centred on the screen, so a narrow window shows less of them instead of squashing them together
+  const MST=34,mHalf=Math.ceil(SW/2/MST)+1,mIdx=j=>{const L=80,m=((j+20)%L+L)%L;return m<=40?m:L-m};
+  if(MX){const PS=110,h0=Math.ceil(SW/2/PS)+2,N=h0*2+1,py=k=>mY-SHh*.02-SHh*(.07+.11*phHash(k-h0+50,51))*((k-h0)&1?.55:1),px=k=>SW/2+(k-h0)*PS;c.save();c.beginPath();c.moveTo(-10,SHh+5);for(let k=0;k<N;k++)c.lineTo(px(k),py(k));c.lineTo(SW+10,SHh+5);c.closePath();
     c.fillStyle=TH.mtn[0];c.globalAlpha=.7;c.fill();c.globalAlpha=1;const fg=c.createLinearGradient(0,mY-SHh*.2,0,mY);fg.addColorStop(0,'rgba(190,210,240,.03)');fg.addColorStop(1,'rgba(190,210,240,.12)');c.fillStyle=fg;c.fill();
-    for(let k=0;k<N;k+=2){const h=phHash(k,51);if(h<.45)continue;const x=px(k),y=py(k),xl=px(k-1),yl=py(k-1),xr=px(k+1),yr=py(k+1),q=.28+.12*h;   // snowcap on the taller peaks
+    for(let k=(h0&1);k<N;k+=2){const h=phHash(k-h0+50,51);if(h<.45)continue;const x=px(k),y=py(k),xl=px(k-1),yl=py(k-1),xr=px(k+1),yr=py(k+1),q=.28+.12*h;   // snowcap on the taller peaks
       c.beginPath();c.moveTo(x,y);c.lineTo(x+(xr-x)*q,y+(yr-y)*q);c.lineTo(x+(xr-x)*q*.55,y+(yr-y)*q*1.15);c.lineTo(x+(xr-x)*q*.2,y+(yr-y)*q*.8);c.lineTo(x+(xl-x)*q*.35,y+(yl-y)*q*1.1);c.lineTo(x+(xl-x)*q,y+(yl-y)*q);c.closePath();c.fillStyle='rgba(225,235,255,.32)';c.fill()}
     c.beginPath();for(let k=0;k<N;k++)k?c.lineTo(px(k),py(k)):c.moveTo(px(k),py(k));c.lineWidth=1.2;c.strokeStyle='rgba(215,228,255,.09)';c.stroke();c.restore()}
-  [[TH.mtn[0],SHh*.075,-12],[TH.mtn[1],SHh*.05,8]].forEach(([col,amp,dy],L)=>{const pts=mtn[L],ridge=()=>{for(let k=0;k<pts.length;k++){const x=k/(pts.length-1)*SW,y=mY+dy-amp*(.6+pts[k]*.5);if(k===0)c.lineTo(x,y);else{const px=(k-.5)/(pts.length-1)*SW;c.quadraticCurveTo(px,mY+dy-amp*(.6+pts[k-1]*.5),x,y)}}};
-    c.beginPath();c.moveTo(0,SHh+5);ridge();c.lineTo(SW,SHh+5);c.closePath();c.fillStyle=col;c.fill();
+  [[TH.mtn[0],SHh*.075,-12],[TH.mtn[1],SHh*.05,8]].forEach(([col,amp,dy],L)=>{const pts=mtn[L],ry=j=>mY+dy-amp*(.6+pts[mIdx(j)]*.5),ridge=()=>{for(let j=-mHalf;j<=mHalf;j++){const x=SW/2+j*MST,y=ry(j);if(j===-mHalf)c.lineTo(x,y);else c.quadraticCurveTo(x-MST/2,ry(j-1),x,y)}};
+    c.beginPath();c.moveTo(SW/2-mHalf*MST,SHh+5);ridge();c.lineTo(SW/2+mHalf*MST,SHh+5);c.closePath();c.fillStyle=col;c.fill();
     if(MX){const top=mY+dy-amp*1.1,sg=c.createLinearGradient(0,top,0,top+SHh*.18);sg.addColorStop(0,'rgba(200,220,255,.07)');sg.addColorStop(1,'rgba(0,0,0,.16)');c.fillStyle=sg;c.fill();   // lighter where the moon catches the slopes, darker lower down
     c.beginPath();ridge();c.lineWidth=L?1.2:1.5;c.strokeStyle=L?'rgba(200,220,255,.06)':'rgba(200,220,255,.09)';c.stroke();   // moonlit rim along the crest
-    const n=pts.length-1;c.fillStyle='rgba(0,0,0,.2)';for(let k=1;k<n;k+=L?2:3){if(phHash(k,61+L)<.35)continue;const x=k/n*SW+(phHash(k,63)-.5)*SW/n,y=mY+dy-amp*(.6+pts[k]*.5)+2,h=(L?13:9)*(.7+phHash(k,67)*.6);   // pines dotted along the ridge
+    c.fillStyle='rgba(0,0,0,.2)';for(let j=-mHalf;j<=mHalf;j++){if(((j%(L?2:3))+3)%(L?2:3)||phHash(j+50,61+L)<.35)continue;const x=SW/2+j*MST+(phHash(j+50,63)-.5)*MST,y=ry(j)+2,h=(L?13:9)*(.7+phHash(j+50,67)*.6);   // pines dotted along the ridge
       c.beginPath();for(let j=0;j<3;j++){const yy=y-j*h*.3,w=h*(.42-j*.1);c.moveTo(x-w,yy);c.lineTo(x,yy-h*.55);c.lineTo(x+w,yy)}c.fill();c.fillRect(x-1,y-1,2,4)}}
     if(L===0){drawLeagueBack(c,mY);if(MX){const mg=c.createLinearGradient(0,mY-10,0,mY+16);mg.addColorStop(0,'rgba(180,200,230,0)');mg.addColorStop(.5,'rgba(180,200,230,.10)');mg.addColorStop(1,'rgba(180,200,230,0)');c.fillStyle=mg;c.fillRect(0,mY-10,SW,26)}}});   // a thin mist band between the ridges
   drawLeagueFx(c);
