@@ -3972,7 +3972,15 @@ function noteOpponent(id){const L=prog.get('recentOpps',[]).filter(x=>x!==id);L.
 // replay input log: stored as JSON text (Firestore can't hold arrays inside arrays); older raids in the Claude version stored the array itself
 function raidEvents(r){try{return typeof r.ev==='string'?JSON.parse(r.ev):Array.isArray(r.ev)?r.ev:[]}catch(e){return[]}}
 function sendRaid(win){if(!ONLINE||!MYID||!OPP)return;try{const id=MYID+'_'+Date.now().toString(36);
-  ONLINE.doc('raids/'+id).set({attacker:MYID,attackerName:PNAME,defender:OPP.id,win:!!win,at:Date.now(),arank:RANK,drank:typeof OPP.rank==='number'?OPP.rank:RANK,league:LEAGUE.n,dormant:!!OPP.dormant,seed:REC.seed,dt:SIM_DT,ev:JSON.stringify(REC.ev),team:cats.map(c=>c.k.name),base:OPP.base,v:1,gv:GAME_V}).catch(()=>{})}catch(e){}}
+  const doc={attacker:MYID,attackerName:PNAME,defender:OPP.id,win:!!win,at:Date.now(),arank:RANK,drank:typeof OPP.rank==='number'?OPP.rank:RANK,league:LEAGUE.n,dormant:!!OPP.dormant,seed:REC.seed,dt:SIM_DT,ev:JSON.stringify(REC.ev),team:cats.map(c=>c.k.name),base:OPP.base,v:1,gv:GAME_V};
+  // queued on this device first, so a dropped connection or a closed tab doesn't lose the break-in: it's re-sent on the next start until the server has it
+  const q=(prog.get('raidOut',[])||[]).filter(r=>r&&r.id);q.push({id,doc});prog.set('raidOut',q.slice(-6));flushRaids()}catch(e){}}
+let raidFlushing=false;
+function flushRaids(){if(!ONLINE||!MYID||raidFlushing)return;const q=(prog.get('raidOut',[])||[]).filter(r=>r&&r.id&&r.doc&&r.id.startsWith(MYID+'_')&&Date.now()-(r.doc.at||0)<3*864e5);if(!q.length){prog.set('raidOut',[]);return}
+  raidFlushing=true;const drop=id=>prog.set('raidOut',(prog.get('raidOut',[])||[]).filter(r=>r&&r.id!==id));
+  Promise.all(q.map(r=>Promise.resolve().then(()=>ONLINE.doc('raids/'+r.id).set(r.doc)).then(()=>drop(r.id)).catch(e=>{if(e&&e.code==='permission-denied')drop(r.id)})))   // denied = it's already on the server (records can't be overwritten) or was refused: stop retrying
+    .finally(()=>{raidFlushing=false})}
+addEventListener('online',()=>{try{flushRaids()}catch(e){}});
 const GAME_V=30; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
 const RAID_KEEP_DAYS=30,RAID_KEEP_MAX=40,REPLAY_KEEP=10;   // the log lists up to 40 break-ins from the last 30 days; only the newest 10 keep a replay (and a copy on the server)
 function raidList(){const h=(prog.get('raidHist',[])||[]).filter(x=>x&&!RAIDS.some(r=>r.id===x.id));return[...RAIDS,...h].sort((a,b)=>b.at-a.at).slice(0,RAID_KEEP_MAX)}
@@ -3980,7 +3988,7 @@ const DEF_WIN=12,DEF_LOSS=10; // your rank when someone raids you, at equal rank
 // scaled by the raider's rank vs yours at the time: holding off a stronger thief pays more, being robbed by a weaker one costs more
 function defDelta(r){const a=typeof r.arank==='number'?r.arank:0,dr=typeof r.drank==='number'?r.drank:a,exp=1/(1+Math.pow(10,(a-dr)/400));return r.win?Math.min(-1,-Math.round(DEF_LOSS*2*exp)):Math.max(1,Math.round(DEF_WIN*2*(1-exp)))}
 let RAIDS=[];
-async function loadRaids(){if(!ONLINE||!MYID)return;try{const snap=await ONLINE.collection('raids').where('defender','==',MYID).limit(200).get();const docs=snap.docs||snap||[];
+async function loadRaids(){if(!ONLINE||!MYID)return;try{flushRaids()}catch(e){}try{const snap=await ONLINE.collection('raids').where('defender','==',MYID).limit(200).get();const docs=snap.docs||snap||[];
   RAIDS=docs.map(d=>({id:d.id,...(typeof d.data==='function'?d.data():d.data)})).filter(r=>r&&r.at).sort((a,b)=>b.at-a.at);
   // tidy up: raids older than RAID_KEEP_DAYS are deleted unread; the rest count toward rank, then only the newest RAID_KEEP_MAX are kept
   const cut=Date.now()-RAID_KEEP_DAYS*864e5,expired=RAIDS.filter(r=>r.at<cut||r.dormant);RAIDS=RAIDS.filter(r=>r.at>=cut&&!r.dormant);   // dormant: made while you were away 10+ raids, never counted
