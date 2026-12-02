@@ -500,6 +500,9 @@ const SFX=(()=>{try{const P=window.parent;if(P!==window&&P.NEKO_SHELL){   // hos
     ['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>S.unlock(),{capture:true}));
     document.addEventListener('visibilitychange',()=>S.syncFocus());addEventListener('focus',()=>S.syncFocus());addEventListener('blur',()=>S.syncFocus());
     setTimeout(()=>{try{S.apply()}catch(e){}},0);   // brings the music back up after the fade-out that covered the reload
+    // after a scene reload: hand focus back to the game frame (keys work at once) and unmute without waiting for a tap
+    const back=()=>{try{const fr=P.document.querySelector('iframe');if(fr&&(P.document.hasFocus()||document.hasFocus()))fr.focus();window.focus()}catch(e){}try{P.__nekoHold=0;S.syncFocus()}catch(e){}};
+    setTimeout(back,30);setTimeout(back,400);addEventListener('load',back);
     return S}}catch(e){}return SFX_FACTORY()})();
 const sfx=(n,...a)=>SFX.play(n,...a);
 
