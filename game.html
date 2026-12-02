@@ -353,10 +353,13 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
     sfxG.gain.setTargetAtTime(sn,ac.currentTime,.05);sfxRev.gain.setTargetAtTime(sn,ac.currentTime,.05);musG.gain.setTargetAtTime(mu*.32,ac.currentTime,.15);musRev.gain.setTargetAtTime(mu,ac.currentTime,.15)}
   const ok=()=>ac&&st().sound&&ac.state==='running';
   // building blocks
-  function tone(f,dur,{type='triangle',vol=.3,at=0,f2=null,att=.005,rev=0,dest=sfxG}={}){if(!ac)return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
+  // a tiny lookahead: a sound scheduled at exactly currentTime can land in an audio block that's already rendering, which
+  // chops off its attack (short clicks like the vault arrows came out wrong now and then)
+  const LA=.02;
+  function tone(f,dur,{type='triangle',vol=.3,at=0,f2=null,att=.005,rev=0,dest=sfxG}={}){if(!ac)return;const t=ac.currentTime+LA+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
     if(f2)o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0008,t+dur);
     o.connect(g);g.connect(dest);if(rev){const r=ac.createGain();r.gain.value=rev;g.connect(r);r.connect(sfxRev)}o.start(t);o.stop(t+dur+.05)}
-  function noise(dur,{vol=.3,at=0,f=1200,q=1,type='bandpass',f2=null,att=.004,rev=0}={}){if(!ac)return;const t=ac.currentTime+at,s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();
+  function noise(dur,{vol=.3,at=0,f=1200,q=1,type='bandpass',f2=null,att=.004,rev=0}={}){if(!ac)return;const t=ac.currentTime+LA+at,s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();
     s.buffer=noiseBuf;fl.type=type;fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+dur);fl.Q.value=q;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0008,t+dur);
     s.connect(fl);fl.connect(g);g.connect(sfxG);if(rev){const r=ac.createGain();r.gain.value=rev;g.connect(r);r.connect(sfxRev)}s.start(t,sr()*.5);s.stop(t+dur+.05)}
   const P={
@@ -3519,8 +3522,8 @@ function renderVaultUp(){const D=VAULT_DESIGNS[vuIdx],btn=vaultEl.querySelector(
   else if(vuIdx<=vaultLevel){btn.textContent='Use this design';st.textContent='You own this design.'}
   else if(vuIdx===vaultLevel+1){btn.innerHTML=`Upgrade <i class="coin"></i>${D.price.toLocaleString()}`;if(COINS<D.price)btn.classList.add('poor');st.textContent=COINS<D.price?`You have ${COINS.toLocaleString()} gold.`:'Unlocks this design and puts it in your manor.'}
   else{btn.textContent=`Unlock ${VAULT_DESIGNS[vuIdx-1].name} first`;btn.disabled=true;btn.classList.add('locked');st.innerHTML=`<i class="coin"></i>${D.price.toLocaleString()}`}}
-vaultEl.querySelector('.prev').onclick=()=>{if(vuIdx>0){vuIdx--;renderVaultUp();sfx('tap')}};
-vaultEl.querySelector('.next').onclick=()=>{if(vuIdx<VD_N-1){vuIdx++;renderVaultUp();sfx('tap')}};
+vaultEl.querySelector('.prev').onclick=()=>{if(vuIdx>0){sfx('tap');vuIdx--;renderVaultUp()}};
+vaultEl.querySelector('.next').onclick=()=>{if(vuIdx<VD_N-1){sfx('tap');vuIdx++;renderVaultUp()}};
 vaultEl.querySelector('.vbuy').onclick=()=>{const b=vaultEl.querySelector('.vbuy'),D=VAULT_DESIGNS[vuIdx];
   if(vuIdx<=vaultLevel){vaultDesign=vuIdx;prog.set('vaultDesign',vaultDesign);publishBase();sfx('place');renderVaultUp();return}
   if(vuIdx!==vaultLevel+1)return;if(COINS<D.price){shakeEl(b);sfx('nope');return}
