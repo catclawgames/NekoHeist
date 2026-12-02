@@ -778,6 +778,9 @@ function goldTip(m,x,y,r){const g=m.createRadialGradient(x-r*.3,y-r*.3,1,x,y,r);
 function finial(m,x,y,flip){ // original flame-orb ornament
   m.save();m.translate(x,y);if(flip)m.scale(-1,1);
   rr(m,-10,-8,20,10,3);m.fillStyle='#1c2546';m.fill();strokeOut(m,2.4);
+  // a gold stem and collar seat the orb on its base, so it doesn't float
+  m.beginPath();m.moveTo(-5.5,-7);m.lineTo(-3.5,-19);m.lineTo(3.5,-19);m.lineTo(5.5,-7);m.closePath();m.fillStyle='#b98226';m.fill();strokeOut(m,2.2);
+  m.beginPath();m.ellipse(0,-9.5,8,3,0,0,7);m.fillStyle='#d9a540';m.fill();strokeOut(m,2.2);
   const g=m.createLinearGradient(-12,-50,12,-8);g.addColorStop(0,'#fff1a6');g.addColorStop(.5,'#e9b546');g.addColorStop(1,'#8e5f14');
   m.beginPath();m.moveTo(0,-54);m.bezierCurveTo(4,-44,16,-38,14,-24);m.bezierCurveTo(12,-12,-12,-12,-14,-24);m.bezierCurveTo(-15,-36,-6,-40,0,-54);m.closePath();
   m.fillStyle=g;m.fill();strokeOut(m,3);
