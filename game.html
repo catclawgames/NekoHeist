@@ -1869,7 +1869,11 @@ function drawTutorialGuide(c){if(tutOn===null)tutOn=!hasWon();if(!tutOn||MODE!==
     const dir=ex<p.x?-1:1,dist=Math.abs(p.x-ex);for(let d=tf!==cf?0:46;d<dist-24;d+=40)chev(p.x+dir*d,fyT,dir,0,step());c.globalAlpha=1;
     const ay=floorTop(tf)+46+bob;tutArrow(c,ex,ay);tutLabel(c,'ESCAPE HERE',ex,ay-30,15);
     if(best.cost>90)tutLabel(c,tf!==cf?(tf>cf?'Head up to an open balcony!':'Head down to an open balcony!'):'Run to the balcony!',p.x,p.y-CAT_WORLD*1.25,12)}
-  else if(lootDrop&&lootDrop.state==='ground'&&(fogAt(lootDrop.f,lootDrop.c).disc||fogAt(lootDrop.f,lootDrop.c).vis)){const L=lootDrop,ay=L.gy-44+bob;tutArrow(c,L.gx,ay);tutLabel(c,'Grab the treasure!',L.gx,ay-30,14)}}
+  else if(lootDrop&&lootDrop.state==='ground'&&(fogAt(lootDrop.f,lootDrop.c).disc||fogAt(lootDrop.f,lootDrop.c).vis)){const L=lootDrop,ay=L.gy-44+bob;tutArrow(c,L.gx,ay);tutLabel(c,'Grab the treasure!',L.gx,ay-30,14)}
+  // the vault, once found: a pulsing gold frame around its door and an arrow saying what to do
+  else if(!lootDrop&&!vault.opening&&!vault.opened&&fogAt(VF,VC).disc){const cx=cellX0(VC)+V_CX,y0=floorTop(VF)+V_TOP-8,y1=floorBottom(VF)-4,w=V_DW+22,pu=.5+.5*Math.sin(T*5);
+    c.save();c.lineJoin='round';rr(c,cx-w/2,y0,w,y1-y0,12);c.lineWidth=10;c.strokeStyle=`rgba(255,212,90,${.18+.22*pu})`;c.stroke();c.lineWidth=4;c.strokeStyle=OUT;c.stroke();c.lineWidth=2.6;c.strokeStyle=`rgba(255,226,138,${.65+.35*pu})`;c.stroke();c.restore();
+    const ay=y0-26+bob;tutArrow(c,cx,ay);tutLabel(c,'Crack the vault!',cx,ay-30,15)}}
 function drawTreasureFlight(c){ // drawn after the cats so it passes in front of them
   if(vault.fly<0||!vault.catRef)return;
   const ct=vault.catRef,p=catWorldPos(ct),x0=cellX0(VC),fy=floorTop(VF)+FH-22,start={x:x0+V_CX,y:fy},hover={x:p.x,y:p.y-CAT_WORLD-40},
@@ -4360,8 +4364,8 @@ function setEbal(v){document.querySelector('#endScreen .ebal').innerHTML=`<i cla
 // rank only fully counts online against real players: offline heists are practice (no rank, half coins); a computer manor used as a
 // fallback while online moves rank half as much. Stops farming the fixed computer manors offline to climb the leagues
 const OFFLINE_COIN_MUL=.5,CPU_RANK_MUL=1;   // computer manors found while online count fully
-function heistKind(){return !ONLINE||(OPP&&OPP.practice)?'offline':OPP&&OPP.cpu?'cpu':'real'}
-const isPractice=()=>!ONLINE||!!(OPP&&OPP.practice);
+function heistKind(){return OPP&&OPP.first?'cpu':!ONLINE||(OPP&&OPP.practice)?'offline':OPP&&OPP.cpu?'cpu':'real'}   // the first (tutorial) manor always counts as a normal online heist: full rank and gold for the first win
+const isPractice=()=>!(OPP&&OPP.first)&&(!ONLINE||!!(OPP&&OPP.practice));
 function scaledRankDelta(win){const k=heistKind();if(k==='offline')return 0;const d=rankDelta(win,OPP&&!OPP.cpu&&typeof OPP.rank==='number'?OPP.rank:RANK);
   return k==='cpu'?Math.sign(d)*Math.max(1,Math.round(Math.abs(d)*CPU_RANK_MUL)):d}
 function startResults(win,ct){sfx(win?'win':'lose');const kind=heistKind(),oldR=RANK,oldL=LEAGUE,d=scaledRankDelta(win),newR=Math.max(0,RANK+d),L2=leagueOf(newR),gold0=win?Math.round(oldL.reward[0]+Math.random()*(oldL.reward[1]-oldL.reward[0])):0,gold=kind==='offline'?Math.round(gold0*OFFLINE_COIN_MUL):gold0;
