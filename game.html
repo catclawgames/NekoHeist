@@ -1345,7 +1345,7 @@ function moveCat(ct,dc,df,src){src=src==='k'?'k':'s';const Q=lock=>[dc,df,T,src,
     if((c===0&&nc===1)||(c===1&&nc===0)){if(shutterAt(f,0).target===0){blocked=true;shBlk=shutterAt(f,0)}}
     if((c===NC-2&&nc===NC-1)||(c===NC-1&&nc===NC-2)){if(shutterAt(f,1).target===0){blocked=true;shBlk=shutterAt(f,1)}}}
   if(blocked&&shBlk&&psv(ct)==='pick'){hideHint();startPick(ct,shBlk,dc);return}
-  if(!blocked&&dc){const rl=redAt(f,c)||redAt(nf,nc);if(rl&&!tryDisarm(ct,LIGHTS,rl,'Traffic light')){blocked=true;rl.flashT=.45;sfx('lightBuzz')}}   // a red light in the way: Tinker's disarm takes it apart instead of being stopped
+  if(!blocked&&dc){const rl=redAt(f,c)||redAt(nf,nc);if(rl){blocked=true;rl.flashT=.45;sfx('lightBuzz')}}
   if(!blocked&&df&&(laserBlocks(f,c)||laserBlocks(nf,nc))){blocked=true;const lz=laserOn(laserAt(f,c))?laserAt(f,c):laserAt(nf,nc);lz.zapT=0;sfx('zap')}   // laser firecracker: the ceiling and floor are sealed
   if(blocked){ct.bump={type:'nojump',dx:dc,dy:df,t:0};hideHint();sfx('nope');if(shBlk)shBlk.rt=0;return}   // a locked shutter rattles
   const from=catWorldPos(ct),fromCell={...ct.cell};ct.cell={f:nf,c:nc};const to=catRestPos(ct);
@@ -2214,7 +2214,7 @@ function elementAt(f,c){if(isVault(f,c))return'vault';if(dogAt(f,c))return'dog';
 const CAN_COLS=['#c8323c','#2f7bd5','#e3a21f','#2f9e6a','#8a48d0'];
 // tin-can alarm line: cans hang on a cord strung across the room; brushing it rattles them (every time)
 const CAN_N=5;
-function triggerTrap(f,c,ct){const tr=trapAt(f,c);if(!tr)return;if(tryDisarm(ct,TRAPS,tr,'Can alarm'))return;sfx('clank');
+function triggerTrap(f,c,ct){tinkerDisarmHere(ct);const tr=trapAt(f,c);if(!tr)return;if(tryDisarm(ct,TRAPS,tr,'Can alarm'))return;sfx('clank');
   tr.t=0;tr.hits++;const cx=cellX0(c)+ROOM/2,fy=floorBottom(f)-22;emitNoise(f,c,cx,fy,2);shake=Math.max(shake,.08);
 }
 function updateTraps(dt){for(const tr of TRAPS)tr.t+=dt}
@@ -2363,7 +2363,7 @@ function updateLights(dt){
   for(const l of LIGHTS){const inZone=v=>v.f===l.f&&Math.abs(v.c-l.c)<=1,inRoom=v=>v.f===l.f&&v.c===l.c;
     for(const ct of live){const v=vcellOf(ct),pv=ct._lv&&ct._lv[LIGHTS.indexOf(l)];if(pv&&(pv.f!==v.f||pv.c!==v.c)){
         if(inRoom(pv)&&!inRoom(v)){if(l.state!=='r')l.state='y'}                       // walked out of the light's room
-        else if(inZone(v)&&l.state==='y'){if(tryDisarm(ct,LIGHTS,l,'Traffic light'))break;l.state='r';l.t=0}}                             // stepped into range
+        else if(inZone(v)&&l.state==='y'){if(inRoom(v)&&tryDisarm(ct,LIGHTS,l,'Traffic light'))break;l.state='r';l.t=0}}                             // stepped into range
       (ct._lv||(ct._lv=[]))[LIGHTS.indexOf(l)]={...v}}
     l.t+=dt;if(l.state==='r'&&l.t>=LIGHT_R){l.state='g';l.t=0}
     if(l.state==='g'&&!live.some(ct=>inZone(vcellOf(ct)))){l.state='y'}}
@@ -3300,6 +3300,14 @@ function drawPhantomAura(c,ct,p,front){if(!ct.phantom)return;const cx=p.x,cy=p.y
     for(let k=0;k<3;k++){const bx=cx+(k-1)*12,by=cy-6;c.beginPath();c.moveTo(bx,by);for(let s=1;s<=8;s++){const u=s/8;c.lineTo(bx+Math.sin(T*2.2+k*2+u*4+ph)*10*u-ct.face*u*14,by-u*48)}c.lineWidth=7;c.strokeStyle='rgba(18,10,32,.45)';c.stroke();c.lineWidth=2;c.strokeStyle='rgba(140,90,255,.35)';c.stroke()}c.restore();return}
   c.save();for(let k=0;k<6;k++){const q=(T*.45+k/6+ph)%1,x=cx+Math.sin(q*7+k*2.3)*20,y=cy+16-q*60;c.globalAlpha=Math.sin(q*Math.PI)*.8;c.fillStyle='#1a1030';c.beginPath();c.arc(x,y,3.2*(1-q*.5),0,7);c.fill();c.fillStyle='#7ff6ff';c.beginPath();c.arc(x,y,1.2,0,7);c.fill()}c.restore()}
 
+/* --- Tinker's disarm, one consistent rule: the moment he shares a room with a trap (and hasn't used it yet), that trap is taken apart,
+       whether or not it was about to go off. The wind-up mouse, cat trap, hornet nest and haunter must be in their ready state --- */
+function tinkerDisarmHere(ct){if(!ct||!ct.cell||isOut(ct)||ct.escape||ct.dragging||psv(ct)!=='disarm'||ct.disarmUsed)return false;const {f,c}=vcellOf(ct);
+  const L=[[TRAPS,trapAt,'Can alarm'],[CALTROPS,calAt,'Caltrops'],[SHROOMS,shroomAt,'Poison mushroom'],[LIGHTS,lightAt,'Traffic light'],[BANANAS,bananaAt,'Banana peel'],[TREES,treeAt,'Apple tree'],
+    [NESTS,nestAt,'Hornet nest',n=>n.state==='hang'],[ICES,iceAt,'Icy floor',i=>!i.broken],[NETS,netAt,'Cat trap',n=>n.state==='set'],[TATAMI,tatamiAt,'Tatami mat'],[BALLOONS,balloonAt,'Dog balloon'],
+    [ALARMS,alarmAt,'Alarm'],[WINDUPS,windupAt,'Wind-up mouse',w=>w.state==='idle'],[HAUNTERS,haunterAt,'Haunter',h=>h.state==='home'],[LANTERNS,lanternAt,'Watchful lantern'],[DRUMS,drumAt,'Taiko drum'],
+    [LASERS,laserAt,'Laser firecracker'],[PHANTOMS,phantomAt,'Spirit gate']];
+  for(const [list,at,label,ready] of L){const o=at(f,c);if(o&&(!ready||ready(o)))return tryDisarm(ct,list,o,label)}return false}
 /* ============ TRAPDOORS: the floor drops open and the cat falls to the room below ============ */
 const TDOORS=[]; // trapdoors removed from the layout
 const tdoorAt=(f,c)=>TDOORS.find(d=>d.f===f&&d.c===c);
@@ -3955,7 +3963,7 @@ function noteOpponent(id){const L=prog.get('recentOpps',[]).filter(x=>x!==id);L.
 function raidEvents(r){try{return typeof r.ev==='string'?JSON.parse(r.ev):Array.isArray(r.ev)?r.ev:[]}catch(e){return[]}}
 function sendRaid(win){if(!ONLINE||!MYID||!OPP)return;try{const id=MYID+'_'+Date.now().toString(36);
   ONLINE.doc('raids/'+id).set({attacker:MYID,attackerName:PNAME,defender:OPP.id,win:!!win,at:Date.now(),arank:RANK,drank:typeof OPP.rank==='number'?OPP.rank:RANK,league:LEAGUE.n,dormant:!!OPP.dormant,seed:REC.seed,dt:SIM_DT,ev:JSON.stringify(REC.ev),team:cats.map(c=>c.k.name),base:OPP.base,v:1,gv:GAME_V}).catch(()=>{})}catch(e){}}
-const GAME_V=29; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
+const GAME_V=30; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
 const RAID_KEEP_DAYS=30,RAID_KEEP_MAX=40,REPLAY_KEEP=10;   // the log lists up to 40 break-ins from the last 30 days; only the newest 10 keep a replay (and a copy on the server)
 function raidList(){const h=(prog.get('raidHist',[])||[]).filter(x=>x&&!RAIDS.some(r=>r.id===x.id));return[...RAIDS,...h].sort((a,b)=>b.at-a.at).slice(0,RAID_KEEP_MAX)}
 const DEF_WIN=12,DEF_LOSS=10; // your rank when someone raids you, at equal ranks: + for a base that held, - for a robbery
@@ -4658,6 +4666,7 @@ function simStep(dt){
   for(let i=puffs.length-1;i>=0;i--)if(puffs[i].life<=0)puffs.splice(i,1);
   if(shake>0)shake-=dt;
   for(const c of cats){updateCat(c,dt,!c.cell&&!c.dragging&&!c.ret);c.pose=hissPose(c,painPose(c,hurtPose(c,catPose(c))));if(c.smack)c.pose=smackPose(c,c.pose);if(c.hissT>0)c.hissT-=dt;if(c.shieldT>0)c.shieldT-=dt;if(c.ret){c.ret.t+=dt/.35;if(c.ret.t>=1)c.ret=null}}
+  for(const c of cats)tinkerDisarmHere(c);   // catches anything the entry triggers don't (a trap becoming ready while he's there, mid-jump room changes)
   updateFog(dt);updateVault(dt);updateDogs(dt);updateTraps(dt);updateHealth(dt);updateShrooms(dt);updateL2(dt);updateL3(dt);updateL4(dt);updateL5(dt);updateLasers(dt);updatePhantoms(dt);updateL23b(dt);updateTdoors(dt);updateLootDrop(dt);updateEscape(dt);
 }
 function frameRest(dt){
