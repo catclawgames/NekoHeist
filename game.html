@@ -3465,11 +3465,11 @@ function updateHub(dt){
   if(isSec()&&secDrag){const z=hubZ()*hubZf,E=56,sp=520*dt/z,p=hubPads();let mv=false;
     // dragging a part to the edge pans only up to a border just around the rooms (RMX/RMT/RMB world px past the outer room edges): once that border
     // is on screen in a direction, holding the part there stops panning that way. The normal camera limits (hubCamApply) stay wider
-    const RMX=64,RMT=56,RMB=48,rL=cellX0(1)-RMX,rR=cellX0(NC-1)+RMX,rT=floorTop(FLOORS-1)-BEAM-RMT,rB=floorBottom(0)+RMB,   /* stops at the last room with a glimpse of the balcony / roof / base beyond, so you can tell it's the edge */hw=SW/2/z,ot=(p.t-SHh/2)/z,ob=(SHh-p.b-SHh/2)/z,x0=hubX,y0=hubY;
+    const RMX=64,RMT=56,RMB=48,rL=cellX0(1)-RMX,rR=cellX0(NC-1)+RMX,rT=floorTop(FLOORS-1)-BEAM-RMT,rB=floorBottom(0)+RMB,   /* stops at the last room with a glimpse of the balcony / roof / base beyond, so you can tell it's the edge */trayTop=SHh-(secBand||p.b),hw=SW/2/z,ot=(p.t-SHh/2)/z,ob=(trayTop-SHh/2)/z,x0=hubX,y0=hubY;
     if(secDrag.x<E)hubX=Math.max(hubX-sp*(1-secDrag.x/E),Math.min(hubX,rL+hw));
     else if(secDrag.x>SW-E)hubX=Math.min(hubX+sp*(1-(SW-secDrag.x)/E),Math.max(hubX,rR-hw));
     if(secDrag.y<p.t+E&&secDrag.y>0)hubY=Math.max(hubY-sp*(1-(secDrag.y-p.t)/E),Math.min(hubY,rT-ot));
-    else{const bot=SHh-p.b;if(secDrag.y>bot-E&&secDrag.y<bot)hubY=Math.min(hubY+sp*Math.min(1,(secDrag.y-(bot-E))/E),Math.max(hubY,rB-ob))}   // just above the parts tray pans down (dropping on the tray itself still removes the part)
+    else{const bot=trayTop;if(secDrag.y>bot-E&&secDrag.y<bot)hubY=Math.min(hubY+sp*Math.min(1,(secDrag.y-(bot-E))/E),Math.max(hubY,rB-ob))}   // just above the parts tray pans down (dropping on the tray itself still removes the part)
     mv=hubX!==x0||hubY!==y0;
     if(mv){hubVel=hubVelY=0;secDrag.hover=secDrag.y<SHh-secTray.offsetHeight-8?secCellAt(secDrag.x,secDrag.y):null}}   // hold a part near the edge to pan
   hubCamApply();hubCamEase(dt);
