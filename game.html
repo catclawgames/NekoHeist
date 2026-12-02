@@ -365,12 +365,13 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
     s.buffer=noiseBuf;fl.type=type;fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+dur);fl.Q.value=q;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0008,t+dur);
     s.connect(fl);fl.connect(g);g.connect(sfxG);if(rev){const r=ac.createGain();r.gain.value=rev;g.connect(r);r.connect(sfxRev)}s.start(t,sr()*.5);s.stop(t+dur+.05)}
   const P={
-    homeRiff(){ // little koto phrase that settles home, kept short so it's finished (faded out) before the scene reloads at ~1s
-      const pl=(f,at,d,v)=>{tone(f,d,{type:'sine',vol:v,at,rev:.25,att:.02});tone(f*2,d*.5,{type:'sine',vol:v*.12,at:at+.01,rev:.25,att:.02})};
-      [[392,0],[523,.1],[659,.2]].forEach(([f,a])=>pl(f,a,.42,.05));pl(523,.32,.6,.045);pl(392,.32,.6,.035);pl(262,.32,.62,.04);pl(1047,.4,.45,.012)},
-    lossRiff(){ // a droopy little 'better luck next time' phrase, also done before the reload
-      const pl=(f,at,d=.3,v=.1,f2)=>{tone(f,d,{type:'triangle',vol:v,at,rev:.2,att:.004,f2});tone(f*2,d*.3,{type:'sine',vol:v*.15,at})};
-      pl(440,0,.24);pl(392,.12,.24);pl(330,.24,.28);pl(294,.38,.55,.11,280);pl(220,.38,.55,.07);noise(.3,{vol:.02,f:600,q:.5,at:.38,rev:.2})},
+    homeRiff(){ // little koto phrase that settles home
+      // calm and soft: a slow rising arpeggio on gentle sines, settling on a warm low chord with a faint chime on top (the chord fades a little early so it's done before the scene reloads)
+      const pl=(f,at,d,v)=>{tone(f,d,{type:'sine',vol:v,at,rev:.55,att:.03});tone(f*2,d*.5,{type:'sine',vol:v*.12,at:at+.01,rev:.55,att:.03})};
+      [[392,0],[523,.16],[659,.32]].forEach(([f,a])=>pl(f,a,.7,.05));pl(523,.56,1.05,.045);pl(392,.56,1.05,.035);pl(262,.56,1.1,.04);pl(1047,.7,.8,.012)},
+    lossRiff(){ // a droopy little 'better luck next time' phrase
+      const pl=(f,at,d=.5,v=.1,f2)=>{tone(f,d,{type:'triangle',vol:v,at,rev:.4,att:.004,f2});tone(f*2,d*.3,{type:'sine',vol:v*.15,at})};
+      pl(440,0,.32);pl(392,.16,.32);pl(330,.32,.38);pl(294,.52,.8,.11,280);pl(220,.52,.8,.07);noise(.4,{vol:.025,f:600,q:.5,at:.52,rev:.4})},
     heistGo(){tone(523,.1,{vol:.13,type:'triangle'});tone(784,.22,{vol:.14,type:'triangle',at:.08,rev:.4});tone(1047,.18,{vol:.06,type:'sine',at:.08});noise(.18,{vol:.08,f:1800,f2:600,q:.8,at:.04})},
     tap(){tone(880,.06,{vol:.12,type:'sine'});tone(1320,.05,{vol:.06,type:'sine',at:.02})},
     deploy(){noise(.25,{vol:.12,f:900,f2:300,q:.7})},
@@ -3650,7 +3651,7 @@ function updateTrans(dt){if(!trans)return;trans.t+=dt;
   if(trans.phase==='close'&&(trans.home||trans.retry)&&!trans.faded){trans.faded=true;try{SFX.fadeMusic(T_CLOSE+(trans.home?HOME_HOLD:0))}catch(e){}trans.riff=trans.home?homeRiffName():null;if(trans.riff)sfx(trans.riff)}
   if(trans.phase==='wait'&&trans.reloadAt!=null&&trans.t>=trans.reloadAt){trans.reloadAt=null;holdAudioFocus();location.reload();return}
   if(trans.phase==='close'&&trans.t>=T_CLOSE){if(trans.home||trans.retry){trans.phase='wait';trans.t=0;document.documentElement.className='booting '+(trans.retry?'tx-heist':'tx-home');location.hash=trans.replay?'replay':trans.test?'test':trans.retry?'heist':'home';
-      if(trans.riff)trans.reloadAt=HOME_HOLD;else{holdAudioFocus();location.reload()}return}trans.phase='hold';trans.t=0;trans.pending=2}   // show the fully shut circle first: building the heist stalls a frame or two, and it used to freeze on the last not-quite-closed frame
+      if(trans.riff)trans.reloadAt=trans.riff==='homeRiff'?1.25:.9;   /* a longer beat on the closed screen after a win, so the home riff can finish */else{holdAudioFocus();location.reload()}return}trans.phase='hold';trans.t=0;trans.pending=2}   // show the fully shut circle first: building the heist stalls a frame or two, and it used to freeze on the last not-quite-closed frame
   else if(trans.pending){trans.t=0;if(--trans.pending===0)startHeist(true)}
   else if(trans.phase==='hold'&&trans.t>=(trans.hold||(trans.short?.18:T_HOLD))){trans.phase='open';trans.t=0}
   else if(trans.phase==='open'&&trans.t>=T_OPEN){trans=null;document.documentElement.className='';if(!isHub()&&!REPLAY&&!TEST_HEIST){const n=store.get('tipHeists',0)|0;if(n<3){store.set('tipHeists',n+1);hint.style.display='';hintT=9}}}}
