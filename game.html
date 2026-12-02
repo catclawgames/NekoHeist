@@ -3477,7 +3477,7 @@ function updateHub(dt){
 let hubX=W*.25,hubY=null,hubVel=0,hubVelY=0,hubDrag=null,hubZf=1,hubPinch=null;const hubPtrs=new Map();
 const HUB_ZMAX=3;
 function hubPads(){return isSec()?{b:secPadB||(secTray.offsetHeight||140)+6,t:safeTop+(secBar.offsetHeight||50)+16}:{b:BOT(),t:0}}
-function hubZ(){const p=hubPads();return (SHh-p.b-p.t)/(GROUND_Y-(BY0-40))}   // same top edge as hubCamApply's scroll limit, so fully zoomed out fills it exactly (no leftover vertical scroll)
+function hubZ(){const p=hubPads(),zh=(SHh-p.b-p.t)/(GROUND_Y-(BY0-40));if(SW<=SHh*1.15)return zh;const zw=SW/(W+160);return Math.max(zh,Math.min(zw,zh*1.35))}   // landscape: don't pull back past the manor's width (a little closer than fitting the full height; drag to see the roof or the street)   // same top edge as hubCamApply's scroll limit, so fully zoomed out fills it exactly (no leftover vertical scroll)
 function hubCamApply(){const z=hubZ()*hubZf,hw=SW/2/z,hh=SHh/2/z,lo=-260+hw,hi=W+260-hw;hubX=lo>hi?W/2:Math.max(lo,Math.min(hi,hubX));
   const yBot=GROUND_Y+hubPads().b/z-hh,yTop=Math.min(yBot,BY0-40+hh);if(hubY==null)hubY=yBot;hubY=Math.max(yTop,Math.min(yBot,hubY));
   hubT={x:hubX,y:hubY,z}}
