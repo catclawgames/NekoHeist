@@ -3206,12 +3206,13 @@ const PH_OPEN=.16,PH_HIT=.85,PH_CLOSE=1.25,PH_SLAM=1.5,PH_DONE=2.3,PH_N=7,PH_DW=
 const PH_COAT={base:'#1f3346',dark:'#0e1824',belly:'#35506a',tip:'#7ff6ff',pat:'phantom',eye:'#a6fff6',mask:'#dce6ea',sack:'#1a2633',acc:null};   // deep spectral blue with a bone-white mask, so it never reads as Shadow
 const phantomCoat=k=>k._ph||(k._ph={...k,...PH_COAT});
 const phHash=(i,s=0)=>{const v=Math.sin(i*127.1+s*311.7)*43758.5453;return v-Math.floor(v)};
-function triggerPhantom(ct){const vc=vcellOf(ct),p=phantomAt(vc.f,vc.c);if(!p)return;if(tryDisarm(ct,PHANTOMS,p,'Kagemon'))return;
-  if(!p.hit&&p.cat&&p.cat!==ct)phantomPossess(p.cat);   // another cat walked in mid-animation: the first one still gets possessed, then the doors restart for the new cat
-  p.t=0;p.cat=ct;p.hit=false;p.slam=false;p.again=!!ct.phantom;sfx('phantomOpen');sfx('spirits');shake=Math.max(shake,.12)}
+function triggerPhantom(ct){const vc=vcellOf(ct),p=phantomAt(vc.f,vc.c);if(!p)return;if(tryDisarm(ct,PHANTOMS,p,'Spirit gate'))return;
+  if(!p.hit&&p.cat&&p.cat!==ct){if(p.t<.25){p.extra=p.extra||[];if(!p.extra.some(o=>o.ct===ct))p.extra.push({ct,again:!!ct.phantom});return}   // two cats arriving together: the spirits split between them and both are possessed at once
+    phantomPossess(p.cat);for(const o of p.extra||[])phantomPossess(o.ct)}   // another cat walked in mid-animation: the cats already targeted are possessed now, then the doors restart for the new cat
+  p.t=0;p.cat=ct;p.extra=[];p.hit=false;p.slam=false;p.again=!!ct.phantom;sfx('phantomOpen');sfx('spirits');shake=Math.max(shake,.12)}
 function phantomPossess(ct){if(!ct||isOut(ct))return false;ct.phantom=true;ct.phantomT=0;ct.flashT=.22;ct.flashCol='127,246,255';sfx('possess');shake=Math.max(shake,.18);return true}
 function updatePhantoms(dt){for(const p of PHANTOMS){p.t+=dt;
-    if(!p.hit&&p.t>=PH_HIT){p.hit=true;if(!phantomPossess(p.cat))p.cat=null}
+    if(!p.hit&&p.t>=PH_HIT){p.hit=true;for(const o of p.extra||[])phantomPossess(o.ct);if(!phantomPossess(p.cat))p.cat=null}
     if(!p.slam&&p.t>=PH_SLAM){p.slam=true;sfx('doorSlam');shake=Math.max(shake,.15)}}
   for(const ct of cats)if(ct.phantom)ct.phantomT=(ct.phantomT||0)+dt}
 // how far open the doors are: they bang open past square with a wobble, hang open, then swing shut and bounce once
@@ -3277,16 +3278,17 @@ function spiritPos(p,i,s,E){const cx=cellX0(p.c)+ROOM/2,fy=floorBottom(p.f)-4,S=
   let x=u*u*u*S.x+3*u*u*s*C1.x+3*u*s*s*C2.x+s*s*s*E.x,y=u*u*u*S.y+3*u*u*s*C1.y+3*u*s*s*C2.y+s*s*s*E.y;
   if(s>.6){const k=(s-.6)/.4,an=i*.9+k*7*side,r=(1-k)*38;x+=(E.x+Math.cos(an)*r-x)*k;y+=(E.y+Math.sin(an)*r*.6-y)*k}return[x,y]}
 function drawPhantomFx(c){
-  for(const p of PHANTOMS){if(p.t==null||p.t>PH_HIT+1.8||!p.cat)continue;const ct=p.cat,cp=catWorldPos(ct),E={x:cp.x,y:cp.y-CAT_WORLD*.5};
-    if(p.t<PH_HIT){for(let i=0;i<PH_N;i++){const t0=.05+i*.035,s=(p.t-t0)/(PH_HIT-t0);if(s<=0)continue;const pts=[];for(let j=0;j<9;j++){const sj=s-j*.035;if(sj<0)break;pts.push(spiritPos(p,i,sj,E))}drawSpirit(c,pts,.8+phHash(i,12)*.4,Math.min(1,s*6))}}
+  for(const p of PHANTOMS){if(p.t==null||p.t>PH_HIT+1.8||!p.cat)continue;const TG=[{ct:p.cat,again:p.again},...(p.extra||[])];   // usually one cat; cats that walked in together share the spirits
+    if(p.t<PH_HIT){for(let i=0;i<PH_N;i++){const tcp=catWorldPos(TG[i%TG.length].ct),E={x:tcp.x,y:tcp.y-CAT_WORLD*.5},t0=.05+i*.035,s=(p.t-t0)/(PH_HIT-t0);if(s<=0)continue;const pts=[];for(let j=0;j<9;j++){const sj=s-j*.035;if(sj<0)break;pts.push(spiritPos(p,i,sj,E))}drawSpirit(c,pts,.8+phHash(i,12)*.4,Math.min(1,s*6))}}
     const q=p.t-PH_HIT;if(q<0)continue;
+    let lbN=0;for(const {ct,again} of TG){const cp=catWorldPos(ct),E={x:cp.x,y:cp.y-CAT_WORLD*.5};
     // possession: the spirits sink in with a cold flash, a ring of black smoke bursts off the cat
     if(q<.9){const e=q/.9;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=(1-e);c.lineWidth=7*(1-e)+1;c.strokeStyle='#7ff6ff';c.beginPath();c.ellipse(E.x,E.y,16+e*110,(16+e*110)*.7,0,0,7);c.stroke();
       if(q<.2){c.globalAlpha=1-q/.2;const g=c.createRadialGradient(E.x,E.y,2,E.x,E.y,CAT_WORLD);g.addColorStop(0,'rgba(220,255,252,1)');g.addColorStop(1,'rgba(127,246,255,0)');c.fillStyle=g;c.beginPath();c.arc(E.x,E.y,CAT_WORLD,0,7);c.fill()}c.restore();
       for(let k=0;k<14;k++){const an=k/14*Math.PI*2+phHash(k,13),r=10+Math.pow(e,.6)*(50+phHash(k,14)*40),x=E.x+Math.cos(an)*r,y=E.y+Math.sin(an)*r*.7-e*20;c.globalAlpha=(1-e)*.75;c.fillStyle=k%3?'#120a1e':'#3a2466';c.beginPath();c.arc(x,y,(7+phHash(k,15)*6)*(1-e*.5),0,7);c.fill()}c.globalAlpha=1}
     // tell the player what just happened: the skill's name, struck out
-    if(!p.again&&q<1.8){const nm=(CAT_INFO[ct.k.name]||{}).skill;if(nm){const e=q/1.8,lbl=nm.toUpperCase()+' LOST',y=cp.y-CAT_WORLD*1.25-e*26;c.save();c.globalAlpha=e<.1?e/.1:e>.75?(1-e)/.25:1;c.font='900 17px system-ui,-apple-system,sans-serif';c.textAlign='center';c.lineJoin='round';
-      c.lineWidth=6;c.strokeStyle=OUT;c.strokeText(lbl,cp.x,y);c.fillStyle='#b9fff8';c.fillText(lbl,cp.x,y);const w=c.measureText(nm.toUpperCase()).width,x0=cp.x-c.measureText(lbl).width/2;c.beginPath();c.moveTo(x0-3,y-5);c.lineTo(x0+w+3,y-7);c.lineWidth=5;c.strokeStyle=OUT;c.stroke();c.lineWidth=2.4;c.strokeStyle='#c8323c';c.stroke();c.restore()}}}}
+    if(!again&&q<1.8){const nm=(CAT_INFO[ct.k.name]||{}).skill;if(nm){const e=q/1.8,lbl=nm.toUpperCase()+' LOST',y=cp.y-CAT_WORLD*1.25-e*26-(lbN++)*22;c.save();c.globalAlpha=e<.1?e/.1:e>.75?(1-e)/.25:1;c.font='900 17px system-ui,-apple-system,sans-serif';c.textAlign='center';c.lineJoin='round';
+      c.lineWidth=6;c.strokeStyle=OUT;c.strokeText(lbl,cp.x,y);c.fillStyle='#b9fff8';c.fillText(lbl,cp.x,y);const w=c.measureText(nm.toUpperCase()).width,x0=cp.x-c.measureText(lbl).width/2;c.beginPath();c.moveTo(x0-3,y-5);c.lineTo(x0+w+3,y-7);c.lineWidth=5;c.strokeStyle=OUT;c.stroke();c.lineWidth=2.4;c.strokeStyle='#c8323c';c.stroke();c.restore()}}}}}
 // a possessed cat carries its own dark weather: a smoky shadow behind, tendrils curling off its back, cold motes rising
 function drawPhantomAura(c,ct,p,front){if(!ct.phantom)return;const cx=p.x,cy=p.y-CAT_WORLD*.42,ph=(ct.slot||0)*1.7;
   if(!front){c.save();const g=c.createRadialGradient(cx,cy,4,cx,cy,CAT_WORLD*.85);g.addColorStop(0,'rgba(40,20,70,.55)');g.addColorStop(1,'rgba(20,10,40,0)');c.fillStyle=g;c.beginPath();c.ellipse(cx,cy,CAT_WORLD*.85,CAT_WORLD*.65,0,0,7);c.fill();
@@ -3661,7 +3663,7 @@ const TRAP_DEFS=[
   {id:'tatami',name:'Tatami mat',cost:3,price:720,league:3,desc:'Flips up and smacks a cat walking in from the side, leaving it dizzy.'},
   {id:'laser',name:'Laser firecracker',cost:4,price:840,league:3,desc:'Jump onto it and lasers seal the room while fireworks fly out and wake the guards. Walking in from the side is safe.'},
   {id:'net',name:'Cat trap',cost:3,price:660,league:3,desc:'A box drops over a cat that stops in the middle of the room. Tap to bust out, but the crash is loud.'},
-  {id:'phantom',name:'Kagemon',cost:3,price:960,league:4,desc:'Sealed doors burst open whenever a cat comes in. Spirits possess it, and it loses its skill for the rest of the heist.'},
+  {id:'phantom',name:'Spirit gate',cost:3,price:960,league:4,desc:'Sealed doors burst open whenever a cat comes in. Spirits possess it, and it loses its skill for the rest of the heist.'},
   {id:'haunter',name:'Haunter',cost:3,price:840,league:4,desc:'A ghost dog follows a cat out of its room and stuns it in the next one.'},
   {id:'lantern',name:'Watchful lantern',cost:2,price:780,league:4,desc:'Lights up and goes dark through the heist. A cat caught in the room while it\'s lit gets hurt and heard.'},
   {id:'balloon',name:'Dog balloon',cost:3,price:900,league:4,desc:'Pumps up a balloon dog while a cat is in the room. If it pops, the cat gets stung and everyone nearby hears it.'},
@@ -4889,7 +4891,7 @@ function roomInfo(f,cc){const o=fogAt(f,cc);
   if(windupAt(f,cc))return`Room ${cc}  ·  Trap: wind-up mouse`;
   if(drumAt(f,cc))return`Room ${cc}  ·  Trap: taiko drum`;
   {const lz=laserAt(f,cc);if(lz)return`Room ${cc}  ·  Laser firecracker${lz.on?'  ·  LASERS ON':''}`}
-  {const pt=phantomAt(f,cc);if(pt)return`Room ${cc}  ·  Kagemon${pt.t<PH_DONE?'  ·  DOORS OPEN':''}`}
+  {const pt=phantomAt(f,cc);if(pt)return`Room ${cc}  ·  Spirit gate${pt.t<PH_DONE?'  ·  DOORS OPEN':''}`}
   {const ln=lanternAt(f,cc);if(ln)return`Room ${cc}  ·  Watchful lantern  ·  ${lanternOn(ln)?'LIT':'dark'}`}
   if(haunterAt(f,cc))return`Room ${cc}  ·  Haunted`;
   {const al=alarmAt(f,cc);if(al)return`Room ${cc}  ·  Trap: alarm${al.t<ALARM_RING?'  ·  RINGING!':''}`}
