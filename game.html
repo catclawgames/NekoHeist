@@ -3207,9 +3207,11 @@ const PH_COAT={base:'#1f3346',dark:'#0e1824',belly:'#35506a',tip:'#7ff6ff',pat:'
 const phantomCoat=k=>k._ph||(k._ph={...k,...PH_COAT});
 const phHash=(i,s=0)=>{const v=Math.sin(i*127.1+s*311.7)*43758.5453;return v-Math.floor(v)};
 function triggerPhantom(ct){const vc=vcellOf(ct),p=phantomAt(vc.f,vc.c);if(!p)return;if(tryDisarm(ct,PHANTOMS,p,'Kagemon'))return;
+  if(!p.hit&&p.cat&&p.cat!==ct)phantomPossess(p.cat);   // another cat walked in mid-animation: the first one still gets possessed, then the doors restart for the new cat
   p.t=0;p.cat=ct;p.hit=false;p.slam=false;p.again=!!ct.phantom;sfx('phantomOpen');sfx('spirits');shake=Math.max(shake,.12)}
+function phantomPossess(ct){if(!ct||isOut(ct))return false;ct.phantom=true;ct.phantomT=0;ct.flashT=.22;ct.flashCol='127,246,255';sfx('possess');shake=Math.max(shake,.18);return true}
 function updatePhantoms(dt){for(const p of PHANTOMS){p.t+=dt;
-    if(!p.hit&&p.t>=PH_HIT){p.hit=true;const ct=p.cat;if(ct&&!isOut(ct)){ct.phantom=true;ct.phantomT=0;ct.flashT=.22;ct.flashCol='127,246,255';sfx('possess');shake=Math.max(shake,.18)}else p.cat=null}
+    if(!p.hit&&p.t>=PH_HIT){p.hit=true;if(!phantomPossess(p.cat))p.cat=null}
     if(!p.slam&&p.t>=PH_SLAM){p.slam=true;sfx('doorSlam');shake=Math.max(shake,.15)}}
   for(const ct of cats)if(ct.phantom)ct.phantomT=(ct.phantomT||0)+dt}
 // how far open the doors are: they bang open past square with a wobble, hang open, then swing shut and bounce once
@@ -3550,6 +3552,7 @@ const TRAP_FLAVOR={cans:'Empty cat-food tins strung on a cord. Brush past them a
   tatami:'A perfectly ordinary floor mat. Perfectly ordinary until you step on its edge.',
   balloon:'A party favour that got out of hand. The little pump house never stops working.',
   lantern:'Its eye only opens when the flame is lit. Time your steps.',
+  laser:'Built for a festival finale. Somebody wired it to the floor instead.',
   phantom:'Sealed with paper charms for a reason. Nobody remembers what is behind them.',
   windup:'A clockwork toy with a very loud squeak and a very bad sense of timing.',
   haunter:'The old house dog never really left. It just got a bit see-through.',
@@ -3945,7 +3948,7 @@ function noteOpponent(id){const L=prog.get('recentOpps',[]).filter(x=>x!==id);L.
 function raidEvents(r){try{return typeof r.ev==='string'?JSON.parse(r.ev):Array.isArray(r.ev)?r.ev:[]}catch(e){return[]}}
 function sendRaid(win){if(!ONLINE||!MYID||!OPP)return;try{const id=MYID+'_'+Date.now().toString(36);
   ONLINE.doc('raids/'+id).set({attacker:MYID,attackerName:PNAME,defender:OPP.id,win:!!win,at:Date.now(),arank:RANK,drank:typeof OPP.rank==='number'?OPP.rank:RANK,league:LEAGUE.n,dormant:!!OPP.dormant,seed:REC.seed,dt:SIM_DT,ev:JSON.stringify(REC.ev),team:cats.map(c=>c.k.name),base:OPP.base,v:1,gv:GAME_V}).catch(()=>{})}catch(e){}}
-const GAME_V=26; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
+const GAME_V=27; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
 const RAID_KEEP_DAYS=30,RAID_KEEP_MAX=40,REPLAY_KEEP=10;   // the log lists up to 40 break-ins from the last 30 days; only the newest 10 keep a replay (and a copy on the server)
 function raidList(){const h=(prog.get('raidHist',[])||[]).filter(x=>x&&!RAIDS.some(r=>r.id===x.id));return[...RAIDS,...h].sort((a,b)=>b.at-a.at).slice(0,RAID_KEEP_MAX)}
 const DEF_WIN=12,DEF_LOSS=10; // your rank when someone raids you, at equal ranks: + for a base that held, - for a robbery
