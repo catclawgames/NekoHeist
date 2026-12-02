@@ -2971,16 +2971,18 @@ const LASERS=[];
 const laserAt=(f,c)=>LASERS.find(l=>l.f===f&&l.c===c);
 const LZ_FUSE=0,LZ_AIM=1.25,LASER_HOLD=3,ROCKET_SPD=430,ROCKET_RANGE=3,laserFx=[];   // laserFx: cosmetic bursts / sparks only (never read by the simulation)
 const colAtX=x=>x<BAL?0:x>=W-BAL?NC-1:1+Math.floor((x-BAL)/ROOM);
+// launchers only on the sides that face more rooms: none pointing at a balcony from the end rooms
+const lzSides=c=>[-1,1].filter(d=>!(d<0&&c<=1)&&!(d>0&&c>=NC-2));
 function laserOn(l){return !!(l&&l.on)}
 function laserBlocks(f,c){return laserOn(laserAt(f,c))}
 function triggerLaser(ct){const vc=vcellOf(ct),l=laserAt(vc.f,vc.c);if(!l)return;if(tryDisarm(ct,LASERS,l,'Laser firecracker'))return;
   l.on=true;l.hold=0;l.t=0;l.offT=null;const x0=cellX0(l.c),src={f:l.f,c:l.c};
   // each firework flies 3 rooms out (or to the last room before the balcony) and bursts over that room's centre
   const tgt=dir=>{const tc=Math.max(1,Math.min(NC-2,l.c+dir*ROCKET_RANGE));return{tc,tx:cellX0(tc)+ROOM/2}};
-  l.rk=[-1,1].map(dir=>{const T2=tgt(dir);return{x:(dir<0?x0+20:x0+ROOM-20)+dir*30*Math.sin(LZ_AIM),dir,c:l.c,tc:T2.tc,tx:T2.tx,done:T2.tc===l.c,wait:LZ_FUSE}});
+  l.rk=lzSides(l.c).map(dir=>{const T2=tgt(dir);return{x:(dir<0?x0+20:x0+ROOM-20)+dir*30*Math.sin(LZ_AIM),dir,c:l.c,tc:T2.tc,tx:T2.tx,done:T2.tc===l.c,wait:LZ_FUSE}});
   emitNoise(l.f,l.c,x0+ROOM/2,floorBottom(l.f)-30,0,src,true,true);noises.push({f:l.f,c:l.c,t:0,kind:'fw'});
   for(const r of l.rk)if(r.done){laserFx.push({kind:'boom',f:l.f,c:r.tc,x:r.x,t:0});emitNoise(l.f,r.tc,r.x,floorBottom(l.f)-30,0,src,true,true);noises.push({f:l.f,c:r.tc,t:0,kind:'fw'})}
-  laserFx.push({kind:'launch',f:l.f,c:l.c,x:x0+20,t:0,dir:-1},{kind:'launch',f:l.f,c:l.c,x:x0+ROOM-20,t:0,dir:1});l._mmT0=null;   // fires the moment the cat lands
+  for(const d of lzSides(l.c))laserFx.push({kind:'launch',f:l.f,c:l.c,x:d<0?x0+20:x0+ROOM-20,t:0,dir:d});l._mmT0=null;   // fires the moment the cat lands
   if(inView(x0+ROOM/2,floorBottom(l.f)-40,80)){sfx('laserOn');sfx('plate');sfx('mortar');shake=Math.max(shake,.2)}}
 function updateLasers(dt){for(const l of LASERS){l.t+=dt;if(l.offT!=null)l.offT+=dt;if(l.zapT!=null)l.zapT+=dt;
     if(l.on){const inside=cats.some(ct=>{if(!ct.cell||isOut(ct)||ct.escape)return false;const v=vcellOf(ct);return v.f===l.f&&v.c===l.c});
@@ -3027,10 +3029,10 @@ function drawLasers(c,list=LASERS,all=false){
       if(l.zapT!=null&&l.zapT<.3){c.globalAlpha=1-l.zapT/.3;c.fillStyle='rgba(255,90,90,.35)';c.fillRect(x0,top,x1-x0,fy-top+6)}c.restore()}
     // launchers on both walls, recoiling when they fire
     const kick=l.t<.3?Math.sin(l.t/.3*Math.PI):0;
-    if(l.icon){drawLauncher(c,cx-62,fy,-1,9);drawLauncher(c,cx+62,fy,1,9)}else{drawLauncher(c,x0+20,fy,-1,l.t);drawLauncher(c,x1-20,fy,1,l.t)}
+    const SD=l.icon?[-1,1]:lzSides(l.c);if(l.icon){drawLauncher(c,cx-62,fy,-1,9);drawLauncher(c,cx+62,fy,1,9)}else for(const d of SD)drawLauncher(c,d<0?x0+20:x1-20,fy,d,l.t)
     // fuses from the plate to each launcher
-    c.lineWidth=2;c.strokeStyle='#2a1c10';for(const sd of [-1,1]){const lx=l.icon?cx+sd*62:sd<0?x0+20:x1-20;c.beginPath();c.moveTo(cx+sd*50,fy-2);c.quadraticCurveTo((cx+sd*50+lx)/2,fy+3,lx,fy-2);c.stroke()}
-    if(l.t<LZ_FUSE){for(const sd of [-1,1]){const q=l.t/LZ_FUSE,lx=l.icon?cx+sd*62:sd<0?x0+20:x1-20,px=cx+sd*50+(lx-cx-sd*50)*q;c.save();c.globalCompositeOperation='lighter';c.beginPath();c.arc(px,fy-2,5,0,7);c.fillStyle='rgba(255,220,120,.95)';c.fill();c.restore()}}   // the spark racing along the fuse
+    c.lineWidth=2;c.strokeStyle='#2a1c10';for(const sd of SD){const lx=l.icon?cx+sd*62:sd<0?x0+20:x1-20;c.beginPath();c.moveTo(cx+sd*50,fy-2);c.quadraticCurveTo((cx+sd*50+lx)/2,fy+3,lx,fy-2);c.stroke()}
+    if(l.t<LZ_FUSE){for(const sd of SD){const q=l.t/LZ_FUSE,lx=l.icon?cx+sd*62:sd<0?x0+20:x1-20,px=cx+sd*50+(lx-cx-sd*50)*q;c.save();c.globalCompositeOperation='lighter';c.beginPath();c.arc(px,fy-2,5,0,7);c.fillStyle='rgba(255,220,120,.95)';c.fill();c.restore()}}   // the spark racing along the fuse
     if(on){const q=Math.min(1,l.hold/LASER_HOLD),ry=top+30;c.beginPath();c.arc(cx,ry,11,0,7);c.fillStyle='rgba(15,10,6,.75)';c.fill();c.lineWidth=2;c.strokeStyle=OUT;c.stroke();
       c.beginPath();c.arc(cx,ry,8,-Math.PI/2,-Math.PI/2+q*Math.PI*2);c.lineWidth=4;c.strokeStyle='#ff6a5a';c.stroke();
       c.fillStyle='#fff3d6';c.font='900 9px system-ui';c.textAlign='center';c.fillText(String(Math.max(1,Math.ceil(LASER_HOLD-l.hold))),cx,ry+3.2)}}}
@@ -3749,7 +3751,7 @@ function noteOpponent(id){const L=prog.get('recentOpps',[]).filter(x=>x!==id);L.
 function raidEvents(r){try{return typeof r.ev==='string'?JSON.parse(r.ev):Array.isArray(r.ev)?r.ev:[]}catch(e){return[]}}
 function sendRaid(win){if(!ONLINE||!MYID||!OPP)return;try{const id=MYID+'_'+Date.now().toString(36);
   ONLINE.doc('raids/'+id).set({attacker:MYID,attackerName:PNAME,defender:OPP.id,win:!!win,at:Date.now(),arank:RANK,drank:typeof OPP.rank==='number'?OPP.rank:RANK,league:LEAGUE.n,dormant:!!OPP.dormant,seed:REC.seed,dt:SIM_DT,ev:JSON.stringify(REC.ev),team:cats.map(c=>c.k.name),base:OPP.base,v:1,gv:GAME_V}).catch(()=>{})}catch(e){}}
-const GAME_V=22; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
+const GAME_V=23; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
 const RAID_KEEP_DAYS=30,RAID_KEEP_MAX=40,REPLAY_KEEP=10;   // the log lists up to 40 break-ins from the last 30 days; only the newest 10 keep a replay (and a copy on the server)
 function raidList(){const h=(prog.get('raidHist',[])||[]).filter(x=>x&&!RAIDS.some(r=>r.id===x.id));return[...RAIDS,...h].sort((a,b)=>b.at-a.at).slice(0,RAID_KEEP_MAX)}
 const DEF_WIN=12,DEF_LOSS=10; // your rank when someone raids you, at equal ranks: + for a base that held, - for a robbery
