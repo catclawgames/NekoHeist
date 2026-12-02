@@ -4735,10 +4735,15 @@ function draw(){
   const hg=c.createLinearGradient(0,mY-SHh*.2,0,mY+10);hg.addColorStop(0,'rgba(70,130,140,0)');hg.addColorStop(1,'rgba(70,130,140,.25)');c.fillStyle=hg;c.fillRect(0,mY-SHh*.2,SW,SHh*.2+10);
   drawLeagueBack(c,mY,true);
   // a far, hazy range of sharp peaks with moonlit snow on the tallest, behind the two rolling ridges
-  const MX=LEAGUE.n===1;   // the extra mountain detail is Sneak League only; the other leagues keep their original plain ridges
+  const FOREST=LEAGUE.n===2,MX=LEAGUE.n===1||FOREST;   // extra mountain detail: snowy peaks in Sneak League, forested hills in Thief League; the other leagues keep their original plain ridges
   // the ridges keep a fixed spacing in screen pixels, centred on the screen, so a narrow window shows less of them instead of squashing them together
   const MST=34,mHalf=Math.ceil(SW/2/MST)+1,mIdx=j=>{const L=80,m=((j+20)%L+L)%L;return m<=40?m:L-m};
-  if(MX){const PS=110,h0=Math.ceil(SW/2/PS)+2,N=h0*2+1,py=k=>mY-SHh*.02-SHh*(.07+.11*phHash(k-h0+50,51))*((k-h0)&1?.55:1),px=k=>SW/2+(k-h0)*PS;c.save();c.beginPath();c.moveTo(-10,SHh+5);for(let k=0;k<N;k++)c.lineTo(px(k),py(k));c.lineTo(SW+10,SHh+5);c.closePath();
+  const pine=(x,y,h)=>{for(let j=0;j<3;j++){const yy=y-j*h*.3,w=h*(.42-j*.1);c.moveTo(x-w,yy);c.lineTo(x,yy-h*.55);c.lineTo(x+w,yy)}};
+  if(FOREST){const PS=90,h0=Math.ceil(SW/2/PS)+2,N=h0*2+1,py=k=>mY-SHh*.03-SHh*(.06+.06*phHash(k-h0+50,71)),px=k=>SW/2+(k-h0)*PS,fy=x=>{const u=(x-SW/2)/PS+h0,k=Math.floor(u),f=u-k,e=f*f*(3-2*f);return py(k)+(py(k+1)-py(k))*e};   // far rolling hills, their crests bristling with pines
+    c.save();c.beginPath();c.moveTo(px(0),SHh+5);for(let x=px(0);x<=px(N-1);x+=12)c.lineTo(x,fy(x));c.lineTo(px(N-1),SHh+5);c.closePath();c.fillStyle=TH.mtn[0];c.globalAlpha=.7;c.fill();c.globalAlpha=1;
+    const fg=c.createLinearGradient(0,mY-SHh*.15,0,mY);fg.addColorStop(0,'rgba(190,230,210,.03)');fg.addColorStop(1,'rgba(190,230,210,.12)');c.fillStyle=fg;c.fill();
+    c.beginPath();for(let x=px(0),i=0;x<=px(N-1);x+=9,i++){const hh=7+phHash(i+Math.round((px(0)-SW/2)/9),73)*6;pine(x,fy(x)+3,hh)}c.fillStyle=TH.mtn[0];c.globalAlpha=.85;c.fill();c.globalAlpha=1;c.fillStyle='rgba(190,230,210,.06)';c.fill();c.restore()}
+  else if(MX){const PS=110,h0=Math.ceil(SW/2/PS)+2,N=h0*2+1,py=k=>mY-SHh*.02-SHh*(.07+.11*phHash(k-h0+50,51))*((k-h0)&1?.55:1),px=k=>SW/2+(k-h0)*PS;c.save();c.beginPath();c.moveTo(-10,SHh+5);for(let k=0;k<N;k++)c.lineTo(px(k),py(k));c.lineTo(SW+10,SHh+5);c.closePath();
     c.fillStyle=TH.mtn[0];c.globalAlpha=.7;c.fill();c.globalAlpha=1;const fg=c.createLinearGradient(0,mY-SHh*.2,0,mY);fg.addColorStop(0,'rgba(190,210,240,.03)');fg.addColorStop(1,'rgba(190,210,240,.12)');c.fillStyle=fg;c.fill();
     for(let k=(h0&1);k<N;k+=2){const h=phHash(k-h0+50,51);if(h<.45)continue;const x=px(k),y=py(k),xl=px(k-1),yl=py(k-1),xr=px(k+1),yr=py(k+1),q=.28+.12*h;   // snowcap on the taller peaks
       c.beginPath();c.moveTo(x,y);c.lineTo(x+(xr-x)*q,y+(yr-y)*q);c.lineTo(x+(xr-x)*q*.55,y+(yr-y)*q*1.15);c.lineTo(x+(xr-x)*q*.2,y+(yr-y)*q*.8);c.lineTo(x+(xl-x)*q*.35,y+(yl-y)*q*1.1);c.lineTo(x+(xl-x)*q,y+(yl-y)*q);c.closePath();c.fillStyle='rgba(225,235,255,.32)';c.fill()}
@@ -4747,7 +4752,8 @@ function draw(){
     c.beginPath();c.moveTo(SW/2-mHalf*MST,SHh+5);ridge();c.lineTo(SW/2+mHalf*MST,SHh+5);c.closePath();c.fillStyle=col;c.fill();
     if(MX){const top=mY+dy-amp*1.1,sg=c.createLinearGradient(0,top,0,top+SHh*.18);sg.addColorStop(0,'rgba(200,220,255,.07)');sg.addColorStop(1,'rgba(0,0,0,.16)');c.fillStyle=sg;c.fill();   // lighter where the moon catches the slopes, darker lower down
     c.beginPath();ridge();c.lineWidth=L?1.2:1.5;c.strokeStyle=L?'rgba(200,220,255,.06)':'rgba(200,220,255,.09)';c.stroke();   // moonlit rim along the crest
-    c.fillStyle='rgba(0,0,0,.2)';for(let j=-mHalf;j<=mHalf;j++){if(((j%(L?2:3))+3)%(L?2:3)||phHash(j+50,61+L)<.35)continue;const x=SW/2+j*MST+(phHash(j+50,63)-.5)*MST,y=ry(j)+2,h=(L?13:9)*(.7+phHash(j+50,67)*.6);   // pines dotted along the ridge
+    c.fillStyle='rgba(0,0,0,.2)';if(FOREST){c.beginPath();const st=L?8:7;for(let x=SW/2-mHalf*MST,i=0;x<=SW/2+mHalf*MST;x+=st,i++){const j=Math.floor((x-SW/2)/MST),f=(x-SW/2)/MST-j,yy=ry(j)+(ry(j+1)-ry(j))*f*f*(3-2*f),ii=i+Math.round((SW/2-mHalf*MST)/st);if(phHash(ii,81+L)<.12)continue;pine(x,yy+(L?5:4),(L?15:11)*(.75+phHash(ii,83+L)*.5))}c.fill()}   // a dense forest along each ridge
+    else for(let j=-mHalf;j<=mHalf;j++){if(((j%(L?2:3))+3)%(L?2:3)||phHash(j+50,61+L)<.35)continue;const x=SW/2+j*MST+(phHash(j+50,63)-.5)*MST,y=ry(j)+2,h=(L?13:9)*(.7+phHash(j+50,67)*.6);   // pines dotted along the ridge
       c.beginPath();for(let j=0;j<3;j++){const yy=y-j*h*.3,w=h*(.42-j*.1);c.moveTo(x-w,yy);c.lineTo(x,yy-h*.55);c.lineTo(x+w,yy)}c.fill();c.fillRect(x-1,y-1,2,4)}}
     if(L===0){drawLeagueBack(c,mY);if(MX){const mg=c.createLinearGradient(0,mY-10,0,mY+16);mg.addColorStop(0,'rgba(180,200,230,0)');mg.addColorStop(.5,'rgba(180,200,230,.10)');mg.addColorStop(1,'rgba(180,200,230,0)');c.fillStyle=mg;c.fillRect(0,mY-10,SW,26)}}});   // a thin mist band between the ridges
   drawLeagueFx(c);
