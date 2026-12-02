@@ -3607,7 +3607,8 @@ function updateTrans(dt){if(!trans)return;trans.t+=dt;
   if(trans.phase==='close'&&(trans.home||trans.retry)&&!trans.faded){trans.faded=true;try{SFX.fadeMusic(T_CLOSE+(trans.home?HOME_HOLD:0))}catch(e){}trans.riff=trans.home?homeRiffName():null;if(trans.riff)sfx(trans.riff)}
   if(trans.phase==='wait'&&trans.reloadAt!=null&&trans.t>=trans.reloadAt){trans.reloadAt=null;location.reload();return}
   if(trans.phase==='close'&&trans.t>=T_CLOSE){if(trans.home||trans.retry){trans.phase='wait';trans.t=0;document.documentElement.className='booting '+(trans.retry?'tx-heist':'tx-home');location.hash=trans.replay?'replay':trans.test?'test':trans.retry?'heist':'home';
-      if(trans.riff)trans.reloadAt=HOME_HOLD;else location.reload();return}startHeist(true);trans.phase='hold';trans.t=0}
+      if(trans.riff)trans.reloadAt=HOME_HOLD;else location.reload();return}trans.phase='hold';trans.t=0;trans.pending=2}   // show the fully shut circle first: building the heist stalls a frame or two, and it used to freeze on the last not-quite-closed frame
+  else if(trans.pending){trans.t=0;if(--trans.pending===0)startHeist(true)}
   else if(trans.phase==='hold'&&trans.t>=(trans.hold||(trans.short?.18:T_HOLD))){trans.phase='open';trans.t=0}
   else if(trans.phase==='open'&&trans.t>=T_OPEN){trans=null;document.documentElement.className='';if(!isHub()&&!REPLAY&&!TEST_HEIST){const n=store.get('tipHeists',0)|0;if(n<3){store.set('tipHeists',n+1);hint.style.display='';hintT=9}}}}
 function drawTrans(c){if(!trans)return;const R=Math.hypot(SW,SHh)*.6;let r;
