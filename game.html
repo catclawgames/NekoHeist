@@ -282,6 +282,8 @@ window.NEKO_FIREBASE = null;
   #endScreen .card{transform:scale(.7);opacity:0;transition:transform .5s cubic-bezier(.2,1.6,.4,1),opacity .4s;background:linear-gradient(#4e341b,#2b1d11);border:4px solid #17120e;border-radius:18px;
     box-shadow:inset 0 3px 0 rgba(255,220,160,.25),0 8px 0 #17120e;padding:22px 26px 20px;text-align:center;min-width:240px;color:#f3e2b8}
   #endScreen.show .card{transform:scale(1);opacity:1}
+  /* a solid base colour under the gradient and a pre-made layer: while the browser is still painting the popping card, it shows this dark colour instead of a white flash */
+  #endScreen .card,.card{background-color:#3a2715}#endScreen .card{will-change:transform,opacity;backface-visibility:hidden}
   #endScreen h2{margin:6px 0 6px;font:900 26px system-ui,-apple-system,sans-serif;color:#ffd45a;text-shadow:0 3px 0 #17120e}
   #endScreen.lose h2{color:#ff8a7a}
   #endScreen p{margin:0 0 16px;font:600 14px system-ui,-apple-system,sans-serif;opacity:.9}
