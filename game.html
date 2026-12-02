@@ -2969,7 +2969,7 @@ function drawLanterns(c,list=LANTERNS,all=false){
        It reloads and fires every time a cat jumps in --- */
 const LASERS=[];
 const laserAt=(f,c)=>LASERS.find(l=>l.f===f&&l.c===c);
-const LZ_FUSE=.28,LZ_AIM=1.25,LASER_HOLD=3,ROCKET_SPD=430,ROCKET_RANGE=3,laserFx=[];   // laserFx: cosmetic bursts / sparks only (never read by the simulation)
+const LZ_FUSE=0,LZ_AIM=1.25,LASER_HOLD=3,ROCKET_SPD=430,ROCKET_RANGE=3,laserFx=[];   // laserFx: cosmetic bursts / sparks only (never read by the simulation)
 const colAtX=x=>x<BAL?0:x>=W-BAL?NC-1:1+Math.floor((x-BAL)/ROOM);
 function laserOn(l){return !!(l&&l.on)}
 function laserBlocks(f,c){return laserOn(laserAt(f,c))}
@@ -2980,7 +2980,8 @@ function triggerLaser(ct){const vc=vcellOf(ct),l=laserAt(vc.f,vc.c);if(!l)return
   l.rk=[-1,1].map(dir=>{const T2=tgt(dir);return{x:(dir<0?x0+20:x0+ROOM-20)+dir*30*Math.sin(LZ_AIM),dir,c:l.c,tc:T2.tc,tx:T2.tx,done:T2.tc===l.c,wait:LZ_FUSE}});
   emitNoise(l.f,l.c,x0+ROOM/2,floorBottom(l.f)-30,0,src,true,true);noises.push({f:l.f,c:l.c,t:0,kind:'fw'});
   for(const r of l.rk)if(r.done){laserFx.push({kind:'boom',f:l.f,c:r.tc,x:r.x,t:0});emitNoise(l.f,r.tc,r.x,floorBottom(l.f)-30,0,src,true,true);noises.push({f:l.f,c:r.tc,t:0,kind:'fw'})}
-  if(inView(x0+ROOM/2,floorBottom(l.f)-40,80)){sfx('laserOn');sfx('plate')}}
+  laserFx.push({kind:'launch',f:l.f,c:l.c,x:x0+20,t:0,dir:-1},{kind:'launch',f:l.f,c:l.c,x:x0+ROOM-20,t:0,dir:1});l._mmT0=null;   // fires the moment the cat lands
+  if(inView(x0+ROOM/2,floorBottom(l.f)-40,80)){sfx('laserOn');sfx('plate');sfx('mortar');shake=Math.max(shake,.2)}}
 function updateLasers(dt){for(const l of LASERS){l.t+=dt;if(l.offT!=null)l.offT+=dt;if(l.zapT!=null)l.zapT+=dt;
     if(l.on){const inside=cats.some(ct=>{if(!ct.cell||isOut(ct)||ct.escape)return false;const v=vcellOf(ct);return v.f===l.f&&v.c===l.c});
       if(inside){l.hold+=dt;if(l.hold>=LASER_HOLD){l.on=false;l.offT=0;if(inView(cellX0(l.c)+ROOM/2,floorBottom(l.f)-40,60))sfx('laserOff')}}else{l.on=false;l.offT=0}}
@@ -3748,7 +3749,7 @@ function noteOpponent(id){const L=prog.get('recentOpps',[]).filter(x=>x!==id);L.
 function raidEvents(r){try{return typeof r.ev==='string'?JSON.parse(r.ev):Array.isArray(r.ev)?r.ev:[]}catch(e){return[]}}
 function sendRaid(win){if(!ONLINE||!MYID||!OPP)return;try{const id=MYID+'_'+Date.now().toString(36);
   ONLINE.doc('raids/'+id).set({attacker:MYID,attackerName:PNAME,defender:OPP.id,win:!!win,at:Date.now(),arank:RANK,drank:typeof OPP.rank==='number'?OPP.rank:RANK,league:LEAGUE.n,dormant:!!OPP.dormant,seed:REC.seed,dt:SIM_DT,ev:JSON.stringify(REC.ev),team:cats.map(c=>c.k.name),base:OPP.base,v:1,gv:GAME_V}).catch(()=>{})}catch(e){}}
-const GAME_V=21; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
+const GAME_V=22; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
 const RAID_KEEP_DAYS=30,RAID_KEEP_MAX=40,REPLAY_KEEP=10;   // the log lists up to 40 break-ins from the last 30 days; only the newest 10 keep a replay (and a copy on the server)
 function raidList(){const h=(prog.get('raidHist',[])||[]).filter(x=>x&&!RAIDS.some(r=>r.id===x.id));return[...RAIDS,...h].sort((a,b)=>b.at-a.at).slice(0,RAID_KEEP_MAX)}
 const DEF_WIN=12,DEF_LOSS=10; // your rank when someone raids you, at equal ranks: + for a base that held, - for a robbery
@@ -4800,16 +4801,16 @@ function drawMinimap(c){
     c.save();c.globalAlpha=a;c.translate(sx+cw*.32,y+chh*.05-Math.sin(n.t*8)*1.5);const u=S*.2;c.beginPath();c.arc(0,0,u*1.7,0,7);c.fillStyle='#e8762a';c.fill();c.lineWidth=1.6;c.strokeStyle=OUT;c.stroke();c.fillStyle='#fff3d6';c.strokeStyle=OUT;c.fillStyle='#fff3d6';c.strokeStyle=OUT;c.lineWidth=1.4;
     c.beginPath();c.moveTo(-u*1.2,-u*.5);c.lineTo(-u*.5,-u*.5);c.lineTo(u*.2,-u*1.1);c.lineTo(u*.2,u*1.1);c.lineTo(-u*.5,u*.5);c.lineTo(-u*1.2,u*.5);c.closePath();c.fill();c.stroke();
     c.strokeStyle='#fff3d6';c.lineWidth=1.8;for(const rr2 of [.7,1.2]){c.beginPath();c.arc(u*.2,0,u*rr2,-.8,.8);c.stroke()}c.restore()}
-  // laser firecracker: one sound that stretches out sideways with the fireworks (really a noise per room), bursting at both ends
-  for(const l of LASERS){const R=l.rk||[];if(!R.length)continue;if(R.every(r=>r.done)){if(l._mmDone==null)l._mmDone=T}else l._mmDone=null;const fade=l._mmDone==null?1:Math.max(0,1-(T-l._mmDone)/1.2);if(fade<=0)continue;
-    const colF=x=>x<BAL?x/BAL:x>=W-BAL?NC-1+(x-(W-BAL))/BAL:1+(x-BAL)/ROOM,xs=R.map(r=>ox+colF(r.x)*cw),xa=Math.min(...xs),xb=Math.max(...xs),ocx=ox+(l.c+.5)*cw,y=oy+(FLOORS-1-l.f)*chh+chh/2,hh=chh*.46;
-    const L0=Math.min(xa,ocx-cw*.3),L1=Math.max(xb,ocx+cw*.3);c.save();c.globalAlpha=fade;
-    rr(c,L0,y-hh/2,L1-L0,hh,hh/2);const g=c.createLinearGradient(L0,0,L1,0);g.addColorStop(0,'rgba(255,90,70,.9)');g.addColorStop(.5,'rgba(255,212,90,.95)');g.addColorStop(1,'rgba(120,210,255,.9)');c.fillStyle=g;c.fill();c.lineWidth=1.6;c.strokeStyle=OUT;c.stroke();
-    c.save();rr(c,L0,y-hh/2,L1-L0,hh,hh/2);c.clip();c.fillStyle='rgba(255,255,255,.7)';for(let k=0;k<10;k++){const ph=((T*1.4+k/10)%1),d=ph*(Math.max(ocx-L0,L1-ocx));for(const sd of [-1,1]){const px=ocx+sd*d;if(px<L0||px>L1)continue;c.fillRect(px-1,y-hh*.3+((k*7)%5)/5*hh*.6,2,2)}}c.restore();   // sparkles streaming out from the origin
-    c.beginPath();c.arc(ocx,y,hh*.62,0,7);c.fillStyle='#e8483c';c.fill();c.lineWidth=1.6;c.strokeStyle=OUT;c.stroke();c.fillStyle='#ffd45a';c.beginPath();c.arc(ocx,y,hh*.28,0,7);c.fill();   // the pressure plate it came from
-    R.forEach((r,i)=>{const x=xs[i];if(!r.done){c.save();c.globalCompositeOperation='lighter';const gg=c.createRadialGradient(x,y,0,x,y,hh*1.4);gg.addColorStop(0,'rgba(255,250,220,1)');gg.addColorStop(1,'rgba(255,170,60,0)');c.fillStyle=gg;c.beginPath();c.arc(x,y,hh*1.4,0,7);c.fill();c.restore()}
-      else{const q=l._mmDone==null?0:Math.min(1,(T-l._mmDone)/.8),rad=hh*(.8+q*1.6);c.strokeStyle='#fff3c8';c.lineWidth=1.8;for(let k=0;k<8;k++){const an=k*Math.PI/4;c.beginPath();c.moveTo(x+Math.cos(an)*rad*.35,y+Math.sin(an)*rad*.35);c.lineTo(x+Math.cos(an)*rad,y+Math.sin(an)*rad);c.stroke()}}});   // firework heads, then a burst
-    c.restore()}
+  // laser firecracker: drawn as one ordinary noise (same look as every other noise) whose area grows sideways as the fireworks travel
+  for(const l of LASERS){const R=l.rk||[];if(!R.length)continue;if(R.every(r=>r.done)){if(l._mmDone==null)l._mmDone=T}else l._mmDone=null;const a=l._mmDone==null?1:Math.max(0,1-(T-l._mmDone)/1.2);if(a<=0)continue;
+    let c0=l.c,c1=l.c;for(const r of R){const rc=Math.max(1,Math.min(NC-2,r.c));c0=Math.min(c0,rc);c1=Math.max(c1,rc)}const nt=T-(l._mmT0??(l._mmT0=T)),y=oy+(FLOORS-1-l.f)*chh,yT=y,hT=chh,gap=1.5,cr=Math.min(5,chh*.18);
+    for(let cc=c0;cc<=c1;cc++){rr(c,ox+cc*cw+gap/2,y+gap/2,cw-gap,chh-gap,cr);c.fillStyle=`rgba(255,190,110,${.55*a})`;c.fill()}
+    rr(c,ox+c0*cw+1,yT+1,(c1-c0+1)*cw-2,hT-2,cr+1);c.lineWidth=3.5;c.strokeStyle=`rgba(255,170,60,${a})`;c.stroke();
+    const sx=ox+l.c*cw+cw/2,sy=y+chh/2;c.fillStyle=`rgba(255,170,60,${a*.22})`;rr(c,ox+c0*cw+1,yT+1,(c1-c0+1)*cw-2,hT-2,cr+1);c.fill();c.save();c.beginPath();c.rect(ox+c0*cw,yT,(c1-c0+1)*cw,hT);c.clip();
+    for(let k=0;k<3;k++){const q=((nt*1.6+k/3)%1),r=q*(Math.max(l.c-c0,c1-l.c)+.5)*cw;c.beginPath();c.ellipse(sx,sy,r,r*.45,0,0,7);c.lineWidth=2;c.strokeStyle=`rgba(255,220,140,${a*(1-q)})`;c.stroke()}c.restore();
+    c.save();c.globalAlpha=a;c.translate(sx+cw*.32,y+chh*.05-Math.sin(nt*8)*1.5);const u=S*.2;c.beginPath();c.arc(0,0,u*1.7,0,7);c.fillStyle='#e8762a';c.fill();c.lineWidth=1.6;c.strokeStyle=OUT;c.stroke();c.fillStyle='#fff3d6';c.lineWidth=1.4;
+    c.beginPath();c.moveTo(-u*1.2,-u*.5);c.lineTo(-u*.5,-u*.5);c.lineTo(u*.2,-u*1.1);c.lineTo(u*.2,u*1.1);c.lineTo(-u*.5,u*.5);c.lineTo(-u*1.2,u*.5);c.closePath();c.fill();c.stroke();
+    c.strokeStyle='#fff3d6';c.lineWidth=1.8;for(const rr2 of [.7,1.2]){c.beginPath();c.arc(u*.2,0,u*rr2,-.8,.8);c.stroke()}c.restore()}
   // dropped treasure: chest icon with a pulsing ring, drawn on top so nothing covers it
   if(lootDrop){const L=lootDrop,x=ox+L.c*cw+cw/2+cw*.22,y=oy+(FLOORS-1-L.f)*chh+chh*.5,pu=Math.sin(T*5);
     c.beginPath();c.arc(x,y,S*.42+pu*1.5,0,7);c.lineWidth=2.4;c.strokeStyle=`rgba(255,212,90,${.65+.35*pu})`;c.stroke();mmVaultIcon(c,x,y,S*.6,true)}
