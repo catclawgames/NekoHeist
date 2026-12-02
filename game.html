@@ -1479,7 +1479,8 @@ function clampCam(){
 }
 function selView(){const z=zSel(),east=cats.some(k=>k.escape&&k.escape.dir>0);return{z,x:east?W-BAL/2:BAL/2,y:GROUND_Y+BOT()/z-SHh/2/z}} // an east-side escape is watched from the east end
 function allView(){const z=zFitAll();return{z,x:W/2,y:GROUND_Y+BOT()/z-SHh/2/z}}
-function povView(ct){const z=povZ||povZ0();const vc=camCellOf(ct);const p={x:cellCX(vc.c),y:floorBottom(vc.f)};const cy=p.y-FH/2+4,ys=mmH()+(SHh-mmH()-BOT())/2;
+function povView(ct){const z=povZ||povZ0();const vc=camCellOf(ct);const p={x:vc.c===0?BAL/2:vc.c===NC-1?W-BAL/2:cellCX(vc.c),y:floorBottom(vc.f)};   // balconies: frame the middle of the balcony (same x as the zoomed-out view), so zooming in never needs a sideways correction at the end
+  const cy=p.y-FH/2+4,ys=mmH()+(SHh-mmH()-BOT())/2;
   const v={z,x:p.x,y:cy-(ys-SHh/2)/z};const save={...cam};Object.assign(cam,v);clampCam();const out={...cam};Object.assign(cam,save);return out}
 function selectCat(ct){
   const wasPOV=isPOV();selCat=ct;if(ct&&ct.cell)povOff=false;
@@ -3348,21 +3349,22 @@ const HUB_ACTS=['wander','nap','groom','play','stretch','idle'];
 let hubRoomsDirty=true,hubCarry=null,hubPress=null;const hubHearts=[];
 function hubRoomCats(f,c,ex){return hubCats.filter(o=>o!==ex&&!o.carry&&o.f===f&&o.c===c)}
 function hubRoomFull(f,c,ex){return hubRoomCats(f,c,ex).length>=2}
-function hubNearest(f,c,ex){let best=null,bd=1e9;for(let ff=0;ff<FLOORS;ff++)for(let cc=0;cc<NC-1;cc++){if(hubRoomFull(ff,cc,ex))continue;
+function hubNearest(f,c,ex){let best=null,bd=1e9;for(let ff=0;ff<FLOORS;ff++)for(let cc=0;cc<NC;cc++){if(hubRoomFull(ff,cc,ex))continue;
   const d=Math.abs(ff-f)*1.3+Math.abs(cc-c)+(hubRoomCats(ff,cc,ex).length?.05:0);if(d<bd){bd=d;best={f:ff,c:cc}}}return best}
 function hubRandomEmpty(ex){const e=[],one=[];for(let ff=0;ff<FLOORS;ff++)for(let cc=1;cc<NC-1;cc++){const n=hubRoomCats(ff,cc,ex).length;if(!n)e.push({f:ff,c:cc});else if(n<2)one.push({f:ff,c:cc})}
   const L=e.length?e:one;return L.length?L[Math.floor(Math.random()*L.length)]:{f:0,c:1}}
 function hubSaveRooms(){const o={};for(const h of hubCats)o[h.k.name]=[h.f,h.c];prog.set('hubRooms',o)}
 // a room with two cats is split down the middle so they never overlap (each stays tappable)
-// where a cat can stand in a spot: a room, or the west balcony (left of its shutter; the east balcony is off limits)
-function hubSpan(c){return c===0?[30,BAL-SH_W-20]:[cellX0(c)+30,cellX0(c)+ROOM-30]}
-const hubMid=c=>{const s=hubSpan(c);return(s[0]+s[1])/2},hubFY=h=>floorBottom(h.f)-(h.c===0?0:7);
+// where a cat can stand in a spot: a room, the west balcony (its shutter never closes here, so all the way to the first pillar), or the east balcony (outside its always-shut shutter)
+const isHubBal=c=>c===0||c===NC-1;
+function hubSpan(c){return c===0?[30,BAL-30]:c===NC-1?[W-BAL+10+SH_W+22,W-30]:[cellX0(c)+30,cellX0(c)+ROOM-30]}
+const hubMid=c=>{const s=hubSpan(c);return(s[0]+s[1])/2},hubFY=h=>floorBottom(h.f)-(isHubBal(h.c)?0:7);
 function hubBounds(h){const [x0,x1]=hubSpan(h.c),mid=hubMid(h.c),m=h.carry?null:hubRoomCats(h.f,h.c,h)[0];if(!m)return[x0,x1];
   if(!h.side||h.side===m.side){h.side=(h.x<m.x||(h.x===m.x&&h.slot<m.slot))?'L':'R';m.side=h.side==='L'?'R':'L'}
   return h.side==='L'?[x0,mid-34]:[mid+34,x1]}
 function hubFixRooms(){hubRoomsDirty=false;const saved=prog.get('hubRooms',null)||{};let ch=false;
   for(const h of hubCats){if(h.placed)continue;h.placed=true;const s=saved[h.k.name];
-    if(Array.isArray(s)&&s[0]>=0&&s[0]<FLOORS&&s[1]>=0&&s[1]<NC-1){h.f=s[0];h.c=s[1]}else ch=true}
+    if(Array.isArray(s)&&s[0]>=0&&s[0]<FLOORS&&s[1]>=0&&s[1]<NC){h.f=s[0];h.c=s[1]}else ch=true}
   for(const h of hubCats){if(h.carry)continue;
     if(hubRoomFull(h.f,h.c,h)){const t=hubNearest(h.f,h.c,h);if(t){h.f=t.f;h.c=t.c;h.side=null;ch=true}}
     if(h.x<cellX0(h.c)||h.x>cellX0(h.c)+ROOM){h.drop=null;const b=hubBounds(h);h.x=b[0]+Math.random()*(b[1]-b[0]);h.ball=null;h.mate=null;hubPick(h)}}
@@ -3381,12 +3383,12 @@ function hubPick(h,noShare){const prev=h.act;let a;
 hubCats.forEach(h=>hubPick(h,true));
 // the ball bounces off the visible pillars between rooms (16px wide inside, 20px at the balcony ends), not an invisible line inside the room
 function ballWall(c){const R=7,x0=cellX0(c),x1=x0+ROOM,hl=c===1?10:8,hr=c===NR?10:8;return[x0+hl+R,x1-hr-R]}
-function hubBallWall(h){const sp=hubSpan(h.c),w=h.c===0?[sp[0]-14,sp[1]+14]:ballWall(h.c),m=hubRoomCats(h.f,h.c,h)[0];if(!m)return w;hubBounds(h);const mid=hubMid(h.c);return h.side==='L'?[w[0],mid-17]:[mid+17,w[1]]}
+function hubBallWall(h){const sp=hubSpan(h.c),w=isHubBal(h.c)?[sp[0]-14,sp[1]+14]:ballWall(h.c),m=hubRoomCats(h.f,h.c,h)[0];if(!m)return w;hubBounds(h);const mid=hubMid(h.c);return h.side==='L'?[w[0],mid-17]:[mid+17,w[1]]}
 const CARRY_MS=420;
 function hubCarryStart(h,pid,x,y){if(h.mate)hubShareEnd(h.mate);h.mate=null;h.ball=null;h.react=null;h.hop=0;h.act='idle';h.t=0;h.dur=1;h.blink=0;h.side=null;
   h.carry={pid,x,y,vx:0,sw:0,sv:0,lift:0,lt:performance.now(),fx:h.x,fy:hubFY(h)};hubCarry=h;hubPress=null;hubDrag=null;hubVel=hubVelY=0;
   sfx('squeak',.6);try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
-function hubCellAtWorld(x,y){for(let f=0;f<FLOORS;f++){if(y<floorTop(f)-(f<FLOORS-1?BEAM:0)||y>floorBottom(f)+(f===0?BEAM:0))continue;for(let cc=0;cc<NC-1;cc++)if(x>=cellX0(cc)&&x<cellX0(cc)+ROOM)return{f,c:cc}}return null}
+function hubCellAtWorld(x,y){for(let f=0;f<FLOORS;f++){if(y<floorTop(f)-(f<FLOORS-1?BEAM:0)||y>floorBottom(f)+(f===0?BEAM:0))continue;for(let cc=0;cc<NC;cc++)if(x>=cellX0(cc)&&x<cellX0(cc)+ROOM)return{f,c:cc}}return null}
 function hubDropTarget(h){const p=toWorld(h.carry.x,h.carry.y),at=hubCellAtWorld(p.x,p.y);
   if(!at)return{f:h.f,c:h.c,home:true};if(!hubRoomFull(at.f,at.c,h))return at;return hubNearest(at.f,at.c,h)||{f:h.f,c:h.c,home:true}}
 function hubCarryEnd(h){const C=h.carry;if(!C)return;const t=hubDropTarget(h),p=toWorld(C.x,C.y);h.carry=null;hubCarry=null;
@@ -3478,8 +3480,8 @@ function drawDangle(c,px,py,sz,ppu,cat,face,sw,lift){const sv=cat.pose;
 function drawHeart(c,x,y,s){c.save();c.translate(x,y);c.scale(s,s);c.beginPath();c.moveTo(0,4);c.bezierCurveTo(-9,-2,-6,-10,0,-5);c.bezierCurveTo(6,-10,9,-2,0,4);c.closePath();
   c.fillStyle='#ff6f91';c.fill();c.lineWidth=1.6;c.strokeStyle=OUT;c.stroke();c.fillStyle='rgba(255,255,255,.6)';c.beginPath();c.arc(-3.2,-4.6,1.3,0,7);c.fill();c.restore()}
 function drawHubCats(c,z){
-  if(hubCarry&&hubCarry.carry){const h=hubCarry,t=hubDropTarget(h);if(!t.home){const x=cellX0(t.c),y=floorTop(t.f),hh=floorBottom(t.f)-y,pulse=.5+.5*Math.sin(T*6);
-    c.save();rr(c,x+6,y+6,ROOM-12,hh-12,10);c.fillStyle=`rgba(255,212,90,${.07+.05*pulse})`;c.fill();c.setLineDash([10,7]);c.lineWidth=3;c.strokeStyle=`rgba(255,212,90,${.55+.3*pulse})`;c.stroke();c.restore()}}
+  if(hubCarry&&hubCarry.carry){const h=hubCarry,t=hubDropTarget(h);if(!t.home){const sp=hubSpan(t.c),x=isHubBal(t.c)?sp[0]-24:cellX0(t.c),ww=isHubBal(t.c)?sp[1]-sp[0]+48:ROOM,y=floorTop(t.f),hh=floorBottom(t.f)-y,pulse=.5+.5*Math.sin(T*6);   // balconies highlight just the part a cat can stand on
+    c.save();rr(c,x+6,y+6,ww-12,hh-12,10);c.fillStyle=`rgba(255,212,90,${.07+.05*pulse})`;c.fill();c.setLineDash([10,7]);c.lineWidth=3;c.strokeStyle=`rgba(255,212,90,${.55+.3*pulse})`;c.stroke();c.restore()}}
   for(const h of hubCats){if(h.carry)continue;const y=hubFY(h);let x=h.x,yy=y-(h.hop||0);
     if(h.drop&&h.drop.t<h.drop.dur){const D=h.drop,q=D.t/D.dur,e=q*q*(3-2*q),px=D.x0+(D.x1-D.x0)*e,py=D.up?D.y0+(D.y1-D.y0)*e-Math.sin(q*Math.PI)*40:D.y0+(D.y1-D.y0)*q*q,
         fy=py+.62*CAT_WORLD,sh=Math.max(0,1-(y-fy)/260);c.fillStyle=`rgba(0,0,0,${.33*sh})`;c.beginPath();c.ellipse(px-.08*CAT_WORLD*h.face,y-1,CAT_WORLD*.36*(.5+.5*sh),5,0,0,7);c.fill();
@@ -4740,11 +4742,11 @@ function draw(){
     c.fillStyle=TH.mtn[0];c.globalAlpha=.7;c.fill();c.globalAlpha=1;const fg=c.createLinearGradient(0,mY-SHh*.2,0,mY);fg.addColorStop(0,'rgba(190,210,240,.03)');fg.addColorStop(1,'rgba(190,210,240,.12)');c.fillStyle=fg;c.fill();
     for(let k=0;k<N;k+=2){const h=phHash(k,51);if(h<.45)continue;const x=px(k),y=py(k),xl=px(k-1),yl=py(k-1),xr=px(k+1),yr=py(k+1),q=.28+.12*h;   // snowcap on the taller peaks
       c.beginPath();c.moveTo(x,y);c.lineTo(x+(xr-x)*q,y+(yr-y)*q);c.lineTo(x+(xr-x)*q*.55,y+(yr-y)*q*1.15);c.lineTo(x+(xr-x)*q*.2,y+(yr-y)*q*.8);c.lineTo(x+(xl-x)*q*.35,y+(yl-y)*q*1.1);c.lineTo(x+(xl-x)*q,y+(yl-y)*q);c.closePath();c.fillStyle='rgba(225,235,255,.32)';c.fill()}
-    c.beginPath();for(let k=0;k<N;k++)k?c.lineTo(px(k),py(k)):c.moveTo(px(k),py(k));c.lineWidth=1.5;c.strokeStyle='rgba(215,228,255,.22)';c.stroke();c.restore()}
+    c.beginPath();for(let k=0;k<N;k++)k?c.lineTo(px(k),py(k)):c.moveTo(px(k),py(k));c.lineWidth=1.2;c.strokeStyle='rgba(215,228,255,.09)';c.stroke();c.restore()}
   [[TH.mtn[0],SHh*.075,-12],[TH.mtn[1],SHh*.05,8]].forEach(([col,amp,dy],L)=>{const pts=mtn[L],ridge=()=>{for(let k=0;k<pts.length;k++){const x=k/(pts.length-1)*SW,y=mY+dy-amp*(.6+pts[k]*.5);if(k===0)c.lineTo(x,y);else{const px=(k-.5)/(pts.length-1)*SW;c.quadraticCurveTo(px,mY+dy-amp*(.6+pts[k-1]*.5),x,y)}}};
     c.beginPath();c.moveTo(0,SHh+5);ridge();c.lineTo(SW,SHh+5);c.closePath();c.fillStyle=col;c.fill();
     const top=mY+dy-amp*1.1,sg=c.createLinearGradient(0,top,0,top+SHh*.18);sg.addColorStop(0,'rgba(200,220,255,.07)');sg.addColorStop(1,'rgba(0,0,0,.16)');c.fillStyle=sg;c.fill();   // lighter where the moon catches the slopes, darker lower down
-    c.beginPath();ridge();c.lineWidth=L?1.5:2;c.strokeStyle=L?'rgba(200,220,255,.14)':'rgba(200,220,255,.2)';c.stroke();   // moonlit rim along the crest
+    c.beginPath();ridge();c.lineWidth=L?1.2:1.5;c.strokeStyle=L?'rgba(200,220,255,.06)':'rgba(200,220,255,.09)';c.stroke();   // moonlit rim along the crest
     {const n=pts.length-1;c.fillStyle='rgba(0,0,0,.2)';for(let k=1;k<n;k+=L?2:3){if(phHash(k,61+L)<.35)continue;const x=k/n*SW+(phHash(k,63)-.5)*SW/n,y=mY+dy-amp*(.6+pts[k]*.5)+2,h=(L?13:9)*(.7+phHash(k,67)*.6);   // pines dotted along the ridge
       c.beginPath();for(let j=0;j<3;j++){const yy=y-j*h*.3,w=h*(.42-j*.1);c.moveTo(x-w,yy);c.lineTo(x,yy-h*.55);c.lineTo(x+w,yy)}c.fill();c.fillRect(x-1,y-1,2,4)}}
     if(L===0){drawLeagueBack(c,mY);const mg=c.createLinearGradient(0,mY-10,0,mY+16);mg.addColorStop(0,'rgba(180,200,230,0)');mg.addColorStop(.5,'rgba(180,200,230,.10)');mg.addColorStop(1,'rgba(180,200,230,0)');c.fillStyle=mg;c.fillRect(0,mY-10,SW,26)}});   // a thin mist band between the ridges
