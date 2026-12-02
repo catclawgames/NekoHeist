@@ -1155,8 +1155,8 @@ function drawCat(c,x,y,sz,ppu,cat,face,mov){
   const W=Math.max(0,1-(cat.hp==null?1:cat.hp));
   const earBack=sneak*.25-(P.earUp||0)*.35+(P.earsBack||0)*.55+(W>.5?.35:0)+(cat.earT>0?Math.sin(cat.earT*30)*.12:0);
   const ear=(bx,by,ang,inner)=>{c.save();c.translate(bx,by);c.rotate(ang-earBack);
-    c.beginPath();c.moveTo(-.09,.03);c.quadraticCurveTo(-.05,-.16,0,-.2);c.quadraticCurveTo(.06,-.15,.09,.03);c.closePath();c.fillStyle=k.pat==='calico'&&inner?k.tip:k.base;c.fill();S();
-    c.beginPath();c.moveTo(-.045,.0);c.quadraticCurveTo(-.02,-.11,0,-.14);c.quadraticCurveTo(.03,-.1,.045,0);c.closePath();c.fillStyle='#f19aa4';c.fill();c.restore()};
+    c.beginPath();c.moveTo(-.09,.03);if(k.pat==='phantom'){c.lineTo(-.065,-.08);c.lineTo(-.02,-.07);c.lineTo(-.035,-.13);c.lineTo(0,-.2)}else c.quadraticCurveTo(-.05,-.16,0,-.2);c.quadraticCurveTo(.06,-.15,.09,.03);c.closePath();c.fillStyle=k.pat==='calico'&&inner?k.tip:k.base;c.fill();S();   // a possessed cat's ears are torn
+    c.beginPath();c.moveTo(-.045,.0);c.quadraticCurveTo(-.02,-.11,0,-.14);c.quadraticCurveTo(.03,-.1,.045,0);c.closePath();c.fillStyle=k.pat==='phantom'?'#16424e':'#f19aa4';c.fill();c.restore()};
   ear(-.13,-.17,-.3,false);ear(.13,-.19,.25,true);
   const head=()=>{c.beginPath();c.ellipse(0,0,.28,.25,0,0,7)};
   head();c.fillStyle=k.base;c.fill();
@@ -1164,7 +1164,7 @@ function drawCat(c,x,y,sz,ppu,cat,face,mov){
   if(k.pat==='stripes'){c.strokeStyle=k.dark;c.lineWidth=.04;for(const sx of [-.04,.04,.12]){c.beginPath();c.moveTo(sx,-.26);c.lineTo(sx+.01,-.17);c.stroke()}}
   if(k.pat==='calico'){c.fillStyle=k.dark;c.beginPath();c.ellipse(-.16,-.14,.14,.12,0,0,7);c.fill();c.fillStyle=k.tip;c.beginPath();c.ellipse(.2,-.18,.12,.1,0,0,7);c.fill()}
   c.fillStyle=k.belly;c.beginPath();c.ellipse(.1,.13,.18,.11,0,0,7);c.fill();
-  if(k.pat==='phantom')phantomVeins(c,[[[-.04,-.25],[-.01,-.18],[-.06,-.13]],[[.2,-.24],[.16,-.17],[.19,-.11]]],lw);
+  if(k.pat==='phantom'){phantomVeins(c,[[[-.04,-.25],[-.01,-.18],[-.06,-.13]],[[.2,-.24],[.16,-.17],[.19,-.11]]],lw);const pu=.6+.4*Math.sin(T*2.4);c.fillStyle=`rgba(127,246,255,${.3*pu})`;c.beginPath();c.arc(.08,-.165,.05,0,7);c.fill();c.beginPath();c.moveTo(.08,-.215);c.lineTo(.105,-.165);c.lineTo(.08,-.115);c.lineTo(.055,-.165);c.closePath();c.fillStyle=`rgba(210,255,252,${.9*pu})`;c.fill()}   // a glowing spirit mark on the brow
   c.fillStyle='rgba(255,255,255,.2)';c.beginPath();c.ellipse(-.08,-.15,.1,.05,-.4,0,7);c.fill();
   furStrokes(c,catFur(cat).head,k,lw);
   c.fillStyle=k.mask;c.beginPath();c.moveTo(-.3,-.08);c.quadraticCurveTo(.05,-.14,.3,-.07);c.lineTo(.3,.06);c.quadraticCurveTo(.05,.02,-.3,.07);c.closePath();c.fill();
@@ -1182,8 +1182,10 @@ function drawCat(c,x,y,sz,ppu,cat,face,mov){
   c.beginPath();c.moveTo(-.27,-.08);c.quadraticCurveTo(.05,-.14,.28,-.07);c.moveTo(-.27,.07);c.quadraticCurveTo(.05,.02,.28,.06);c.lineWidth=lw*.8;c.strokeStyle=OUT;c.stroke();
   const squint=sneak?.7:1;
   for(const [ex,er] of [[0,.062],[.17,.055]]){
-    if(k.pat==='phantom'){const gl=.75+.25*Math.sin(T*5+ex*9);c.beginPath();c.ellipse(ex,-.01,er*2.3,er*1.7,0,0,7);c.fillStyle=`rgba(127,246,255,${.4*gl})`;c.fill();
-      c.beginPath();c.moveTo(ex-er,-.01+er*.35);c.quadraticCurveTo(ex,-.01-er*1.1,ex+er,-.01-er*.45);c.quadraticCurveTo(ex+er*.2,-.01+er*.75,ex-er,-.01+er*.35);c.closePath();c.fillStyle=`rgba(225,255,252,${gl})`;c.fill();c.lineWidth=lw*.6;c.strokeStyle=OUT;c.stroke();continue}
+    if(k.pat==='phantom'){const gl=.75+.25*Math.sin(T*5+ex*9);   // hollow black sockets in the bone mask, a cold slit of light in each
+      c.beginPath();c.ellipse(ex,-.01,er*1.25,er*1.15,0,0,7);c.fillStyle='#070b12';c.fill();c.lineWidth=lw*.7;c.strokeStyle=OUT;c.stroke();
+      c.beginPath();c.ellipse(ex+er*.1,-.01,er*1.05,er*.75,0,0,7);c.fillStyle=`rgba(127,246,255,${.6*gl})`;c.fill();
+      c.beginPath();c.moveTo(ex-er*.8,-.01+er*.25);c.quadraticCurveTo(ex,-.01-er*.75,ex+er*.85,-.01-er*.35);c.quadraticCurveTo(ex+er*.1,-.01+er*.5,ex-er*.8,-.01+er*.25);c.closePath();c.fillStyle='#f2fffe';c.fill();continue}
     if(blink){c.beginPath();c.moveTo(ex-er,-.01);c.quadraticCurveTo(ex,.02,ex+er,-.01);c.lineWidth=lw*.9;c.strokeStyle='#fff';c.stroke();continue}
     c.beginPath();c.ellipse(ex,-.01,er,er*1.1*squint,0,0,7);c.fillStyle='#fff';c.fill();c.lineWidth=lw*.7;c.strokeStyle=OUT;c.stroke();
     const pr=P.scared?.45:1;c.save();c.clip();c.beginPath();c.ellipse(ex+er*.3,-.005,er*.62*pr,er*.8*pr,0,0,7);c.fillStyle=k.eye;c.fill();
@@ -1203,8 +1205,8 @@ function drawCat(c,x,y,sz,ppu,cat,face,mov){
   if(cat.fainted&&cat.fainted.t<FAINT_DZ){c.fillStyle=k.mask;c.fillRect(-.08,-.08,.32,.13);c.strokeStyle='#fff';c.lineWidth=lw*.9;
     for(const ex of [0,.17]){c.save();c.translate(ex,-.01);c.rotate(T*9);c.beginPath();for(let a=0;a<12.5;a+=.4){const r=.004*a;a?c.lineTo(Math.cos(a)*r,Math.sin(a)*r):c.moveTo(0,0)}c.stroke();c.restore()}}
   if(cat.fainted&&cat.fainted.t>FAINT_DZ+.3){c.fillStyle=k.mask;c.fillRect(-.08,-.08,.32,.13);c.strokeStyle='#fff';c.lineWidth=lw*1.1;for(const ex of [0,.17]){c.beginPath();c.moveTo(ex-.035,-.045);c.lineTo(ex+.035,.025);c.moveTo(ex+.035,-.045);c.lineTo(ex-.035,.025);c.stroke()}}
-  c.fillStyle='rgba(255,120,140,.45)';c.beginPath();c.ellipse(-.06,.1,.045,.025,0,0,7);c.fill();c.beginPath();c.ellipse(.23,.1,.035,.022,0,0,7);c.fill();
-  c.beginPath();c.moveTo(.14,.08);c.lineTo(.19,.08);c.lineTo(.165,.11);c.closePath();c.fillStyle='#e0707e';c.fill();
+  if(k.pat!=='phantom'){c.fillStyle='rgba(255,120,140,.45)';c.beginPath();c.ellipse(-.06,.1,.045,.025,0,0,7);c.fill();c.beginPath();c.ellipse(.23,.1,.035,.022,0,0,7);c.fill()}
+  c.beginPath();c.moveTo(.14,.08);c.lineTo(.19,.08);c.lineTo(.165,.11);c.closePath();c.fillStyle=k.pat==='phantom'?'#3e7482':'#e0707e';c.fill();
   c.beginPath();c.moveTo(.165,.11);c.quadraticCurveTo(.15,.15,.125,.135);c.moveTo(.165,.11);c.quadraticCurveTo(.18,.15,.205,.135);c.lineWidth=lw*.6;c.strokeStyle=OUT;c.stroke();
   c.restore();
   c.restore();
@@ -2627,7 +2629,7 @@ function drawDisarmFx(c){for(const f of disarmFx){if(f.t>1.6||f.oops)continue;co
   for(let i=disarmFx.length-1;i>=0;i--)if(disarmFx[i].t>1.6)disarmFx.splice(i,1)}
 /* --- TATAMI MAT: walk in from the side and it flips up and smacks the cat: heavy damage, and the cat is left dizzy —
        its next move may go the wrong way --- */
-const TATAMI=(L4ON?[[1,8],[3,7]]:[]).map(([f,c],i)=>({f,c,t:9,dir:1}));
+const TATAMI=(L3ON?[[1,8],[3,7]]:[]).map(([f,c],i)=>({f,c,t:9,dir:1}));
 const tatamiAt=(f,c)=>TATAMI.find(m=>m.f===f&&m.c===c);
 const TAT_DMG=.45,TAT_HIT=.07,TAT_L=112,FL_DUR=2.1,FL_LAND=.55,FL_UP=.85;
 function triggerTatami(ct,dir){const m=tatamiAt(ct.cell.f,ct.cell.c);if(!m)return false;if(tryDisarm(ct,TATAMI,m,'Tatami mat'))return false;m.t=0;m.dir=dir;sfx('whoosh');
@@ -2895,9 +2897,9 @@ function drawWindups(c,list=WINDUPS,all=false){
     else if(w.state==='squeak'){const tx=cellX0(w.tc)+cellW(w.tc)/2,q=Math.min(1,w.t/.6);drawToyMouse(c,tx,fy,1,-w.dir,0);
       if(w.t<.6){c.save();c.translate(tx,fy-34-q*12);c.scale(.8+q*.4,.8+q*.4);c.globalAlpha=1-q;c.font='900 18px system-ui,-apple-system,sans-serif';c.textAlign='center';c.lineJoin='round';c.lineWidth=6;c.strokeStyle=OUT;c.strokeText('SQUEAK!',0,0);c.fillStyle='#ffe28a';c.fillText('SQUEAK!',0,0);c.restore()}}}}
 
-/* --- HAUNTER (Burglar League): a ghost dog latches onto a cat that enters its room. Once the cat has left the room and
+/* --- HAUNTER (Phantom League): a ghost dog latches onto a cat that enters its room. Once the cat has left the room and
        is free to move (not mid-move, boxed, slipping...), the ghost strikes and the cat is stunned for a second --- */
-const HAUNTERS=(L3ON?[[3,9],[3,1]]:[]).map(([f,c],i)=>({f,c,state:'home',t:0,cat:null,x:0,y:0,ph:i*1.6,left:false}));
+const HAUNTERS=(L4ON?[[3,9],[3,1]]:[]).map(([f,c],i)=>({f,c,state:'home',t:0,cat:null,x:0,y:0,ph:i*1.6,left:false}));
 const haunterAt=(f,c)=>HAUNTERS.find(h=>h.f===f&&h.c===c);
 const STUN=1.8,HN_BACK=.9,HN_FORM=1.1;
 function haunterHome(h){return{x:cellX0(h.c)+ROOM*.62,y:floorTop(h.f)+62}}
@@ -3041,7 +3043,7 @@ function drawLasers(c,list=LASERS,all=false){
     const press=l.t<.18?l.t/.18:l.t<.5?1-(l.t-.18)/.32*1.15:l.t<.65?-.15*(1-(l.t-.5)/.15):0,lift=7*(1-Math.max(0,press));
     c.save();c.translate(cx,fy);c.beginPath();c.ellipse(0,1,54,10,0,0,7);c.fillStyle='#24272c';c.fill();c.lineWidth=2.6;c.strokeStyle=OUT;c.stroke();
     c.beginPath();c.ellipse(0,0,50,8,0,0,7);c.fillStyle='#8a6a2a';c.fill();c.lineWidth=2;c.stroke();   // brass rim
-    c.fillStyle='#5a1414';c.fillRect(-44,-lift,88,lift);   // the plate's side, shows how far it is raised
+    if(lift>.3){c.beginPath();c.moveTo(-44,-lift);c.lineTo(-44,0);c.ellipse(0,0,44,7,0,Math.PI,0,true);c.lineTo(44,-lift);c.closePath();c.fillStyle='#5a1414';c.fill();c.lineWidth=2.4;c.strokeStyle=OUT;c.stroke()}   // the plate's side (rounded underneath), shows how far it is raised
     c.beginPath();c.ellipse(0,-lift,44,7,0,0,7);const pg=c.createRadialGradient(-10,-lift-3,2,0,-lift,46);pg.addColorStop(0,on?'#ff8a7a':'#ff6a5a');pg.addColorStop(1,on?'#b0201a':'#a0281e');c.fillStyle=pg;c.fill();c.lineWidth=2.4;c.strokeStyle=OUT;c.stroke();
     c.save();c.beginPath();c.ellipse(0,-lift,44,7,0,0,7);c.clip();c.strokeStyle='rgba(255,212,90,.9)';c.lineWidth=3;for(let k=-50;k<50;k+=12){c.beginPath();c.moveTo(k,-lift-8);c.lineTo(k+8,-lift+8);c.stroke()}c.restore();   // hazard stripes
     c.beginPath();c.ellipse(0,-lift,30,4.6,0,0,7);c.fillStyle=on?'#ff3a2a':'#e8483c';c.fill();c.lineWidth=1.6;c.strokeStyle='rgba(60,10,10,.6)';c.stroke();
@@ -3132,7 +3134,7 @@ function drawDrums(c,list=DRUMS,all=false){
 const PHANTOMS=[];
 const phantomAt=(f,c)=>PHANTOMS.find(p=>p.f===f&&p.c===c);
 const PH_OPEN=.16,PH_HIT=.85,PH_CLOSE=1.25,PH_SLAM=1.5,PH_DONE=2.3,PH_N=7,PH_DW=104,PH_DH=112;
-const PH_COAT={base:'#2e2a44',dark:'#17142a',belly:'#4b4468',tip:'#7ff6ff',pat:'phantom',eye:'#a6fff6',mask:'#07060d',sack:'#231f33',acc:null};
+const PH_COAT={base:'#1f3346',dark:'#0e1824',belly:'#35506a',tip:'#7ff6ff',pat:'phantom',eye:'#a6fff6',mask:'#dce6ea',sack:'#1a2633',acc:null};   // deep spectral blue with a bone-white mask, so it never reads as Shadow
 const phantomCoat=k=>k._ph||(k._ph={...k,...PH_COAT});
 const phHash=(i,s=0)=>{const v=Math.sin(i*127.1+s*311.7)*43758.5453;return v-Math.floor(v)};
 function triggerPhantom(ct){const vc=vcellOf(ct),p=phantomAt(vc.f,vc.c);if(!p)return;if(tryDisarm(ct,PHANTOMS,p,'Phantom'))return;
@@ -3582,11 +3584,11 @@ const TRAP_DEFS=[
   {id:'apple',name:'Apple tree',cost:3,price:480,league:2,desc:'Starts with one apple and grows another after every visit, up to 3. More apples, harder bonk.'},
   {id:'hornet',name:'Hornet nest',cost:6,price:780,league:3,desc:'Drops when a cat walks in. The swarm knocks that cat out cold. One use. Hana is tough enough to survive it.'},
   {id:'ice',name:'Icy floor',cost:2,price:600,league:3,desc:'A cat walking in from the side slides right through into the next room. If the way is blocked it slams into the wall and gets hurt. Breaks after 3 slides, or if a cat lands on it.'},
-  {id:'haunter',name:'Haunter',cost:3,price:720,league:3,desc:'A ghost dog follows any cat that enters its room. Once the cat has left the room, it strikes as soon as the cat stops in the next room, stunning it for a moment.'},
+  {id:'tatami',name:'Tatami mat',cost:3,price:720,league:3,desc:'A cat walking in from the side gets smacked by the mat flipping up. Heavy damage, and the cat is left dizzy, so its next move may go the wrong way.'},
   {id:'laser',name:'Laser firecracker',cost:4,price:840,league:3,desc:'A big pressure plate: walking in from the side is safe, but a cat that jumps or drops onto it sets it off. Lasers seal the ceiling and floor so nobody can jump in or out, and fireworks fly 3 rooms out each way, waking each room\'s guards as they pass and sending them to this room, then burst in a big explosion. Wait 3 seconds in the room to switch the lasers off. Fires every time a cat jumps in.'},
   {id:'net',name:'Cat trap',cost:3,price:660,league:3,desc:'A box drops over a cat that stops in the middle of the room, heard 2 rooms away. Guards can\'t see a cat in the box. Tap to bust out. The crash is heard 2 floors up and down, then it sets itself back up.'},
   {id:'phantom',name:'Phantom',cost:3,price:960,league:4,desc:'Sealed doors that burst open every time a cat comes into the room, walking or jumping. Dark spirits pour out and possess the cat: it loses its skill for the rest of the heist. Then the doors slam shut, ready for the next cat. No damage and no noise.'},
-  {id:'tatami',name:'Tatami mat',cost:3,price:840,league:4,desc:'A cat walking in from the side gets smacked by the mat flipping up. Heavy damage, and the cat is left dizzy, so its next move may go the wrong way.'},
+  {id:'haunter',name:'Haunter',cost:3,price:840,league:4,desc:'A ghost dog follows any cat that enters its room. Once the cat has left the room, it strikes as soon as the cat stops in the next room, stunning it for a moment.'},
   {id:'lantern',name:'Watchful lantern',cost:2,price:780,league:4,desc:'A paper lantern with a painted eye that lights up and goes dark during the heist. Any cat in the room while it\'s lit is spotted: noise 2 rooms either side, and a burst of damage.'},
   {id:'balloon',name:'Dog balloon',cost:3,price:900,league:4,desc:'A pump house blows up a balloon dog while a cat is in the room. If it fills up it POPs, stinging the cat and heard in every room around it, diagonals too. Fast cats can dash past in time. Then the pump starts on the next balloon.'},
   {id:'bomber',name:'Bomber dog',cost:5,price:1080,league:4,desc:'A mass-produced robot guard. It hears and hunts like a dog, only faster. On contact it explodes, knocking a cat out. One use. Hana survives the blast.'},
@@ -3798,7 +3800,7 @@ let pubT=null;
 function publishBase(){if(!ONLINE||!MYID||TEST_HEIST||!CLOUD_READY||freshGuest()||window.__OUTDATED)return;clearTimeout(pubT);pubT=setTimeout(()=>{try{const L=pubLayout();ONLINE.doc('bases/'+MYID).set({traps:L.traps,vault:{f:L.vault.f,c:L.vault.c,d:vaultDesign},
   dogs:L.dogs,rank:RANK,league:LEAGUE.n,name:PNAME,updated:Date.now(),v:1}).catch(()=>{})}catch(e){}},800)}
 const CPU_NAMES=['Lord Tanuki','Lady Kitsune','Old Man Kappa','Baron Fugu','Madam Koi','Sir Hachi','Auntie Tsuru','Count Mogura','Duchess Usagi','Master Kame'];
-const LEAGUE_TRAPS={1:['cans','caltrops','shroom'],2:['windup','light','banana','apple'],3:['hornet','ice','haunter','net','laser'],4:['tatami','lantern','balloon','bomber','phantom'],5:['drum','alarm']};
+const LEAGUE_TRAPS={1:['cans','caltrops','shroom'],2:['windup','light','banana','apple'],3:['hornet','ice','tatami','net','laser'],4:['haunter','lantern','balloon','bomber','phantom'],5:['drum','alarm']};
 const NOISY=new Set(['cans','banana','net','balloon','alarm','windup','lantern','drum','laser']);
 // computer manors: 10 per league, built the way a good player builds (vault tucked away, a crowd of traps on the approach to it, the rest
 // scattered on the routes in, noisy traps next to a guard). Difficulty climbs with the league: more of the 40 points spent, a tighter crowd
@@ -3942,7 +3944,7 @@ function drawMyBase(c,z){
   if(!isSec()){drawVaultStatic(c,MY_VAULT.f,MY_VAULT.c,vaultDesign);return}
   // while editing, every placed piece is shown as an icon on a marker so the layout reads at a glance
   MY_DOGS.forEach((d,i)=>{if(secDrag&&secDrag.kind==='dog'&&secDrag.idx===i)return;secMarker(c,d.f,d.c,'guard',guardIconCv(d))});
-  for(const o of myTraps)secMarker(c,o.f,o.c,'trap',trapIconCv(o.type));
+  for(const o of myTraps)secMarker(c,o.f,o.c,'trap',trapIconCv(o.type),o.type==='laser'?.522:.56);   // the firecracker's two lasers sit centred in the badge
   // room grid overlay while editing
   const pu=.5+.5*Math.sin(T*5),hov=secDrag&&secDrag.hover;
   for(let f=0;f<FLOORS;f++)for(let cc=1;cc<NC-1;cc++){const x=cellX0(cc)+8,y=floorTop(f)+4,w=ROOM-16,h=FH-8,tk=myCellTaken(f,cc);
@@ -3988,13 +3990,13 @@ function drawNoisePreview(c){const d=secDrag;if(!d||d.kind||!d.hover)return;cons
   const sleepers=[...MY_DOGS.map(g=>({f:g.f,c:g.c})),...myTraps.filter(o=>o.type==='bomber').map(o=>({f:o.f,c:o.c}))];
   for(const g of sleepers){if(!cells.some(q=>q.f===g.f&&q.c===g.c))continue;const cx=cellX0(g.c)+ROOM/2,cy=floorTop(g.f)+FH*.5;
     c.beginPath();c.arc(cx,cy,54+pu*6,0,7);c.lineWidth=4;c.strokeStyle=`rgba(255,80,60,${.6+.4*pu})`;c.stroke();bubble(c,cx+36,cy-44+Math.sin(T*10)*2,'!','#c8323c')}}
-function secMarker(c,f,cc,kind,icon){const cx=cellX0(cc)+ROOM/2,cy=floorTop(f)+FH*.5,R=46,col=kind==='guard'?['#3a6fd0','#1f3f86']:['#e8862a','#9c4a12'];
+function secMarker(c,f,cc,kind,icon,oy=.56){const cx=cellX0(cc)+ROOM/2,cy=floorTop(f)+FH*.5,R=46,col=kind==='guard'?['#3a6fd0','#1f3f86']:['#e8862a','#9c4a12'];
   const x=cellX0(cc)+8,y=floorTop(f)+4;rr(c,x,y,ROOM-16,FH-8,10);c.fillStyle=kind==='guard'?'rgba(60,110,210,.18)':'rgba(232,134,42,.18)';c.fill();
   c.lineWidth=2.5;c.strokeStyle=kind==='guard'?'rgba(120,170,255,.6)':'rgba(255,180,100,.6)';c.stroke();
   c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(cx+3,cy+R*.95,R*.8,8,0,0,7);c.fill();
   c.beginPath();c.arc(cx,cy,R+5,0,7);c.fillStyle='#d9a848';c.fill();c.lineWidth=3;c.strokeStyle=OUT;c.stroke();
   const g=c.createRadialGradient(cx-12,cy-14,4,cx,cy,R);g.addColorStop(0,col[0]);g.addColorStop(1,col[1]);c.beginPath();c.arc(cx,cy,R,0,7);c.fillStyle=g;c.fill();c.lineWidth=2;c.strokeStyle=OUT;c.stroke();
-  c.save();c.beginPath();c.arc(cx,cy,R-2,0,7);c.clip();const IS=kind==='guard'?R*1.7:R*2.3;c.drawImage(icon,cx-IS/2,cy-IS*(kind==='guard'?.5:.56),IS,IS);c.restore();
+  c.save();c.beginPath();c.arc(cx,cy,R-2,0,7);c.clip();const IS=kind==='guard'?R*1.7:R*2.3;c.drawImage(icon,cx-IS/2,cy-IS*(kind==='guard'?.5:oy),IS,IS);c.restore();
   // small tag in the corner: shield for guards, cost for traps
   const tx=cellX0(cc)+ROOM-30,ty=floorTop(f)+22;c.beginPath();c.arc(tx,ty,13,0,7);c.fillStyle=kind==='guard'?'#3a6fd0':'#ffd45a';c.fill();c.lineWidth=2.5;c.strokeStyle=OUT;c.stroke();
   c.fillStyle=kind==='guard'?'#fff':'#2a1c10';c.font='900 13px system-ui,sans-serif';c.textAlign='center';
@@ -4050,7 +4052,7 @@ function trapIcon(cv2,id){const m=cv2.getContext('2d');m.setTransform(1,0,0,1,0,
     const burst=(x,y,col)=>{for(let k=0;k<10;k++){const a=k/10*Math.PI*2,r0=4,r1=13;m.beginPath();m.moveTo(x+Math.cos(a)*r0,y+Math.sin(a)*r0);m.lineTo(x+Math.cos(a)*r1,y+Math.sin(a)*r1);m.lineWidth=5;m.strokeStyle=OUT;m.stroke();m.lineWidth=2.6;m.strokeStyle=col;m.stroke()}m.beginPath();m.arc(x,y,3,0,7);m.fillStyle='#fff6c8';m.fill()};
     burst(24,36,'#ffd45a');burst(66,36,'#7ad8ff');
     m.beginPath();m.ellipse(45,62,32,9,0,0,7);m.fillStyle='#24272c';m.fill();m.lineWidth=2.6;m.strokeStyle=OUT;m.stroke();   // the pressure plate
-    m.fillStyle='#7a1a14';m.fillRect(19,53,52,6);m.beginPath();m.ellipse(45,53,26,7,0,0,7);m.fillStyle='#e8483c';m.fill();m.lineWidth=2.4;m.stroke();
+    m.beginPath();m.moveTo(19,53);m.lineTo(19,59);m.ellipse(45,59,26,7,0,Math.PI,0,true);m.lineTo(71,53);m.closePath();m.fillStyle='#7a1a14';m.fill();m.lineWidth=2.4;m.strokeStyle=OUT;m.stroke();m.beginPath();m.ellipse(45,53,26,7,0,0,7);m.fillStyle='#e8483c';m.fill();m.lineWidth=2.4;m.stroke();
     m.save();m.beginPath();m.ellipse(45,53,26,7,0,0,7);m.clip();m.strokeStyle='rgba(255,212,90,.95)';m.lineWidth=3;for(let k=14;k<80;k+=10){m.beginPath();m.moveTo(k,45);m.lineTo(k+6,61);m.stroke()}m.restore();m.beginPath();m.ellipse(45,53,26,7,0,0,7);m.lineWidth=2.4;m.strokeStyle=OUT;m.stroke()}
   else if(id==='drum'){m.save();m.translate(45,82);m.scale(.9,.9);m.translate(-(cellX0(1)+ROOM*.5),-(floorBottom(0)-7));drawDrums(m,[{f:0,c:1,t:9,ph:0}],true);m.restore()}
   else if(id==='lantern'){m.save();m.translate(45,4);m.scale(1.05,1.05);m.translate(-(cellX0(1)+ROOM/2),-floorTop(0));drawLanterns(m,[{f:0,c:1,t:9,ph:0,flash:9,lit:1}],true);m.restore()}
