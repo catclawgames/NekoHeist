@@ -492,7 +492,7 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
   // mute everything while the tab/window isn't focused (a quick ramp, so it doesn't click)
   function focusMute(off){if(!ac)return;const t=ac.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(off?0:.8,t+(off?.08:.25))}
   // hidden tab = muted. Losing focus mutes on desktop only: phones often don't report focus coming back until the next tap
-  const coarse=matchMedia('(pointer:coarse)').matches,syncFocus=()=>{if(document.hidden)backFromHidden=true;if(ac&&!document.hidden&&ac.state!=='running'){try{ac.resume()}catch(e){}}focusMute(document.hidden||(!coarse&&!document.hasFocus()))};
+  const coarse=matchMedia('(pointer:coarse)').matches,syncFocus=()=>{if(document.hidden)backFromHidden=true;if(ac&&!document.hidden&&ac.state!=='running'){try{ac.resume()}catch(e){}}focusMute(document.hidden||(!(window.__nekoHold&&Date.now()<window.__nekoHold)&&!coarse&&!document.hasFocus()))};   // __nekoHold: the game is reloading its scene; focus blinks out for a moment, which must not mute a riff that's still playing
   addEventListener('blur',syncFocus);addEventListener('focus',syncFocus);document.addEventListener('visibilitychange',syncFocus);addEventListener('pageshow',syncFocus);
   return{play,apply,unlock,fadeMusic,syncFocus}};
 const SFX=(()=>{try{const P=window.parent;if(P!==window&&P.NEKO_SHELL){   // hosted: one audio engine in the shell survives every reload of the game
@@ -3642,15 +3642,16 @@ document.getElementById('heistBtn').addEventListener('click',async e=>{if(trans|
   b.classList.add('found');b.classList.remove('go');void b.offsetWidth;b.classList.add('go');sfx('heistGo');
   setTimeout(()=>{startHeist();finding=false;setTimeout(()=>{b.classList.remove('go','finding','found')},1200)},380)});   // everything stays locked from the first tap until the transition takes over
 let trans=null;
+function holdAudioFocus(){try{if(window.parent!==window)window.parent.__nekoHold=Date.now()+4000}catch(e){}}   // keep the shell's audio from muting while the scene reloads (the home riff plays on through it)
 function goHome(){if(trans)return;sfx('whoosh');const ov=document.getElementById('endScreen');ov.classList.remove('show');setTimeout(()=>ov.style.display='none',350);trans={t:0,phase:'close',home:true}}const T_CLOSE=.45,T_HOLD=.55,T_OPEN=.6,HOME_HOLD=.6;  // HOME_HOLD: a beat on the closed screen so the home riff can finish before the reload
 // which riff plays on the way home: none from the editor / test heists, a glum one after a loss, the happy one otherwise
 function homeRiffName(){if(isHub()||TEST_HEIST||REPLAY)return null;return !REPLAY&&gameOver&&!gameOver.win?'lossRiff':'homeRiff'}
 function updateTrans(dt){if(!trans)return;trans.t+=dt;
   // the scene is about to reload: fade the music down so the restart isn't a hard cut, and play the "back home" riff
   if(trans.phase==='close'&&(trans.home||trans.retry)&&!trans.faded){trans.faded=true;try{SFX.fadeMusic(T_CLOSE+(trans.home?HOME_HOLD:0))}catch(e){}trans.riff=trans.home?homeRiffName():null;if(trans.riff)sfx(trans.riff)}
-  if(trans.phase==='wait'&&trans.reloadAt!=null&&trans.t>=trans.reloadAt){trans.reloadAt=null;location.reload();return}
+  if(trans.phase==='wait'&&trans.reloadAt!=null&&trans.t>=trans.reloadAt){trans.reloadAt=null;holdAudioFocus();location.reload();return}
   if(trans.phase==='close'&&trans.t>=T_CLOSE){if(trans.home||trans.retry){trans.phase='wait';trans.t=0;document.documentElement.className='booting '+(trans.retry?'tx-heist':'tx-home');location.hash=trans.replay?'replay':trans.test?'test':trans.retry?'heist':'home';
-      if(trans.riff)trans.reloadAt=HOME_HOLD;else location.reload();return}trans.phase='hold';trans.t=0;trans.pending=2}   // show the fully shut circle first: building the heist stalls a frame or two, and it used to freeze on the last not-quite-closed frame
+      if(trans.riff)trans.reloadAt=HOME_HOLD;else{holdAudioFocus();location.reload()}return}trans.phase='hold';trans.t=0;trans.pending=2}   // show the fully shut circle first: building the heist stalls a frame or two, and it used to freeze on the last not-quite-closed frame
   else if(trans.pending){trans.t=0;if(--trans.pending===0)startHeist(true)}
   else if(trans.phase==='hold'&&trans.t>=(trans.hold||(trans.short?.18:T_HOLD))){trans.phase='open';trans.t=0}
   else if(trans.phase==='open'&&trans.t>=T_OPEN){trans=null;document.documentElement.className='';if(!isHub()&&!REPLAY&&!TEST_HEIST){const n=store.get('tipHeists',0)|0;if(n<3){store.set('tipHeists',n+1);hint.style.display='';hintT=9}}}}
