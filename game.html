@@ -1345,7 +1345,7 @@ function moveCat(ct,dc,df,src){src=src==='k'?'k':'s';const Q=lock=>[dc,df,T,src,
     if((c===0&&nc===1)||(c===1&&nc===0)){if(shutterAt(f,0).target===0){blocked=true;shBlk=shutterAt(f,0)}}
     if((c===NC-2&&nc===NC-1)||(c===NC-1&&nc===NC-2)){if(shutterAt(f,1).target===0){blocked=true;shBlk=shutterAt(f,1)}}}
   if(blocked&&shBlk&&psv(ct)==='pick'){hideHint();startPick(ct,shBlk,dc);return}
-  if(!blocked&&dc){const rl=redAt(f,c)||redAt(nf,nc);if(rl){blocked=true;rl.flashT=.45;sfx('lightBuzz')}}
+  if(!blocked&&dc){const rl=redAt(f,c)||redAt(nf,nc);if(rl&&!tryDisarm(ct,LIGHTS,rl,'Traffic light')){blocked=true;rl.flashT=.45;sfx('lightBuzz')}}   // a red light in the way: Tinker's disarm takes it apart instead of being stopped
   if(!blocked&&df&&(laserBlocks(f,c)||laserBlocks(nf,nc))){blocked=true;const lz=laserOn(laserAt(f,c))?laserAt(f,c):laserAt(nf,nc);lz.zapT=0;sfx('zap')}   // laser firecracker: the ceiling and floor are sealed
   if(blocked){ct.bump={type:'nojump',dx:dc,dy:df,t:0};hideHint();sfx('nope');if(shBlk)shBlk.rt=0;return}   // a locked shutter rattles
   const from=catWorldPos(ct),fromCell={...ct.cell};ct.cell={f:nf,c:nc};const to=catRestPos(ct);
@@ -3953,7 +3953,7 @@ function noteOpponent(id){const L=prog.get('recentOpps',[]).filter(x=>x!==id);L.
 function raidEvents(r){try{return typeof r.ev==='string'?JSON.parse(r.ev):Array.isArray(r.ev)?r.ev:[]}catch(e){return[]}}
 function sendRaid(win){if(!ONLINE||!MYID||!OPP)return;try{const id=MYID+'_'+Date.now().toString(36);
   ONLINE.doc('raids/'+id).set({attacker:MYID,attackerName:PNAME,defender:OPP.id,win:!!win,at:Date.now(),arank:RANK,drank:typeof OPP.rank==='number'?OPP.rank:RANK,league:LEAGUE.n,dormant:!!OPP.dormant,seed:REC.seed,dt:SIM_DT,ev:JSON.stringify(REC.ev),team:cats.map(c=>c.k.name),base:OPP.base,v:1,gv:GAME_V}).catch(()=>{})}catch(e){}}
-const GAME_V=27; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
+const GAME_V=28; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
 const RAID_KEEP_DAYS=30,RAID_KEEP_MAX=40,REPLAY_KEEP=10;   // the log lists up to 40 break-ins from the last 30 days; only the newest 10 keep a replay (and a copy on the server)
 function raidList(){const h=(prog.get('raidHist',[])||[]).filter(x=>x&&!RAIDS.some(r=>r.id===x.id));return[...RAIDS,...h].sort((a,b)=>b.at-a.at).slice(0,RAID_KEEP_MAX)}
 const DEF_WIN=12,DEF_LOSS=10; // your rank when someone raids you, at equal ranks: + for a base that held, - for a robbery
