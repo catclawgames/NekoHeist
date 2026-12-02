@@ -2478,13 +2478,15 @@ const treeAt=(f,c)=>TREES.find(t=>t.f===f&&t.c===c);
 const fallingApples=[];
 const APPLE_SPOTS=[[-22,-6],[16,-14],[2,6]];
 function treeCanopy(t){return{x:cellX0(t.c)+ROOM*.5,y:floorTop(t.f)+52}}
-function triggerTree(ct){const vc=vcellOf(ct),t=treeAt(vc.f,vc.c);if(!t||t.apples<1)return;if(tryDisarm(ct,TREES,t,'Apple tree'))return;const n=Math.floor(t.apples),cp=treeCanopy(t);sfx('rustle');t.shakeT=0;
-  for(let i=0;i<n;i++){const [dx,dy]=APPLE_SPOTS[i];fallingApples.push({x:cp.x+dx,y:cp.y+dy,vx:0,vy:-30,t:-i*.12,cat:ct,dmg:APPLE_DMG[n]/n,state:'fall',rot:0,f:t.f})}
+function triggerTree(ct){const vc=vcellOf(ct),t=treeAt(vc.f,vc.c);if(!t||t.apples<1)return;const n=Math.floor(t.apples),cp=treeCanopy(t);sfx('rustle');t.shakeT=0;
+  for(let i=0;i<n;i++){const [dx,dy]=APPLE_SPOTS[i];fallingApples.push({tree:t,x:cp.x+dx,y:cp.y+dy,vx:0,vy:-30,t:-i*.12,cat:ct,dmg:APPLE_DMG[n]/n,state:'fall',rot:0,f:t.f})}
   t.apples=0;t.grow=0;t.regrow=1.6;t.target=t.next;t.next=Math.min(3,t.next+1)}
 function updateTrees(dt){for(const t of TREES){t.shakeT+=dt;if(t.regrow>0){t.regrow-=dt;if(t.regrow<=0)t.grow=0}else if(t.apples<t.target){t.grow=Math.min(1,t.grow+dt*1.5);if(t.grow>=1){t.apples++;t.grow=0}}}
   for(const a of fallingApples){a.t+=dt;if(a.t<0)continue;
     if(a.state==='fall'){a.vy+=900*dt;const ct=a.cat,p=catWorldPos(ct),hy=p.y-CAT_WORLD*.72;a.x+=(p.x+(a.x>p.x?6:-6)-a.x)*Math.min(1,dt*6);a.y+=a.vy*dt;a.rot+=dt*4;
-      if(a.y>=hy&&ct.cell&&!isOut(ct)&&!ct.escape){a.state='bounce';a.vy=-220;a.vx=(Math.random()<.5?-1:1)*(70+Math.random()*50);sfx('bonk');
+      if(a.y>=hy&&ct.cell&&!isOut(ct)&&!ct.escape&&TREES.includes(a.tree)&&tryDisarm(ct,TREES,a.tree,'Apple tree')){for(const o of fallingApples)if(o.tree===a.tree){o.state='bounce';o.vy=-160;o.vx=(o.x<p.x?-1:1)*90}}   // Tinker's disarm only kicks in when an apple actually reaches him: the tree comes apart and its apples bounce off harmlessly
+      else if(a.state==='bounce'){}
+      else if(a.y>=hy&&ct.cell&&!isOut(ct)&&!ct.escape){a.state='bounce';a.vy=-220;a.vx=(Math.random()<.5?-1:1)*(70+Math.random()*50);sfx('bonk');
         ct.hp=Math.max(0,(ct.hp==null?1:ct.hp)-a.dmg*dmgMul(ct));ct.flashT=.16;ct.flashCol='255,40,50';ct.bonkT=.5;if(dmgMul(ct)<1){ct.shieldT=.35;ct.flashCol='255,150,150'}
         for(let k=0;k<5;k++)sparks.push({x:a.x,y:a.y,vx:(Math.random()-.5)*120,vy:-40-Math.random()*60,life:.35,max:.7,r:2.4,col:'#ffe28a'});shake=Math.max(shake,.1);
         if(ct.hp<=0)faint(ct)}
@@ -3041,8 +3043,8 @@ function triggerLantern(ct){}
 function spotByLantern(l,ct){if(tryDisarm(ct,LANTERNS,l,'Watchful lantern'))return;
   l.flash=0;sfx('spotted');shake=Math.max(shake,.12);emitNoise(l.f,l.c,cellX0(l.c)+ROOM/2,floorBottom(l.f)-22,2);
   ct.hp=Math.max(0,(ct.hp==null?1:ct.hp)-LAN_DMG*dmgMul(ct));ct.flashT=.2;ct.flashCol='255,170,60';if(dmgMul(ct)<1){ct.shieldT=.35;ct.flashCol='255,200,150'}if(ct.hp<=0)faint(ct)}
-function updateLanterns(dt){for(let i=LANTERNS.length-1;i>=0;i--){const l=LANTERNS[i];l.flash+=dt;if(!lanternOn(l))continue;const cyc=Math.floor((T+l.ph)/LAN_P);
-  for(const ct of cats){if(!ct.cell||isOut(ct)||ct.escape||ct.dragging)continue;const v=vcellOf(ct);if(v.f!==l.f||v.c!==l.c)continue;if(ct['lanSeen'+i]===cyc)continue;ct['lanSeen'+i]=cyc;spotByLantern(l,ct);break}}}
+function updateLanterns(dt){for(let i=LANTERNS.length-1;i>=0;i--){const l=LANTERNS[i];l.flash+=dt;if(!lanternOn(l)||lanternWarm(l)<.6)continue;const cyc=Math.floor((T+l.ph)/LAN_P);
+  for(const ct of cats){if(!ct.cell||isOut(ct)||ct.escape||ct.dragging)continue;const v=vcellOf(ct);if(v.f!==l.f||v.c!==l.c)continue;if(ct.mv&&ct.mv.type==='jump'&&!ct.mv.crossed&&ct.mv.t>=J_WIND)continue;   /* already leaping out of the room */if(ct['lanSeen'+i]===cyc)continue;ct['lanSeen'+i]=cyc;spotByLantern(l,ct);break}}}
 function drawLanterns(c,list=LANTERNS,all=false){
   for(const l of list){if(!all&&!fogAt(l.f,l.c).disc)continue;const cx=cellX0(l.c)+ROOM/2,y0=floorTop(l.f),w=all&&l.lit!=null?l.lit:lanternWarm(l),sw=Math.sin(T*1.3+l.ph)*.06,fl=l.flash<.5?1-l.flash/.5:0;
     if(w>0&&!all){c.save();c.beginPath();c.rect(cellX0(l.c),y0,ROOM,FH);c.clip();c.globalAlpha=Math.min(1,.42*w+.4*fl)/.42*.42;c.globalCompositeOperation='lighter';const R=ROOM*.75;c.drawImage(glowSprite(),cx-R,y0+70-R,R*2,R*2);c.restore()}
@@ -3953,7 +3955,7 @@ function noteOpponent(id){const L=prog.get('recentOpps',[]).filter(x=>x!==id);L.
 function raidEvents(r){try{return typeof r.ev==='string'?JSON.parse(r.ev):Array.isArray(r.ev)?r.ev:[]}catch(e){return[]}}
 function sendRaid(win){if(!ONLINE||!MYID||!OPP)return;try{const id=MYID+'_'+Date.now().toString(36);
   ONLINE.doc('raids/'+id).set({attacker:MYID,attackerName:PNAME,defender:OPP.id,win:!!win,at:Date.now(),arank:RANK,drank:typeof OPP.rank==='number'?OPP.rank:RANK,league:LEAGUE.n,dormant:!!OPP.dormant,seed:REC.seed,dt:SIM_DT,ev:JSON.stringify(REC.ev),team:cats.map(c=>c.k.name),base:OPP.base,v:1,gv:GAME_V}).catch(()=>{})}catch(e){}}
-const GAME_V=28; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
+const GAME_V=29; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
 const RAID_KEEP_DAYS=30,RAID_KEEP_MAX=40,REPLAY_KEEP=10;   // the log lists up to 40 break-ins from the last 30 days; only the newest 10 keep a replay (and a copy on the server)
 function raidList(){const h=(prog.get('raidHist',[])||[]).filter(x=>x&&!RAIDS.some(r=>r.id===x.id));return[...RAIDS,...h].sort((a,b)=>b.at-a.at).slice(0,RAID_KEEP_MAX)}
 const DEF_WIN=12,DEF_LOSS=10; // your rank when someone raids you, at equal ranks: + for a base that held, - for a robbery
