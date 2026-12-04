@@ -14,12 +14,25 @@
   body{position:fixed;inset:0;width:100%}
   #g{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}
   #sa{position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  /* shown until the game's first page has loaded, so a slow start isn't a black screen */
+  #ld{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at 50% 42%,#1f2752,#0b0e1e 70%);pointer-events:none;transition:opacity .35s}
+  #ld.out{opacity:0}
+  #ld img{width:96px;height:96px;border-radius:22px;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+  #ld .p{display:flex;gap:12px}
+  #ld .p svg{width:18px;height:18px;fill:#ffd45a;animation:ldb 1.05s ease-in-out infinite;opacity:.35}
+  #ld .p svg:nth-child(2){animation-delay:.17s}#ld .p svg:nth-child(3){animation-delay:.34s}
+  @keyframes ldb{0%,70%,100%{transform:translateY(0);opacity:.35}35%{transform:translateY(-9px);opacity:1}}
 </style>
 </head>
 <body>
 <!-- Shell page: the game (game.html) runs in this frame. The shell hosts the audio engine, so sound keeps
      playing while the game reloads its scene between the hub, heists and test heists. -->
 <div id="sa"></div>
+<div id="ld"><img src="icon-192.png" alt=""><div class="p">
+<svg viewBox="0 0 20 20"><ellipse cx="10" cy="13" rx="5" ry="4.2"/><circle cx="4" cy="7.6" r="2.1"/><circle cx="8" cy="4.4" r="2.1"/><circle cx="12" cy="4.4" r="2.1"/><circle cx="16" cy="7.6" r="2.1"/></svg>
+<svg viewBox="0 0 20 20"><ellipse cx="10" cy="13" rx="5" ry="4.2"/><circle cx="4" cy="7.6" r="2.1"/><circle cx="8" cy="4.4" r="2.1"/><circle cx="12" cy="4.4" r="2.1"/><circle cx="16" cy="7.6" r="2.1"/></svg>
+<svg viewBox="0 0 20 20"><ellipse cx="10" cy="13" rx="5" ry="4.2"/><circle cx="4" cy="7.6" r="2.1"/><circle cx="8" cy="4.4" r="2.1"/><circle cx="12" cy="4.4" r="2.1"/><circle cx="16" cy="7.6" r="2.1"/></svg>
+</div></div>
 <iframe id="g" src="game.html" allow="autoplay; fullscreen" title="Neko Heist"></iframe>
 <script>
 window.NEKO_SHELL = true;
@@ -27,7 +40,8 @@ var g = document.getElementById('g'), sa = document.getElementById('sa');
 // env(safe-area-inset-*) is always 0 inside an iframe on iOS, so the shell measures it and hands it to the game
 window.__nekoInsets = function () { var cs = getComputedStyle(sa); return { top: cs.paddingTop, right: cs.paddingRight, bottom: cs.paddingBottom, left: cs.paddingLeft }; };
 function pushInsets() { try { var d = g.contentDocument && g.contentDocument.documentElement, v = window.__nekoInsets(); if (!d) return; for (var k in v) d.style.setProperty('--sa-' + k, v[k]); g.contentWindow.dispatchEvent(new Event('resize')); } catch (e) {} }
-g.addEventListener('load', function () { pushInsets(); try { g.focus(); } catch (e) {} });
+g.addEventListener('load', function () { pushInsets(); try { g.focus(); } catch (e) {} hideLoader(); });
+function hideLoader() { var ld = document.getElementById('ld'); if (!ld) return; ld.classList.add('out'); setTimeout(function () { if (ld.parentNode) ld.parentNode.removeChild(ld); }, 400); }
 addEventListener('resize', function () { pushInsets(); setTimeout(pushInsets, 300); });
 addEventListener('orientationchange', function () { setTimeout(pushInsets, 300); setTimeout(pushInsets, 800); });
 addEventListener('focus', function () { try { g.focus(); } catch (e) {} });
