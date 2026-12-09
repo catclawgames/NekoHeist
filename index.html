@@ -12,7 +12,7 @@
 <style>
   html,body{margin:0;height:100%;background:#0b0e1e;overflow:hidden;touch-action:none}
   body{position:fixed;inset:0;width:100%}
-  #g{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}
+  #g,.gf{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}
   #sa{position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
   /* shown until the game's first page has loaded, so a slow start isn't a black screen */
   #ld{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at 50% 42%,#1f2752,#0b0e1e 70%);pointer-events:none;transition:opacity .35s}
@@ -44,6 +44,21 @@ var g = document.getElementById('g'), sa = document.getElementById('sa');
 window.__nekoInsets = function () { var cs = getComputedStyle(sa); return { top: cs.paddingTop, right: cs.paddingRight, bottom: cs.paddingBottom, left: cs.paddingLeft }; };
 function pushInsets() { try { var d = g.contentDocument && g.contentDocument.documentElement, v = window.__nekoInsets(); if (!d) return; for (var k in v) d.style.setProperty('--sa-' + k, v[k]); g.contentWindow.dispatchEvent(new Event('resize')); } catch (e) {} }
 g.addEventListener('load', function () { pushInsets(); try { g.focus(); } catch (e) {} hideLoader(); });
+// scene change: the game asks for its next scene (hub, heist, test, replay). It's loaded in a new frame stacked on top of the
+// current one, which stays on screen until the new page has loaded and drawn, then is removed. No blank flash in between
+window.__nekoGo = function (hash) {
+  var old = g, n = document.createElement('iframe'), done = false;
+  n.setAttribute('allow', 'autoplay; fullscreen'); n.title = 'Neko Heist'; n.className = 'gf';
+  // the new frame stays hidden while it loads (an empty frame can paint white on some browsers), then is shown over the old one,
+  // which is removed a moment later once the new page has drawn
+  n.style.visibility = 'hidden';
+  var fin = function () { if (done) return; done = true; g = n; n.id = 'g'; n.style.visibility = ''; pushInsets(); try { n.focus(); n.contentWindow.focus(); } catch (e) {}
+    setTimeout(function () { if (old.parentNode) old.parentNode.removeChild(old); }, 150); };
+  n.addEventListener('load', function () { try { var d = n.contentDocument && n.contentDocument.documentElement, v = window.__nekoInsets(); for (var k in v) d.style.setProperty('--sa-' + k, v[k]); } catch (e) {} fin(); });
+  setTimeout(fin, 15000);
+  n.src = 'game.html' + (hash || '');
+  old.removeAttribute('id'); old.className = 'gf'; document.body.insertBefore(n, old.nextSibling);
+};
 function hideLoader() { var ld = document.getElementById('ld'); if (!ld) return; ld.classList.add('out'); setTimeout(function () { if (ld.parentNode) ld.parentNode.removeChild(ld); }, 400); }
 addEventListener('resize', function () { pushInsets(); setTimeout(pushInsets, 300); });
 addEventListener('orientationchange', function () { setTimeout(pushInsets, 300); setTimeout(pushInsets, 800); });

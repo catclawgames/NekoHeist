@@ -402,6 +402,15 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
     lossRiff(){ // 'better luck next time': the home riff's soft sines, but a slow falling phrase settling on a warm minor chord
       const pl=(f,at,d,v)=>{tone(f,d,{type:'sine',vol:v,at,rev:.55,att:.03});tone(f*2,d*.5,{type:'sine',vol:v*.12,at:at+.01,rev:.55,att:.03})};
       [[659,0],[587,.18],[494,.36]].forEach(([f,a])=>pl(f,a,.75,.05));pl(440,.6,1.1,.045);pl(330,.6,1.1,.032);pl(220,.6,1.15,.04);pl(523,.78,.9,.014)},
+    heistRiff(){ // setting off on a heist: a taiko thump, quick sneaky plucks climbing a minor scale, a bright accent and a shimmer
+      tone(70,.35,{type:'sine',vol:.28,f2:45});noise(.12,{vol:.12,f:200,q:.7,type:'lowpass'});
+      const pk=(f,at,v=.07)=>{tone(f,.22,{type:'triangle',vol:v,at,att:.003,rev:.35});tone(f*2,.08,{type:'sine',vol:v*.25,at,att:.002})};
+      [[220,.12],[262,.22],[294,.32],[330,.42],[392,.52]].forEach(([f,a])=>pk(f,a));pk(440,.66,.09);pk(659,.66,.05);
+      tone(70,.25,{type:'sine',vol:.2,f2:48,at:.66});noise(.5,{vol:.03,f:6000,q:1,type:'highpass',at:.7,rev:.5});tone(1760,.6,{type:'sine',vol:.012,at:.72,rev:.6})},
+    practiceRiff(){ // a replay or a test run: lighter and curious, soft wooden taps and a phrase that ends on a question
+      const mb=(f,at,v=.06)=>{tone(f,.3,{type:'sine',vol:v,at,att:.004,rev:.4});tone(f*4,.05,{type:'sine',vol:v*.15,at,att:.002})};
+      noise(.03,{vol:.06,f:1800,q:4});noise(.03,{vol:.05,f:1500,q:4,at:.12});
+      mb(523,.2);mb(659,.32);mb(587,.44);mb(784,.58,.065);mb(880,.76,.05);tone(1320,.5,{type:'sine',vol:.012,at:.78,rev:.5})},
     backRiff(){ // a neutral 'back home' (leaving a test heist, a replay or an unfinished heist): two easy notes and an open, unresolved chord
       const pl=(f,at,d,v)=>{tone(f,d,{type:'sine',vol:v,at,rev:.55,att:.03});tone(f*2,d*.5,{type:'sine',vol:v*.12,at:at+.01,rev:.55,att:.03})};
       pl(440,0,.7,.045);pl(587,.2,.7,.045);pl(392,.44,1.05,.035);pl(294,.44,1.05,.04);pl(440,.44,1.05,.03);pl(880,.58,.8,.01)},
@@ -645,7 +654,8 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
     return{tick}}
   let M=null;
   function startMusic(){if(!ac||musicOn)return;musicOn=true;setInterval(schedule,100)}
-  function schedule(){if(!ac)return;if(!M||M.ac!==ac){M=MUSIC(ac,musG,musRev,sr);M.ac=ac}const heist=(typeof MODE!=='undefined'?MODE:(gs()||{}).mode)==='heist';try{M.tick(heist?'raid':'home',.6)}catch(e){}}
+  function schedule(){if(!ac)return;if(!M||M.ac!==ac){M=MUSIC(ac,musG,musRev,sr);M.ac=ac}const heist=(typeof MODE!=='undefined'?MODE:(gs()||{}).mode)==='heist';let want=heist?'raid':'home';if(force&&Date.now()<force.until)want=force.k;try{M.tick(want,.6)}catch(e){}}
+  let force=null;function musicTo(k,ms){force={k,until:Date.now()+(ms||5000)}}   // start the crossfade to the next scene's piece before the scene has even loaded
   // fade the music out (used when the scene is about to reload, so the restart isn't heard as a cut)
   function fadeMusic(dur){if(!ac)return;const t=ac.currentTime;for(const g of [musG,musRev]){g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+dur)}}
   // mute everything while the tab/window isn't focused (a quick ramp, so it doesn't click)
@@ -653,9 +663,10 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
   // hidden tab = muted. Losing focus mutes on desktop only: phones often don't report focus coming back until the next tap
   const coarse=matchMedia('(pointer:coarse)').matches,syncFocus=()=>{if(document.hidden)backFromHidden=true;if(ac&&!document.hidden&&ac.state!=='running'){try{ac.resume()}catch(e){}}focusMute(document.hidden||(!(window.__nekoHold&&Date.now()<window.__nekoHold)&&!coarse&&!document.hasFocus()))};   // __nekoHold: the game is reloading its scene; focus blinks out for a moment, which must not mute a riff that's still playing
   addEventListener('blur',syncFocus);addEventListener('focus',syncFocus);document.addEventListener('visibilitychange',syncFocus);addEventListener('pageshow',syncFocus);
-  return{play,apply,unlock,fadeMusic,syncFocus}};
+  return{play,apply,unlock,fadeMusic,syncFocus,musicTo}};
 const SFX=(()=>{try{const P=window.parent;if(P!==window&&P.NEKO_SHELL){   // hosted: one audio engine in the shell survives every reload of the game
-    P.__nekoState=()=>({mode:MODE,settings});if(!P.__nekoSFX)P.__nekoSFX=P.Function('return ('+SFX_FACTORY.toString()+')()')();const S=P.__nekoSFX;
+    P.__nekoState=()=>({mode:MODE,settings});if(!P.__nekoSFX){try{P.__nekoSFX=P.Function('return ('+SFX_FACTORY.toString()+')()')()}catch(e){const sc=P.document.createElement('script');sc.textContent='window.__nekoSFX=('+SFX_FACTORY.toString()+')()';P.document.head.appendChild(sc)}}   /* built in the shell's own world (a script tag if the page's rules forbid eval) so it outlives this page */
+    const S=P.__nekoSFX;if(!S)throw 0;
     ['pointerdown','keydown','touchstart','touchend','pointerup','click'].forEach(ev=>addEventListener(ev,()=>S.unlock(),{capture:true}));
     document.addEventListener('visibilitychange',()=>S.syncFocus());addEventListener('focus',()=>S.syncFocus());addEventListener('blur',()=>S.syncFocus());
     setTimeout(()=>{try{S.apply()}catch(e){}},0);   // brings the music back up after the fade-out that covered the reload
@@ -708,7 +719,7 @@ function nextGoal(r){const N=nextLeague(leagueOf(r));if(N)return{min:N.min,name:
 function leagueProgress(r){const L=leagueOf(r),N=nextLeague(L);if(N)return(r-L.min)/(N.min-L.min);const t=tierOf(r);return t&&t<3?(r-LEGEND_TIERS[t-1])/(LEGEND_TIERS[t]-LEGEND_TIERS[t-1]):1}
 // rank change scales with the opponent's rank: beating a stronger player pays more, a weaker one less (equal ranks: +20 / -15)
 function rankDelta(win,oppRank=RANK){const exp=1/(1+Math.pow(10,(oppRank-RANK)/400));return win?Math.max(2,Math.round(40*(1-exp))):Math.min(-2,-Math.round(30*exp))}  // every heist still moves rank a little
-function saveProg(){prog.set('rank',RANK);prog.set('bestRank',BEST);prog.set('coins',COINS);try{publishBase()}catch(e){}}  // keeps the rank on your public base (leaderboard) current
+function saveProg(){if(LEAVING)return;prog.set('rank',RANK);prog.set('bestRank',BEST);prog.set('coins',COINS);try{publishBase()}catch(e){}}  // keeps the rank on your public base (leaderboard) current
 
 const BAL=200, ROOM=200, NR=9, W=BAL*2+ROOM*NR; // 11 columns: balcony | 9 rooms | balcony
 const FH=150, BEAM=18, FLOORS=5, BASE_H=130;     // 5 floors
@@ -1504,8 +1515,20 @@ function catPose(ct){const P={sx:1,sy:1,rot:0,piv:0,crouch:0,sneak:false,tilt:0,
       P.crouch=Math.min(1,1.25*e*hit)*fade;P.stretch=.9*Math.exp(-kk*7)*hit;P.sy=1-.4*e*Math.cos(kk*10)*hit*fade;P.sx=1+(1-P.sy)*.95;
       P.rot=f*.14*Math.exp(-kk*5)*Math.cos(kk*9)*fade;P.piv=f*.22;P.headRot=.32*e*Math.cos(kk*7)*fade;
       P.tailA=-2.25-.75*e*Math.cos(kk*11);P.tailCurl=.75-.6*e;P.earsBack=.6*e}}
-  if(b&&b.type==='nojump'){const t=Math.min(1,b.t/NJ_DUR),cs=Math.sin(Math.min(1,t*1.4)*Math.PI*.5)*Math.sin(t*Math.PI)**.4;P.crouch=cs;P.sy=1-.1*cs;P.sx=1+.07*cs;P.tailA=-2.25-.65*cs;P.tailCurl=.75-.5*cs;
-    if(t>.2&&t<.85){const q=(t-.2)/.65;P.headRot=Math.sin(q*Math.PI*4)*.15*Math.sin(q*Math.PI)}}
+  if(b&&b.type==='nojump'){const t=Math.min(1,b.t/NJ_DUR);
+    if(b.dx){   /* blocked sideways: scoots forward, bonks its nose on the shut way, squashes, recoils with a little hop, shakes it off */
+      if(t<.22){const q=t/.22;P.sneak=true;P.crouch=.25*q;P.stretch=.35*q;P.reach=.5*q;P.earUp=1}
+      else if(t<.32){const q=(t-.22)/.1;P.sx=1-.16*Math.sin(q*Math.PI);P.sy=1+.1*Math.sin(q*Math.PI);P.rot=-.08*Math.sin(q*Math.PI);P.pivY=.2;P.earsBack=1;P.scared=.6}
+      else{const q=(t-.32)/.68,e=Math.exp(-q*3);P.earsBack=1-q*.6;P.headRot=Math.sin(q*Math.PI*5)*.2*(1-q);P.sy=1-.06*e*Math.cos(q*18);P.sx=1+.05*e*Math.cos(q*18);P.tailA=-2.6;P.tailCurl=.2}}
+    else if(b.dy>0){   /* blocked going up: crouches, springs up, bumps its head on the ceiling, drops back down */
+      if(t<.2){const q=t/.2;P.crouch=.7*q;P.sy=1-.1*q;P.sx=1+.06*q}
+      else if(t<.48){const q=(t-.2)/.28;P.stretch=.8*Math.sin(q*Math.PI);P.sy=q<.55?1.12:1-.12*Math.sin((q-.55)/.45*Math.PI);P.sx=q<.55?.92:1+.08*Math.sin((q-.55)/.45*Math.PI);P.earUp=q<.55?1:0;P.earsBack=q>.55?1:0;P.reach=.6;P.reach2=.6}
+      else{const q=(t-.48)/.52,e=Math.exp(-q*5);P.crouch=.55*e;P.sy=1-.12*e;P.sx=1+.08*e;P.earsBack=1-q;P.headRot=Math.sin(q*Math.PI*4)*.12*(1-q)}}
+    else if(b.dy<0){   /* blocked going down: leans out to peek at the floor below, thinks better of it and scrambles back */
+      if(t<.45){const q=easeOut(Math.min(1,t/.3));P.crouch=.5*q;P.headRot=.38*q;P.rot=.1*q;P.piv=.15;P.reach=.4*q;P.tailA=-2.9;P.tailCurl=.6}
+      else{const q=(t-.45)/.55,e=Math.exp(-q*4);P.crouch=.5*e;P.headRot=.38*e-Math.sin(q*Math.PI*3)*.1*(1-q);P.rot=-.08*Math.sin(Math.min(1,q*2)*Math.PI);P.piv=-.1;P.earsBack=1-q;P.scared=.5*(1-q)}}
+    else{const cs=Math.sin(Math.min(1,t*1.4)*Math.PI*.5)*Math.sin(t*Math.PI)**.4;P.crouch=cs;P.sy=1-.1*cs;P.sx=1+.07*cs;P.tailA=-2.25-.65*cs;P.tailCurl=.75-.5*cs;
+      if(t>.2&&t<.85){const q=(t-.2)/.65;P.headRot=Math.sin(q*Math.PI*4)*.15*Math.sin(q*Math.PI)}}}
   if(b&&b.type==='tip'){const t=Math.min(1,b.t/TIP_DUR),d=b.dx;const a=t<.35?easeOut(t/.35):Math.exp(-(t-.35)*7)*Math.cos((t-.35)*14);P.rot=d*.26*a;P.piv=d*.22}
   if(ct.land){if(!ct.land.hit){P.sy=1.1;P.sx=.93}else{const kk=ct.land.t-.3;P.crouch=.7*Math.exp(-kk*6);P.sy=1-.15*Math.exp(-kk*7)*Math.cos(kk*17);P.sx=1+(1-P.sy)*.8}}
   // dizzy (tatami mat): standing, it sways round in little circles with its head lolling and spirals for eyes
@@ -1567,8 +1590,26 @@ function drawInk(c){const dt=_dt||.016;
     p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.exp(-dt*3);p.vy*=Math.exp(-dt*3);const r=p.r*(1+q*1.2);c.globalAlpha=1-q;c.drawImage(inkSprite(),p.x-r,p.y-r,r*2,r*2);c.globalAlpha=1}}
 function drawManorCat(c,ct,z){if(ct.netted&&!(ct.netted.net.state==='drop'&&ct.netted.net.t<NET_DROP*.7))return;const caged=ct.arrested&&ct.arrested.t>=AR_CLEAR;
   if(caged){c.save();c.beginPath();c.rect(ct.arrested.x-200,ct.arrested.y-400,400,400-4);c.clip()}drawManorCat2(c,ct,z,caged);if(caged)c.restore()}
+function bumpVis(ct){const b=ct.bump;if(!b||b.type!=='nojump'||ct.mv)return{x:0,y:0};const t=Math.min(1,b.t/NJ_DUR);
+  if(b.dx){const f=t<.22?easeOut(t/.22)*12:t<.32?12:12*(1-easeOut(Math.min(1,(t-.32)/.4)));const hop=t>.32&&t<.6?Math.sin((t-.32)/.28*Math.PI)*7:0;return{x:b.dx*(f-4*Math.sin(Math.min(1,t*2.5)*Math.PI)),y:hop}}   // (minus the small nudge the cat's real position already has)
+  if(b.dy>0){let y=0;if(t>=.2&&t<.34)y=26*easeOut((t-.2)/.14);else if(t>=.34&&t<.62)y=26*(1-easeIO((t-.34)/.28));return{x:0,y}}
+  if(b.dy<0){const f=t<.45?easeOut(Math.min(1,t/.3))*8:8*(1-easeOut(Math.min(1,(t-.45)/.3)))-Math.sin(Math.min(1,(t-.45)/.4)*Math.PI)*5;return{x:ct.face*f,y:0}}
+  return{x:0,y:0}}
+/* little impact marks: stars and bump lines at the nose (sideways) or above the head (ceiling); a sweat drop when it peeks down */
+function drawBumpFx(c,ct,p){const b=ct.bump;if(!b||b.type!=='nojump'||ct.mv)return;const t=Math.min(1,b.t/NJ_DUR);c.save();c.lineCap='round';
+  const star=(x,y,r,a)=>{c.globalAlpha=a;c.beginPath();for(let k=0;k<10;k++){const rr2=k%2?r*.42:r,an=k*Math.PI/5-Math.PI/2;c.lineTo(x+Math.cos(an)*rr2,y+Math.sin(an)*rr2)}c.closePath();c.fillStyle='#ffe28a';c.fill();c.lineWidth=1.6;c.strokeStyle=OUT;c.stroke()};
+  if(b.dx&&t>.22&&t<.62){const q=(t-.22)/.4,x=p.x+b.dx*CAT_WORLD*.42,y=p.y-CAT_WORLD*.55;
+    c.globalAlpha=1-q;c.strokeStyle='#fff3d6';c.lineWidth=3;for(const an of [-.7,0,.7]){const a2=an+(b.dx>0?0:Math.PI),r0=8+q*10;c.beginPath();c.moveTo(x+Math.cos(a2)*r0,y+Math.sin(a2)*r0);c.lineTo(x+Math.cos(a2)*(r0+9),y+Math.sin(a2)*(r0+9));c.stroke()}
+    for(let k=0;k<2;k++){const an=T*6+k*Math.PI;star(x-b.dx*6+Math.cos(an)*10,y-14+Math.sin(an)*4,5,(1-q))}}
+  if(b.dy>0&&t>.32&&t<.8){const q=(t-.32)/.48,x=p.x+ct.face*CAT_WORLD*.15,y=p.y-CAT_WORLD*1.02;
+    c.globalAlpha=1-q;c.strokeStyle='#fff3d6';c.lineWidth=3;for(const an of [-2.3,-1.57,-.84]){const r0=6+q*10;c.beginPath();c.moveTo(x+Math.cos(an)*r0,y+Math.sin(an)*r0);c.lineTo(x+Math.cos(an)*(r0+8),y+Math.sin(an)*(r0+8));c.stroke()}
+    for(let k=0;k<3;k++){const an=T*5+k*2.09;star(x+Math.cos(an)*14,y+4+Math.sin(an)*4,4.5,1-q)}}
+  if(b.dy<0&&t>.3&&t<.9){const q=(t-.3)/.6,x=p.x-ct.face*CAT_WORLD*.12,y=p.y-CAT_WORLD*.95+q*10;c.globalAlpha=Math.min(1,(1-q)*2);
+    c.beginPath();c.moveTo(x,y-7);c.quadraticCurveTo(x+5,y,x,y+3);c.quadraticCurveTo(x-5,y,x,y-7);c.fillStyle='#8fd0ff';c.fill();c.lineWidth=1.4;c.strokeStyle=OUT;c.stroke()}   // sweat drop
+  c.restore()}
 function drawManorCat2(c,ct,z,caged){const p=catWorldPos(ct);
     if(!caged){c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(p.x,(ct.mv?ct.mv.from.y+(ct.mv.to.y-ct.mv.from.y)*(ct.mv.crossed?1:0):ct.land?catRestPos(ct).y:p.y)-1,CAT_WORLD*.36,5,0,0,7);c.fill()}
+    {const bv=bumpVis(ct);p.x+=bv.x;p.y-=bv.y}   // drawing only: the rejected-move scoot / hop (the cat's real spot is unchanged)
     const hop=painHop(ct)+slipHop(ct)+stunHop(ct)+freeHop(ct);if(hop)p.y-=hop;
     if(ct.stun&&!ct.mv&&!isOut(ct)&&ct.flashT<=0&&Math.sin(T*10)>0){ct.flashT=.09;ct.flashCol='150,90,255'}
     drawPhantomAura(c,ct,p,false);
@@ -1576,7 +1617,7 @@ function drawManorCat2(c,ct,z,caged){const p=catWorldPos(ct);
     const ps=ct.pose,py=(ps.pivY||0)*CAT_WORLD;c.save();c.translate(p.x+ps.piv*CAT_WORLD,p.y-py);c.rotate(ps.rot);c.translate(-ps.piv*CAT_WORLD,py);c.scale(ps.sx,ps.sy);drawCat(c,0,0,CAT_WORLD,z,ct,ct.face,ct.moving);c.restore();}
     drawPhantomAura(c,ct,p,true);
     if(ct===selCat)marker(c,p.x+8,p.y-CAT_WORLD*1.08,16);
-    if(ct.loot)lootIcon(c,p.x-22,p.y-CAT_WORLD*1.1+Math.sin(T*3)*2,9)}
+    if(ct.loot)lootIcon(c,p.x-22,p.y-CAT_WORLD*1.1+Math.sin(T*3)*2,9);drawBumpFx(c,ct,p)}
 const hpCol=h=>h>.6?['#9cf06a','#4fae35']:h>.3?['#ffd45a','#e0972a']:['#ff7a5a','#d23a2a'];
 let flashCv=null;
 function drawCatFlash(c,ct,p,z){ // draw the cat to a scratch canvas, tint it red, stamp it back
@@ -4130,8 +4171,8 @@ function saveTeam(){try{localStorage.setItem('heistTeam',JSON.stringify(team))}c
 /* ---- modals ---- */
 let modalOpen=false;const infoEl=document.getElementById('catInfo'),teamEl=document.getElementById('teamPick');
 const PASS_COL={hiss:'#c8323c',swift:'#2f7bd5',tough:'#2f9e6a',silent:'#6a48c8',sight:'#d99a1e',disarm:'#1f9c8a',pick:'#b0487a'};
-function portraitInto(cv2,cat,size){const m=cv2.getContext('2d');m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,cv2.width,cv2.height);
-  const fake={k:cat.k,slot:cat.slot,pose:{},walk:0,tailT:0,blink:0,earT:0,hp:1};drawCat(m,cv2.width*.38,cv2.height*.92,size,1,fake,1,false)}
+function portraitInto(cv2,cat,size,yk=.92){const m=cv2.getContext('2d');m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,cv2.width,cv2.height);
+  const fake={k:cat.k,slot:cat.slot,pose:{},walk:0,tailT:0,blink:0,earT:0,hp:1};drawCat(m,cv2.width*.38,cv2.height*yk,size,1,fake,1,false)}
 function openInfo(h){const d=CAT_INFO[h.k.name];if(!d)return;modalOpen=true;
   infoEl.querySelector('h2').textContent=h.k.name;infoEl.querySelector('.sub').textContent=d.title;infoEl.querySelector('.bio').textContent=d.bio;
   infoEl.querySelector('.sk-head b').textContent=d.skill;infoEl.querySelector('.tag').textContent=d.type;infoEl.querySelector('.skill p').textContent=d.desc;
@@ -4205,10 +4246,11 @@ function drawTeamChips(){const box=document.getElementById('teamChips');clearEl(
 /* ---- leaving the hub for a heist ---- */
 for(const [nm,ty,arg] of [['moveCat','m',(ct,dc,df,src)=>[cats.indexOf(ct),dc,df,src==='k'?'k':'s']],['selectCat','s',ct=>[ct?cats.indexOf(ct):-1]],['doInteract','i',()=>[]],['netTap','n',ct=>[cats.indexOf(ct)]]]){
   const orig=window[nm];window[nm]=function(...a){if(recInput(ty,arg(...a)))return;return asSim(()=>orig.apply(this,a))}}
-function startHeist(instant){markHeistStart();
+function startHeist(instant){
   if(!instant&&!trans&&!TEST_HEIST&&!REPLAY&&OPP&&typeof OPP.rank==='number'&&leagueOf(Math.max(0,OPP.rank)).n!==SCENE.n){   // another league's manor: reload into it so the manor and scenery are built in that league's style
     try{SS.setItem('opp',JSON.stringify(OPP));SS.setItem('roomSalt',String(Math.random()*1e9|0))}catch(e){}noteOpponent(OPP.id);if(OPP.revenge)prog.set('avenged',[...prog.get('avenged',[]),...OPP.revenge].slice(-300));
     sfx('whoosh');trans={t:0,phase:'close',retry:true};document.getElementById('hubUI').style.pointerEvents='none';document.getElementById('hubLeft').style.pointerEvents='none';return}
+  markHeistStart();   /* only now: marking it before reloading into another league's manor made the new page think the heist had been refreshed mid-way, sending you home with the quit penalty */
   if(!instant&&!trans){sfx('whoosh');trans={t:0,phase:'close'};document.getElementById('hubUI').style.pointerEvents='none';document.getElementById('hubLeft').style.pointerEvents='none';return}
   
   if(REPLAY)applyBase(REPLAY.base);else if(!TEST_HEIST&&OPP&&OPP.base){applyBase(OPP.base);if(location.hash!=='#heist'){noteOpponent(OPP.id);if(OPP.revenge)prog.set('avenged',[...prog.get('avenged',[]),...OPP.revenge].slice(-300))}}  // one revenge attempt per robbery
@@ -4223,30 +4265,132 @@ document.getElementById('heistBtn').addEventListener('click',async e=>{if(trans|
   b.classList.add('found');b.classList.remove('go');void b.offsetWidth;b.classList.add('go');sfx('heistGo');
   setTimeout(()=>{startHeist();finding=false;setTimeout(()=>{b.classList.remove('go','finding','found')},1200)},380)});   // everything stays locked from the first tap until the transition takes over
 let trans=null;
+/* changing scene (hub, heist, test, replay) reloads the game page. Inside the shell (website / app) the shell loads the next scene
+   in a fresh frame on top of this one and drops this one once it's up, so the screen never goes blank while the big page is
+   parsed (that blank moment, and the frozen frame before it, were the little 'reset' chop). This page then goes quiet: no more
+   game loop, saves or syncing, so nothing it does can overwrite what the next scene writes */
+var LEAVING=false;
+function inShell(){try{return window.parent!==window&&typeof window.parent.__nekoGo==='function'}catch(e){return false}}
+function sceneReload(){holdAudioFocus();try{const P=window.parent;if(P!==window&&typeof P.__nekoGo==='function'){try{csPush(false)}catch(e){}LEAVING=true;P.__nekoGo(location.hash);return}}catch(e){}location.reload()}
 function holdAudioFocus(){try{if(window.parent!==window)window.parent.__nekoHold=Date.now()+4000}catch(e){}}   // keep the shell's audio from muting while the scene reloads (the home riff plays on through it)
 function goHome(){if(trans)return;sfx('whoosh');const ov=document.getElementById('endScreen');ov.classList.remove('show');setTimeout(()=>ov.style.display='none',350);trans={t:0,phase:'close',home:true}}const T_CLOSE=.45,T_HOLD=.55,T_OPEN=.6,HOME_HOLD=.6;  // HOME_HOLD: a beat on the closed screen so the home riff can finish before the reload
 // which riff plays on the way home: none from the editor / test heists, a glum one after a loss, the happy one otherwise
 function homeRiffName(){if(isHub())return null;if(TEST_HEIST||REPLAY||!gameOver)return'backRiff';return gameOver.win?'homeRiff':'lossRiff'}   /* leaving a test, a replay or an unfinished heist gets the neutral riff */
 function updateTrans(dt){if(!trans)return;trans.t+=dt;
   // the scene is about to reload: fade the music down so the restart isn't a hard cut, and play the "back home" riff
-  if(trans.phase==='close'&&(trans.home||trans.retry)&&!trans.faded){trans.faded=true;try{SFX.fadeMusic(T_CLOSE+(trans.home?HOME_HOLD:0))}catch(e){}trans.riff=trans.home?homeRiffName():null;if(trans.riff)sfx(trans.riff)}
-  if(trans.phase==='wait'&&trans.reloadAt!=null&&trans.t>=trans.reloadAt){trans.reloadAt=null;holdAudioFocus();location.reload();return}
+  if(trans.phase==='close'&&(trans.home||trans.retry)&&!trans.faded){trans.faded=true;trans.riff=trans.home?homeRiffName():null;
+    /* heading home with the sound engine kept alive by the shell: no fade, the heist music crossfades into the home piece (the
+       reverse of starting a heist) and the riff plays on over the new scene, so there's no long wait on the closed screen */
+    if(trans.home&&MODE==='heist'&&!REPLAY&&!TEST_HEIST){trans.homeTxt=true;try{SS.setItem('homeFrom','1')}catch(e){}}
+    if(trans.home&&inShell()){trans.quick=true;try{SFX.musicTo('home')}catch(e){}}
+    else try{SFX.fadeMusic(T_CLOSE+(trans.home?HOME_HOLD:0))}catch(e){}
+    if(trans.riff)sfx(trans.riff)}
+  if(trans.phase==='close'&&!trans.home&&!trans.league&&!trans.riffed){trans.riffed=true;sfx(trans.replay||trans.test?'practiceRiff':'heistRiff')}   // setting off: a riff for a real heist, a lighter one for a replay or test
+  if(trans.phase==='wait'&&trans.reloadAt!=null&&trans.t>=trans.reloadAt){trans.reloadAt=null;sceneReload();return}
   if(trans.phase==='close'&&trans.t>=T_CLOSE){if(trans.home||trans.retry){trans.phase='wait';trans.t=0;document.documentElement.className='booting '+(trans.retry?'tx-heist':'tx-home');location.hash=trans.replay?'replay':trans.test?'test':trans.retry?'heist':'home';
-      if(trans.riff)trans.reloadAt=trans.riff==='homeRiff'?1.25:1.1;   /* a longer beat on the closed screen after a win, so the home riff can finish */else{holdAudioFocus();location.reload()}return}trans.phase='hold';trans.t=0;trans.pending=2}   // show the fully shut circle first: building the heist stalls a frame or two, and it used to freeze on the last not-quite-closed frame
+      if(trans.riff&&!trans.quick)trans.reloadAt=trans.riff==='homeRiff'?1.25:1.1;   /* a longer beat on the closed screen after a win, so the home riff can finish */else sceneReload();return}trans.phase='hold';trans.t=0;trans.pending=2}   // show the fully shut circle first: building the heist stalls a frame or two, and it used to freeze on the last not-quite-closed frame
   else if(trans.pending){trans.t=0;if(--trans.pending===0)startHeist(true)}
   else if(trans.phase==='hold'&&trans.t>=(trans.hold||(trans.short?.18:T_HOLD))){trans.phase='open';trans.t=0}
-  else if(trans.phase==='open'&&trans.t>=T_OPEN){trans=null;document.documentElement.className='';if(!isHub()&&!REPLAY&&!TEST_HEIST){const n=store.get('tipHeists',0)|0;if(n<3){store.set('tipHeists',n+1);hint.style.display='';hintT=9}}}}
-function drawTrans(c){if(!trans)return;const R=Math.hypot(SW,SHh)*.6;let r;
+  else if(trans.phase==='open'&&trans.t>=(trans.league?LW_OPEN:T_OPEN)){trans=null;lwBits=[];document.documentElement.className='';if(!isHub()&&!REPLAY&&!TEST_HEIST){const n=store.get('tipHeists',0)|0;if(n<3){store.set('tipHeists',n+1);hint.style.display='';hintT=9}}}}
+/* ---- welcome to a new manor (after moving up or down a league) ----
+   the screen is a pair of paper shoji doors glowing with lamplight. A hanging scroll drops and unrolls: the league's badge and
+   name are brushed on, a red seal thumps down, the scroll rolls back up, then the doors slide apart onto the new manor while the
+   league's own petals / snow / leaves / embers drift out through the gap */
+const LW_HOLD=2.35,LW_OPEN=1.35;let lwBits=[];
+/* a small repeating brocade of gold diamonds and dots, as a pattern (cached per colour) laid over the scroll's mount */
+const lwBrocCache={};function lwBrocade(col,gold){const k=col+gold;if(lwBrocCache[k])return lwBrocCache[k];const t=document.createElement('canvas');t.width=t.height=16;const g=t.getContext('2d');
+  g.globalAlpha=.35;g.strokeStyle=gold;g.lineWidth=1.1;g.beginPath();g.moveTo(8,1);g.lineTo(15,8);g.lineTo(8,15);g.lineTo(1,8);g.closePath();g.stroke();g.fillStyle=gold;g.globalAlpha=.5;g.beginPath();g.arc(8,8,1.6,0,7);g.fill();
+  g.globalAlpha=.25;for(const [px,py] of [[0,0],[16,0],[0,16],[16,16]]){g.beginPath();g.arc(px,py,1.6,0,7);g.fill()}
+  const ctx=document.createElement('canvas').getContext('2d');return lwBrocCache[k]=ctx.createPattern(t,'repeat')}
+function drawLeagueWelcome(c){const tr=trans,L=LEAGUES[(tr.ln||LEAGUE.n)-1]||LEAGUE,th=L.th,col=th.roofA,gold=th.chest.band,cx=SW/2,cy=SHh*.46;
+  const hold=tr.phase==='hold',t=hold?tr.t:LW_HOLD+tr.t,op=hold?0:easeIO(Math.min(1,tr.t/LW_OPEN));
+  if(!tr.s1&&t>.35){tr.s1=1;sfx('whoosh')}if(!tr.s2&&t>1.36){tr.s2=1;sfx('land');tr.thump=T}if(!tr.s3&&!hold){tr.s3=1;sfx('slide')}
+  const sh=tr.thump?Math.max(0,1-(T-tr.thump)/.35):0,jx=Math.sin(T*70)*5*sh,jy=Math.cos(T*61)*4*sh;
+  c.save();c.setTransform(dpr,0,0,dpr,0,0);c.translate(jx,jy);
+  // the doors
+  const half=SW/2+8,slide=op*(half+30);
+  for(const side of [-1,1]){const x0=side<0?-8-slide:SW/2+slide,w=half;c.save();
+    const pg=c.createRadialGradient(cx,cy,20,cx,cy,Math.max(SW,SHh)*.75);pg.addColorStop(0,'#fff3d2');pg.addColorStop(.55,'#efd9a8');pg.addColorStop(1,'#b98d55');
+    c.fillStyle=pg;c.fillRect(x0,-10,w,SHh+20);
+    c.globalAlpha=.07;c.fillStyle=col;c.fillRect(x0,-10,w,SHh+20);c.globalAlpha=1;   // a hint of the league's colour in the lamplight
+    c.fillStyle='rgba(120,80,40,.06)';for(let k=0;k<26;k++){const yy=((k*97)%SHh);c.fillRect(x0,yy,w,1)}   // paper fibres
+    const fr='#3b2614',bw=6,cols=4,rows=7,ix0=x0+14,iw=w-28;c.fillStyle=fr;
+    for(let i=1;i<cols;i++)c.fillRect(ix0+iw*i/cols-bw/2,0,bw,SHh);for(let j=1;j<rows;j++)c.fillRect(x0,SHh*j/rows-bw/2,w,bw);
+    c.fillRect(x0,0,14,SHh);c.fillRect(x0+w-14,0,14,SHh);c.fillRect(x0,0,w,14);c.fillRect(x0,SHh-14,w,14);
+    c.fillStyle='rgba(255,230,170,.18)';c.fillRect(x0+3,0,3,SHh);
+    const hx=side<0?x0+w-40:x0+40;c.beginPath();c.ellipse(hx,cy+30,9,15,0,0,7);c.fillStyle='#2a190c';c.fill();c.lineWidth=2.5;c.strokeStyle=gold;c.stroke();   // door pull
+    if(op>0){c.globalAlpha=.35*op;c.fillStyle='#000';c.fillRect(side<0?x0+w:x0-18,0,18,SHh)}   // shadow on the edge as it slides
+    c.restore()}
+  // the new manor shows through the gap: a burst of light at the seam as it first parts
+  if(op>0&&op<.6){const a=Math.sin(op/.6*Math.PI);c.save();c.globalCompositeOperation='lighter';const g=c.createLinearGradient(cx-80,0,cx+80,0);g.addColorStop(0,'rgba(255,220,150,0)');g.addColorStop(.5,`rgba(255,230,170,${.55*a})`);g.addColorStop(1,'rgba(255,220,150,0)');c.fillStyle=g;c.fillRect(cx-80-slide*.3,0,160+slide*.6,SHh);c.restore()}
+  // fade in from the dark loading screen
+  if(t<.35){c.fillStyle=`rgba(11,14,30,${1-easeOut(t/.35)})`;c.fillRect(-10,-10,SW+20,SHh+20)}
+  // the hanging scroll
+  const SWd=Math.min(300,SW*.74),FULL=Math.min(290,SHh*.5),un=t<.35?0:t<1.05?easeOut((t-.35)/.7):t<1.95?1:Math.max(0,1-easeIO((t-1.95)/.4)),lift=t>1.95?easeIO(Math.min(1,(t-1.95)/.45))*SHh*.35:0;
+  if(t>.3&&t<2.45){const top=cy-FULL/2-30-lift-(t<.5?(1-(t-.3)/.2)*60:0),hgt=FULL*un,x=cx-SWd/2;c.save();c.globalAlpha=t<.5?(t-.3)/.2:1;
+    // braided hanging cord with a knot on the hook
+    c.lineCap='round';for(const [lw,cl] of [[4.5,OUT],[2.6,'#b8862e']]){c.strokeStyle=cl;c.lineWidth=lw;c.beginPath();c.moveTo(cx-34,top);c.lineTo(cx,top-28);c.lineTo(cx+34,top);c.stroke()}
+    c.strokeStyle='rgba(60,30,10,.55)';c.lineWidth=1;c.setLineDash([2,3]);c.beginPath();c.moveTo(cx-34,top);c.lineTo(cx,top-28);c.lineTo(cx+34,top);c.stroke();c.setLineDash([]);
+    c.fillStyle='#7a1f22';c.beginPath();c.arc(cx,top-28,4.5,0,7);c.fill();c.lineWidth=1.5;c.strokeStyle=OUT;c.stroke();
+    if(hgt>2){const ph=Math.max(0,hgt-30);
+      c.fillStyle='rgba(0,0,0,.28)';c.fillRect(x-2,top+6,SWd+12,hgt);   // soft shadow on the paper doors
+      c.fillStyle=col;c.fillRect(x-6,top,SWd+12,hgt);c.fillStyle=lwBrocade(col,gold);c.fillRect(x-6,top,SWd+12,hgt);   // brocade mount
+      c.fillStyle='rgba(0,0,0,.18)';c.fillRect(x-6,top,4,hgt);c.fillRect(x+SWd+2,top,4,hgt);
+      // gold ichimonji strips framing the paper
+      c.fillStyle=gold;c.fillRect(x+8,top+13,SWd-16,6);if(ph>12)c.fillRect(x+8,top+13+ph-1,SWd-16,6);c.fillStyle='rgba(0,0,0,.2)';c.fillRect(x+8,top+18,SWd-16,1);
+      c.fillStyle=gold;c.fillRect(x+8,top+13,3,Math.max(0,ph+5));c.fillRect(x+SWd-11,top+13,3,Math.max(0,ph+5));
+      c.save();c.beginPath();c.rect(x+11,top+19,SWd-22,Math.max(0,ph-6));c.clip();
+      // washi paper: warm, darker at the edges, fibres, and a faint ink-wash moon and hills behind the writing
+      const pg2=c.createRadialGradient(cx,top+FULL*.45,20,cx,top+FULL*.45,SWd*.75);pg2.addColorStop(0,'#fbf5e4');pg2.addColorStop(1,'#e9dcbc');c.fillStyle=pg2;c.fillRect(x,top,SWd,FULL+20);
+      c.strokeStyle='rgba(140,110,70,.13)';c.lineWidth=1;for(let k=0;k<22;k++){const fx=x+((k*71)%SWd),fy=top+20+((k*53)%FULL);c.beginPath();c.moveTo(fx,fy);c.quadraticCurveTo(fx+8,fy+3,fx+16+(k%5)*3,fy-2);c.stroke()}
+      c.fillStyle='rgba(60,50,40,.07)';c.beginPath();c.arc(x+SWd*.76,top+FULL*.34,22,0,7);c.fill();
+      c.fillStyle='rgba(50,45,40,.08)';c.beginPath();c.moveTo(x,top+FULL*.98);c.lineTo(x+SWd*.18,top+FULL*.78);c.lineTo(x+SWd*.33,top+FULL*.9);c.lineTo(x+SWd*.52,top+FULL*.7);c.lineTo(x+SWd*.72,top+FULL*.92);c.lineTo(x+SWd*.86,top+FULL*.82);c.lineTo(x+SWd,top+FULL*.95);c.lineTo(x+SWd,top+FULL+20);c.lineTo(x,top+FULL+20);c.closePath();c.fill();
+      const by=top+70,R=30;c.beginPath();c.arc(cx,by,R,0,7);c.fillStyle=col;c.fill();c.lineWidth=5;c.strokeStyle=gold;c.stroke();c.lineWidth=2;c.strokeStyle=OUT;c.beginPath();c.arc(cx,by,R+3,0,7);c.stroke();
+      c.font='900 30px system-ui,-apple-system,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff6dc';c.fillText(String(L.n),cx,by+1);c.textBaseline='alphabetic';
+      const rv=Math.max(0,Math.min(1,(t-.75)/.5)),name=L.name.toUpperCase();c.font=`900 ${SWd<260?22:26}px system-ui,-apple-system,sans-serif`;const nw=c.measureText(name).width;
+      c.save();c.beginPath();c.rect(cx-nw/2-4,by+40,(nw+8)*rv,40);c.clip();c.fillStyle='#1d140c';c.fillText(name,cx,by+70);c.restore();   // brushed on, left to right
+      if(rv>0&&rv<1){c.fillStyle='#1d140c';c.beginPath();c.arc(cx-nw/2+nw*rv,by+62,4,0,7);c.fill()}
+      const sa=Math.max(0,Math.min(1,(t-1.0)/.3));c.globalAlpha=sa;c.font='700 14px system-ui,-apple-system,sans-serif';c.fillStyle='#5a4630';c.fillText('Welcome to a new manor',cx,by+98);c.globalAlpha=1;
+      if(tr.thump){const k=Math.min(1,(T-tr.thump)/.12),ss=2.2-1.2*easeOut(k),sx2=cx+SWd*.27,sy2=by+138;c.save();c.translate(sx2,sy2);c.rotate(-.14);c.scale(ss,ss);c.globalAlpha=Math.min(1,k*2)*.92;
+        rr(c,-24,-17,48,34,5);c.fillStyle='#c8323c';c.fill();c.lineWidth=2;c.strokeStyle='#f8f0dc';rr(c,-20,-13,40,26,3);c.stroke();c.fillStyle='#f8f0dc';c.font='900 13px system-ui,-apple-system,sans-serif';c.fillText(tr.up===false?'MOVED':'NEW',0,5);c.restore();
+        if(k>=1&&T-tr.thump<.6){const q=(T-tr.thump-.12)/.48;c.fillStyle=`rgba(200,50,60,${.7*(1-q)})`;for(let i=0;i<7;i++){const an=i*.9+.4,d=26+q*22;c.beginPath();c.arc(sx2+Math.cos(an)*d,sy2+Math.sin(an)*d*.7,2.4*(1-q*.6),0,7);c.fill()}}}   // ink flecks
+      c.restore()}
+    // two narrow futai strips hanging from the top rod
+    if(hgt>40)for(const fx of [cx-SWd*.18,cx+SWd*.18]){const fl=Math.min(hgt*.42,FULL*.38);c.fillStyle=col;c.fillRect(fx-5,top,10,fl);c.fillStyle=lwBrocade(col,gold);c.fillRect(fx-5,top,10,fl);c.fillStyle=gold;c.fillRect(fx-5,top+fl-4,10,2);c.fillRect(fx-5,top+4,10,1.5);c.lineWidth=1.2;c.strokeStyle='rgba(0,0,0,.4)';c.strokeRect(fx-5,top,10,fl)}
+    // top rod: plain wood; bottom roller: heavier, with lacquered knobs, gold rings and swinging tassels
+    c.fillStyle='#5a3418';rr(c,x-10,top-5,SWd+20,10,4);c.fill();c.lineWidth=2;c.strokeStyle=OUT;c.stroke();c.fillStyle='rgba(255,220,160,.2)';c.fillRect(x-6,top-3,SWd+12,2);
+    {const yy=top+hgt;c.fillStyle='#4a2c14';rr(c,x-12,yy-6,SWd+24,12,6);c.fill();c.lineWidth=2;c.strokeStyle=OUT;c.stroke();c.fillStyle='rgba(255,220,160,.18)';c.fillRect(x-8,yy-4,SWd+16,2);
+      for(const sd of [-1,1]){const ex=sd<0?x-16:x+SWd+16;c.fillStyle='#1a1210';rr(c,ex-7,yy-8,14,16,5);c.fill();c.stroke();c.fillStyle=gold;c.fillRect(ex-7,yy-1.5,14,3);c.fillStyle='rgba(255,255,255,.25)';c.fillRect(ex-4,yy-6,3,5);
+        if(hgt>30){const sw=Math.sin(T*3+sd)*.18;c.save();c.translate(ex,yy+8);c.rotate(sw);c.strokeStyle='#b8862e';c.lineWidth=2;c.beginPath();c.moveTo(0,0);c.lineTo(0,10);c.stroke();
+          c.fillStyle='#b3262b';c.beginPath();c.moveTo(-4,10);c.lineTo(4,10);c.lineTo(5,26);c.lineTo(-5,26);c.closePath();c.fill();c.lineWidth=1.2;c.strokeStyle=OUT;c.stroke();c.fillStyle=gold;c.fillRect(-4.5,10,9,3);
+          c.strokeStyle='rgba(0,0,0,.3)';c.lineWidth=.8;for(const lx of [-2.5,0,2.5]){c.beginPath();c.moveTo(lx,14);c.lineTo(lx*1.1,25);c.stroke()}c.restore()}}}
+    c.restore()}
+  // the league's weather drifting out through the parting doors
+  if(!hold){const K=WEATHER[L.n]||WEATHER[1],dt=_dt||.016;if(tr.t<LW_OPEN*.8)for(let i=0;i<2;i++)lwBits.push({x:cx+(Math.random()-.5)*slide*1.6,y:Math.random()*SHh,vx:(Math.random()-.5)*160,vy:K.fall*(.6+Math.random()*.8),r:Math.random()*6,vr:(Math.random()-.5)*5,l:1.6+Math.random(),c:K.col[Math.floor(Math.random()*K.col.length)],s:K.sz*(.7+Math.random()*.6),k:K.shape});
+    for(const b of lwBits){b.l-=dt;b.x+=b.vx*dt+Math.sin(T*2+b.r)*20*dt;b.y+=b.vy*dt;b.r+=b.vr*dt;const a=Math.max(0,Math.min(1,b.l))*Math.min(1,(1-op)*3+.35);if(a<=0)continue;c.globalAlpha=a;c.fillStyle=b.c;c.save();c.translate(b.x,b.y);c.rotate(b.r);
+      if(b.k==='petal'){c.beginPath();c.moveTo(0,-b.s);c.quadraticCurveTo(b.s,0,0,b.s);c.quadraticCurveTo(-b.s*.6,0,0,-b.s);c.fill()}else if(b.k==='leaf'){c.beginPath();c.ellipse(0,0,b.s,b.s*.45,0,0,7);c.fill()}else if(b.k==='glow'){c.globalCompositeOperation='lighter';c.beginPath();c.arc(0,0,b.s,0,7);c.fill()}else{c.beginPath();c.arc(0,0,b.s,0,7);c.fill()}c.restore()}
+    c.globalAlpha=1;lwBits=lwBits.filter(b=>b.l>0)}
+  c.restore()}
+const WEATHER=[null,{col:['#ffffff','#e6eefc'],sz:3,fall:60,shape:'dot'},{col:['#d9822b','#b8561f','#e8b23a','#7a9a3a'],sz:6,fall:70,shape:'leaf'},{col:['#ffc2d6','#ff9fbf','#ffe0ea'],sz:5,fall:55,shape:'petal'},{col:['#bfe6ff','#e0f4ff'],sz:3,fall:-30,shape:'glow'},{col:['#ffcf6a','#ff9a3a','#fff0a8'],sz:2.6,fall:-45,shape:'glow'}];
+function drawTrans(c){if(!trans)return;if(trans.league){drawLeagueWelcome(c);return}const R=Math.hypot(SW,SHh)*.6;let r;
   if(trans.phase==='close')r=R*(1-easeIO(Math.min(1,trans.t/T_CLOSE)));else if(trans.phase==='hold'||trans.phase==='wait')r=0;else r=R*easeIO(Math.min(1,trans.t/T_OPEN));
   const cx=SW/2,cy=SHh*.48;c.save();c.setTransform(dpr,0,0,dpr,0,0);c.beginPath();c.rect(0,0,SW,SHh);if(r>0)c.arc(cx,cy,r,0,Math.PI*2,true);c.fillStyle='#0b0e1e';c.fill('evenodd');
   if(r>0){c.beginPath();c.arc(cx,cy,r,0,7);c.lineWidth=6;c.strokeStyle='#d9a848';c.stroke();c.lineWidth=2;c.strokeStyle=OUT;c.stroke()}
   if(trans.phase==='wait'||((trans.home||trans.retry)&&trans.phase==='close'&&trans.t>T_CLOSE*.7)){document.documentElement.classList.add(trans.retry?'tx-heist':'tx-home');document.documentElement.classList.add('booting')}
-  const htmlTxt=document.documentElement.classList.contains('tx-home')||document.documentElement.classList.contains('tx-heist');
-  if(htmlTxt){const el=document.getElementById('transTxt');el.style.opacity=trans.phase==='open'?Math.max(0,1-trans.t/.25):1;if(!trans.league){c.restore();return}}
-  const ta=trans.phase==='wait'||trans.phase==='hold'?1:trans.phase==='close'?Math.max(0,(trans.t/T_CLOSE-.7)/.3):Math.max(0,1-trans.t/.25);
-  if(ta>0&&!(trans.home&&!trans.league)&&!trans.retry){c.globalAlpha=ta;const sc=trans.phase==='hold'?1+.08*Math.sin(Math.min(1,trans.t/.3)*Math.PI):1;c.translate(cx,cy);c.scale(sc,sc);
-    const T1=trans.league?trans.league.toUpperCase():trans.home?'HOME':'HEIST!';c.font=`900 ${trans.league?32:44}px system-ui,-apple-system,sans-serif`;c.textAlign='center';c.lineJoin='round';c.lineWidth=10;c.strokeStyle=OUT;c.strokeText(T1,0,0);c.fillStyle='#ffd45a';c.fillText(T1,0,0);if(trans.home&&!trans.league){c.restore();return}if(trans.league){c.font='800 15px system-ui';c.lineWidth=5;c.strokeText('Welcome to a new manor',0,32);c.fillStyle='#f3e2b8';c.fillText('Welcome to a new manor',0,32);c.restore();return}
-    const SUB=REPLAY?`Replay: ${REPLAY.name} robbing your manor`:TEST_HEIST?'Testing your own base':isPractice()&&OPP?`Practice: ${OPP.name}\'s manor (offline)`:OPP?`Robbing ${OPP.name}\'s manor`:'Steal the treasure. Don\'t get caught.';c.font='700 14px system-ui,-apple-system,sans-serif';c.lineWidth=5;c.strokeText(SUB,0,30);c.fillStyle='#f3e2b8';c.fillText(SUB,0,30)}
+  if(trans.homeTxt){const ta=trans.phase==='wait'||trans.phase==='hold'?1:trans.phase==='close'?Math.max(0,(trans.t/T_CLOSE-.55)/.45):Math.max(0,1-trans.t/.25);   // HOME, drawn like HEIST!
+    if(ta>0){c.globalAlpha=ta;const sc=trans.phase==='hold'?1+.08*Math.sin(Math.min(1,trans.t/.3)*Math.PI):1;c.translate(cx,cy);c.scale(sc,sc);c.textAlign='center';c.lineJoin='round';
+      c.font='900 44px system-ui,-apple-system,sans-serif';c.lineWidth=10;c.strokeStyle=OUT;c.strokeText('HOME',0,0);c.fillStyle='#ffd45a';c.fillText('HOME',0,0);
+      c.font='700 14px system-ui,-apple-system,sans-serif';c.lineWidth=5;c.strokeText('Back at your manor',0,30);c.fillStyle='#f3e2b8';c.fillText('Back at your manor',0,30)}
+    c.restore();return}
+  {const el=document.getElementById('transTxt');if(el)el.style.opacity=trans.phase==='open'?Math.max(0,1-trans.t/.25):1}
+  // HEIST! / TEST HEIST / REPLAY on the closed screen: as the circle shuts on the way in, and again on the new scene before it opens
+  const kind=trans.home?null:(trans.replay||(REPLAY&&trans.retry))?'replay':(trans.test||(TEST_HEIST&&trans.retry))?'test':'heist';
+  const ta=trans.phase==='wait'||trans.phase==='hold'?1:trans.phase==='close'?Math.max(0,(trans.t/T_CLOSE-.6)/.4):Math.max(0,1-trans.t/.25);
+  if(kind&&ta>0){c.globalAlpha=ta;const sc=trans.phase==='hold'?1+.08*Math.sin(Math.min(1,trans.t/.3)*Math.PI):1;c.translate(cx,cy);c.scale(sc,sc);
+    const T1=kind==='replay'?'REPLAY':kind==='test'?'TEST HEIST':'HEIST!';c.font=`900 ${kind==='heist'?44:38}px system-ui,-apple-system,sans-serif`;c.textAlign='center';c.lineJoin='round';c.lineWidth=10;c.strokeStyle=OUT;c.strokeText(T1,0,0);c.fillStyle=kind==='heist'?'#ffd45a':kind==='test'?'#9fe0a8':'#a9c8ff';c.fillText(T1,0,0);
+    const rn=()=>{if(REPLAY)return REPLAY.name;try{return(JSON.parse(SS.getItem('replay')||'null')||{}).name}catch(e){return null}};
+    const SUB=kind==='replay'?(rn()?`${rn()} robbing your manor`:'Watch the break-in'):kind==='test'?'Your own manor · no rewards or rank':isPractice()&&OPP?`Practice: ${OPP.name}\'s manor (offline)`:OPP?`Robbing ${OPP.name}\'s manor`:'Steal the treasure. Don\'t get caught.';
+    c.font='700 14px system-ui,-apple-system,sans-serif';c.lineWidth=5;c.strokeText(SUB,0,30);c.fillStyle='#f3e2b8';c.fillText(SUB,0,30)}
   c.restore()}
 document.getElementById('teamBtn').addEventListener('click',openTeam);
 
@@ -4346,13 +4490,17 @@ function applyQuitPenalty(){BOOT.net=true;if(quitChecked||MODE!=='hub'||TEST_HEI
 // a league change that happens on the home screen (raid results, abandoned-heist penalty): play the league scene as soon as the hub is
 // free - not during a transition, in Security/Market or with a window open - instead of silently updating the badge
 function playLeagueChange(from,to){prog.set('pendingLeague',{from,to});
-  const go=()=>{if(MODE!=='hub'||trans||modalOpen||finding||document.getElementById('title')){setTimeout(go,400);return}location.hash='home';location.reload()};go()}
+  const go=()=>{if(MODE!=='hub'||trans||modalOpen||finding||document.getElementById('title')){setTimeout(go,400);return}location.hash='home';sceneReload()};go()}
 function showQuitNotice(opp,loss){
   const show=()=>{if(document.getElementById('title')||modalOpen||trans){setTimeout(show,400);return}
     openPanel('Heist abandoned',`<p>You left your last heist${opp?` on <b>${opp}'s</b> manor`:''} before it finished.</p><p class="muted">Leaving a heist early costs 1.5× the rank a loss would have, because the defender doesn't get the replay or their points.</p><p style="font:900 22px system-ui;color:#ff8a7a;text-align:center;margin:10px 0 0">${loss} rank</p>`)};
   show()}
 (async()=>{try{let db=null;
-  if(window.claude&&claude.use){db=await claude.use('db');if(db){USERS=await claude.use('user');BACKEND='claude'}}
+  /* Claude preview: the page may run inside the artifact's small shell page (which keeps the sound going between scenes); the
+     platform's claude object then lives on the shell, so use that one first */
+  const CL=(()=>{try{if(window.parent!==window&&window.parent.NEKO_SHELL&&window.parent.claude&&window.parent.claude.use)return window.parent.claude}catch(e){}return window.claude&&window.claude.use?window.claude:null})();
+  if(CL){db=await CL.use('db');if(db){USERS=await CL.use('user');BACKEND='claude'}}
+  if(!db&&CL!==window.claude&&window.claude&&window.claude.use){db=await window.claude.use('db');if(db){USERS=await window.claude.use('user');BACKEND='claude'}}   // the shell's didn't answer: try this page's own
   if(!db){const f=await withTimeout(initFirebase(),15000).catch(()=>null);if(f){db=f.db;FB.db=f.db;USERS=f.users;BACKEND='firebase'}}
   if(!db){applyQuitPenalty();return}MYID=USERS?await USERS.id():null;if(!MYID){applyQuitPenalty();return}ONLINE=db;cloudInit(db);publishBase();setTimeout(()=>{try{frInit()}catch(e){}},1500)}catch(e){ONLINE=null;applyQuitPenalty()}})();   // the defense log loads once the save is settled (end of cloudInit)
 // ---- account linking (Firebase builds): guests can attach Google or Apple so progress follows them to other devices ----
@@ -4439,9 +4587,9 @@ function csHash(o){const str=JSON.stringify(Object.keys(o).sort().map(k=>[k,o[k]
 function hasWon(){return (store.get('heistWins',0)|0)>0||(prog.get('bestRank',0)|0)>0}
 function freshGuest(){try{return BACKEND==='firebase'&&FB.auth&&FB.auth.currentUser&&FB.auth.currentUser.isAnonymous&&!hasWon()}catch(e){return false}}
 // an awaited save (used before signing out, so the last progress isn't lost when the sign-in goes away mid-upload)
-async function csSaveNow(){if(!CLOUD_READY||!csDoc||TEST_HEIST||REPLAY||freshGuest()||window.__OUTDATED)return;const o=csSnap(),at=Date.now();
+async function csSaveNow(){if(LEAVING||!CLOUD_READY||!csDoc||TEST_HEIST||REPLAY||freshGuest()||window.__OUTDATED)return;const o=csSnap(),at=Date.now();
   try{await Promise.race([csDoc.set({data:o,at,v:1}),new Promise(r=>setTimeout(r,6000))])}catch(e){}}
-function csPush(force){if(!CLOUD_READY||!csDoc||csBusy||TEST_HEIST||REPLAY||freshGuest()||window.__OUTDATED)return;const o=csSnap(),h=csHash(o);if(!force&&h===localStorage.getItem('_syncedHash'))return;
+function csPush(force){if(LEAVING||!CLOUD_READY||!csDoc||csBusy||TEST_HEIST||REPLAY||freshGuest()||window.__OUTDATED)return;const o=csSnap(),h=csHash(o);if(!force&&h===localStorage.getItem('_syncedHash'))return;
   const at=Date.now();csBusy=true;try{localStorage.setItem('_syncUid',MYID);localStorage.setItem('_saveAt',String(at));localStorage.setItem('_syncedHash',h)}catch(e){}
   Promise.resolve(csDoc.set({data:o,at,v:1})).catch(()=>{try{localStorage.removeItem('_syncedHash')}catch(e){}}).finally(()=>{csBusy=false})}
 function applyCloudSave(cd,uid){const local=csSnap();for(const k of Object.keys(local))localStorage.removeItem(k);
@@ -4475,7 +4623,7 @@ async function cloudInit(db){try{csDoc=db.collection('data/users/'+MYID).doc('sa
 setInterval(()=>csPush(false),5000);
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')csPush(false)});addEventListener('pagehide',()=>csPush(false));
 let pubT=null;
-function publishBase(){if(!ONLINE||!MYID||TEST_HEIST||!CLOUD_READY||freshGuest()||window.__OUTDATED)return;clearTimeout(pubT);pubT=setTimeout(()=>{try{const L=pubLayout();ONLINE.doc('bases/'+MYID).set({traps:L.traps,vault:{f:L.vault.f,c:L.vault.c,d:vaultDesign},
+function publishBase(){if(LEAVING||!ONLINE||!MYID||TEST_HEIST||!CLOUD_READY||freshGuest()||window.__OUTDATED)return;clearTimeout(pubT);pubT=setTimeout(()=>{try{const L=pubLayout();ONLINE.doc('bases/'+MYID).set({traps:L.traps,vault:{f:L.vault.f,c:L.vault.c,d:vaultDesign},
   dogs:L.dogs,rank:RANK,league:LEAGUE.n,name:PNAME,updated:Date.now(),v:1}).catch(()=>{})}catch(e){}},800)}
 const CPU_NAMES=['Lord Tanuki','Lady Kitsune','Old Man Kappa','Baron Fugu','Madam Koi','Sir Hachi','Auntie Tsuru','Count Mogura','Duchess Usagi','Master Kame'];
 const LEAGUE_TRAPS={1:['cans','caltrops','shroom'],2:['windup','light','banana','jar','apple'],3:['hornet','ice','tatami','net','laser'],4:['haunter','lantern','balloon','bomber','phantom'],5:['drum','alarm']};
@@ -4898,7 +5046,7 @@ document.getElementById('profBtn').addEventListener('click',()=>{if(document.get
   {const vi=document.getElementById('volIn');vi.addEventListener('input',()=>{vi.style.setProperty('--p',vi.value+'%');const vp=vi.parentNode.querySelector('.vp');if(vp)vp.textContent=vi.value+'%';settings.vol=vi.value/100;store.set('settings',{vol:settings.vol});SFX.apply()});vi.addEventListener('change',()=>sfx('coin'))}
 
  renderAccount();const ni=document.getElementById('nameIn');ni.value=PNAME;ni.addEventListener('input',()=>{PNAME=ni.value.replace(/[\u0000-\u001f<>]/g,'').slice(0,16);store.set('playerName',PNAME);showName();publishBase()});ni.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')ni.blur()})});
-portraitInto(document.querySelector('#profBtn canvas'),{k:COATS[0],slot:0},104);
+portraitInto(document.querySelector('#profBtn canvas'),{k:COATS[0],slot:0},104,1.1);   // framed a little lower so the whole head and ears show
 // ---- onboarding nudges: the Heist button glows until the first game; after 3 heists without opening Security, Security glows once with a tip ----
 function onboardUI(){const hb=document.getElementById('heistBtn'),sb=document.getElementById('secBtn');hb.classList.toggle('hl',!prog.get('firstRunDone',false));
   const showSec=prog.get('firstRunDone',false)&&!store.get('secVisited',false)&&!store.get('secHintDone',false)&&(store.get('heistsNoSec',0)|0)>=3;sb.classList.toggle('hl',showSec);
@@ -5107,7 +5255,7 @@ async function frInit(){if(!ONLINE||!MYID||FR.busy)return;FR.busy=true;try{
   await frSync();FR.ready=true;
   const link=store.get('frLink','');if(link){store.set('frLink','');frAdd(link,true)}}catch(e){}finally{FR.busy=false}updateFrDot()}
 // read requests, adds and removes addressed to us, answers to our requests, and friendly attempts on our manor
-async function frSync(){if(!ONLINE||!MYID)return;const now=Date.now(),old=t=>now-(+t||0)>FR_REQ_DAYS*864e5,seen=frSeen();let changed=false;
+async function frSync(){if(LEAVING||!ONLINE||!MYID)return;const now=Date.now(),old=t=>now-(+t||0)>FR_REQ_DAYS*864e5,seen=frSeen();let changed=false;
   const [inc,out,rin]=await Promise.all([frRows(ONLINE.collection('freq').where('to','==',MYID).limit(60)).catch(()=>[]),frRows(ONLINE.collection('freq').where('from','==',MYID).limit(60)).catch(()=>[]),frRows(ONLINE.collection('fraids').where('defender','==',MYID).limit(40)).catch(()=>[])]);
   const del=id=>{try{Promise.resolve(ONLINE.doc('freq/'+id).delete()).catch(()=>{})}catch(e){}};
   FR.inc=[];for(const r of inc.sort((a,b)=>(a.data.at||0)-(b.data.at||0))){const q=r.data,who=q.from;if(typeof who!=='string'||who===MYID){del(r.id);continue}
@@ -5528,7 +5676,7 @@ let last=performance.now(),T=0,_dt=0,camTw=null;
 // a struggling Mac graphics process shows up as a very slow start (and then blank images). If the first frame on a desktop took over 10 s,
 // switch this tab to software canvases and reload once; ?cpu=0 in the address turns it back off
 let firstFrameChecked=false;
-function frame(now){
+function frame(now){if(LEAVING)return;   /* handed over to the next scene: freeze on the last frame */
   const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;_dt=dt;simAcc+=dt;let n=0;perfWatch(raw);{const bt=bandTarget();bandCur=!bandCur||Math.abs(bt-bandCur)<.5?bt:bandCur+(bt-bandCur)*Math.min(1,dt*10)}
   requestAnimationFrame(frame);   // scheduled first, so one bad frame can never stop the game loop for good
   while(simAcc>=SIM_DT&&n<12){simAcc-=SIM_DT;n++;runSimStep()}if(n>=12)simAcc=0;
@@ -5877,10 +6025,13 @@ function drawOppBanner(c){const now=performance.now(),dt=Math.min(.05,(now-(oppB
   const e=on?bo(oppBE):oppBE*oppBE;oppBX=e;
   let t1,t1b='',t2;if(REPLAY){t1=REPLAY.name||'A thief';t1b=' robbed you';t2='REPLAY'}else if(TEST_HEIST){t1='Your manor';t2='TEST HEIST · NO REWARDS'}
   else{const r=typeof OPP.rank==='number'?OPP.rank:0;t1=OPP.name||'Rival';t1b='’s manor';t2=`${OPP.friendly?'FRIENDLY HEIST · ':isPractice()?'PRACTICE · ':''}RANK ${r} · ${leagueTitle(r).toUpperCase()}`}
+  bannerArt(c,e,t1,t1b,t2,safeTop+12)}
+/* the brush-stroke banner with the paw seal: used for the manor you're robbing and for 'Back home' after a heist */
+function bannerArt(c,e,t1,t1b,t2,y){
   const F1='900 19px system-ui,-apple-system,sans-serif',F1b='800 13px system-ui,-apple-system,sans-serif',F2='800 11px system-ui,-apple-system,sans-serif';
   c.save();c.setTransform(dpr,0,0,dpr,0,0);
   c.font=F1;const w1=c.measureText(t1).width;c.font=F1b;const w1b=t1b?c.measureText(t1b).width:0;c.font=F2;const w2=c.measureText(t2).width*1.08;
-  const h=54,y=safeTop+12,sr=19,scx=34,tx=scx+sr+13,maxT=SW-tx-48,tw=Math.min(maxT,Math.max(w1+w1b,w2)),xe=tx+tw+22;
+  const h=54,sr=19,scx=34,tx=scx+sr+13,maxT=SW-tx-48,tw=Math.min(maxT,Math.max(w1+w1b,w2)),xe=tx+tw+22;
   c.translate(-(1-e)*(xe+60),0);
   c.translate(0,y+h/2);c.rotate(-.035);c.translate(0,-h/2);
   const hs=i=>{const v=Math.sin(i*12.9898+4.1)*43758.5453;return v-Math.floor(v)};
@@ -5904,6 +6055,8 @@ function drawOppBanner(c){const now=performance.now(),dt=Math.min(.05,(now-(oppB
   c.fillStyle='#d9a848';c.fillRect(tx,31,Math.min(tw,Math.max(28,w2*.25)),1.5);
   c.font=F2;if('letterSpacing' in c)c.letterSpacing='1px';c.fillStyle='rgba(243,226,184,.82)';c.fillText(t2,tx,45,tw);if('letterSpacing' in c)c.letterSpacing='0px';
   c.restore()}
+/* coming home from a heist or friendly heist (not a replay or test): the transition shows HOME, like HEIST! when you set off */
+let HOME_TXT=false;try{if(location.hash==='#home'&&SS.getItem('homeFrom')){HOME_TXT=true;SS.removeItem('homeFrom')}}catch(e){}
 function drawMinimap(c){
   const H=mmH(),e=1-Math.pow(1-mmE,3),y0=-(1-e)*(H+8);
   c.save();c.translate(0,y0);
@@ -5916,7 +6069,7 @@ function drawMinimap(c){
   // header: mini portrait + name / room info
   const ct=selCat,hy=safeTop+24;
   if(ct&&ct.cell){const {f,c:cc}=vcellOf(ct);
-    c.save();c.beginPath();c.arc(30,hy,11,0,7);c.fillStyle=shade(ct.k.base,-.35);c.fill();c.clip();const sv=ct.pose;ct.pose={};drawCat(c,30-.19*30,hy+6+.62*30,30,1,ct,1,false);ct.pose=sv;c.restore();
+    c.save();c.beginPath();c.arc(30,hy,11,0,7);c.fillStyle=shade(ct.k.base,-.35);c.fill();c.clip();const sv=ct.pose;ct.pose={};drawCat(c,30-.19*30,hy+1.5+.62*30,30,1,ct,1,false);ct.pose=sv;c.restore();
     c.beginPath();c.arc(30,hy,11,0,7);c.lineWidth=2;c.strokeStyle='#ffd45a';c.stroke();
     c.textAlign='left';c.font='800 13px system-ui,-apple-system,sans-serif';c.fillStyle='#f3e2b8';const nm=`${ct.k.name}  ·  `;c.fillText(nm,48,hy+4.5);
     const hp=ct.hp==null?1:ct.hp;c.fillStyle=hp<.999?hpCol(hp)[0]:'#f3e2b8';c.fillText(`${Math.ceil(hp*100)}% HP`,48+c.measureText(nm).width,hy+4.5);   // health, coloured once the cat is hurt
@@ -6025,15 +6178,15 @@ setTimeout(()=>{try{resize();applyLayoutVars()}catch(e){}},1600);   // settles +
 mkPuff();resize();lastSz=innerWidth+'x'+innerHeight+'@'+(devicePixelRatio||1);initCam();
 hint.style.display='none';applyLayoutVars();drawTeamChips();hubCamApply();Object.assign(cam,hubT);
 if(location.hash==='#replay'&&!REPLAY){location.hash='home';location.reload()}   // the replay's data didn't survive the reload: go home instead of sitting on a blank 'booting' screen
-else if(REPLAY){team.splice(0,team.length,...REPLAY.team.filter(n=>COATS.some(k=>k.name===n)));startHeist(true);trans={t:0,phase:'hold',retry:true,short:true}}
+else if(REPLAY){team.splice(0,team.length,...REPLAY.team.filter(n=>COATS.some(k=>k.name===n)));startHeist(true);trans={t:0,phase:'hold',retry:true,short:true,hold:.55}}
 else if(location.hash==='#heist'&&!TEST_HEIST&&prog.get('heistInProgress',null)){location.hash='home';location.reload()}   // refreshed mid-heist: back home (the penalty is applied there), not a free restart
-else if(location.hash==='#heist'||TEST_HEIST){startHeist(true);trans={t:0,phase:'hold',retry:true,short:true,hold:TEST_HEIST?null:.8}}   // a real heist lingers on "Robbing X's manor" a moment longer
+else if(location.hash==='#heist'||TEST_HEIST){startHeist(true);trans={t:0,phase:'hold',retry:true,short:true,hold:TEST_HEIST?.55:.8}}   // a real heist lingers on "Robbing X's manor" a moment longer
 if(location.hash==='#home'&&SS.getItem('openFriends')){SS.removeItem('openFriends');setTimeout(()=>{try{openFriends('list')}catch(e){}},400)}
 if(location.hash==='#home'&&SS.getItem('openSecurity')){SS.removeItem('openSecurity');setTimeout(()=>enterSecurity(),50)}
 {const qn=SS.getItem('quitNotice');if(qn){SS.removeItem('quitNotice');try{const o=JSON.parse(qn);notify(()=>showQuitNotice(o.opp,o.loss))}catch(e){}}}   // abandoned-heist notice after a demotion scene
 if(location.hash==='#home'){let pl=prog.get('pendingLeague',null);prog.set('pendingLeague',null);
   if(pl&&prog.get('firstRunDone',false)&&(prog.get('dailyDay',-1)|0)<dayOf(Date.now())){const p=pl;notify(()=>playLeagueChange(p.from,p.to));pl=null}   // a daily chest may be due: it shows first, then the league scene
-  if(pl)document.documentElement.className='booting';trans=pl?{t:0,phase:'hold',home:true,league:LEAGUE.name}:{t:0,phase:'hold',home:true,short:true}}
+  if(pl)document.documentElement.className='booting';trans=pl?{t:0,phase:'hold',home:true,league:LEAGUE.name,ln:LEAGUE.n,up:pl.to>pl.from,hold:LW_HOLD}:{t:0,phase:'hold',home:true,short:true,homeTxt:HOME_TXT,hold:HOME_TXT?.55:null}}
 requestAnimationFrame(frame);
 </script>
 <script>if(window.parent===window){var s=document.createElement("script");s.src="pwa.js";document.body.appendChild(s)}</script>
