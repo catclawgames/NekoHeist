@@ -33,10 +33,13 @@
 <svg viewBox="0 0 20 20"><ellipse cx="10" cy="13" rx="5" ry="4.2"/><circle cx="4" cy="7.6" r="2.1"/><circle cx="8" cy="4.4" r="2.1"/><circle cx="12" cy="4.4" r="2.1"/><circle cx="16" cy="7.6" r="2.1"/></svg>
 <svg viewBox="0 0 20 20"><ellipse cx="10" cy="13" rx="5" ry="4.2"/><circle cx="4" cy="7.6" r="2.1"/><circle cx="8" cy="4.4" r="2.1"/><circle cx="12" cy="4.4" r="2.1"/><circle cx="16" cy="7.6" r="2.1"/></svg>
 </div></div>
-<iframe id="g" src="game.html" allow="autoplay; fullscreen" title="Neko Heist"></iframe>
+<iframe id="g" allow="autoplay; fullscreen" title="Neko Heist"></iframe>
 <script>
 window.NEKO_SHELL = true;
 var g = document.getElementById('g'), sa = document.getElementById('sa');
+// a friend invite link (?f=CODE) is handed on to the game, then taken out of the address so a refresh doesn't add them again
+(function () { var m = /[?&]f=([A-Za-z0-9-]+)/.exec(location.search || ''); g.src = 'game.html' + (m ? '?f=' + m[1] : '');
+  if (m) try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} })();
 // env(safe-area-inset-*) is always 0 inside an iframe on iOS, so the shell measures it and hands it to the game
 window.__nekoInsets = function () { var cs = getComputedStyle(sa); return { top: cs.paddingTop, right: cs.paddingRight, bottom: cs.paddingBottom, left: cs.paddingLeft }; };
 function pushInsets() { try { var d = g.contentDocument && g.contentDocument.documentElement, v = window.__nekoInsets(); if (!d) return; for (var k in v) d.style.setProperty('--sa-' + k, v[k]); g.contentWindow.dispatchEvent(new Event('resize')); } catch (e) {} }
