@@ -46,6 +46,7 @@ function pushInsets() { try { var d = g.contentDocument && g.contentDocument.doc
 g.addEventListener('load', function () { pushInsets(); try { g.focus(); } catch (e) {} hideLoader(); });
 // scene change: the game asks for its next scene (hub, heist, test, replay). It's loaded in a new frame stacked on top of the
 // current one, which stays on screen until the new page has loaded and drawn, then is removed. No blank flash in between
+window.__nekoDrawn = function (w) { var fs = document.querySelectorAll('iframe'); for (var i = 0; i < fs.length; i++) if (fs[i].contentWindow === w && fs[i].__neko) fs[i].__neko(); };
 window.__nekoGo = function (hash) {
   var old = g, n = document.createElement('iframe'), done = false;
   n.setAttribute('allow', 'autoplay; fullscreen'); n.title = 'Neko Heist'; n.className = 'gf';
@@ -54,7 +55,10 @@ window.__nekoGo = function (hash) {
   n.style.visibility = 'hidden';
   var fin = function () { if (done) return; done = true; g = n; n.id = 'g'; n.style.visibility = ''; pushInsets(); try { n.focus(); n.contentWindow.focus(); } catch (e) {}
     setTimeout(function () { if (old.parentNode) old.parentNode.removeChild(old); }, 150); };
-  n.addEventListener('load', function () { try { var d = n.contentDocument && n.contentDocument.documentElement, v = window.__nekoInsets(); for (var k in v) d.style.setProperty('--sa-' + k, v[k]); } catch (e) {} fin(); });
+  // shown once the new page has loaded AND painted its first frames (it calls __nekoDrawn), so there's never an empty frame on top
+  var loaded = false, drawn = false, go = function () { if (loaded && drawn) fin(); };
+  n.__neko = function () { drawn = true; go(); };
+  n.addEventListener('load', function () { try { var d = n.contentDocument && n.contentDocument.documentElement, v = window.__nekoInsets(); for (var k in v) d.style.setProperty('--sa-' + k, v[k]); } catch (e) {} loaded = true; go(); setTimeout(fin, 900); });
   setTimeout(fin, 15000);
   n.src = 'game.html' + (hash || '');
   old.removeAttribute('id'); old.className = 'gf'; document.body.insertBefore(n, old.nextSibling);
