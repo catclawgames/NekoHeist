@@ -65,7 +65,7 @@ window.NEKO_FIREBASE = null;
   #raidBtn.hl{animation:hlRing 1.2s ease-in-out infinite}@keyframes hlRing{0%,100%{box-shadow:inset 0 3px 0 rgba(255,220,160,.25),0 5px 0 #17120e,0 2.5px 0 2.5px rgba(255,228,138,.95)}55%{box-shadow:inset 0 3px 0 rgba(255,220,160,.25),0 5px 0 #17120e,0 2.5px 0 14px rgba(255,228,138,0)}}
   .topBtn .dot{position:absolute;top:-5px;right:-5px;width:14px;height:14px;border-radius:50%;background:#e3402a;border:2px solid #17120e}
   .topBtn.prof{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;height:48px;font-family:system-ui,-apple-system,sans-serif}
-  .topBtn.prof canvas{width:38px;height:38px;border-radius:10px;border:2px solid #17120e;background:radial-gradient(#3a4f7a,#141a33)}
+  .topBtn.prof .idCard{flex:none;width:40px;height:40px;filter:drop-shadow(0 2px 0 rgba(23,18,14,.6))}
   .topBtn.prof .pn{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}.topBtn.prof b{font-size:14px;color:#ffd45a}.topBtn.prof small{font-size:10.5px;font-weight:700;opacity:.8}
   .row.dbgLg{flex-wrap:wrap}.dbgL{display:flex;gap:6px;width:100%;margin-top:8px}.dbgL .btn{flex:1;padding:7px 0;background:#3a2715!important;color:#f3e2b8!important}.dbgL .btn.on{background:#ffd45a!important;color:#2a1c10!important}
   #panel{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(8,10,24,.55);z-index:9;padding:20px}
@@ -302,7 +302,8 @@ window.NEKO_FIREBASE = null;
   #catInfo .badge{width:22px;height:22px;border-radius:50%;border:2px solid #17120e;flex:none}
   #catInfo .tag{margin-left:auto;font-size:10.5px;font-weight:800;padding:3px 7px;border-radius:8px;background:#17120e;color:#d9c08a;text-transform:uppercase;letter-spacing:.4px}
   #catInfo .skill p{margin:0;font-size:13px;line-height:1.4;opacity:.92}
-  .x{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:10px;border:3px solid #17120e;background:#ffd45a;color:#2a1c10;font:900 16px system-ui;box-shadow:0 3px 0 #17120e;padding:0}
+  .x{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:10px;border:3px solid #17120e;background:#ffd45a;color:#2a1c10;font:900 16px system-ui;box-shadow:0 3px 0 #17120e;padding:0;transition:transform .05s,box-shadow .05s}
+  .x:active{transform:translateY(3px);box-shadow:0 0 0 #17120e;filter:brightness(.95)}   /* pressed in while held, like the other buttons */
   #teamPick .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
   #teamPick .tm{position:relative;border:3px solid #17120e;border-radius:12px;background:#2b1d11;padding:4px 4px 22px;opacity:.55}
   #teamPick .tm.on{opacity:1;background:linear-gradient(#ffe08a,#c4902a)}
@@ -341,7 +342,7 @@ window.NEKO_FIREBASE = null;
 <canvas id="c"></canvas>
 <canvas id="tc"></canvas>
 <div id="safe" style="position:fixed;visibility:hidden;pointer-events:none;padding-top:var(--sa-top,env(safe-area-inset-top));padding-bottom:var(--sa-bottom,env(safe-area-inset-bottom))"></div>
-<div id="hubTop"><div class="tl"><button id="profBtn" class="topBtn prof"><canvas width="96" height="96"></canvas><span class="pn"><b id="pName">Player</b><small></small></span></button><div id="leagueBar"></div><div id="coinPill"></div></div>
+<div id="hubTop"><div class="tl"><button id="profBtn" class="topBtn prof"><svg class="idCard" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="8" width="34" height="25" rx="4" fill="#f3e2b8" stroke="#17120e" stroke-width="2.4"/><path d="M3 15h34" stroke="#17120e" stroke-width="2"/><path d="M5.2 13.8V12a3 3 0 0 1 3-3h23.6a3 3 0 0 1 3 3v1.8z" fill="#c8323c"/><rect x="15" y="5" width="10" height="5" rx="1.6" fill="#8a6a3e" stroke="#17120e" stroke-width="2"/><rect x="7" y="18.5" width="11" height="11" rx="2" fill="#5a7fb8" stroke="#17120e" stroke-width="1.8"/><path d="M9 29v-1.5a3.5 3.2 0 0 1 7 0V29" fill="#f3e2b8" stroke="#17120e" stroke-width="1.4"/><circle cx="12.5" cy="22.8" r="2.3" fill="#f3e2b8" stroke="#17120e" stroke-width="1.4"/><path d="M21 21h12M21 25h9M21 29h11" stroke="#17120e" stroke-width="2" stroke-linecap="round"/></svg><span class="pn"><b id="pName">Player</b><small></small></span></button><div id="leagueBar"></div><div id="coinPill"></div></div>
   <div class="tr"><button id="lbBtn" class="topBtn sq" aria-label="Leaderboard"><svg viewBox="0 0 24 24" fill="#f3e2b8" stroke="#17120e" stroke-width="1.4" stroke-linejoin="round"><path d="M7 3h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3" fill="none" stroke-width="1.6"/><path d="M10 13h4l1 4H9z"/><path d="M7.5 17h9v3.5h-9z"/></svg></button><button id="frBtn" class="topBtn sq" aria-label="Friends"><svg viewBox="0 0 24 24" fill="#f3e2b8" stroke="#17120e" stroke-width="1.4" stroke-linejoin="round"><circle cx="15.5" cy="8" r="3.4"/><path d="M9.5 20c0-4 2.7-6.6 6-6.6s6 2.6 6 6.6z"/><circle cx="8" cy="9.4" r="3"/><path d="M2.5 20c0-3.6 2.4-5.9 5.5-5.9 1.3 0 2.4.4 3.3 1.1-1.2 1.3-1.8 3-1.8 4.8z"/></svg><i class="dot" style="display:none"></i></button><button id="raidBtn" class="topBtn sq" aria-label="Defense log"><svg viewBox="0 0 24 24" fill="#f3e2b8" stroke="#17120e" stroke-width="1.4" stroke-linejoin="round"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2h-1z"/><path d="M7 8h7M7 11h7M7 14h4" stroke-width="1.6"/></svg><i class="dot" style="display:none"></i></button></div></div>
 <div id="title"><canvas></canvas></div>
 <div id="welcome"><div class="wcard"><div class="wlogo"><span class="w1">NEKO</span><span class="w2">HEIST</span></div><div class="wpage"></div><div class="wdots"></div><button class="wnext">Next</button></div></div>
@@ -389,14 +390,21 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
   // phones: after the tab/app was hidden, iOS can leave the context 'interrupted' or even 'running' but silent for good. The engine now
   // outlives scene reloads, so nothing would ever replace it: on the first tap after coming back, build a fresh context instead
   let backFromHidden=false;
-  function rebuild(){const old=ac;ac=null;try{old.close()}catch(e){}init();if(ac&&musicOn)nextT=ac.currentTime+.2}
-  function unlock(){if(ac&&backFromHidden&&!document.hidden){backFromHidden=false;if(matchMedia('(pointer:coarse)').matches)rebuild()}
+  /* a fresh context picks the music up where it was (same piece, same bar) instead of starting it over */
+  function rebuild(){const old=ac,ms=M&&M.save?M.save():null;ac=null;M=null;try{old.close()}catch(e){}init();if(ac&&musicOn)nextT=ac.currentTime+.2;if(ac&&ms){M=MUSIC(ac,musG,musRev,sr);M.ac=ac;M.load(ms)}}
+  /* back from another app: first just try to wake the old context (no restart). After a moment, check whether its clock is really
+     moving; only a context that's stuck (iOS leaves it 'interrupted', or 'running' but frozen) gets replaced, on the next tap */
+  let stuck=null;function checkWake(){if(!ac)return;stuck=null;try{ac.resume()}catch(e){}const t0=ac.currentTime,a0=ac;setTimeout(()=>{if(ac!==a0)return;stuck=ac.state!=='running'||ac.currentTime-t0<.15;if(!stuck)backFromHidden=false},450)}
+  function unlock(e){const end=!e||e.type==='touchend'||e.type==='click'||e.type==='pointerup'||e.type==='keydown';   /* iOS only starts audio made in the end of a tap, so a new context is only ever built there (one tap is enough) */
+    if(ac&&backFromHidden&&!document.hidden&&end&&stuck!==false){if(ac.state==='running'&&stuck===null){checkWake()}else{backFromHidden=false;stuck=null;if(matchMedia('(pointer:coarse)').matches)rebuild()}}
     init();if(ac&&ac.state!=='running'){try{ac.resume()}catch(e){}   /* iOS only lets audio start from some gestures (touchend / click, not always touchstart); a silent one-sample sound from inside the gesture is what wakes it */
       try{const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0)}catch(e){}}startMusic();if(ac&&!document.hidden)focusMute(false)}
   ['pointerdown','keydown','touchstart','touchend','pointerup','click'].forEach(ev=>addEventListener(ev,unlock,{capture:true}));
   function apply(){if(!ac)return;const vv=typeof st().vol==='number'?st().vol:1,sn=(st().sound?1:0)*vv,mu=(st().music?1:0)*vv;
     {const t=ac.currentTime;for(const g of [sfxG,sfxRev,musG,musRev]){g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t)}}   /* drop a fade-out still pending from before a reload, or it would silence the music after this */
-    sfxG.gain.setTargetAtTime(sn,ac.currentTime,.05);sfxRev.gain.setTargetAtTime(sn,ac.currentTime,.05);musG.gain.setTargetAtTime(mu*.32,ac.currentTime,.15);musRev.gain.setTargetAtTime(mu,ac.currentTime,.15)}
+    sfxG.gain.setTargetAtTime(sn,ac.currentTime,.05);sfxRev.gain.setTargetAtTime(sn,ac.currentTime,.05);musG.gain.setTargetAtTime(mu*.32*duckK,ac.currentTime,duckTc);musRev.gain.setTargetAtTime(mu*duckK,ac.currentTime,duckTc);duckTc=.15}
+  /* the music dips under the result screen and comes back up on the way home or into another try */
+  let duckK=1,duckTc=.15;function duck(on){const k=on?.32:1;if(k===duckK)return;duckK=k;duckTc=on?.5:.35;apply()}
   const ok=()=>ac&&st().sound&&ac.state==='running';
   // building blocks
   // a tiny lookahead: a sound scheduled at exactly currentTime can land in an audio block that's already rendering, which
@@ -470,10 +478,16 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
     chestShake(){for(let i=0;i<6;i++)noise(.05,{vol:.1,f:600+i*100,q:2,at:i*.07})},
     chestOpen(){ // wooden lid creaks and thunks open, then a little koto-style pentatonic riff with a soft coin shimmer
       noise(.2,{vol:.1,f:650,f2:380,q:4});tone(110,.4,{type:'sine',vol:.42,f2:55,at:.05});noise(.22,{vol:.16,f:480,q:.8,at:.05});
-      const pl=(f,at,d=.4,v=.12)=>{tone(f,d,{type:'triangle',vol:v,at,rev:.45,att:.003});tone(f*2,d*.4,{type:'sine',vol:v*.22,at})};
-      [[392,.2],[440,.29],[523,.38],[587,.47],[523,.62],[659,.71]].forEach(([f,a])=>pl(f,a,.36));
-      pl(523,.9,1,.11);pl(392,.9,1,.08);pl(262,.9,1.1,.08);
-      for(let i=0;i<7;i++)P.coinAt(.25+i*.1)},
+      /* the riff, in the same soft-sine voice as the scene-transition riffs: an easy rising phrase that lifts to a warm open chord, a faint chime on top */
+      const pl=(f,at,d,v)=>{tone(f,d,{type:'sine',vol:v,at,rev:.55,att:.03});tone(f*2,d*.5,{type:'sine',vol:v*.12,at:at+.01,rev:.55,att:.03})};
+      [[392,.22],[440,.36],[587,.5],[659,.66]].forEach(([f,a])=>pl(f,a,.7,.045));
+      pl(587,.9,1.3,.04);pl(440,.9,1.3,.03);pl(294,.9,1.4,.038);pl(1175,1.05,1,.011);
+      for(let i=0;i<5;i++)tone(1400+i*160+sr()*60,.4,{type:'sine',vol:.008,at:.3+i*.13,rev:.5})},
+    goldPop(){ // the gold pops up on the hub: a soft bell 'ting' with a bright sparkle and a little purse-shake of coins under it
+      tone(1568,.7,{type:'sine',vol:.05,att:.004,rev:.5});tone(1568*2.76,.25,{type:'sine',vol:.008,att:.003});tone(2093,.55,{type:'sine',vol:.028,at:.07,att:.004,rev:.5});
+      tone(784,.4,{type:'triangle',vol:.03,att:.005,rev:.3});
+      for(let i=0;i<5;i++){const a=.02+i*.045+sr()*.02,f=2200+sr()*1400;noise(.03,{vol:.025,f,q:6,at:a});tone(f*.6,.06,{type:'sine',vol:.008,at:a})}
+      tone(3136,.4,{type:'sine',vol:.006,at:.18,rev:.6})},
     coinAt(at){const f=820+sr()*420;tone(f,.2,{type:'sine',vol:.03,at,rev:.3});tone(f*1.5,.12,{type:'sine',vol:.015,at:at+.02})},
     win(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,i>4?.6:.22,{vol:.13,at:i*.12,rev:.5}))},
     lose(){[392,349,311,262].forEach((f,i)=>tone(f,.4,{vol:.12,at:i*.22,type:'triangle',rev:.4}))},
@@ -683,7 +697,11 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
     function tick(want,ahead){const now=ac.currentTime;if(want!==cur){if(cur)stopTrack(cur,now);cur=want;startTrack(want,now)}
       const s=T[cur];if(!s||!s.on)return;const until=now+(ahead||.6);
       for(;;){const song=s.song;if(s.i>=song.ev.length){s.t0+=song.beats*song.spb;s.song=s.make();s.i=0;continue}const [b,fn]=s.song.ev[s.i],t=s.t0+b*s.song.spb;if(t>until)break;s.i++;if(t>=now-.05)try{fn(s.bus,Math.max(t,now))}catch(e){}}}
-    return{tick}}
+    function save(){const s=cur&&T[cur];if(!s||!s.on)return{cur:null};return{cur,beat:(ac.currentTime-s.t0)/s.song.spb}}
+    function load(st){if(!st||!st.cur)return;const now=ac.currentTime,s=T[st.cur];cur=st.cur;s.song=s.make();s.on=true;const beat=Math.max(0,st.beat%s.song.beats);s.t0=now+.15-beat*s.song.spb;s.i=0;while(s.i<s.song.ev.length&&s.song.ev[s.i][0]<beat)s.i++;
+      if(st.cur==='home'){const b0=Math.floor(beat/8)*8;for(const [b,fn] of s.song.ev)if(b===b0&&b<beat)try{fn(s.bus,now+.15)}catch(e){}}   /* the chord already sounding comes back in too */
+      for(const g of [s.bus.g,s.bus.r]){g.gain.cancelScheduledValues(now);g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(s.lvl,now+.6)}}
+    return{tick,save,load}}
   let M=null;
   function startMusic(){if(!ac||musicOn)return;musicOn=true;setInterval(schedule,100)}
   function schedule(){if(!ac)return;if(!M||M.ac!==ac){M=MUSIC(ac,musG,musRev,sr);M.ac=ac}const heist=(typeof MODE!=='undefined'?MODE:(gs()||{}).mode)==='heist';let want=heist?'raid':'home';if(force&&Date.now()<force.until)want=force.k;try{M.tick(want,.6)}catch(e){}}
@@ -693,13 +711,13 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
   // mute everything while the tab/window isn't focused (a quick ramp, so it doesn't click)
   function focusMute(off){if(!ac)return;const t=ac.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(off?0:.8,t+(off?.08:.25))}
   // hidden tab = muted. Losing focus mutes on desktop only: phones often don't report focus coming back until the next tap
-  const coarse=matchMedia('(pointer:coarse)').matches,syncFocus=()=>{if(document.hidden)backFromHidden=true;if(ac&&!document.hidden&&ac.state!=='running'){try{ac.resume()}catch(e){}}focusMute(document.hidden||(!(window.__nekoHold&&Date.now()<window.__nekoHold)&&!coarse&&!document.hasFocus()))};   // __nekoHold: the game is reloading its scene; focus blinks out for a moment, which must not mute a riff that's still playing
+  const coarse=matchMedia('(pointer:coarse)').matches,syncFocus=()=>{if(document.hidden){backFromHidden=true;stuck=null}if(ac&&!document.hidden&&backFromHidden)checkWake();else if(ac&&!document.hidden&&ac.state!=='running'){try{ac.resume()}catch(e){}}focusMute(document.hidden||(!(window.__nekoHold&&Date.now()<window.__nekoHold)&&!coarse&&!document.hasFocus()))};   // __nekoHold: the game is reloading its scene; focus blinks out for a moment, which must not mute a riff that's still playing
   addEventListener('blur',syncFocus);addEventListener('focus',syncFocus);document.addEventListener('visibilitychange',syncFocus);addEventListener('pageshow',syncFocus);
-  return{play,apply,unlock,fadeMusic,syncFocus,musicTo}};
+  return{play,apply,unlock,fadeMusic,syncFocus,musicTo,duck}};
 const SFX=(()=>{try{const P=window.parent;if(P!==window&&P.NEKO_SHELL){   // hosted: one audio engine in the shell survives every reload of the game
     P.__nekoState=()=>({mode:MODE,settings});if(!P.__nekoSFX){try{P.__nekoSFX=P.Function('return ('+SFX_FACTORY.toString()+')()')()}catch(e){const sc=P.document.createElement('script');sc.textContent='window.__nekoSFX=('+SFX_FACTORY.toString()+')()';P.document.head.appendChild(sc)}}   /* built in the shell's own world (a script tag if the page's rules forbid eval) so it outlives this page */
     const S=P.__nekoSFX;if(!S)throw 0;
-    ['pointerdown','keydown','touchstart','touchend','pointerup','click'].forEach(ev=>addEventListener(ev,()=>S.unlock(),{capture:true}));
+    ['pointerdown','keydown','touchstart','touchend','pointerup','click'].forEach(ev=>addEventListener(ev,()=>S.unlock({type:ev}),{capture:true}));
     document.addEventListener('visibilitychange',()=>S.syncFocus());addEventListener('focus',()=>S.syncFocus());addEventListener('blur',()=>S.syncFocus());
     setTimeout(()=>{try{S.apply()}catch(e){}},0);   // brings the music back up after the fade-out that covered the reload
     // after a scene reload: hand focus back to the game frame (keys work at once) and unmute without waiting for a tap
@@ -1588,7 +1606,7 @@ function moveCat(ct,dc,df,src){src=src==='k'?'k':'s';const Q=lock=>[dc,df,T,src,
   if(!ct||!ct.cell||isOut(ct)||ct.escape||gameOver||cats.some(o=>o.escape))return;
   if(ct.netted){netTap(ct);return}
   if(ct.loot&&isExitCol(ct.cell.c)){ct.queued=null;return}   /* holding the treasure on a balcony: no more moves, it's making its exit */
-  if(ct.stun){ct.queued=Q(1);return}   // stunned: remember the move and make it the moment the stun wears off
+  if(ct.stun){ct.queued=Q(1);ct.queued[5]=1;return}   // stunned: remember the move (for longer than other buffers) and make it the moment the stun wears off
   if(ct.land){if(ct.land.t<.33){ct.queued=Q(1);return}ct.land=null}
   if(ct.act){if(ct.act.type==='slip'){if(ct.act.t>=SLIP_CTRL)ct.act=null;else{ct.queued=Q(1);return}}else if(ct.act.type==='free'){if(ct.act.t>=FREE_CTRL)ct.act=null;else{if(ct.act.t>=FREE_IGN)ct.queued=Q(1);return}}else if(ct.act.type==='crack'&&!ct.act.fired){ct.act=null;vault.cracking=false;vault.crackT=0;vault.clicks=[];vault.catRef=null}else{ct.queued=Q(1);return}}  // moving while cracking the vault gives up on it
   if(ct.mv&&ct.mv.type==='jump'&&ct.mv.t>=J_WIND+J_LEAP+LAND_CTRL){ct.mv=null;if(haunterArrive(ct))return}  // cutting a landing short still lets a haunter strike
@@ -1656,9 +1674,23 @@ function drawSlipImpact(c,ct,p){const a=ct.act;if(!a||a.type!=='slip'||a.t<SLIP_
   c.globalAlpha=(1-q)*.75;c.strokeStyle='#d8cfb8';c.lineWidth=3*(1-q)+1;c.beginPath();c.ellipse(x,p.y+1,CAT_WORLD*.5+q*70,4+q*5,0,0,7);c.stroke();
   c.globalAlpha=(1-q)*.8;c.strokeStyle='rgba(30,20,12,.85)';c.lineWidth=1.6;for(const [dx,dy,ex,ey] of [[-8,0,-22,3],[-22,3,-30,1],[6,0,20,4],[20,4,26,2],[0,1,-4,5]]){c.beginPath();c.moveTo(x+dx,p.y+dy);c.lineTo(x+ex,p.y+ey);c.stroke()}
   c.restore()}
-function drawManorCat2(c,ct,z,caged){const p=catWorldPos(ct);
+/* the cat's floor shadow. Changing floors, the shadow on the floor it left shrinks and fades as it leaps, while one grows in on the
+   floor it's heading for (instead of the shadow jumping from one floor to the other) */
+function drawCatShadow(c,ct,p){const sh=(y,k)=>{if(k<=.02)return;c.globalAlpha=k;c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(p.x,y-1,CAT_WORLD*.36*(.45+.55*k),5*(.45+.55*k),0,0,7);c.fill();c.globalAlpha=1};
+  const m=ct.mv;if(!m){sh(ct.land?catRestPos(ct).y:p.y,1);return}
+  const a=m.from,b=m.to;if(Math.abs(a.y-b.y)<4){sh(a.y+(b.y-a.y)*(m.crossed?1:0),1);return}
+  let k;if(m.type==='fall')k=m.t<TD_WAIT?0:Math.min(1,(m.t-TD_WAIT)/TD_FALL);else if(m.type==='walk')k=Math.min(1,m.t/H_DUR);else if(m.type==='slide')k=Math.min(1,m.t/SLIDE_DUR);else if(m.type==='bonk'||m.type==='flung'){sh(m.crossed?b.y:a.y,1);return}
+  else k=m.t<J_WIND?0:m.t<J_WIND+J_LEAP?easeIO((m.t-J_WIND)/J_LEAP):1;
+  sh(a.y,1-k);sh(b.y,k)}
+/* cats sharing a room shuffle over to make space: on screen they slide to their new spot (drawing only; the game's positions don't change) */
+const CAT_VX=new WeakMap();
+function catDrawPos(ct){const p=catWorldPos(ct);let v=CAT_VX.get(ct);const rest=!ct.mv&&!ct.act&&!ct.fainted&&!ct.arrested&&!ct.dragging;
+  if(!v||!rest||Math.abs(v.y-p.y)>2){CAT_VX.set(ct,{x:p.x,y:p.y,t:T});return p}
+  const dt=Math.max(0,Math.min(.1,T-v.t));v.t=T;const d=p.x-v.x;if(Math.abs(d)>ROOM*.8){v.x=p.x;return p}
+  v.x+=d*(1-Math.exp(-dt*11));if(Math.abs(p.x-v.x)<.3)v.x=p.x;return{x:v.x,y:p.y}}
+function drawManorCat2(c,ct,z,caged){const p=catDrawPos(ct);
     if(ct.act&&ct.act.type==='crack'&&!ct.mv){const t=ct.act.t,up=t<.18?easeOut(t/.18):t<1.15?1:1-easeIO(Math.min(1,(t-1.15)/.2)),f=ct.face||1,tx=cellX0(VC)+V_CX-f*CAT_WORLD*.17;p.x+=(tx-p.x)*up}   // steps up to the dial while cracking (drawing only)   // drawing only: the rejected-move scoot / hop (the cat's real spot is unchanged)
-    if(!caged){c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(p.x,(ct.mv?ct.mv.from.y+(ct.mv.to.y-ct.mv.from.y)*(ct.mv.crossed?1:0):ct.land?catRestPos(ct).y:p.y)-1,CAT_WORLD*.36,5,0,0,7);c.fill()}
+    if(!caged)drawCatShadow(c,ct,p);
     {const bv=bumpVis(ct);p.x+=bv.x;p.y-=bv.y}
     const hop=painHop(ct)+slipHop(ct)+stunHop(ct)+freeHop(ct);if(hop)p.y-=hop;
     if(ct.stun&&!ct.mv&&!isOut(ct)&&ct.flashT<=0&&Math.sin(T*10)>0){ct.flashT=.09;ct.flashCol='150,90,255'}
@@ -2078,14 +2110,14 @@ function vaultAction(ct){
   return !vault.opened&&!vault.opening&&!vault.cracking?'open':null;
 }
 function sparkBurst(x,y,n,spd){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=spd*(.3+Math.random());sparks.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-spd*.4,life:.6+Math.random()*.6,max:1.2,r:2+Math.random()*3})}}
-const qFresh=q=>q[0]==='act'||q[4]===1||T-q[2]<=(q[3]==='k'?.25:.5);
+const qFresh=q=>q[0]==='act'||q[4]===1||T-q[2]<=(q[3]==='k'?.25:.5)*(q[5]?2.4:1);   /* a move pressed during a haunter stun is remembered for longer (0.6s key / 1.2s swipe) */
 function unlockQ(ct){if(ct.queued&&ct.queued[4]===1){ct.queued[2]=T;ct.queued[4]=0}}   // buffered moves last 0.5s; a buffered vault-open waits for the cat to arrive (crossing the vault room takes over a second)
 function runQueued(ct,q){if(q[0]==='act'){if(ct===selCat&&vaultAction(ct))doInteract()}else moveCat(ct,q[0],q[1],q[3])}
 function doInteract(){
   const ct=isPOV()?selCat:null,a=vaultAction(ct);
   if(vault.cracking)return;
   // pressed while still hopping/landing into the vault room: remember it and open as soon as the cat can (like a buffered move)
-  if(!a&&ct&&ct.cell&&!isOut(ct)&&(ct.mv||ct.land||ct.bump||(ct.act&&(ct.act.type==='slip'||ct.act.type==='free')))&&!vault.opened&&!vault.opening){ct.queued=['act',0,T];return}
+  if(!a&&ct&&ct.cell&&!isOut(ct)&&(ct.mv||ct.land||ct.bump||(ct.stun&&isVault(ct.cell.f,ct.cell.c))||(ct.act&&(ct.act.type==='slip'||ct.act.type==='free')))&&!vault.opened&&!vault.opening){ct.queued=['act',0,T];return}   // also from a haunter stun in the vault room
   if(!a){if(ct&&ct.cell&&!ct.mv&&!ct.bump&&!ct.act)ct.bump={type:'nojump',dx:0,dy:0,t:0};return}
   const fy=floorBottom(VF)-22,cx=cellX0(VC)+V_CX;
   vault.catRef=ct;
@@ -3536,15 +3568,17 @@ function updateHaunters(dt){for(const h of HAUNTERS){h.t+=dt;const hm=haunterHom
     if(h.t>=.55){h.state='away';h.t=0;h.hit=false;if(ct)ct.cursedBy=null}}
   else if(h.state==='away'&&h.t>=HN_BACK+HN_FORM){h.state='home';h.t=0;h.cat=null}
   if(h.state==='away'&&h.t>=HN_BACK&&h.t-dt<HN_BACK&&inView(hm.x,hm.y,40))sfx('ghost')}
-  for(const ct of cats){if(ct.unstun){ct.unstun.t+=dt;if(ct.unstun.t>=UNSTUN||ct.mv||ct.act||isOut(ct))ct.unstun=null}if(!ct.stun)continue;if(!ct.mv)ct.stun.t-=dt;if(ct.stun.t<=0||isOut(ct)){ct.unstun=ct.mv||isOut(ct)?null:{t:0,h:stunHop(ct)};ct.stun=null;unlockQ(ct);if(ct.queued&&!isOut(ct)){const q=ct.queued;ct.queued=null;if(qFresh(q))runQueued(ct,q)}else if(ct===selCat&&isPOV()){const hd=heldDir();if(hd)moveCat(ct,hd[0],hd[1],'k')}}}}
-function stunPose(ct,P){const e=STUN-ct.stun.t,jolt=Math.exp(-e*6);return{...P,sneak:false,crouch:0,scared:1,earsBack:1,puff:1,stretch:.5+.4*jolt,reach:.6+.2*Math.sin(T*23),reach2:.6+.2*Math.sin(T*19+1),
+  for(const ct of cats){if(ct.unstun){ct.unstun.t+=dt;if(ct.unstun.t>=UNSTUN||ct.mv||ct.act||isOut(ct))ct.unstun=null}if(!ct.stun)continue;if(!ct.mv)ct.stun.t-=dt;if(ct.stun.t<=0||isOut(ct)){ct.unstun=ct.mv||isOut(ct)?null:{t:US_LAND,h:0};ct.stun=null;unlockQ(ct);if(ct.queued&&!isOut(ct)){const q=ct.queued;ct.queued=null;if(qFresh(q))runQueued(ct,q)}else if(ct===selCat&&isPOV()){const hd=heldDir();if(hd)moveCat(ct,hd[0],hd[1],'k')}}}}
+function stunPose(ct,P){if(ct.stun.t<US_LAND&&!ct.mv)return unstunPose(ct,P,US_LAND-ct.stun.t);const e=STUN-ct.stun.t,jolt=Math.exp(-e*6);return{...P,sneak:false,crouch:0,scared:1,earsBack:1,puff:1,stretch:.5+.4*jolt,reach:.6+.2*Math.sin(T*23),reach2:.6+.2*Math.sin(T*19+1),
   headRot:-.25*jolt+Math.sin(T*9)*.12,tilt:Math.sin(T*31)*.05,sy:1.1+.08*jolt,sx:.92-.04*jolt+Math.sin(T*47)*.02,tailA:-1.3+Math.sin(T*13)*.15,tailCurl:-.5,pivY:.4,rot:Math.sin(T*6)*.08}}
-function stunHop(ct){if(ct.unstun&&!ct.mv&&!isOut(ct)){const t=ct.unstun.t;return t<US_DROP?ct.unstun.h*(1-(t/US_DROP)**2):0}return ct.stun&&!ct.mv&&!isOut(ct)?10+Math.sin(T*4)*4:0}
+function stunHop(ct){if(ct.unstun||ct.mv||isOut(ct)||!ct.stun)return 0;const r=ct.stun.t,f=10+Math.sin(T*4)*4;if(r>=US_LAND)return f;const t=US_LAND-r;if(t>=US_DROP)return 0;
+  if(ct.stun.h0==null)ct.stun.h0=f;return ct.stun.h0*(1-(t/US_DROP)**2)}   /* the last moments of the stun: the spirit lets go and the cat drops to its feet, so it's standing by the time it can move */
+const unstunT=ct=>ct.unstun?ct.unstun.t:ct.stun&&!ct.mv&&ct.stun.t<US_LAND?US_LAND-ct.stun.t:null;
 /* coming out of a haunting (UNSTUN s, looks only, any move cancels it): the spirit lets go and the cat drops back to the floor,
    lands in a squashed crouch, then gives a big wet-dog shake from head to tail to throw the last of the ghost off (purple wisps
    fly from its fur), and finishes with its ears perking up, back to normal */
-const UNSTUN=.85,US_DROP=.13,US_LAND=.27,US_SHAKE=.68;
-function unstunPose(ct,P){const t=ct.unstun.t;
+const UNSTUN=.92,US_DROP=.15,US_LAND=.32,US_SHAKE=.74;
+function unstunPose(ct,P,tt){const t=tt!=null?tt:ct.unstun.t;
   if(t<US_DROP){const q=t/US_DROP;return{...P,sneak:false,scared:1,earsBack:1,puff:1-.3*q,stretch:.5*(1-q),reach:.5*(1-q),reach2:.5*(1-q),sy:1.08-.08*q,sx:.94+.06*q,tailA:-1.4,tailCurl:-.3,headRot:-.1}}
   if(t<US_LAND){const q=(t-US_DROP)/(US_LAND-US_DROP),s=Math.sin(Math.min(1,q*1.6)*Math.PI*.5)*(1-q*.4);return{...P,sneak:false,crouch:.55*s+.15,sy:1-.16*s,sx:1+.12*s,earsBack:1,puff:.6,tailA:-1.9,tailCurl:0,headRot:.12*s,scared:q<.5?1:0}}
   if(t<US_SHAKE){const q=(t-US_LAND)/(US_SHAKE-US_LAND),dk=Math.sin(Math.min(1,q*4)*Math.PI*.5)*(1-q)**1.4,w=q*Math.PI*9;
@@ -3606,7 +3640,7 @@ function drawCurseFx(c){for(const ct of cats){if(!ct.cell||isOut(ct))continue;co
       if(e<.18){c.globalAlpha=(1-e/.18)*.7;const g=c.createRadialGradient(cx,cy,2,cx,cy,CAT_WORLD*.7);g.addColorStop(0,'rgba(240,235,255,1)');g.addColorStop(1,'rgba(185,164,255,0)');c.fillStyle=g;c.beginPath();c.arc(cx,cy,CAT_WORLD*.7,0,7);c.fill()}
       for(let k=0;k<9;k++){const a=k*.698+.3,r=18+q*70,x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r*.75-q*14;c.globalAlpha=(1-q)*.85;c.fillStyle=k%2?'#e6dcff':'#a98cff';c.beginPath();c.arc(x,y,4.5*(1-q*.6),0,7);c.fill();
         c.globalAlpha=(1-q)*.35;c.beginPath();c.arc(cx+Math.cos(a)*(r-10),cy+Math.sin(a)*(r-10)*.75-q*12,3*(1-q*.6),0,7);c.fill()}c.restore()}}
-  if(ct.unstun&&!ct.mv){const t=ct.unstun.t;if(t<.12){const q=t/.12;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=(1-q)*.6;c.lineWidth=2;c.strokeStyle='#c9b8ff';c.beginPath();c.ellipse(p.x,p.y-2,10+q*34,3+q*7,0,0,7);c.stroke();c.restore()}   /* the drop: a faint ring as the spirit lets go */
+  if(unstunT(ct)!=null&&!ct.mv){const t=unstunT(ct);if(t<.12){const q=t/.12;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=(1-q)*.6;c.lineWidth=2;c.strokeStyle='#c9b8ff';c.beginPath();c.ellipse(p.x,p.y-2,10+q*34,3+q*7,0,0,7);c.stroke();c.restore()}   /* the drop: a faint ring as the spirit lets go */
     if(t>US_LAND&&t<US_SHAKE+.15){const q=(t-US_LAND)/(US_SHAKE+.15-US_LAND),cx=p.x,cy=p.y-CAT_WORLD*.45;c.save();c.globalCompositeOperation='lighter';
       for(let k=0;k<8;k++){const a=-Math.PI*.5+(k/7-.5)*2.6+(k%2?.15:-.15),r=CAT_WORLD*.3+easeOut(q)*(40+(k%3)*14),x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r*.8+q*q*16;
         c.globalAlpha=Math.max(0,Math.min(1,q*5))*(1-q)*.85;c.fillStyle=k%2?'#e6dcff':'#a98cff';c.beginPath();c.arc(x,y,3.6*(1-q*.5),0,7);c.fill()}c.restore()}}
@@ -4282,7 +4316,7 @@ function updateHub(dt){
         if(typeof tv==='boolean'){out[key]=tv;continue}if(tv==null&&(key==='tailA'||key==='tailCurl'))continue;
         const d=key==='sx'||key==='sy'?1:0,to=tv==null?d:tv,from=typeof S[key]==='number'?S[key]:(key==='tailA'||key==='tailCurl'?to:d),v=from+(to-from)*k;if(tv==null&&Math.abs(v-d)<.002)continue;out[key]=v}
       h.poseS=out;P=out}
-    h.pose=P;if(h.t>=h.dur&&!(h.act==='share'&&h.side==='R'&&h.mate&&h.mate.act==='share')){if(h.act==='nap'||h.act==='groom'||h.act==='stretch'||h.act==='share')h.blink=0;if(h.ball){h.ballOut=Object.assign({},h.ball,{a:1});h.ball=null}
+    h.pose=P;if(h.t>=h.dur&&!(h.act==='share'&&h.side==='R'&&h.mate&&h.mate.act==='share')&&!(h.act==='play'&&(h.hop>.05||(h.pt>.5&&h.pt<.9)))){   /* a pouncing cat finishes its jump before moving on */if(h.act==='nap'||h.act==='groom'||h.act==='stretch'||h.act==='share')h.blink=0;if(h.ball){h.ballOut=Object.assign({},h.ball,{a:1});h.ball=null}
       if(h.act==='share'){const m=h.mate;h.mate=null;hubRest(h);if(m&&m.act==='share'){m.blink=0;m.mate=null;hubRest(m)}}else if(h.act==='rest')hubPick(h);else hubRest(h)}}
 
   // swipe scrolling with a little glide
@@ -4511,7 +4545,7 @@ function updateTrans(dt){if(!trans)return;trans.t+=dt;
 const LW_HOLD=2.3,LW_OPEN=1.0,LW_PRE=.6;let lwBits=[];
 /* coming home from a heist into a league change: the new page starts on the same HOME card the last page ended on, then it
    dissolves into the league card (rather than cutting from one to the other) */
-function drawHomeCardStill(c,ht,a){if(a<=0)return;const cx=SW/2,cy=SHh*.48,ed=ht==='edit';c.save();c.globalAlpha=a;c.fillStyle='#0b0e1e';c.fillRect(0,0,SW,SHh);
+function drawHomeCardStill(c,ht,a){if(a<=0)return;const cx=SW/2,cy=SHh*.48,ed=ht==='edit';c.save();c.setTransform(dpr,0,0,dpr,0,0);c.globalAlpha=a;   /* in CSS pixels, like the league card (without this it came out shrunk into the corner on phones) */c.fillStyle='#0b0e1e';c.fillRect(0,0,SW,SHh);
   c.translate(cx,cy-(1-a)*6);c.textAlign='center';c.lineJoin='round';c.font=`900 ${ed?38:44}px system-ui,-apple-system,sans-serif`;c.lineWidth=10;c.strokeStyle=OUT;const T1=ed?'EDIT BASE':'HOME';c.strokeText(T1,0,0);c.fillStyle=ed?'#9fe0a8':'#ffd45a';c.fillText(T1,0,0);
   c.font='700 14px system-ui,-apple-system,sans-serif';c.lineWidth=5;const SUB=ed?'Back to your defences':'Back at your manor';c.strokeText(SUB,0,30);c.fillStyle='#f3e2b8';c.fillText(SUB,0,30);c.restore()}
 function drawLeagueWelcome(c){const tr=trans,L=LEAGUES[(tr.ln||LEAGUE.n)-1]||LEAGUE,th=L.th,col=th.roofA,gold='#e8c46a',cx=SW/2,cy=SHh*.42;
@@ -4903,7 +4937,7 @@ function flushRaids(){if(!ONLINE||!MYID||raidFlushing)return;const q=(prog.get('
   Promise.all(q.map(r=>Promise.resolve().then(()=>ONLINE.doc('raids/'+r.id).set(r.doc)).then(()=>drop(r.id)).catch(e=>{if(e&&e.code==='permission-denied')drop(r.id)})))   // denied = it's already on the server (records can't be overwritten) or was refused: stop retrying
     .finally(()=>{raidFlushing=false})}
 addEventListener('online',()=>{try{flushRaids()}catch(e){}});
-const GAME_V=36; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
+const GAME_V=37; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
 const RAID_KEEP_DAYS=30,RAID_KEEP_MAX=40,REPLAY_KEEP=10;   // the log lists up to 40 break-ins from the last 30 days; only the newest 10 keep a replay (and a copy on the server)
 function raidList(){const h=(prog.get('raidHist',[])||[]).filter(x=>x&&!RAIDS.some(r=>r.id===x.id));return[...RAIDS,...h].sort((a,b)=>b.at-a.at).slice(0,RAID_KEEP_MAX)}
 const DEF_WIN=12,DEF_LOSS=10; // your rank when someone raids you, at equal ranks: + for a base that held, - for a robbery
@@ -5136,8 +5170,10 @@ function buildTray(){const box=secTray.querySelector('.items');clearEl(box);
   for(const d of TRAP_DEFS){if(!d.unlocked)continue;const b=document.createElement('div');b.className='ti';b.dataset.id=d.id;
     const cv2=document.createElement('canvas');cv2.width=120;cv2.height=120;b.appendChild(cv2);trapIcon(cv2,d.id);
     b.insertAdjacentHTML('beforeend',`<span class="nm">${d.name}</span><span class="cost">${d.cost}</span>`);
-    b.addEventListener('pointerdown',e=>{e.preventDefault();cancelAnimationFrame(trayFling);trayPend={d,x0:e.clientX,y0:e.clientY,sl:box.scrollLeft,box,mode:null}});
-    box.appendChild(b)}}
+    b.addEventListener('pointerdown',e=>{e.preventDefault();const fl=trayFlinging();cancelAnimationFrame(trayFling);trayFlingOn=false;trayPend={d,x0:e.clientX,y0:e.clientY,sl:box.scrollLeft,box,mode:null,t0:performance.now(),stopped:fl,hist:[{t:performance.now(),x:e.clientX}]}});
+    box.appendChild(b)}
+  /* the gaps and padding between the traps scroll the tray too (they used to be dead spots where a flick did nothing) */
+  if(!box._bg){box._bg=1;box.addEventListener('pointerdown',e=>{if(e.target.closest('.ti'))return;e.preventDefault();cancelAnimationFrame(trayFling);trayFlingOn=false;trayPend={d:null,x0:e.clientX,y0:e.clientY,sl:box.scrollLeft,box,mode:null,t0:performance.now(),stopped:true,hist:[{t:performance.now(),x:e.clientX}]}})}}
 function refreshSec(){const u=secUsed();secBar.querySelector('.fill').style.width=Math.min(100,u/SEC_LIMIT*100)+'%';secBar.querySelector('.val').textContent=`${u} / ${SEC_LIMIT}`;
   secBar.querySelector('.fill').classList.toggle('full',u>=SEC_LIMIT);
   secTray.querySelectorAll('.ti').forEach(el=>{const d=TRAP_DEFS.find(q=>q.id===el.dataset.id);el.classList.toggle('poor',d.unlocked&&u+d.cost>SEC_LIMIT)})}
@@ -5147,24 +5183,30 @@ addEventListener('pointermove',e=>{const p=trayPend;if(!p)return;const dx=e.clie
   // ...unless the tray can't slide that way: then the drag picks the trap up in whatever direction it's going (a tray that fits on
   // screen, e.g. landscape with few traps, can't slide at all, so any direction picks up)
   const maxS=Math.max(0,p.box.scrollWidth-p.box.clientWidth);
+  {const now=performance.now(),H=p.hist||(p.hist=[]);H.push({t:now,x:e.clientX});while(H.length>2&&now-H[0].t>140)H.shift()}   // recent finger positions, for the fling speed
   if(!p.mode){if(Math.hypot(dx,dy)<8)return;
-    if(dy<0&&-dy>Math.abs(dx))p.mode='pick';
+    if(!p.d)p.mode='scroll';
+    else if(dy<0&&-dy>Math.abs(dx))p.mode='pick';
     else if(maxS<=1)p.mode='pick';
     else if(Math.abs(dx)>=Math.abs(dy))p.mode=(dx>0?p.sl>1:p.sl<maxS-1)?'scroll':'pick';
     else p.mode='scroll'}
   if(p.mode==='scroll'){const t=p.sl-dx;p.box.scrollLeft=t;
-    {const now=performance.now(),H=p.hist||(p.hist=[]);H.push({t:now,x:e.clientX});while(H.length>2&&now-H[0].t>140)H.shift()}   // recent finger positions, for the fling speed
-    if(t<-70||t>maxS+70)p.mode='pick';else return}   // kept dragging past the end of the tray: pick the trap up
+    if(p.d&&(t<-70||t>maxS+70))p.mode='pick';else return}   // kept dragging past the end of the tray: pick the trap up
   if(p.mode==='pick'){trayPend=null;const d=p.d;if(!d.unlocked){shakeEl&&shakeEl(p.box.querySelector(`[data-id="${d.id}"]`));return}
     secDrag={type:d.id,x:e.clientX,y:e.clientY,hover:null};secTray.classList.add('dragging')}},true);
 // letting go of a sideways swipe: the tray keeps gliding and slows down (a flick scrolls further), like other scrolling menus
-let trayFling=0;
-function flingTray(box,v){cancelAnimationFrame(trayFling);let last=performance.now();const step=now=>{const dt=Math.min(40,now-last);last=now;
-    const before=box.scrollLeft;box.scrollLeft+=v*dt;v*=Math.exp(-dt/420);if(Math.abs(v)>.02&&box.scrollLeft!==before)trayFling=requestAnimationFrame(step)};trayFling=requestAnimationFrame(step)}
+let trayFling=0,trayFlingOn=false,trayFlingV0=0;const trayFlinging=()=>trayFlingOn&&Math.abs(trayFlingV0)>.08;   // still gliding fast enough that a touch is "catching" it, not a tap
+function flingTray(box,v){cancelAnimationFrame(trayFling);let last=performance.now(),pos=box.scrollLeft;trayFlingOn=true;trayFlingV0=v;const maxS=Math.max(0,box.scrollWidth-box.clientWidth);
+  /* the glide keeps its own (fractional) position: some phones round scrollLeft to whole pixels, which made a slow glide read as "not moving" and stop dead */
+  const step=now=>{const dt=Math.min(40,now-last);last=now;pos+=v*dt;v*=Math.exp(-dt/420);trayFlingV0=v;const cl=Math.max(0,Math.min(maxS,pos));box.scrollLeft=cl;
+    if(Math.abs(v)>.02&&cl===pos)trayFling=requestAnimationFrame(step);else trayFlingOn=false};trayFling=requestAnimationFrame(step)}
 /* fling speed: how far the finger travelled over its last ~0.1s, so one slow final touch event as the finger lifts doesn't kill the glide */
 function trayFlingV(p,e){const H=p.hist;if(!H||!H.length)return 0;const now=performance.now(),last=H[H.length-1];if(now-last.t>110)return 0;   // the finger had stopped before lifting
-  const pts=H.filter(q=>now-q.t<=110);if(e&&Math.abs(e.clientX-last.x)<40)pts.push({t:now,x:e.clientX});const a=pts[0],b=pts[pts.length-1],dt=b.t-a.t;return dt<12?0:-(b.x-a.x)/dt}
-addEventListener('pointerup',e=>{const p=trayPend;trayPend=null;if(p&&p.mode==='scroll'){const v=trayFlingV(p,e);if(Math.abs(v)>.06)flingTray(p.box,v*1.1)}},true);
+  const pts=H.filter(q=>now-q.t<=110);if(e&&Math.abs(e.clientX-last.x)<40)pts.push({t:now,x:e.clientX});const a=pts[0],b=pts[pts.length-1],dt=b.t-a.t;return -(b.x-a.x)/Math.max(dt,16)}   /* a very quick flick only gives a couple of samples close together: still counts (timed over at least a frame) */
+addEventListener('pointerup',e=>{const p=trayPend;trayPend=null;if(p&&p.mode==='scroll'){const v=trayFlingV(p,e);if(Math.abs(v)>.06)flingTray(p.box,v*1.1)}
+  /* a tap on a trap (finger held almost still, and not a touch that just caught the tray mid-glide) opens its info card on release */
+  else if(p&&!p.mode&&p.d&&!p.stopped&&Math.hypot(e.clientX-p.x0,e.clientY-p.y0)<6&&performance.now()-p.t0<600&&!secDrag){try{sfx('tap')}catch(_){}openTrapInfo(p.d)}},true);
+addEventListener('pointercancel',()=>{trayPend=null},true);
 addEventListener('pointercancel',()=>{trayPend=null},true);
 function secCellAt(sx,sy){const p=toWorld(sx,sy);for(let f=0;f<FLOORS;f++){if(p.y<floorTop(f)-(f<FLOORS-1?BEAM:0)||p.y>floorBottom(f)+(f===0?BEAM:0))continue;for(let cc=1;cc<NC-1;cc++)if(p.x>=cellX0(cc)&&p.x<cellX0(cc)+ROOM)return{f,c:cc}}return null}
 addEventListener('pointermove',e=>{if(!secDrag)return;secDrag.x=e.clientX;secDrag.y=e.clientY;secDrag.hover=e.clientY<SHh-secTray.offsetHeight-8?secCellAt(e.clientX,e.clientY):null});
@@ -5219,7 +5261,16 @@ document.getElementById('secClear').addEventListener('click',()=>{if(!myTraps.le
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let settings={sound:true,music:true,shake:true,hints:true,vol:(()=>{const v=(store.get('settings',{})||{}).vol;return typeof v==='number'&&v>=0&&v<=1?v:1})()};   // no toggles any more: just a master volume
 const panel=document.getElementById('panel');
-function openPanel(title,html){panel._seq=(panel._seq||0)+1;modalOpen=true;panel.querySelector('h2').textContent=title;panel.querySelector('.body').innerHTML=html;panel.style.display='flex';const card=panel.querySelector('.card');card.style.animation='none';void card.offsetWidth;card.style.animation=''}
+function openPanel(title,html){panel._seq=(panel._seq||0)+1;modalOpen=true;panel.querySelector('h2').textContent=title;panel.querySelector('.body').innerHTML=html;panel.style.display='flex';const card=panel.querySelector('.card');card.style.animation='none';void card.offsetWidth;card.style.animation='';card._h=card.offsetHeight}
+/* when a panel's content arrives after "Loading…" (or changes size later), the card glides to its new height and the new content
+   fades in, instead of jumping */
+{const card=panel.querySelector('.card'),body=panel.querySelector('.body');let wasLoading=false;
+  const isLoading=()=>{const t=body.textContent.trim();return t==='Loading…'||(body.children.length<=1&&/^Loading/.test(t))};
+  new MutationObserver(()=>{if(panel.style.display!=='flex')return;const nh=card.offsetHeight,oh=card._h,ld=isLoading();
+    if(oh&&Math.abs(nh-oh)>2){card.style.overflow='hidden';const w=card.offsetWidth+'px',a=card.animate([{height:oh+'px',width:w,boxSizing:'border-box'},{height:nh+'px',width:w,boxSizing:'border-box'}],   /* width held at its real size: border-box would otherwise make the card narrower until the glide ends */{duration:240,easing:'cubic-bezier(.25,.8,.3,1)'});a.onfinish=a.oncancel=()=>{card.style.overflow=''}}
+    if(wasLoading&&!ld)body.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:200,easing:'ease-out'});
+    card._h=nh;wasLoading=ld}).observe(body,{childList:true,subtree:true,characterData:true});
+  const o=openPanel;openPanel=(t,h)=>{o(t,h);wasLoading=isLoading()}}
 function closePanel(){panel._seq=(panel._seq||0)+1;panel.style.display='none';modalOpen=false}
 panel.addEventListener('pointerdown',e=>{panel._bd=e.target===panel;e.stopPropagation()});panel.addEventListener('click',e=>{if(e.target.closest('.x')||(e.target===panel&&panel._bd))closePanel()});
 
@@ -5237,7 +5288,7 @@ document.getElementById('profBtn').addEventListener('click',()=>{if(document.get
   {const vi=document.getElementById('volIn');vi.addEventListener('input',()=>{vi.style.setProperty('--p',vi.value+'%');const vp=vi.parentNode.querySelector('.vp');if(vp)vp.textContent=vi.value+'%';settings.vol=vi.value/100;store.set('settings',{vol:settings.vol});SFX.apply()});vi.addEventListener('change',()=>sfx('coin'))}
 
  renderAccount();const ni=document.getElementById('nameIn');ni.value=PNAME;ni.addEventListener('input',()=>{PNAME=ni.value.replace(/[\u0000-\u001f<>]/g,'').slice(0,16);store.set('playerName',PNAME);showName();publishBase()});ni.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')ni.blur()})});
-portraitInto(document.querySelector('#profBtn canvas'),{k:COATS[0],slot:0},104,1.1);   // framed a little lower so the whole head and ears show
+/* the profile button shows an ID card icon (no cat portrait) */
 // ---- onboarding nudges: the Heist button glows until the first game; after 3 heists without opening Security, Security glows once with a tip ----
 function onboardUI(){const hb=document.getElementById('heistBtn'),sb=document.getElementById('secBtn');hb.classList.toggle('hl',!prog.get('firstRunDone',false));
   const showSec=prog.get('firstRunDone',false)&&!store.get('secVisited',false)&&!store.get('secHintDone',false)&&(store.get('heistsNoSec',0)|0)>=3;sb.classList.toggle('hl',showSec);
@@ -5322,7 +5373,7 @@ function runGoldCollect(){const amt=goldPend();if(!amt||goldAnimOn)return;goldAn
   const lab=document.createElement('div');lab.className='goldPop';lab.innerHTML=`<i class="coin big"></i><span>+0</span>`;lab.style.left=cx+'px';lab.style.top=cy+'px';document.body.appendChild(lab);
   lab.animate([{transform:'translate(-50%,-50%) scale(.5)',opacity:0},{transform:'translate(-50%,-50%) scale(1.08)',opacity:1,offset:.16},{transform:'translate(-50%,-50%) scale(1)',opacity:1,offset:.26},{transform:'translate(-50%,-50%) scale(1)',opacity:1,offset:.7},{transform:'translate(-50%,-75%) scale(.92)',opacity:0}],{duration:1900,easing:'ease-out',fill:'both'}).onfinish=()=>lab.remove();
   {const sp=lab.querySelector('span'),t0=performance.now(),D=650;const tick=()=>{const q=Math.min(1,(performance.now()-t0-120)/D);if(q>0)sp.textContent='+'+Math.round(amt*(1-Math.pow(1-q,3)));if(q<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}
-  sfx('coin');
+  sfx('goldPop');
   for(let i=0;i<N;i++){const c=document.createElement('i');c.className='flyCoin';c.innerHTML='<b></b>';c.firstChild.style.animationDelay=(-Math.random()*.42)+'s';document.body.appendChild(c);
     const a=i/N*Math.PI*2+Math.random()*.4,r=46+Math.random()*44,bx=cx+Math.cos(a)*r,by=cy+Math.sin(a)*r*.6-10;
     /* the trip to the counter is a curve (it swings out to one side and up), sampled into keyframes and sped up toward the end */
@@ -5351,6 +5402,8 @@ function startResults(win,ct){sfx(win?'win':'lose');const kind=heistKind(),oldR=
   ov.querySelector('h2').textContent=win?'Heist complete!':'No cats left';ov.querySelector('p.sub2').textContent=win?`${ct.k.name} escaped with ${OPP?OPP.name+'\'s':'the'} treasure.`:OPP?`${OPP.name}\'s base held. Every cat was caught or knocked out.`:'Every cat was caught or knocked out.';
   const rv=ov.querySelector('.reveal');rv.innerHTML='';ov.querySelector('.row').innerHTML='';ov.querySelector('.chestBox').style.display=win?'':'none';ov.querySelector('.tapHint').style.display=win?'':'none';
   if(!win)showRank()}
+/* the music dips while the result screen is up (heists only) and comes back as it closes, on the way home or into another try */
+{const es=document.getElementById('endScreen');let dk=false;new MutationObserver(()=>{const on=es.classList.contains('show')&&!isHub();if(on!==dk){dk=on;try{SFX.duck&&SFX.duck(on)}catch(e){}}}).observe(es,{attributes:true,attributeFilter:['class']})}
 document.querySelector('#endScreen .chestBox').addEventListener('pointerdown',()=>{if(!result||result.opened)return;result.opened=true;result.t=0;sfx('chestShake');setTimeout(()=>sfx('chestOpen'),450);document.querySelector('#endScreen .tapHint').style.display='none';
   setTimeout(()=>{const rv=document.querySelector('#endScreen .reveal');rv.innerHTML=`<div class="gold"><i class="coin big"></i><b>+<span id="goldN">0</span></b></div>`;countTo('goldN',result.gold,700);countTo('ebalN',COINS,700,COINS-result.gold);setTimeout(result.daily?dailyDone:showRank,1100)},900)});
 function countTo(id,to,ms,from=0){const t0=performance.now(),el=()=>document.getElementById(id);const step=()=>{const q=Math.min(1,(performance.now()-t0)/ms),v=Math.round(from+(to-from)*(1-Math.pow(1-q,3)));if(el())el().textContent=v;if(q<1)requestAnimationFrame(step)};step()}
@@ -5900,7 +5953,8 @@ function frameRest(dt){
   updateTrans(dt);
   if(isHub())updateHub(dt);
   else { // automatic camera: ease-in-out tween toward the current target
-    const v=drag||cats.some(k=>k.escape||headingOut(k))?selView():isPOV()?povView(selCat):selView();   // walking out onto a balcony with the treasure: one smooth move straight to the wide shot, instead of a pan to the balcony and then another
+    const wiped=!drag&&camTw&&cats.length&&cats.every(k=>k.arrested||k.fainted);   /* every cat caught or knocked out: the camera stays where the run ended (no pan back to the west side) until the results come up */
+    const v=wiped?camTw.to:drag||cats.some(k=>k.escape||headingOut(k))?selView():isPOV()?povView(selCat):selView();   // walking out onto a balcony with the treasure: one smooth move straight to the wide shot, instead of a pan to the balcony and then another
     if(!camTw||Math.abs(camTw.to.x-v.x)>.5||Math.abs(camTw.to.y-v.y)>.5||Math.abs(camTw.to.z-v.z)>.0005){const rel=Math.abs(v.z-cam.z)/Math.max(.01,cam.z)+Math.hypot(v.x-cam.x,v.y-cam.y)*cam.z/Math.max(1,SW),moving=camTw&&camTw.t<1;
       const out=!drag&&cats.some(k=>k.escape||headingOut(k));camTw={from:{...cam},to:v,t:0,dur:out?1.15:isPOV()&&!drag?.3:.42+.33*Math.min(1,rel/.6),vel:moving?{...camVel}:null}}   // the pull back to the wide shot for a getaway is slow and smooth   // a short hop (e.g. zooming out from the balcony, no sideways slide) takes less time than a long pan, so it doesn't feel sluggish
     camTw.t=Math.min(1,camTw.t+dt/camTw.dur);const A=camTw.from,B=camTw.to,px=cam.x,py=cam.y,pz=cam.z;
