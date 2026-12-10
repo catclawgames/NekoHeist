@@ -5349,7 +5349,7 @@ function saveSettings(){store.set('settings',{sound:settings.sound,music:setting
 settings.hap=(store.get('settings',{})||{}).hap!==false;
 /* haptics: a short buzz on the moments that matter. The phone apps use the system haptics; Android browsers vibrate; iPhone Safari
    (iOS 18+) gets a light tick through its switch control, which only works right after a touch. Turned off in the profile */
-const HAPTIC_OK=(()=>{try{return !!(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Haptics)||typeof navigator.vibrate==='function'||/iP(hone|ad|od)/.test(navigator.userAgent)}catch(e){return false}})();
+const HAPTIC_OK=(()=>{try{if(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Haptics)return true;if(!matchMedia('(hover:none) and (pointer:coarse)').matches)return false;return typeof navigator.vibrate==='function'||/iP(hone|od)/.test(navigator.userAgent)}   /* phones only: desktop browsers have navigator.vibrate but nothing to buzz, and iPads have no vibration motor */catch(e){return false}})();
 let hapSw=null,hapLast=0;
 function haptic(kind){try{if(!settings.hap||document.hidden)return;const now=performance.now();if(now-hapLast<40)return;hapLast=now;
     const H=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Haptics;
