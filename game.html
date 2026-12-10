@@ -276,11 +276,12 @@ window.NEKO_FIREBASE = null;
   .volRow{flex-wrap:wrap}.volRow{padding:4px 6px!important}.volRow .vol{display:flex;align-items:center;gap:8px;width:100%;padding:0 6px;box-sizing:border-box}
   .volRow .vol svg{flex:none;width:22px;height:22px}.volRow .vol .vp{flex:none;min-width:40px;text-align:right;font:900 14px system-ui;color:#ffd45a}
   .volRow input{flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:42px;background:transparent;touch-action:none;margin:0;--p:100%}
-  .volRow input::-webkit-slider-runnable-track{height:18px;border-radius:10px;border:3px solid #17120e;background:linear-gradient(#ffe9a0,#e3a21f) 0 0/var(--p) 100% no-repeat,linear-gradient(#7a5530,#a07648);box-shadow:inset 0 3px 0 rgba(0,0,0,.3),0 0 0 2px rgba(255,220,160,.3)}
-  .volRow input::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:50%;margin-top:-8px;background:radial-gradient(circle at 36% 32%,#fffbe0 0 18%,#ffd45a 40%,#c4902a 100%);border:3px solid #17120e;box-shadow:0 3px 0 #17120e,inset 0 0 0 4px rgba(255,255,255,.25)}
-  .volRow input::-moz-range-track{height:14px;border-radius:10px;border:3px solid #17120e;background:linear-gradient(#7a5530,#a07648)}
-  .volRow input::-moz-range-progress{height:14px;border-radius:10px;background:linear-gradient(#ffe9a0,#e3a21f)}
-  .volRow input::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 36% 32%,#fffbe0 0 18%,#ffd45a 40%,#c4902a 100%);border:3px solid #17120e}
+  .volRow input::-webkit-slider-runnable-track{height:18px;border-radius:9px;border:0;background:linear-gradient(#ffe9a0,#e3a21f) 0 0/var(--p) 100% no-repeat,linear-gradient(#7a5530,#a07648);box-shadow:inset 0 3px 0 rgba(0,0,0,.3),0 0 0 3px #17120e,0 0 0 5px rgba(255,220,160,.3)}
+  /* outlines are drawn as rings (box-shadow) rather than borders: no border means the thumb centres on the track the same way in every browser, and the gold can't bleed past the outline at the rounded edge */
+  .volRow input::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;margin-top:-5px;border:0;background:radial-gradient(circle closest-side,transparent calc(100% - 1.5px),#17120e calc(100% - .5px)),radial-gradient(circle at 36% 32%,#fffbe0 0 18%,#ffd45a 40%,#c4902a 100%);background-clip:padding-box;box-shadow:inset 0 0 0 3px rgba(255,255,255,.25),0 0 0 3px #17120e,0 2px 5px 3px rgba(0,0,0,.35)}
+  .volRow input::-moz-range-track{height:18px;border-radius:9px;border:0;background:linear-gradient(#7a5530,#a07648);box-shadow:0 0 0 3px #17120e}
+  .volRow input::-moz-range-progress{height:18px;border-radius:9px;background:linear-gradient(#ffe9a0,#e3a21f)}
+  .volRow input::-moz-range-thumb{width:28px;height:28px;border-radius:50%;border:0;background:radial-gradient(circle at 36% 32%,#fffbe0 0 18%,#ffd45a 40%,#c4902a 100%);box-shadow:inset 0 0 0 3px rgba(255,255,255,.25),0 0 0 3px #17120e,0 2px 5px 3px rgba(0,0,0,.35)}
   .flyCoin{position:fixed;left:-8px;top:-8px;z-index:30;pointer-events:none;width:18px;height:18px}
   .flyCoin{display:block}.flyCoin>b{display:block;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 32%,#fff6c0,#e8b445 55%,#9a6414);border:2px solid #17120e;box-sizing:border-box;animation:cSpin .42s linear infinite;box-shadow:inset 0 0 0 2px rgba(255,240,180,.35)}
   .flyCoin{background:none;border:0}
