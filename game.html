@@ -4515,7 +4515,7 @@ function startHeist(instant){
   MODE='heist';closeModals();document.getElementById('hubUI').style.display='none';document.getElementById('hubLeft').style.display='none';document.getElementById('hubTop').style.display='none';
   const chosen=team.map(n=>cats.find(c=>c.k.name===n)).filter(Boolean);cats.splice(0,cats.length,...chosen);cats.forEach((c,i)=>c.slot=i);
   hintT=0;hint.style.display='none';Object.assign(cam,selView());clampCam();camTw=null}
-document.getElementById('heistBtn').addEventListener('click',async e=>{if(trans||finding)return;const b=e.currentTarget;finding=true;document.documentElement.classList.add('uilock');b.classList.add('finding');
+document.getElementById('heistBtn').addEventListener('click',async e=>{if(trans||finding)return;guardProgress();const b=e.currentTarget;finding=true;document.documentElement.classList.add('uilock');b.classList.add('finding');
   if(!hasWon())OPP=firstManor();else{let failed=false;OPP=await withTimeout(pickOpponent(),6000).catch(()=>{failed=true;return null});if(window.__OUTDATED){finding=false;b.classList.remove('finding');document.documentElement.classList.remove('uilock');return}if(!OPP){OPP=cpuOpponent();if(failed)OPP.practice=true}if(!ONLINE)OPP.practice=true}try{OPP?SS.setItem('opp',JSON.stringify(OPP)):SS.removeItem('opp')}catch(err){}
   // found someone: a quick "GO!" pop on the button, then into the heist
   b.classList.add('found');b.classList.remove('go');void b.offsetWidth;b.classList.add('go');sfx('heistGo');
@@ -4798,7 +4798,7 @@ function renderAccount(){const row=document.getElementById('acctRow');if(!row)re
     const b=document.createElement('button');b.className='btn ghost';b.textContent='Sign out';b.onclick=async()=>{if(Date.now()-signOutArm>3000){signOutArm=Date.now();b.textContent='Tap again';return}
       // save the latest progress *before* signing out (the upload needs the sign-in), then stop all saving so nothing runs as nobody
       b.disabled=true;b.textContent='Saving…';await csSaveNow();CLOUD_READY=false;csDoc=null;clearTimeout(pubT);
-      try{await FB.mods.auth.signOut(FB.auth)}catch(e){}try{const keep=new Set(['settings','welcomed']);for(const k of Object.keys(localStorage))if(!keep.has(k))localStorage.removeItem(k)}catch(e){}
+      PROG_SWAP=true;try{await FB.mods.auth.signOut(FB.auth)}catch(e){}try{const keep=new Set(['settings','welcomed']);for(const k of Object.keys(localStorage))if(!keep.has(k))localStorage.removeItem(k)}catch(e){}
       SS.setItem('acctMsg','out');location.hash='home';location.reload()};box.appendChild(b)}
   sp.appendChild(sm);row.appendChild(sp);row.appendChild(box);
   // store rules (App Store / Google Play): players who can make an account must be able to delete it from inside the app.
@@ -4811,7 +4811,7 @@ async function deleteAccount(btn){const A=FB.mods.auth,u=FB.auth.currentUser;if(
     try{const mine=await ONLINE.collection('raids').where('defender','==',u.uid).limit(200).get();for(const d of (mine.docs||[]))try{await ONLINE.doc('raids/'+d.id).delete()}catch(e){}}catch(e){}
     await A.deleteUser(u)}
   catch(e){if(e&&e.code==='auth/requires-recent-login'){btn.disabled=false;btn.textContent='Delete my account and data';toast('For safety, sign out and back in, then delete again');CLOUD_READY=true;return}}
-  try{const keep=new Set(['settings']);for(const k of Object.keys(localStorage))if(!keep.has(k))localStorage.removeItem(k)}catch(e){}toast('Account deleted');setTimeout(()=>location.reload(),900)}
+  PROG_SWAP=true;try{const keep=new Set(['settings']);for(const k of Object.keys(localStorage))if(!keep.has(k))localStorage.removeItem(k)}catch(e){}toast('Account deleted');setTimeout(()=>location.reload(),900)}
 // ---- cloud save: progress follows the player's account across devices ----
 const CS_SKIP=k=>k==='roomLayout'||k.startsWith('ss_')||k.startsWith('firebase')||k.startsWith('__')||k==='_saveAt'||k==='_syncedHash'||k==='_syncUid';
 let CLOUD_READY=false,csDoc=null,csBusy=false;
@@ -4820,15 +4820,23 @@ function csHash(o){const str=JSON.stringify(Object.keys(o).sort().map(k=>[k,o[k]
 // a brand-new guest (or the fresh guest you get after signing out) isn't written to the database until it has finished a heist:
 // visitors who leave straight away, and sign-out/sign-in cycles, no longer leave phantom accounts behind
 // a player's first real win: until then they always get the starter manor, the escape tutorial shows, and no online account is made
-function hasWon(){return (store.get('heistWins',0)|0)>0||(prog.get('bestRank',0)|0)>0}
+function hasWon(){return (store.get('heistWins',0)|0)>0||(prog.get('bestRank',0)|0)>0||(typeof BEST==='number'&&BEST>0)}
+/* if the saved progress has vanished from storage while this page still has it in memory (seen once: a player in league 5 was
+   sent to the tutorial, then shown league 1), write it back instead of carrying on as a brand-new player, and say so in the console */
+let PROG_SWAP=false,LS_MIRROR=null;
+const mirrorStorage=()=>{try{if(!PROG_SWAP&&!LEAVING&&localStorage.getItem('saveEpoch')&&(prog.get('bestRank',0)|0)>=BEST){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&!k.startsWith('firebase'))o[k]=localStorage.getItem(k)}LS_MIRROR=o}}catch(e){}};setTimeout(mirrorStorage,500);setInterval(mirrorStorage,4000);   /* storage is being replaced on purpose (loading an account's save, signing out): hands off */
+function guardProgress(){try{if(LEAVING||PROG_SWAP||!(BEST>0||RANK>0))return;if((prog.get('bestRank',0)|0)>=BEST&&localStorage.getItem('saveEpoch'))return;
+  console.warn('[neko] saved progress went missing from storage; restoring it from memory',{rank:RANK,best:BEST});
+  if(LS_MIRROR)for(const [k,v] of Object.entries(LS_MIRROR))if(localStorage.getItem(k)==null)localStorage.setItem(k,v);   /* everything else too (cats, traps, base, settings of the run), from the last healthy copy */
+  if(!localStorage.getItem('saveEpoch'))localStorage.setItem('saveEpoch',String(SAVE_EPOCH));saveProg();if(!((store.get('heistWins',0)|0)>0))store.set('heistWins',1);prog.set('firstRunDone',true)}catch(e){}}
 function freshGuest(){try{return BACKEND==='firebase'&&FB.auth&&FB.auth.currentUser&&FB.auth.currentUser.isAnonymous&&!hasWon()}catch(e){return false}}
 // an awaited save (used before signing out, so the last progress isn't lost when the sign-in goes away mid-upload)
 async function csSaveNow(){if(LEAVING||!CLOUD_READY||!csDoc||TEST_HEIST||REPLAY||freshGuest()||window.__OUTDATED)return;const o=csSnap(),at=Date.now();
   try{await Promise.race([csDoc.set({data:o,at,v:1}),new Promise(r=>setTimeout(r,6000))])}catch(e){}}
-function csPush(force){if(LEAVING||!CLOUD_READY||!csDoc||csBusy||TEST_HEIST||REPLAY||freshGuest()||window.__OUTDATED)return;const o=csSnap(),h=csHash(o);if(!force&&h===localStorage.getItem('_syncedHash'))return;
+function csPush(force){if(LEAVING||!CLOUD_READY||!csDoc||csBusy||TEST_HEIST||REPLAY||freshGuest()||window.__OUTDATED)return;guardProgress();   /* never upload a save that has lost the progress this page knows about */const o=csSnap(),h=csHash(o);if(!force&&h===localStorage.getItem('_syncedHash'))return;
   const at=Date.now();csBusy=true;try{localStorage.setItem('_syncUid',MYID);localStorage.setItem('_saveAt',String(at));localStorage.setItem('_syncedHash',h)}catch(e){}
   Promise.resolve(csDoc.set({data:o,at,v:1})).catch(()=>{try{localStorage.removeItem('_syncedHash')}catch(e){}}).finally(()=>{csBusy=false})}
-function applyCloudSave(cd,uid){const local=csSnap();for(const k of Object.keys(local))localStorage.removeItem(k);
+function applyCloudSave(cd,uid){PROG_SWAP=true;const local=csSnap();for(const k of Object.keys(local))localStorage.removeItem(k);
   for(const [k,v] of Object.entries(cd.data))if(typeof v==='string'&&!CS_SKIP(k))localStorage.setItem(k,v);
   localStorage.setItem('_syncedHash',csHash(csSnap()));localStorage.setItem('_saveAt',String(+cd.at||0));localStorage.setItem('_syncUid',uid)}
 async function cloudInit(db){try{csDoc=db.collection('data/users/'+MYID).doc('save');let snap=null,got=false;
@@ -4847,7 +4855,7 @@ async function cloudInit(db){try{csDoc=db.collection('data/users/'+MYID).doc('sa
     // the account's save should be loaded but the scene is busy (e.g. the "returning home" transition right after a reload): wait and try
     // again. Previously this marked the device as synced without loading anything, and the next autosave overwrote the account's save
     if(useCloud&&!canApply&&csHash(cloud.data)!==lh){if(force)SS.setItem('forceCloud','1');setTimeout(()=>cloudInit(db),1200);return}
-    if(useCloud&&canApply&&csHash(cloud.data)!==lh){SS.setItem('acctMsg',SS.getItem('acctMsg')==='in'?'loaded':'');try{for(const k of Object.keys(local))localStorage.removeItem(k);for(const [k,v] of Object.entries(cloud.data))if(typeof v==='string'&&!CS_SKIP(k))localStorage.setItem(k,v);
+    if(useCloud&&canApply&&csHash(cloud.data)!==lh){PROG_SWAP=true;SS.setItem('acctMsg',SS.getItem('acctMsg')==='in'?'loaded':'');try{for(const k of Object.keys(local))localStorage.removeItem(k);for(const [k,v] of Object.entries(cloud.data))if(typeof v==='string'&&!CS_SKIP(k))localStorage.setItem(k,v);
         localStorage.setItem('_syncedHash',csHash(csSnap()));localStorage.setItem('_saveAt',String(+cloud.at||0));localStorage.setItem('_syncUid',MYID)}catch(e){}
       location.reload();return}
     if(useCloud){try{localStorage.setItem('_syncUid',MYID);localStorage.setItem('_syncedHash',lh);localStorage.setItem('_saveAt',String(+cloud.at||0))}catch(e){}}
@@ -5276,13 +5284,13 @@ function openPanel(title,html){panel._seq=(panel._seq||0)+1;modalOpen=true;panel
 /* the size change is done without re-laying-out the card every frame (that was choppy with a tall list): the card takes its new size
    at once, and a clip reveals it from the old size while it slides into place; a copy of the card's bottom edge rides along the
    clipped edge so the card always looks whole. Only transform and clip animate */
-function glideCard(card,oh,nh){const r=card.getBoundingClientRect(),D=240,E='cubic-bezier(.25,.8,.3,1)',dy=(nh-oh)/2;
+function glideCard(card,oh,nh,host){host=host||panel;const r=card.getBoundingClientRect(),D=240,E='cubic-bezier(.25,.8,.3,1)',dy=(nh-oh)/2;
   for(const a of card.getAnimations())if(a.id==='glide')a.cancel();document.querySelectorAll('.glideEdge').forEach(e=>e.remove());
   const cut=Math.max(0,nh-oh),grow=nh>oh;
   const a=card.animate(grow?[{transform:`translateY(${dy}px)`,clipPath:`inset(-2px -2px ${cut}px -2px round 20px)`},{transform:'translateY(0)',clipPath:'inset(-2px -2px -10px -2px round 20px)'}]
                            :[{transform:`translateY(${dy}px)`},{transform:'translateY(0)'}],{duration:D,easing:E,composite:'add'});a.id='glide';   /* added on top of the opening pop, rather than replacing it */
   if(!grow)return;const ed=document.createElement('div');ed.className='glideEdge';
-  ed.style.cssText=`position:fixed;z-index:${(parseInt(getComputedStyle(panel).zIndex)||40)+1};left:${r.left}px;width:${r.width}px;top:${r.bottom-26}px;height:26px;box-sizing:border-box;border:4px solid #17120e;border-top:0;border-radius:0 0 18px 18px;background:#2b1d11;box-shadow:0 8px 0 #17120e;pointer-events:none`;
+  ed.style.cssText=`position:fixed;z-index:${(parseInt(getComputedStyle(host).zIndex)||40)+1};left:${r.left}px;width:${r.width}px;top:${r.bottom-26}px;height:26px;box-sizing:border-box;border:4px solid #17120e;border-top:0;border-radius:0 0 18px 18px;background:#2b1d11;box-shadow:0 8px 0 #17120e;pointer-events:none`;
   document.body.appendChild(ed);const b=ed.animate([{transform:`translateY(${-dy}px)`},{transform:'translateY(0)'}],{duration:D,easing:E});b.onfinish=b.oncancel=()=>ed.remove();a.oncancel=()=>ed.remove()}
 /* when a panel's content arrives after "Loading…" (or changes size later), the card glides to its new height and the new content
    fades in, instead of jumping */
@@ -5426,6 +5434,11 @@ function startResults(win,ct){sfx(win?'win':'lose');const kind=heistKind(),oldR=
   if(!win)showRank()}
 /* the music dips while the result screen is up (heists only) and comes back as it closes, on the way home or into another try */
 {const es=document.getElementById('endScreen');let dk=false;new MutationObserver(()=>{const on=es.classList.contains('show')&&!isHub();if(on!==dk){dk=on;try{SFX.duck&&SFX.duck(on)}catch(e){}}}).observe(es,{attributes:true,attributeFilter:['class']})}
+/* the result card grows the same way as the online panels when the treasure opens and the gold and rank come in */
+{const es=document.getElementById('endScreen'),card=es.querySelector('.card');let h=0;
+  const mo=new MutationObserver(()=>{if(!es.classList.contains('show')){h=0;return}const nh=card.offsetHeight;if(h&&Math.abs(nh-h)>2)glideCard(card,h,nh,es);h=nh});
+  mo.observe(card,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']});
+  new MutationObserver(()=>{h=es.classList.contains('show')?card.offsetHeight:0}).observe(es,{attributes:true,attributeFilter:['class']})}
 document.querySelector('#endScreen .chestBox').addEventListener('pointerdown',()=>{if(!result||result.opened)return;result.opened=true;result.t=0;sfx('chestShake');setTimeout(()=>sfx('chestOpen'),450);document.querySelector('#endScreen .tapHint').style.display='none';
   setTimeout(()=>{const rv=document.querySelector('#endScreen .reveal');rv.innerHTML=`<div class="gold"><i class="coin big"></i><b>+<span id="goldN">0</span></b></div>`;countTo('goldN',result.gold,700);countTo('ebalN',COINS,700,COINS-result.gold);setTimeout(result.daily?dailyDone:showRank,1100)},900)});
 function countTo(id,to,ms,from=0){const t0=performance.now(),el=()=>document.getElementById(id);const step=()=>{const q=Math.min(1,(performance.now()-t0)/ms),v=Math.round(from+(to-from)*(1-Math.pow(1-q,3)));if(el())el().textContent=v;if(q<1)requestAnimationFrame(step)};step()}
