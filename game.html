@@ -4470,7 +4470,7 @@ function startHeist(instant){
   const chosen=team.map(n=>cats.find(c=>c.k.name===n)).filter(Boolean);cats.splice(0,cats.length,...chosen);cats.forEach((c,i)=>c.slot=i);
   hintT=0;hint.style.display='none';Object.assign(cam,selView());clampCam();camTw=null}
 document.getElementById('heistBtn').addEventListener('click',async e=>{if(trans||finding)return;const b=e.currentTarget;finding=true;document.documentElement.classList.add('uilock');b.classList.add('finding');
-  if(!hasWon())OPP=firstManor();else{let failed=false;OPP=await withTimeout(pickOpponent(),6000).catch(()=>{failed=true;return null});if(window.__OUTDATED){finding=false;b.classList.remove('finding');document.documentElement.classList.remove('uilock');return}if(!OPP){OPP=cpuOpponent();if(failed)OPP.practice=true}}try{OPP?SS.setItem('opp',JSON.stringify(OPP)):SS.removeItem('opp')}catch(err){}
+  if(!hasWon())OPP=firstManor();else{let failed=false;OPP=await withTimeout(pickOpponent(),6000).catch(()=>{failed=true;return null});if(window.__OUTDATED){finding=false;b.classList.remove('finding');document.documentElement.classList.remove('uilock');return}if(!OPP){OPP=cpuOpponent();if(failed)OPP.practice=true}if(!ONLINE)OPP.practice=true}try{OPP?SS.setItem('opp',JSON.stringify(OPP)):SS.removeItem('opp')}catch(err){}
   // found someone: a quick "GO!" pop on the button, then into the heist
   b.classList.add('found');b.classList.remove('go');void b.offsetWidth;b.classList.add('go');sfx('heistGo');
   setTimeout(()=>{startHeist();finding=false;setTimeout(()=>{b.classList.remove('go','finding','found')},1200)},380)});   // everything stays locked from the first tap until the transition takes over
@@ -5340,7 +5340,7 @@ function setEbal(v){document.querySelector('#endScreen .ebal').innerHTML=`<i cla
 // fallback while online moves rank half as much. Stops farming the fixed computer manors offline to climb the leagues
 const OFFLINE_COIN_MUL=.5,CPU_RANK_MUL=1;   // computer manors found while online count fully
 function heistKind(){return OPP&&OPP.first?'cpu':!ONLINE||(OPP&&OPP.practice)?'offline':OPP&&OPP.cpu?'cpu':'real'}   // the first (tutorial) manor always counts as a normal online heist: full rank and gold for the first win
-const isPractice=()=>!(OPP&&OPP.first)&&(!ONLINE||!!(OPP&&OPP.practice));
+const isPractice=()=>!!(OPP&&OPP.practice&&!OPP.first);   /* decided when the manor was picked (offline then), not by whether the new page has reconnected yet */
 function scaledRankDelta(win){const k=heistKind();if(k==='offline')return 0;const d=rankDelta(win,OPP&&!OPP.cpu&&typeof OPP.rank==='number'?OPP.rank:RANK);
   return k==='cpu'?Math.sign(d)*Math.max(1,Math.round(Math.abs(d)*CPU_RANK_MUL)):d}
 function startResults(win,ct){sfx(win?'win':'lose');const kind=heistKind(),oldR=RANK,oldL=LEAGUE,d=scaledRankDelta(win),newR=Math.max(0,RANK+d),L2=leagueOf(newR),gold0=win?Math.round(oldL.reward[0]+Math.random()*(oldL.reward[1]-oldL.reward[0])):0,gold=kind==='offline'?Math.round(gold0*OFFLINE_COIN_MUL):gold0;
