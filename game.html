@@ -201,6 +201,7 @@ window.NEKO_FIREBASE = null;
   .pillBtn{position:fixed;right:10px;top:10px;z-index:6;display:none;align-items:center;gap:6px;font:900 13px system-ui;color:#f3e2b8;background:linear-gradient(#5a3e20,#3a2715);border:3px solid #17120e;border-radius:12px;padding:7px 11px;box-shadow:0 3px 0 #17120e;cursor:pointer}
   html.booting #replayBar{display:none!important}
   #testEdit{transition:transform .38s cubic-bezier(.2,.9,.3,1.15),opacity .25s}#testEdit.off{transform:translateX(calc(100% + 40px));opacity:0;pointer-events:none}
+  #replayBar button.on{background:#9fe0a8}#replayBar #rpFollow{background:#9fd0ff}
   #replayBar button{margin-left:6px;font:900 12px system-ui;border:2px solid #17120e;border-radius:8px;background:#ffd45a;color:#2a1c10;padding:3px 8px}
   .row.raid .rk{font-weight:900;margin:0 8px}.row.raid.lost .rk{color:#ff7a6a}.row.raid.held .rk{color:#7ae08a}.row.raid .btn{padding:6px 10px}.muted{opacity:.75;text-align:center}
   #secTest{top:calc(var(--st,0px) + 72px)}
@@ -296,8 +297,13 @@ window.NEKO_FIREBASE = null;
   .goldPop span{font:900 28px system-ui,-apple-system,sans-serif;color:#ffe08a;text-shadow:0 2px 0 #17120e;font-variant-numeric:tabular-nums;letter-spacing:.5px}
   .goldGlow.mini{width:150px;height:150px;margin:-75px 0 0 -75px}
   .goldPop.mini{gap:6px;padding:4px 12px 4px 6px;box-shadow:0 0 0 2px #c9952f inset,0 4px 0 #17120e,0 6px 14px rgba(0,0,0,.4)}.goldPop.mini .coin.big{width:20px;height:20px}.goldPop.mini span{font-size:18px}
+  .emoteRow{margin-top:10px;text-align:center}.emoteRow small{display:block;font:700 12px system-ui;opacity:.85;margin-bottom:6px}.emBtns{display:flex;gap:6px;justify-content:center}
+  .emoteRow .em{flex:1;max-width:70px;padding:6px 2px 4px;border-radius:12px;border:3px solid #17120e;background:#3a2715;color:#f3e2b8;box-shadow:0 3px 0 #17120e;display:flex;flex-direction:column;align-items:center;gap:1px}
+  .emoteRow .em span{font-size:22px;line-height:1}.emoteRow .em small{font:800 9.5px system-ui;margin:0;opacity:.9}.emoteRow .em:active{transform:translateY(3px);box-shadow:none}
+  .emoteRow.sent .em{opacity:.4}.emoteRow.sent .em.on{opacity:1;background:#c9952f;color:#2a1c10}
   .gSpark{position:fixed;z-index:31;pointer-events:none;width:22px;height:22px;margin:-11px 0 0 -11px;background:radial-gradient(circle,#fff8d0 0 18%,rgba(255,215,110,.8) 30%,rgba(255,215,110,0) 62%);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
   #catInfo .bio{font-size:13.5px;line-height:1.4;margin:10px 0 12px;opacity:.92}
+  #catInfo .mood{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.25);font:700 12.5px system-ui,-apple-system,sans-serif;color:#f3e2b8}#catInfo.trapInfo .mood{display:none!important}
   #catInfo .skill{background:rgba(0,0,0,.28);border:2px solid #17120e;border-radius:12px;padding:10px 12px;text-align:left}
   #catInfo .sk-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
   #catInfo .sk-head b{font-size:16px;color:#fff}
@@ -353,7 +359,7 @@ window.NEKO_FIREBASE = null;
   <button id="marketBtn" class="sideBtn"><svg viewBox="0 0 24 24" fill="#f3e2b8" stroke="#17120e" stroke-width="1.5" stroke-linejoin="round"><path d="M3 9l2-5h14l2 5z"/><path d="M4.5 9v11h15V9" /><path d="M9.5 20v-6h5v6" fill="#7a5530"/></svg><span>MARKET</span></button><button id="secBtn" class="sideBtn"><svg viewBox="0 0 24 24" fill="#f3e2b8" stroke="#17120e" stroke-width="1.5" stroke-linejoin="round"><path d="M12 2.5l8 3v6.2c0 5-3.4 8.6-8 9.8-4.6-1.2-8-4.8-8-9.8V5.5z"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="#17120e" stroke-width="2"/></svg><span>SECURITY</span></button></div>
 <div id="secSlots" class="pillBtn" aria-label="Saved layouts"><span>LAYOUT</span><button data-s="0">1</button><button data-s="1">2</button><button data-s="2">3</button></div>
 <button id="secTest" class="pillBtn" aria-label="Test heist"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M7 4l13 8-13 8z" fill="#ffd45a" stroke="#17120e" stroke-width="2" stroke-linejoin="round"/></svg>Test heist</button>
-<div id="replayBar" class="pillBtn" style="cursor:default"><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="8" fill="#e3402a" stroke="#17120e" stroke-width="2"/></svg>REPLAY<button id="replayExit">Exit</button></div>
+<div id="replayBar" class="pillBtn" style="cursor:default"><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="8" fill="#e3402a" stroke="#17120e" stroke-width="2"/></svg>REPLAY<button id="rpFollow" style="display:none">Follow</button><button id="rpSpeed">1×</button><button id="replayExit">Exit</button></div>
 <button id="testEdit" class="pillBtn" aria-label="Edit base"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 20l1-5L15 5l4 4L9 19z" fill="#ffd45a" stroke="#17120e" stroke-width="2" stroke-linejoin="round"/><path d="M13 7l4 4" stroke="#17120e" stroke-width="2"/></svg>Edit base</button>
 <div id="secBar"><div class="ttl">Security</div><div class="bar"><div class="fill"></div></div><div class="val"></div><button id="secClear" class="clr">Clear all</button><button id="secDone">Done</button></div>
 <div id="secTray"><div class="hintTxt">Drag a trap into a room · drag a placed trap here to remove it · the vault and dogs can be moved</div><div class="items"></div></div>
@@ -752,7 +758,10 @@ const SFX=(()=>{try{const P=window.parent;if(P!==window&&P.NEKO_SHELL){   // hos
     const back=()=>{try{const fr=P.document.querySelector('iframe');if(fr&&(P.document.hasFocus()||document.hasFocus()))fr.focus();window.focus()}catch(e){}try{P.__nekoHold=0;S.syncFocus()}catch(e){}};
     setTimeout(back,30);setTimeout(back,400);addEventListener('load',back);
     return S}}catch(e){}return SFX_FACTORY()})();
-const sfx=(n,...a)=>SFX.play(n,...a);
+/* sounds that also give a little buzz on phones (haptic() is defined with the settings; not during replays) */
+const SFX_HAPTIC={vaultOpen:'heavy',faint:'hit',cage:'hit',boo:'hit',zap:'hit',smack:'hit',bonk:'tap',ouch:'tap',slip:'tap',iceBreak:'tap',bigLand:'tap',botBoom:'heavy',mortar:'hit',
+  win:'win',lose:'lose',spotted:'tap',alarm:'tap',chestShake:'tap',chestOpen:'hit',coinAt:'tick',treasure:'hit',rankUp:'win',buy:'tap',unlock:'tap',place:'soft',disarm:'tap',fireworkBoom:'tap'};
+const sfx=(n,...a)=>{const r=SFX.play(n,...a);const k=SFX_HAPTIC[n];if(k&&typeof haptic==='function'&&!(typeof REPLAY!=='undefined'&&REPLAY))haptic(k);return r};
 
 /* ============ LEAGUES, RANK, COINS ============ */
 const LEAGUES=[
@@ -1702,6 +1711,22 @@ function drawSlipImpact(c,ct,p){const a=ct.act;if(!a||a.type!=='slip'||a.t<SLIP_
   c.globalAlpha=(1-q)*.75;c.strokeStyle='#d8cfb8';c.lineWidth=3*(1-q)+1;c.beginPath();c.ellipse(x,p.y+1,CAT_WORLD*.5+q*70,4+q*5,0,0,7);c.stroke();
   c.globalAlpha=(1-q)*.8;c.strokeStyle='rgba(30,20,12,.85)';c.lineWidth=1.6;for(const [dx,dy,ex,ey] of [[-8,0,-22,3],[-22,3,-30,1],[6,0,20,4],[20,4,26,2],[0,1,-4,5]]){c.beginPath();c.moveTo(x+dx,p.y+dy);c.lineTo(x+ex,p.y+ey);c.stroke()}
   c.restore()}
+/* soft paw prints left along the route a cat walks, fading out after a few seconds (drawing only, so they show in replays too).
+   A print every ~13px of walking, alternating left and right paws; none while leaping, falling or sliding on ice */
+const PRINTS=[],PRINT_STATE=new WeakMap();let printT=0;
+function drawFootprints(c){if(T<printT-.5)PRINTS.length=0;printT=T;   // a replay jumped back: start the trail over
+  for(const ct of cats){if(!ct.cell||ct.dragging||ct.escape||isOut(ct))continue;const m=ct.mv;
+    const air=m&&(m.type==='jump'||m.type==='fall'||m.type==='flung'||m.type==='slide')||ct.stun||ct.land;let st=PRINT_STATE.get(ct);const p=catDrawPos(ct);
+    if(!st||air||Math.abs(p.y-st.y)>3){PRINT_STATE.set(ct,{x:p.x,y:p.y,n:st?st.n:0});continue}
+    let seen=true;try{seen=!!fogAt(ct.cell.f,ct.cell.c).disc}catch(e){}
+    for(let k=0;k<8&&Math.abs(p.x-st.x)>=13;k++){const dir=Math.sign(p.x-st.x);st.x+=dir*13;st.n++;if(seen)PRINTS.push({x:st.x,y:p.y-3+(st.n%2?3:-2),d:dir,t:T})}
+    if(Math.abs(p.x-st.x)>=13)st.x=p.x;while(PRINTS.length>220)PRINTS.shift()}
+  const LIFE=7;while(PRINTS.length&&T-PRINTS[0].t>LIFE)PRINTS.shift();
+  c.save();c.fillStyle='#1f1208';
+  for(const q of PRINTS){const age=T-q.t,a=Math.min(1,age*6)*(1-age/LIFE);if(a<=.01)continue;c.globalAlpha=a*.42;
+    c.beginPath();c.ellipse(q.x,q.y,3.6,2.1,0,0,7);c.fill();   // the pad
+    for(const [tx,ty] of [[4.1,-2.3],[4.9,0],[4.1,2.3]]){c.beginPath();c.ellipse(q.x+q.d*tx,q.y+ty*.62,1.35,1,0,0,7);c.fill()}}   // three toes, pointing the way it walked
+  c.restore()}
 /* the cat's floor shadow. Changing floors, the shadow on the floor it left shrinks and fades as it leaps, while one grows in on the
    floor it's heading for (instead of the shadow jumping from one floor to the other) */
 function drawCatShadow(c,ct,p){const sh=(y,k)=>{if(k<=.02)return;c.globalAlpha=k;c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(p.x,y-1,CAT_WORLD*.36*(.45+.55*k),5*(.45+.55*k),0,0,7);c.fill();c.globalAlpha=1};
@@ -1803,7 +1828,7 @@ const GROUND_Y=26;
 const CT={x0:-1000,x1:W+1000,y0:BY0-180};
 let selCat=null,camFollow=false,povZ=null,mmE=0,camVel={x:0,y:0,lz:0};
 function headingOut(k){const m=k.mv;return !!(k.loot&&k.cell&&m&&m.type==='walk'&&!isOut(k)&&isExitCol(k.cell.c))}
-let povOff=false;
+let povOff=false,rpFree=false,rpPan=null,rpSpeed=1;   /* replays: rpFree = the viewer has dragged the camera away from the burglar's view; rpSpeed = 1x or 2x */
 const isPOV=()=>!!(selCat&&selCat.cell&&!povOff&&!selCat.escape&&!gameOver);
 let gameOver=null;
 function BOT(){return bandCur||RHv+UB}
@@ -1968,6 +1993,10 @@ cv.addEventListener('pointermove',e=>{if(isHub()){hubMove(e);return}const p=ptrs
     else if(REPLAY){}   // watching a replay: cats waiting on their cards can't be dragged in
     else{const sz=c.cell?CAT_WORLD*cam.z:roadCatSize();drag={cat:c,from:c.cell,x:e.clientX,y:e.clientY,sz,hover:-1,id:e.pointerId,vx:0,sw:0,sv:0,lift:0};c.dragging=true;swipe=null;hideHint();return}}
   if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>9)tap=null;
+  /* watching a replay: drag to look around freely (stops following the burglar), pinch to zoom; "Follow" brings the view back */
+  if(REPLAY&&!drag&&!trans){if(ptrs.size>=2){const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(rpPan&&rpPan.d){const k=d/rpPan.d;cam.z=Math.max(.35,Math.min(3,cam.z*k))}rpPan={d};rpFreeOn();swipe=null;tap=null;clampCam();camTw={from:{...cam},to:{...cam},t:1,dur:1,vel:null};return}
+    if(!rpPan&&swipe&&Math.hypot(e.clientX-swipe.x,e.clientY-swipe.y)>10)rpPan={};
+    if(rpPan){rpFreeOn();cam.x-=dx/cam.z;cam.y-=dy/cam.z;clampCam();camTw={from:{...cam},to:{...cam},t:1,dur:1,vel:null};swipe=null;tap=null;return}}
   if(swipe&&isPOV()&&ptrs.size===1){const sx=e.clientX-swipe.x,sy=e.clientY-swipe.y;
     if(Math.hypot(sx,sy)>32){if(Math.abs(sx)>Math.abs(sy))moveCat(selCat,sx>0?1:-1,0,'s');else moveCat(selCat,0,sy<0?1:-1,'s');swipe=null;tap=null}}
   clampCam();hideHint()});
@@ -1988,11 +2017,11 @@ function up(e){if(isHub()){hubUp(e);return}ptrs.delete(e.pointerId);
   if(tap&&ptrs.size===0&&performance.now()-tap.t<400){tapBalcony(tap.x,tap.y);vel={x:0,y:0}}
   if(performance.now()-lastMove>80)vel={x:0,y:0};
   if(ptrs.size<2)pinch=null;if(ptrs.size===1)tap=null}
-cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('pointerup',()=>setTimeout(()=>{if(ptrs.size<2&&rpPan&&rpPan.d)rpPan=null;if(!ptrs.size)rpPan=null}),true);cv.addEventListener('pointercancel',()=>{rpPan=null},true);
 // stuck "ghost finger" guard: iOS sometimes never delivers a finger's pointerup (a notification, rotation or overlay mid-touch). The ghost then
 // stays in the pointer lists and a single finger reads as a pinch. Clean up from every angle:
 function forgetPointer(id){ptrs.delete(id);if(ptrs.size<2)pinch=null;if(typeof hubPtrs!=='undefined'){hubPtrs.delete(id);if(hubPtrs.size<2)hubPinch=null}}
-function forgetAllPointers(){ptrs.clear();pinch=null;if(typeof hubPtrs!=='undefined'){hubPtrs.clear();hubPinch=null;hubDrag=null;hubPress=null;if(hubCarry&&hubCarry.carry)hubCarryEnd(hubCarry)}}
+function forgetAllPointers(){ptrs.clear();pinch=null;if(typeof hubPtrs!=='undefined'){hubPtrs.clear();hubPinch=null;hubDrag=null;hubPress=null;hubPet=null;if(hubCarry&&hubCarry.carry)hubCarryEnd(hubCarry)}}
 // any pointer released anywhere (even over a button or overlay), handled after the canvas has had its own pointerup
 for(const ev of ['pointerup','pointercancel'])addEventListener(ev,e=>{const id=e.pointerId;setTimeout(()=>forgetPointer(id),0)},true);
 // no fingers on the screen at all: nothing can still be pressed
@@ -4214,8 +4243,21 @@ function makeHubCat(k,i){const s=HUB_SPOTS[i%HUB_SPOTS.length];return{k,slot:i,f
   walk:0,tailT:Math.random()*6,blink:0,blinkT:1+Math.random()*3,earT:0,hp:1,pose:{},tx:0,ball:null,placed:false,hop:0}}
 const hubCats=COATS.map((k,i)=>({k,i})).filter(o=>owns(o.k.name)).map(o=>makeHubCat(o.k,o.i));
 const HUB_ACTS=['wander','nap','groom','play','stretch','idle'];
+/* each cat has a mood for the day, shown on its name tag and card, that steers which idle animations it picks. The day's mood is
+   settled per cat (sleepier late at night); winning a heist makes the cats who went proud for a while, and a cat sharing a room is often happy for the company */
+const MOODS={sleepy:{icon:'💤',label:'Sleepy',w:{nap:4,groom:1.5,stretch:1.5,idle:1,wander:.6,play:.3}},
+  playful:{icon:'🧶',label:'Playful',w:{play:4,wander:2,stretch:1,idle:.7,groom:.6,nap:.3}},
+  curious:{icon:'👀',label:'Curious',w:{wander:4,idle:1.5,play:1,stretch:.8,groom:.8,nap:.4}},
+  proud:{icon:'✨',label:'Proud',w:{stretch:2.5,groom:2.5,wander:1.5,idle:1.5,play:1,nap:.6}},
+  happy:{icon:'💕',label:'Happy',w:{groom:2,play:1.5,idle:1.5,wander:1.3,nap:1.2,stretch:1}}};
+function moodOf(name,h){const o=(prog.get('catMoods',{})||{})[name];if(o&&o.until>Date.now()&&MOODS[o.m])return o.m;
+  const d=new Date(),hr=d.getHours(),day=dayOf(Date.now());let x=0;for(const ch of name+day)x=(x*31+ch.charCodeAt(0))>>>0;
+  /* sharing a room with another cat: often happy about the company (each cat decides for itself, and sticks to it while they're together) */
+  if(h&&typeof hubRoomCats==='function'&&hubRoomCats(h.f,h.c,h).length){let y=x;for(const ch of 'room'+h.f+'_'+h.c)y=(y*31+ch.charCodeAt(0))>>>0;if(y%3!==0)return'happy'}
+  const late=hr>=22||hr<6,pool=late?['sleepy','sleepy','curious','playful']:hr<10?['sleepy','curious','playful','playful']:['curious','playful','playful','curious','sleepy'];return pool[x%pool.length]}
+function catMood(hOrName,m,hours){const n=typeof hOrName==='string'?hOrName:hOrName.k.name,o=prog.get('catMoods',{})||{};o[n]={m,until:Date.now()+(hours||3)*36e5};prog.set('catMoods',o)}
 /* ---- where each hub cat lives: saved per cat, max 2 per room ---- */
-let hubRoomsDirty=true,hubCarry=null,hubPress=null;const hubHearts=[];
+let hubRoomsDirty=true,hubCarry=null,hubPress=null,hubPet=null;const hubHearts=[];
 function hubRoomCats(f,c,ex){return hubCats.filter(o=>o!==ex&&!o.carry&&o.f===f&&o.c===c)}
 function hubRoomFull(f,c,ex){return hubRoomCats(f,c,ex).length>=2}
 function hubNearest(f,c,ex){let best=null,bd=1e9;for(let ff=0;ff<FLOORS;ff++)for(let cc=0;cc<NC;cc++){if(hubRoomFull(ff,cc,ex))continue;
@@ -4246,7 +4288,7 @@ function hubStartShare(a,b){hubBounds(a);for(const [x,y] of [[a,b],[b,a]]){x.act
 function hubFree(h){return h&&!h.carry&&!h.drop}
 function hubPick(h,noShare){const prev=h.act==='rest'?h.lastAct:h.act;let a;
   const m=hubRoomCats(h.f,h.c,h)[0];if(!noShare&&prev!=='share'&&m&&hubFree(h)&&hubFree(m)&&m.act!=='share'&&Math.random()<.3){hubStartShare(h,m);return}
-  do{a=HUB_ACTS[Math.floor(Math.random()*HUB_ACTS.length)]}while(a===prev&&Math.random()<.7);
+  {const W=MOODS[moodOf(h.k.name,h)].w;do{let r=Math.random()*HUB_ACTS.reduce((s,k)=>s+(W[k]||1),0);a=HUB_ACTS.find(k=>(r-=(W[k]||1))<=0)||'idle'}while(a===prev&&Math.random()<.7)}   // weighted by the cat's mood
   h.act=a;h.t=0;h.mate=null;h.ps=0;h.pt=0;h.batted=false;if(!h.react)h.hop=0;h.dur=a==='nap'?6+Math.random()*5:a==='wander'?3+Math.random()*3:a==='play'?4+Math.random()*2:a==='stretch'?1.6:2.5+Math.random()*2.5;
   const [x0,x1]=hubBounds(h);h.tx=x0+Math.random()*(x1-x0);
   if(a==='play')h.ball={x:h.x+h.face*30,vx:0,y:0,vy:0}}
@@ -4395,7 +4437,7 @@ function drawHubCats(c,z){
         const sp=isHubBal(h.c)?hubSpan(h.c):[cellX0(h.c),cellX0(h.c)+ROOM],out=Math.max(0,sp[0]-sx,sx-sp[1]),gap=y-fy,
           sh=gap<-2?0:Math.max(0,Math.min(1,1-gap/FH))*Math.max(0,1-out/30);
         if(sh>.01){c.fillStyle=`rgba(0,0,0,${.33*sh})`;c.beginPath();c.ellipse(Math.max(sp[0]-10,Math.min(sp[1]+10,sx)),y-1,CAT_WORLD*.36*(.5+.5*sh),5,0,0,7);c.fill()}
-        drawDangle(c,px,py,CAT_WORLD,z,h,h.face,D.sw*(1-q),D.lift*(1-e));continue}
+        h.tagAt={x:px,y:py-CAT_WORLD*.42};drawDangle(c,px,py,CAT_WORLD,z,h,h.face,D.sw*(1-q),D.lift*(1-e));continue}
     c.fillStyle='rgba(0,0,0,.33)';c.beginPath();c.ellipse(x,y-1,CAT_WORLD*.36*(1-(h.hop||0)/40),5,0,0,7);c.fill();
     for(const b of [h.ball,h.ballOut])if(b){c.save();if(b.a!=null)c.globalAlpha*=Math.max(0,b.a)*(2-Math.max(0,b.a));c.translate(b.x,y-8+b.y);c.rotate(b.x*.08);c.beginPath();c.arc(0,0,7,0,7);c.fillStyle=h.k.sack;c.fill();c.lineWidth=2;c.strokeStyle=OUT;c.stroke();
       c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=1.2;c.beginPath();c.arc(0,0,4,0,4);c.stroke();c.restore()}
@@ -4406,6 +4448,12 @@ function drawHubCats(c,z){
     if(!t.home){const fy=floorBottom(t.f)-8,fx=Math.max(cellX0(t.c)+30,Math.min(cellX0(t.c)+ROOM-30,p.x)),d=Math.max(0,fy-p.y);c.fillStyle=`rgba(0,0,0,${.28*Math.max(.25,1-d/400)})`;c.beginPath();c.ellipse(fx,fy,CAT_WORLD*.3,4,0,0,7);c.fill()}
     // lifted from where it stood up to the finger
     const L=C.lift,e=1-Math.pow(1-L,3),sx=C.fx+.08*CAT_WORLD*h.face+(p.x-C.fx-.08*CAT_WORLD*h.face)*e,sy=(C.fy-CAT_WORLD*.62)+(p.y-(C.fy-CAT_WORLD*.62))*e;C.px=sx;C.py=sy;drawDangle(c,sx,sy,CAT_WORLD,z,h,h.face,C.sw,L)}
+  /* name tags: a little wooden tag with the cat's name and mood pops up over a cat you touch (and stays while you pet it) */
+  for(const h of hubCats){if(h.carry||h.drop)h.tagT=Math.max(h.tagT||0,.6);if(!(h.tagT>0))continue;h.tagT-=1/60;const t=h.tagT,a=Math.min(1,t/.3,(2.4-t)/.15+.0001),pop=t>2.2?easeOut((2.4-t)/.2):1;if(a<=0)continue;
+    const md=MOODS[moodOf(h.k.name,h)],txt=h.k.name+'  '+md.icon,an=h.carry&&h.carry.px!=null?{x:h.carry.px,y:h.carry.py-CAT_WORLD*.42}:h.tagAt||{x:h.x,y:hubFY(h)-CAT_WORLD*1.22-(h.hop||0)},x=an.x,y=an.y;h.tagAt=null;   /* held or dropping: the tag rides above the cat, not its old spot */c.save();c.globalAlpha=Math.max(0,Math.min(1,a));const TS=Math.max(1,.85/(hubZ()*hubZf));c.translate(x,y);c.scale(pop*TS,pop*TS);c.translate(0,-16*(TS-1)/TS);   /* readable when zoomed out too */
+    c.font='800 13px system-ui,-apple-system,sans-serif';const w=c.measureText(txt).width+18;rr(c,-w/2,-11,w,22,8);c.fillStyle='#3a2715';c.fill();c.lineWidth=2.5;c.strokeStyle='#17120e';c.stroke();
+    c.beginPath();c.moveTo(-5,11);c.lineTo(0,16);c.lineTo(5,11);c.fillStyle='#3a2715';c.fill();c.stroke();c.fillStyle='#3a2715';c.fillRect(-5,9,10,3);
+    c.fillStyle='#f3e2b8';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,0,1);c.restore()}
 }
 function hubCatAt(sx,sy){const p=toWorld(sx,sy);let best=null,bd=1e9;
   for(const h of hubCats){if(h.carry||h.drop)continue;const y=hubFY(h)-(h.hop||0),d=Math.hypot(p.x-h.x,p.y-(y-CAT_WORLD*.45));if(Math.abs(p.x-h.x)<CAT_WORLD*.75&&p.y<y+10&&p.y>y-CAT_WORLD*1.15&&d<bd){bd=d;best=h}}return best}
@@ -4415,7 +4463,7 @@ function hubDown(e){if(modalOpen||trans||finding||!BOOT.done)return;hubIntro=nul
   else if(isSec()&&hubPtrs.size===0&&secDown(e)){secDrag.pid=e.pointerId;return}
   if(hubCarry)return;   // holding a cat: other fingers are ignored
   hubPtrs.set(e.pointerId,{x:e.clientX,y:e.clientY});hubVel=hubVelY=0;
-  if(hubPtrs.size===1&&MODE==='hub'){const h=hubCatAt(e.clientX,e.clientY);if(h){h.react={t:0};h.hop=0;sfx('mew',h.slot);if(h.act==='nap'){h.blink=0;hubPick(h,true)}hubPress={h,pid:e.pointerId,t0:performance.now(),x0:e.clientX,y0:e.clientY}}else hubPress=null}else hubPress=null;
+  if(hubPtrs.size===1&&MODE==='hub'){const h=hubCatAt(e.clientX,e.clientY);if(h){h.react={t:0};h.hop=0;h.tagT=2.4;sfx('mew',h.slot);if(h.act==='nap'){h.blink=0;hubPick(h,true)}hubPress={h,pid:e.pointerId,t0:performance.now(),x0:e.clientX,y0:e.clientY}}else hubPress=null}else hubPress=null;
   if(hubPtrs.size===1)hubDrag={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,moved:false,lt:performance.now()};
   else{const [a,b]=[...hubPtrs.values()];hubPinch={d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,my:(a.y+b.y)/2};hubDrag=null}}
 function secCancel(){const d=secDrag;if(!d)return;if(d.picked&&d.from)myTraps.push({type:d.type,f:d.from.f,c:d.from.c});secDrag=null;secTray.classList.remove('dragging');refreshSec()}
@@ -4450,6 +4498,7 @@ function openInfo(h){const d=CAT_INFO[h.k.name];if(!d)return;modalOpen=true;
   infoEl.querySelector('h2').textContent=h.k.name;infoEl.querySelector('.sub').textContent=d.title;infoEl.querySelector('.bio').textContent=d.bio;
   infoEl.querySelector('.sk-head b').textContent=d.skill;infoEl.querySelector('.tag').textContent=d.type;infoEl.querySelector('.skill p').textContent=d.desc;
   infoEl.classList.remove('trapInfo');infoEl.querySelector('.badge').style.background=PASS_COL[PASSIVE[h.k.name]]||'#888';portraitInto(infoEl.querySelector('canvas'),h,250);
+  {let me=infoEl.querySelector('.mood');if(!me){me=document.createElement('div');me.className='mood';infoEl.querySelector('.sub').after(me)}const md=MOODS[moodOf(h.k.name,h)];me.textContent=`Mood today: ${md.label} ${md.icon}`;me.style.display=h.slot!=null&&hubCats.includes(h)?'':'none'}
   infoEl.style.display='flex';const card=infoEl.querySelector('.card');card.style.animation='none';void card.offsetWidth;card.style.animation=''}
 const TRAP_FLAVOR={cans:'Empty cat-food tins strung on a cord. Brush past them and the whole house hears it.',
   caltrops:'Little iron spikes scattered across the floor. Every step stings.',
@@ -5296,6 +5345,18 @@ document.getElementById('secClear').addEventListener('click',()=>{if(!myTraps.le
 /* ============ TOP BAR: profile, news, settings ============ */
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let settings={sound:true,music:true,shake:true,hints:true,vol:(()=>{const v=(store.get('settings',{})||{}).vol;return typeof v==='number'&&v>=0&&v<=1?v:1})()};   // no toggles any more: just a master volume
+settings.hap=(store.get('settings',{})||{}).hap!==false;
+/* haptics: a short buzz on the moments that matter. The phone apps use the system haptics; Android browsers vibrate; iPhone Safari
+   (iOS 18+) gets a light tick through its switch control, which only works right after a touch. Turned off in the profile */
+const HAPTIC_OK=(()=>{try{return !!(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Haptics)||typeof navigator.vibrate==='function'||/iP(hone|ad|od)/.test(navigator.userAgent)}catch(e){return false}})();
+let hapSw=null,hapLast=0;
+function haptic(kind){try{if(!settings.hap||document.hidden)return;const now=performance.now();if(now-hapLast<40)return;hapLast=now;
+    const H=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Haptics;
+    if(H){if(kind==='win')H.notification({type:'SUCCESS'});else if(kind==='lose')H.notification({type:'ERROR'});else H.impact({style:kind==='heavy'||kind==='hit'?'HEAVY':kind==='soft'||kind==='tick'?'LIGHT':'MEDIUM'});return}
+    if(typeof navigator.vibrate==='function'){navigator.vibrate({soft:6,tick:8,tap:12,hit:28,heavy:[30,40,35],win:[14,50,20,50,30],lose:[45,70,45]}[kind]||12);return}
+    if(!hapSw){const l=document.createElement('label');l.style.cssText='position:fixed;left:-99px;top:0;width:1px;height:1px;opacity:0;pointer-events:none';l.setAttribute('aria-hidden','true');
+      const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;l.appendChild(i);document.body.appendChild(l);hapSw=l}
+    hapSw.click();if(kind==='heavy'||kind==='win'||kind==='lose')setTimeout(()=>hapSw.click(),90)}catch(e){}}
 const panel=document.getElementById('panel');
 function openPanel(title,html){panel._seq=(panel._seq||0)+1;modalOpen=true;panel.querySelector('h2').textContent=title;panel.querySelector('.body').innerHTML=html;panel.style.display='flex';const card=panel.querySelector('.card');card.style.animation='none';void card.offsetWidth;card.style.animation='';card._h=card.offsetHeight}
 /* the size change is done without re-laying-out the card every frame (that was choppy with a tall list): the card takes its new size
@@ -5327,12 +5388,13 @@ document.getElementById('profBtn').addEventListener('click',()=>{if(document.get
   openPanel('Profile',`<div class="row nameRow"><span>Name<small>Shown to players who raid you</small></span><input id="nameIn" maxlength="16" placeholder="Player"></div><div class="row acctRow" id="acctRow" style="display:none"></div><div class="row" style="justify-content:flex-start;gap:12px">${leagueBadge(L,46)}<span style="flex:1">${leagueTitle(RANK)}<small>Rank ${RANK}${N?` · ${N.min-RANK} to ${N.name}`:' · Top league'}</small><div class="pb big" style="margin-top:6px"><i style="width:${Math.round(leagueProgress(RANK)*100)}%"></i></div></span></div>
   <div class="stats"><div><b>${RANK}</b><span>Rank</span></div><div><b>${BEST}</b><span>Best rank</span></div><div><b>${COINS}</b><span>Coins</span></div></div>
   <div class="stats"><div><b>${w}</b><span>Heists won</span></div><div><b>${store.get('defHeld',0)|0}</b><span>Defended</span></div><div><b>${Math.max(1,prog.get('loginDays',1)|0)}</b><span>Days played</span></div></div>
-  <div class="row"><span>Cats<small>${OWNED.join(', ')}</small></span><b>${OWNED.length}</b></div><div class="row volRow"><div class="vol"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#f3e2b8" stroke="#17120e" stroke-width="1.8" stroke-linejoin="round"/></svg><input id="volIn" type="range" min="0" max="100" value="${Math.round(settings.vol*100)}" style="--p:${Math.round(settings.vol*100)}%" aria-label="Master volume"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#f3e2b8" stroke="#17120e" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11" fill="none" stroke="#f3e2b8" stroke-width="2" stroke-linecap="round"/></svg><b class="vp">${Math.round(settings.vol*100)}%</b></div></div>`);
+  <div class="row"><span>Cats<small>${OWNED.join(', ')}</small></span><b>${OWNED.length}</b></div><div class="row volRow"><div class="vol"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#f3e2b8" stroke="#17120e" stroke-width="1.8" stroke-linejoin="round"/></svg><input id="volIn" type="range" min="0" max="100" value="${Math.round(settings.vol*100)}" style="--p:${Math.round(settings.vol*100)}%" aria-label="Master volume"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#f3e2b8" stroke="#17120e" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11" fill="none" stroke="#f3e2b8" stroke-width="2" stroke-linecap="round"/></svg><b class="vp">${Math.round(settings.vol*100)}%</b></div></div>${HAPTIC_OK?`<div class="row"><span>Vibration<small>A little buzz on catches, the vault and coins</small></span><button class="btn${settings.hap?'':' ghost'}" id="hapBtn" style="padding:6px 14px;min-width:64px">${settings.hap?'On':'Off'}</button></div>`:''}`);
+  {const hb=document.getElementById('hapBtn');if(hb)hb.onclick=()=>{settings.hap=!settings.hap;store.set('settings',{vol:settings.vol,hap:settings.hap});hb.textContent=settings.hap?'On':'Off';hb.classList.toggle('ghost',!settings.hap);if(settings.hap)haptic('tap')}}
   // debug (only in the Claude preview / local copies, or with store 'debug' set): unlock everything, Legend League I, 9,999,999 gold
   if(!/github\.io|itch\.(io|zone)|hwcdn\.net/.test(location.hostname)||store.get('debug',false)){const r=document.createElement('div');r.className='row';r.innerHTML='<span>Debug<small>All cats and traps, Legend League I, 9,999,999 gold</small></span><button class="btn" id="dbgAll" style="padding:6px 12px">Unlock</button>';panel.querySelector('.body').appendChild(r);
     r.querySelector('#dbgAll').onclick=()=>{sfx('coin');OWNED=COATS.map(k=>k.name);prog.set('ownedCats',OWNED);OWNED_TRAPS=TRAP_DEFS.map(d=>d.id);prog.set('ownedTraps',OWNED_TRAPS);
       RANK=LEGEND_TIERS[0];BEST=Math.max(BEST,RANK);COINS=9999999;if(!((store.get('heistWins',0)|0)>0))store.set('heistWins',1);prog.set('firstRunDone',true);saveProg();setTimeout(()=>location.reload(),250)}}
-  {const vi=document.getElementById('volIn');vi.addEventListener('input',()=>{vi.style.setProperty('--p',vi.value+'%');const vp=vi.parentNode.querySelector('.vp');if(vp)vp.textContent=vi.value+'%';settings.vol=vi.value/100;store.set('settings',{vol:settings.vol});SFX.apply()});vi.addEventListener('change',()=>sfx('coin'))}
+  {const vi=document.getElementById('volIn');vi.addEventListener('input',()=>{vi.style.setProperty('--p',vi.value+'%');const vp=vi.parentNode.querySelector('.vp');if(vp)vp.textContent=vi.value+'%';settings.vol=vi.value/100;store.set('settings',{vol:settings.vol,hap:settings.hap});SFX.apply()});vi.addEventListener('change',()=>sfx('coin'))}
 
  renderAccount();const ni=document.getElementById('nameIn');ni.value=PNAME;ni.addEventListener('input',()=>{PNAME=ni.value.replace(/[\u0000-\u001f<>]/g,'').slice(0,16);store.set('playerName',PNAME);showName();publishBase()});ni.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')ni.blur()})});
 /* the profile button shows an ID card icon (no cat portrait) */
@@ -5607,13 +5669,21 @@ async function frTry(uid){if(trans||finding)return;if(!FR.pubs[uid]||!FR.bases[u
 function frWatch(uid,r){if(!r||r.seed==null||!r.base)return;const s=frSeen();s.raid[uid]=Math.max(s.raid[uid]||0,r.at||0);frSaveSeen(s);
   try{SS.setItem('replay',JSON.stringify({dt:r.dt||1/60,seed:r.seed,ev:raidEvents(r),team:r.team||[],base:cleanBase(r.base),name:(FR.pubs[uid]&&FR.pubs[uid].name)||r.attackerName||frName(uid),win:r.win,drank:typeof r.drank==='number'?r.drank:RANK}))}catch(e){}closePanel();sfx('whoosh');trans={t:0,phase:'close',retry:true,replay:true}}
 // end of a friendly heist: their copy of the attempt (replay + running score) replaces our last one on their manor
+/* after a friendly heist you can send your friend one emote; it's saved with that attempt and shows next to it on their friends list */
+const FR_EMOTES=[['wave','👋','Paw wave'],['smug','😼','Smug'],['gg','🤝','GG'],['thanks','🙏','Thanks!']];let frSendP=null,frLastRaid=null;
+async function frSendEmote(k){try{await frSendP;if(!frLastRaid)return;frLastRaid.emote=k;await ONLINE.doc('fraids/'+frLastRaid.id).set(Object.assign({},frLastRaid.doc,{emote:k}))}catch(e){}}
 async function frSendRaid(win){if(!ONLINE||!MYID||!OPP||!REC)return;const id=MYID+'_'+OPP.id;let wins=0,tries=0;try{const o=await frGet('fraids/'+id);if(o){wins=o.wins|0;tries=o.tries|0}}catch(e){}
-  try{await ONLINE.doc('fraids/'+id).set({attacker:MYID,attackerName:(PNAME||'Player').slice(0,16),defender:OPP.id,win:!!win,at:Date.now(),seed:REC.seed,dt:SIM_DT,ev:JSON.stringify(REC.ev),team:cats.map(c=>c.k.name),base:OPP.base,drank:typeof OPP.rank==='number'?OPP.rank:0,gv:GAME_V,wins:wins+(win?1:0),tries:tries+1})}catch(e){}}
+  const doc={attacker:MYID,attackerName:(PNAME||'Player').slice(0,16),defender:OPP.id,win:!!win,at:Date.now(),seed:REC.seed,dt:SIM_DT,ev:JSON.stringify(REC.ev),team:cats.map(c=>c.k.name),base:OPP.base,drank:typeof OPP.rank==='number'?OPP.rank:0,gv:GAME_V,wins:wins+(win?1:0),tries:tries+1,emote:null};
+  frLastRaid={id,doc};try{await ONLINE.doc('fraids/'+id).set(doc)}catch(e){}}
 function frResults(win,ct){sfx(win?'win':'lose');result=null;const ov=document.getElementById('endScreen');ov.classList.toggle('lose',!win);ov.querySelector('.card').classList.toggle('win',win);ov.style.display='flex';requestAnimationFrame(()=>ov.classList.add('show'));
   ov.querySelector('h2').textContent=win?'Heist complete!':'Caught!';ov.querySelector('p.sub2').textContent=win?`${ct.k.name} got away with ${OPP.name}'s treasure.`:`${OPP.name}'s manor held this time.`;
   ov.querySelector('.chestBox').style.display='none';ov.querySelector('.tapHint').style.display='none';ov.querySelector('.reveal').innerHTML='<div class="testNote">Friendly heist · no rewards or rank</div>';
   const row=ov.querySelector('.row');row.innerHTML='';const a=document.createElement('button');a.className='retry';a.textContent='Try again';a.onclick=()=>{if(trans)return;sfx('whoosh');ov.classList.remove('show');setTimeout(()=>ov.style.display='none',350);trans={t:0,phase:'close',retry:true}};row.appendChild(a);
-  const h=document.createElement('button');h.textContent='Home';h.onclick=()=>{SS.setItem('openFriends','1');goHome()};row.appendChild(h)}
+  const h=document.createElement('button');h.textContent='Home';h.onclick=()=>{SS.setItem('openFriends','1');goHome()};row.appendChild(h);
+  if(ONLINE&&!REPLAY){const em=document.createElement('div');em.className='emoteRow';const lab=document.createElement('small');lab.textContent=`Send ${OPP.name.slice(0,14)} an emote`;em.appendChild(lab);const bx=document.createElement('div');bx.className='emBtns';
+    for(const [k,ic,t] of FR_EMOTES){const b=document.createElement('button');b.className='em';b.title=t;b.setAttribute('aria-label',t);b.innerHTML=`<span>${ic}</span><small>${t}</small>`;
+      b.onclick=()=>{if(em.classList.contains('sent'))return;em.classList.add('sent');b.classList.add('on');sfx('pop');lab.textContent='Sent!';frSendEmote(k);b.animate([{transform:'scale(1)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:260,easing:'ease-out'})};bx.appendChild(b)}
+    em.appendChild(bx);ov.querySelector('.reveal').appendChild(em)}}
 // ---- the Friends window ----
 let frTab='list';
 function frAvatar(u,size){const cv=document.createElement('canvas');cv.width=cv.height=size*2;cv.className='frAv';cv.style.width=cv.style.height=size+'px';const p=FR.pubs[u],k=COATS.find(k=>k.name===(p&&p.av))||COATS[0];try{portraitInto(cv,{k,slot:0},size*2)}catch(e){}return cv}
@@ -5639,7 +5709,7 @@ function frRenderList(body,mySeq){const s=frSeen(),fresh=new Set(frPlayedNew()),
     // head-to-head: wins on each other's manors
     const mine=rout?rout.wins|0:0,theirs=rin?rin.wins|0:0;if(rout||rin){const h=frEl('small','h2h');h.innerHTML='';h.append('You ',frEl('b',null,String(mine)),' – ',frEl('b',null,String(theirs)),' '+frName(u).slice(0,10));who.appendChild(h)}
     const tags=frEl('div','tags');if(note)tags.appendChild(frEl('span','tag new',note.k==='acc'?'Accepted your request':'Added you'));
-    if(rin)tags.appendChild(frEl('span','tag'+(played?' hot':''),(rin.win?'Robbed your manor':'Got caught in your manor')+' · '+timeAgo(rin.at)));
+    if(rin)tags.appendChild(frEl('span','tag'+(played?' hot':''),(rin.win?'Robbed your manor':'Got caught in your manor')+' · '+timeAgo(rin.at)+(frEmote(rin)?' · '+frEmote(rin):'')));
     if(newDef)tags.appendChild(frEl('span','tag def','New defense! Try it out'));if(tags.children.length)who.appendChild(tags);
     who.onclick=()=>frProfile(u,'friend');row.appendChild(who);
     const bt=frEl('div','btns');if(rin&&rin.seed!=null&&rin.base){const w=frEl('button','btn sm'+(played?' hot':''),played&&!rin.win?'Watch':'Watch');if(rin.gv!==GAME_V||!cleanBase(rin.base)){w.disabled=true;w.textContent='Old';w.title='Recorded in an older version of the game'}else w.onclick=()=>frWatch(u,rin);bt.appendChild(w)}
@@ -5660,6 +5730,7 @@ function frRenderAdd(body,mySeq){body.appendChild(frEl('h3',null,'Add a friend')
   body.appendChild(frEl('p','muted small',`${FR.list.length}/${FR_MAX} friends`))}
 function frCopy(t,msg){const done=()=>{toast(msg);sfx('tick')};try{navigator.clipboard.writeText(t).then(done,()=>{fb()})}catch(e){fb()}function fb(){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){}ta.remove()}}
 // a player's profile: from the friends list (try / watch / remove) or from a request (accept / decline)
+const frEmote=r=>{const e=r&&FR_EMOTES.find(q=>q[0]===r.emote);return e?e[1]+' '+e[2]:''};
 function frProfile(u,mode,req){const p=FR.pubs[u]||{},b=FR.bases[u],rk=p.rank!=null?p.rank:(b?b.rank|0:0),L=leagueOf(rk),rin=FR.raidIn[u],rout=FR.raidOut[u];
   openPanel(frName(u),`<div class="frProf"></div><div class="row" style="justify-content:flex-start;gap:12px">${leagueBadge(L,40)}<span style="flex:1">${leagueTitle(rk)}<small>Rank ${rk}</small></span></div>
   <div class="stats"><div><b>${p.best|0}</b><span>Best rank</span></div><div><b>${p.wins|0}</b><span>Heists won</span></div><div><b>${p.held|0}</b><span>Defended</span></div></div><div class="frCats"></div><div class="frBtns col"></div>`);
@@ -5706,7 +5777,10 @@ async function openLeaderboard(){
   let mine=false;list.forEach((r,i)=>{const me=r.id===MYID;if(me)mine=true;row(i+1,me?(PNAME||'Player'):(typeof r.data.name==='string'&&r.data.name.trim()?r.data.name.slice(0,16):(ps[r.id]&&ps[r.id].name)||'Someone'),me?RANK:r.data.rank|0,me)});
   if(!mine){const g=document.createElement('div');g.className='lbGap';g.textContent='• • •';body.appendChild(g);row(0,PNAME||'Player',RANK,true)}}
 document.getElementById('lbBtn').addEventListener('click',openLeaderboard);updateRaidDot();
-document.getElementById('replayExit').addEventListener('click',e=>{e.stopPropagation();goHome()});document.getElementById('replayBar').addEventListener('pointerdown',e=>e.stopPropagation());
+document.getElementById('replayExit').addEventListener('click',e=>{e.stopPropagation();goHome()});
+function rpFreeOn(){if(rpFree)return;rpFree=true;const b=document.getElementById('rpFollow');b.style.display='';b.animate([{transform:'scale(.6)',opacity:0},{transform:'scale(1.1)',opacity:1},{transform:'scale(1)'}],{duration:260,easing:'ease-out'})}
+document.getElementById('rpFollow').addEventListener('click',e=>{e.stopPropagation();rpFree=false;e.currentTarget.style.display='none';sfx('tap')});
+document.getElementById('rpSpeed').addEventListener('click',e=>{e.stopPropagation();rpSpeed=rpSpeed===1?2:1;e.currentTarget.textContent=rpSpeed+'×';e.currentTarget.classList.toggle('on',rpSpeed===2);sfx('tap')});document.getElementById('replayBar').addEventListener('pointerdown',e=>e.stopPropagation());
 // ---- first-time welcome ----
 function showWelcome(){const el=document.getElementById('welcome'),page=el.querySelector('.wpage'),dots=el.querySelector('.wdots'),btn=el.querySelector('.wnext');let i=0;modalOpen=true;
   const pages=[
@@ -5959,8 +6033,9 @@ function drawEscaper(c,ct,z){const p=escPos(ct),ps=escPose(ct);ct.pose=ps;drawPh
   const D=ct.escape.dir||-1,py=(ps.pivY||0)*CAT_WORLD;c.save();c.translate(p.x,p.y-py);c.rotate(ps.rot*D);c.translate(0,py);c.scale(ps.sx,ps.sy);drawCat(c,0,0,CAT_WORLD,z,ct,D,ct.moving);c.restore();drawPhantomAura(c,ct,p,true);
   if(ct.loot)lootIcon(c,p.x-22*D,p.y-CAT_WORLD*1.1+Math.sin(T*3)*2,9)}
 function endGame(win,ct){gameOver={win,t:0};clearHeistMark();if(REPLAY){replayEnd(win,ct);selCat=null;hintT=0;hint.style.opacity=0;return}
-  if(OPP&&OPP.friendly&&!TEST_HEIST){frSendRaid(win);frResults(win,ct);selCat=null;hintT=0;hint.style.opacity=0;return}   /* friendly heist: no rewards, no rank, just the replay for them */
-  if(OPP&&!OPP.cpu&&REC&&!TEST_HEIST)sendRaid(win);if(!TEST_HEIST)prog.set('firstRunDone',true);if(TEST_HEIST){testResults(win,ct);selCat=null;hintT=0;hint.style.opacity=0;return}startResults(win,ct);selCat=null;hintT=0;hint.style.opacity=0;store.set(win?'heistWins':'heistLosses',store.get(win?'heistWins':'heistLosses',0)+1);return;store.set(win?'heistWins':'heistLosses',store.get(win?'heistWins':'heistLosses',0)+1);selCat=null;hintT=0;hint.style.opacity=0;
+  if(OPP&&OPP.friendly&&!TEST_HEIST){frLastRaid=null;frSendP=frSendRaid(win);frResults(win,ct);selCat=null;hintT=0;hint.style.opacity=0;return}   /* friendly heist: no rewards, no rank, just the replay for them */
+  if(OPP&&!OPP.cpu&&REC&&!TEST_HEIST)sendRaid(win);if(!TEST_HEIST)prog.set('firstRunDone',true);if(TEST_HEIST){testResults(win,ct);selCat=null;hintT=0;hint.style.opacity=0;return}if(win&&!REPLAY)try{for(const n of team)catMood(n,'proud')}catch(e){}   // the cats who pulled it off are proud for a while
+  startResults(win,ct);selCat=null;hintT=0;hint.style.opacity=0;store.set(win?'heistWins':'heistLosses',store.get(win?'heistWins':'heistLosses',0)+1);return;store.set(win?'heistWins':'heistLosses',store.get(win?'heistWins':'heistLosses',0)+1);selCat=null;hintT=0;hint.style.opacity=0;
   const ov=document.getElementById('endScreen');ov.querySelector('h2').textContent=win?'Heist complete!':'No cats left';
   ov.querySelector('p').textContent=win?`${ct.k.name} escaped with the treasure.`:'Every cat was caught or knocked out.';
   ov.classList.toggle('lose',!win);ov.style.display='flex';requestAnimationFrame(()=>ov.classList.add('show'))}
@@ -5981,7 +6056,7 @@ let last=performance.now(),T=0,_dt=0,camTw=null;
 // switch this tab to software canvases and reload once; ?cpu=0 in the address turns it back off
 let firstFrameChecked=false;
 function frame(now){if(LEAVING)return;   /* handed over to the next scene: freeze on the last frame */
-  const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;_dt=dt;simAcc+=dt;let n=0;perfWatch(raw);{const bt=bandTarget();bandCur=!bandCur||Math.abs(bt-bandCur)<.5?bt:bandCur+(bt-bandCur)*Math.min(1,dt*10)}
+  const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;_dt=dt;simAcc+=dt*(REPLAY&&!gameOver?rpSpeed:1);let n=0;perfWatch(raw);{const bt=bandTarget();bandCur=!bandCur||Math.abs(bt-bandCur)<.5?bt:bandCur+(bt-bandCur)*Math.min(1,dt*10)}
   requestAnimationFrame(frame);   // scheduled first, so one bad frame can never stop the game loop for good
   while(simAcc>=SIM_DT&&n<12){simAcc-=SIM_DT;n++;runSimStep()}if(n>=12)simAcc=0;
   try{frameRest(dt)}catch(e){console.error(e)}if(!titleCovers)try{draw()}catch(e){console.error(e)}   // nothing to draw under the (opaque) title screen
@@ -6007,7 +6082,7 @@ function frameRest(dt){
   if(isHub())updateHub(dt);
   else { // automatic camera: ease-in-out tween toward the current target
     const wiped=!drag&&camTw&&cats.length&&cats.every(k=>k.arrested||k.fainted);   /* every cat caught or knocked out: the camera stays where the run ended (no pan back to the west side) until the results come up */
-    const v=wiped?camTw.to:drag||cats.some(k=>k.escape||headingOut(k))?selView():isPOV()?povView(selCat):selView();   // walking out onto a balcony with the treasure: one smooth move straight to the wide shot, instead of a pan to the balcony and then another
+    const v=REPLAY&&rpFree&&!gameOver?{x:cam.x,y:cam.y,z:cam.z}:wiped?camTw.to:drag||cats.some(k=>k.escape||headingOut(k))?selView():isPOV()?povView(selCat):selView();   // walking out onto a balcony with the treasure: one smooth move straight to the wide shot, instead of a pan to the balcony and then another
     if(!camTw||Math.abs(camTw.to.x-v.x)>.5||Math.abs(camTw.to.y-v.y)>.5||Math.abs(camTw.to.z-v.z)>.0005){const rel=Math.abs(v.z-cam.z)/Math.max(.01,cam.z)+Math.hypot(v.x-cam.x,v.y-cam.y)*cam.z/Math.max(1,SW),moving=camTw&&camTw.t<1;
       const out=!drag&&cats.some(k=>k.escape||headingOut(k));camTw={from:{...cam},to:v,t:0,dur:out?1.15:isPOV()&&!drag?.3:.42+.33*Math.min(1,rel/.6),vel:moving?{...camVel}:null}}   // the pull back to the wide shot for a getaway is slow and smooth   // a short hop (e.g. zooming out from the balcony, no sideways slide) takes less time than a long pan, so it doesn't feel sluggish
     camTw.t=Math.min(1,camTw.t+dt/camTw.dur);const A=camTw.from,B=camTw.to,px=cam.x,py=cam.y,pz=cam.z;
@@ -6118,19 +6193,32 @@ function drawLeagueFx(c){const n=SCENE.n;if(n<3)return;const dt=_dt||.016;bgSpaw
     else if(p.k==='skyl'){const a=Math.min(1,p.life/3,(p.max-p.life)/1.5),fl=.8+.2*Math.sin(T*9+p.ph);c.save();c.translate(p.x,p.y);c.scale(p.s,p.s);c.globalAlpha=a;
       c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(0,0,2,0,0,26);g.addColorStop(0,`rgba(255,190,90,${.5*fl})`);g.addColorStop(1,'rgba(255,140,40,0)');c.fillStyle=g;c.beginPath();c.arc(0,0,26,0,7);c.fill();c.restore();
       c.beginPath();c.moveTo(-6,-8);c.lineTo(6,-8);c.lineTo(8,8);c.lineTo(-8,8);c.closePath();const lg=c.createLinearGradient(0,-8,0,8);lg.addColorStop(0,'#ffe2a0');lg.addColorStop(1,'#ff9a3a');c.fillStyle=lg;c.fill();c.restore()}}}
+/* the hub follows your clock: night (the usual moonlit scene), a pink-gold dawn, a bright blue day and an orange dusk. Stars, the moon,
+   lantern light and fireflies fade with the night; a sun rises and sets. Heists always happen at night. ('todH' in session storage
+   pins an hour, for testing) */
+const TOD_KEYS=[[0,'N'],[5,'N'],[6.3,'dawn'],[8,'day'],[17,'day'],[19,'dusk'],[20.6,'N'],[24,'N']],
+  TOD_PAL={dawn:{sky:['#2e3a78','#c07a9a','#f4c08a'],n:.3,w:1},day:{sky:['#4f86cf','#86b6e6','#cfe5f2'],n:0,w:0},dusk:{sky:['#2a2560','#b4577a','#f0a058'],n:.35,w:1}};
+const hexMix=(a,b,k)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),A=p(a),B=p(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('')};
+function hubTod(){if(!isHub())return null;const ov=+SS.getItem('todH');const d=new Date(),h=isNaN(ov)||SS.getItem('todH')==null?d.getHours()+d.getMinutes()/60:ov;
+  let i=0;while(i<TOD_KEYS.length-2&&TOD_KEYS[i+1][0]<=h)i++;const [h0,k0]=TOD_KEYS[i],[h1,k1]=TOD_KEYS[i+1],q=h1>h0?Math.max(0,Math.min(1,(h-h0)/(h1-h0))):0,e=q*q*(3-2*q);
+  const P=k=>k==='N'?{sky:TH.sky,n:1,w:0}:TOD_PAL[k],A=P(k0),B=P(k1);
+  return{sky:A.sky.map((c,j)=>hexMix(c,B.sky[j],e)),n:A.n+(B.n-A.n)*e,w:A.w+(B.w-A.w)*e,sun:h>5.8&&h<20.2?Math.sin(Math.PI*(h-5.8)/14.4):0,hp:Math.max(0,Math.min(1,(h-5.8)/14.4))}}
 function draw(){
-  const c=ctx,z=cam.z;c.setTransform(dpr,0,0,dpr,0,0);c.imageSmoothingQuality='high';
+  const c=ctx,z=cam.z,TOD=hubTod(),NIGHT=TOD?TOD.n:1;c.setTransform(dpr,0,0,dpr,0,0);c.imageSmoothingQuality='high';
   const gY=(0-cam.y)*z+SHh/2,off=gY-(SHh-RHv);
-  const sky=c.createLinearGradient(0,0,0,SHh);sky.addColorStop(0,TH.sky[0]);sky.addColorStop(.55,TH.sky[1]);sky.addColorStop(1,TH.sky[2]);
+  const SKY=TOD?TOD.sky:TH.sky,sky=c.createLinearGradient(0,0,0,SHh);sky.addColorStop(0,SKY[0]);sky.addColorStop(.55,SKY[1]);sky.addColorStop(1,SKY[2]);
   c.fillStyle=sky;c.fillRect(0,0,SW,SHh);
   for(const s of stars){const y=((s.y*SHh*1.3+off*.06)%(SHh*1.3)+SHh*1.3)%(SHh*1.3)-SHh*.15;
-    const a=.35+.65*Math.pow(.5+.5*Math.sin(T*s.sp+s.ph),2);c.fillStyle=`rgba(230,238,255,${a*.85})`;c.fillRect(s.x*SW,y,s.s,s.s)}
-  {const mx=SW*.78,my=SHh*.1+off*.04,n=SCENE.n,ms=n===4?150:n===3?125:110;c.drawImage(moonImg,mx-ms/2,my-ms/2,ms,ms);
+    const a=(.35+.65*Math.pow(.5+.5*Math.sin(T*s.sp+s.ph),2))*NIGHT;if(a<.02)continue;c.fillStyle=`rgba(230,238,255,${a*.85})`;c.fillRect(s.x*SW,y,s.s,s.s)}
+  if(TOD&&TOD.sun>0&&NIGHT<.98){const sx=SW*(.08+.84*TOD.hp),sy=SHh*(.4-.28*TOD.sun)+off*.04,r=34,w=TOD.w,a=1-NIGHT;c.save();c.globalAlpha=a;   // the sun (low and orange at dawn and dusk)
+    const g=c.createRadialGradient(sx,sy,r*.6,sx,sy,r*4);g.addColorStop(0,`rgba(255,${Math.round(236-70*w)},${Math.round(170-90*w)},.55)`);g.addColorStop(1,'rgba(255,220,150,0)');c.fillStyle=g;c.fillRect(sx-r*4,sy-r*4,r*8,r*8);
+    c.beginPath();c.arc(sx,sy,r,0,7);c.fillStyle=w>.5?'#ffb15a':'#fff1b8';c.fill();c.lineWidth=3;c.strokeStyle='rgba(23,18,14,.55)';c.stroke();c.restore()}
+  {const mx=SW*.78,my=SHh*.1+off*.04,n=SCENE.n,ms=n===4?150:n===3?125:110;c.save();c.globalAlpha=Math.max(.12,NIGHT);c.drawImage(moonImg,mx-ms/2,my-ms/2,ms,ms);c.restore();
    if(n===3||n===5){c.save();c.globalCompositeOperation=n===3?'multiply':'soft-light';c.fillStyle=n===3?'rgba(255,90,70,.75)':'rgba(255,200,120,.6)';c.beginPath();c.arc(mx,my,ms*.28,0,7);c.fill();c.restore()}
    if(n===4){c.save();c.globalCompositeOperation='lighter';c.strokeStyle='rgba(190,210,255,.18)';c.lineWidth=6;c.beginPath();c.arc(mx,my,ms*.46,0,7);c.stroke();c.restore()}}
   for(const k of clouds){k.x+=k.sp*_dt/SW;const img=cloudImgs[k.img];const f=Math.max(.8,Math.min(1.4,z*1.6)),cw=img.width*.62*k.sc*f,ch=img.height*.62*k.sc*f;
     const range=SW+cw*2,x=((k.x*range)%range+range)%range-cw,yr=SHh*1.6,y=((k.y*SHh+off*.3)%yr+yr)%yr-SHh*.3;
-    c.globalAlpha=.95;c.drawImage(img,x,y,cw,ch);c.globalAlpha=1}
+    c.globalAlpha=.95*(.3+.7*NIGHT);c.drawImage(img,x,y,cw,ch);c.globalAlpha=1}   // the night clouds thin out by day
   const mY=gY+(SHh*.5-gY)*.78;
   const hg=c.createLinearGradient(0,mY-SHh*.2,0,mY+10);hg.addColorStop(0,'rgba(70,130,140,0)');hg.addColorStop(1,'rgba(70,130,140,.25)');c.fillStyle=hg;c.fillRect(0,mY-SHh*.2,SW,SHh*.2+10);
   drawLeagueBack(c,mY,true);
@@ -6195,7 +6283,7 @@ function draw(){
     c.save();c.beginPath();c.rect(x-4,yt,SH_W+8,FH);c.clip();c.drawImage(shutterImg,x+rx,sy-ry,SH_W,FH);c.fillStyle='rgba(0,0,0,.35)';c.fillRect(x,yt,SH_W,3);c.restore()}
   for(const L of lanterns)drawLantern(c,L);
   c.globalCompositeOperation='lighter';
-  for(const L of lanterns){const a=lanA(L),fl=.75+.12*Math.sin(T*7+L.ph)+.06*Math.sin(T*13+L.ph*2);c.globalAlpha=fl;c.drawImage(glowW,L.x-Math.sin(a)*26-60,L.y+26-60,120,120)}
+  for(const L of lanterns){const a=lanA(L),fl=(.75+.12*Math.sin(T*7+L.ph)+.06*Math.sin(T*13+L.ph*2))*(.15+.85*NIGHT);c.globalAlpha=fl;c.drawImage(glowW,L.x-Math.sin(a)*26-60,L.y+26-60,120,120)}
   c.globalAlpha=1;c.globalCompositeOperation='source-over';
   for(const p of puffs){const a=Math.min(1,p.life/p.max*1.6);c.globalAlpha=a*.9;c.drawImage(puffImg,p.x-p.r,p.y-p.r,p.r*2,p.r*2)}c.globalAlpha=1;
   if(!REPLAY&&!winRun()&&(drag||(selCat&&!selCat.cell&&!selCat.ret))){const pulse=.55+.45*Math.sin(T*6);
@@ -6204,7 +6292,7 @@ function draw(){
       c.setLineDash(hov?[]:[10,8]);c.lineWidth=hov?4:3;c.strokeStyle=`rgba(255,220,120,${hov?1:.45+.45*pulse})`;c.stroke();c.setLineDash([])}}
   if(MODE==='hub')drawHubCats(c,z);
   // cats in the manor
-  drawInk(c);for(const ct of cats){if(!ct.cell||ct.dragging||ct.escape||isOut(ct))continue;drawManorCat(c,ct,z)}
+  if(MODE!=='hub')drawFootprints(c);drawInk(c);for(const ct of cats){if(!ct.cell||ct.dragging||ct.escape||isOut(ct))continue;drawManorCat(c,ct,z)}
   if(!HUB)drawWindups(c);   // the wind-up mouse zips around in front of the guards and the cats
   drawDogs(c,z,true); // a biting dog is drawn in front of its prey
   drawScuffle(c);
@@ -6216,10 +6304,11 @@ function draw(){
   if(!HUB){drawEscFireflies(c);drawEscBits(c)}
   c.globalCompositeOperation='lighter';
   for(const f of flies){f.x=f.bx+Math.sin(T*f.sp+f.ph)*f.ax+Math.sin(T*f.sp*2.3+f.ph)*f.ax*.3;f.y=f.by+Math.cos(T*f.sp*.8+f.ph*1.7)*f.ay;
-    const a=Math.pow(Math.max(0,Math.sin(T*f.bl+f.ph)),2);if(a<.02)continue;const r=Math.max(9/z,13);c.globalAlpha=a*.9;c.drawImage(glowG,f.x-r,f.y-r,r*2,r*2)}
+    const a=Math.pow(Math.max(0,Math.sin(T*f.bl+f.ph)),2)*NIGHT;if(a<.02)continue;const r=Math.max(9/z,13);c.globalAlpha=a*.9;c.drawImage(glowG,f.x-r,f.y-r,r*2,r*2)}
   c.globalAlpha=1;c.globalCompositeOperation='source-over';
   // ---- near road ----
   c.setTransform(dpr,0,0,dpr,0,0);renderRoad();const rt=roadTop();c.drawImage(roadC,0,rt,SW,RHv+UB); // road runs all the way to the screen edge
+  if(TOD&&NIGHT<.99){const d=1-NIGHT;c.save();c.globalCompositeOperation='soft-light';c.fillStyle=TOD.w>.05?`rgba(255,150,80,${.45*d*TOD.w})`:`rgba(255,240,210,${.42*d})`;c.fillRect(0,0,SW,SHh);c.restore()}   // day lightens the manor a touch, dusk and dawn warm it
   if(!HUB)for(const ct of cats)drawCard(c,ct);
   for(const ct of cats){if(!ct.ret)continue;const r=cardRect(ct.slot),k=1-Math.pow(1-ct.ret.t,3),tx=r.cx,ty=r.y+r.h*.85;
     c.globalAlpha=1-k*.8;drawCat(c,ct.ret.x+(tx-ct.ret.x)*k,ct.ret.y+(ty-ct.ret.y)*k,ct.ret.sz*(1-k*.5),1,ct,1,true);c.globalAlpha=1}
