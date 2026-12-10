@@ -4449,7 +4449,7 @@ function drawHubCats(c,z){
     // lifted from where it stood up to the finger
     const L=C.lift,e=1-Math.pow(1-L,3),sx=C.fx+.08*CAT_WORLD*h.face+(p.x-C.fx-.08*CAT_WORLD*h.face)*e,sy=(C.fy-CAT_WORLD*.62)+(p.y-(C.fy-CAT_WORLD*.62))*e;C.px=sx;C.py=sy;drawDangle(c,sx,sy,CAT_WORLD,z,h,h.face,C.sw,L)}
   /* name tags: a little wooden tag with the cat's name and mood pops up over a cat you touch (and stays while you pet it) */
-  for(const h of hubCats){if(h.carry||h.drop)h.tagT=Math.max(h.tagT||0,.6);if(!(h.tagT>0))continue;h.tagT-=1/60;const t=h.tagT,a=Math.min(1,t/.4,(TAG_T-t)/.15+.0001),pop=t>TAG_T-.2?easeOut((TAG_T-t)/.2):1;if(a<=0)continue;
+  for(const h of hubCats){if(h.carry||h.drop)h.tagT=Math.max(h.tagT||0,.6);if(h===infoCat&&h.tagT<TAG_T-.2)h.tagT=TAG_T-.2+1/60;if(!(h.tagT>0))continue;h.tagT-=1/60;const t=h.tagT,a=Math.min(1,t/.4,(TAG_T-t)/.15+.0001),pop=t>TAG_T-.2?easeOut((TAG_T-t)/.2):1;if(a<=0)continue;
     const md=MOODS[moodOf(h.k.name,h)],txt=h.k.name+'  '+md.icon,an=h.carry&&h.carry.px!=null?{x:h.carry.px-.08*CAT_WORLD*h.face,y:h.carry.py-CAT_WORLD*.6}:h.tagAt||{x:h.x,y:hubFY(h)-CAT_WORLD*1.22-(h.hop||0)},x=an.x,y=an.y;h.tagAt=null;   /* held or dropping: the tag rides above the cat, not its old spot */c.save();c.globalAlpha=Math.max(0,Math.min(1,a));const TS=Math.max(1,.85/(hubZ()*hubZf));c.translate(x,y);c.scale(pop*TS,pop*TS);c.translate(0,-16*(TS-1)/TS);   /* readable when zoomed out too */
     c.font='800 13px system-ui,-apple-system,sans-serif';const w=c.measureText(txt).width+18;rr(c,-w/2,-11,w,22,8);c.fillStyle='#3a2715';c.fill();c.lineWidth=2.5;c.strokeStyle='#17120e';c.stroke();
     c.beginPath();c.moveTo(-5,11);c.lineTo(0,16);c.lineTo(5,11);c.fillStyle='#3a2715';c.fill();c.stroke();c.fillStyle='#3a2715';c.fillRect(-5,9,10,3);
@@ -4494,11 +4494,12 @@ function teamNudgeUI(){const b=document.getElementById('teamBtn');if(b)b.classLi
 function saveTeam(){try{localStorage.setItem('heistTeam',JSON.stringify(team))}catch(e){}}
 
 /* ---- modals ---- */
-let modalOpen=false;const infoEl=document.getElementById('catInfo'),teamEl=document.getElementById('teamPick');
+let modalOpen=false,infoCat=null;   /* cat whose bio is open: its name tag holds until the popup closes */
+const infoEl=document.getElementById('catInfo'),teamEl=document.getElementById('teamPick');
 const PASS_COL={hiss:'#c8323c',swift:'#2f7bd5',tough:'#2f9e6a',silent:'#6a48c8',sight:'#d99a1e',disarm:'#1f9c8a',pick:'#b0487a'};
 function portraitInto(cv2,cat,size,yk=.97,xk=.34){const m=cv2.getContext('2d');m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,cv2.width,cv2.height);
   const fake={k:cat.k,slot:cat.slot,pose:{},walk:0,tailT:0,blink:0,earT:0,hp:1};drawCat(m,cv2.width*xk,cv2.height*yk,size,1,fake,1,false)}
-function openInfo(h){const d=CAT_INFO[h.k.name];if(!d)return;modalOpen=true;
+function openInfo(h){const d=CAT_INFO[h.k.name];if(!d)return;modalOpen=true;infoCat=h;if(!(h.tagT>0))h.tagT=TAG_T;
   infoEl.querySelector('h2').textContent=h.k.name;infoEl.querySelector('.sub').textContent=d.title;infoEl.querySelector('.bio').textContent=d.bio;
   infoEl.querySelector('.sk-head b').textContent=d.skill;infoEl.querySelector('.tag').textContent=d.type;infoEl.querySelector('.skill p').textContent=d.desc;
   infoEl.classList.remove('trapInfo');infoEl.querySelector('.badge').style.background=PASS_COL[PASSIVE[h.k.name]]||'#888';portraitInto(infoEl.querySelector('canvas'),h,250);
@@ -4537,7 +4538,7 @@ function openTeam(){modalOpen=true;const grid=teamEl.querySelector('.grid');clea
   refreshTeam();teamEl.style.display='flex'}
 function refreshTeam(){teamEl.querySelectorAll('.tm').forEach(b=>{const j=team.indexOf(b.dataset.n);b.classList.toggle('on',j>=0);b.querySelector('.num').textContent=j>=0?j+1:''});
   teamEl.querySelector('.count').textContent=`${team.length} / ${TEAM_MAX}`;saveTeam();drawTeamChips()}
-function closeModals(){modalOpen=mkEl&&mkEl.style.display==='flex';infoEl.style.display='none';teamEl.style.display='none';vaultEl.style.display='none'}
+function closeModals(){if(infoCat){infoCat.tagT=Math.max(infoCat.tagT||0,TAG_T-.2);infoCat=null}modalOpen=mkEl&&mkEl.style.display==='flex';infoEl.style.display='none';teamEl.style.display='none';vaultEl.style.display='none'}
 /* ---- vault upgrades (tap the vault on the hub) ---- */
 const vaultEl=document.getElementById('vaultUp');let vuIdx=0,vuRaf=0;
 function openVaultUp(){modalOpen=true;vuIdx=vaultDesign;renderVaultUp();vaultEl.style.display='flex';const card=vaultEl.querySelector('.card');card.style.animation='none';void card.offsetWidth;card.style.animation='';
