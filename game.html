@@ -282,7 +282,7 @@ window.NEKO_FIREBASE = null;
   .volRow input::-moz-range-track{height:18px;border-radius:9px;border:0;background:linear-gradient(#7a5530,#a07648);box-shadow:0 0 0 3px #17120e}
   .volRow input::-moz-range-progress{height:18px;border-radius:9px;background:linear-gradient(#ffe9a0,#e3a21f)}
   .volRow input::-moz-range-thumb{width:28px;height:28px;border-radius:50%;border:0;background:radial-gradient(circle at 36% 32%,#fffbe0 0 18%,#ffd45a 40%,#c4902a 100%);box-shadow:inset 0 0 0 3px rgba(255,255,255,.25),0 0 0 3px #17120e,0 2px 5px 3px rgba(0,0,0,.35)}
-  .flyCoin{position:fixed;left:-8px;top:-8px;z-index:30;pointer-events:none;width:18px;height:18px}
+  .flyCoin{position:fixed;left:-7px;top:-7px;z-index:30;pointer-events:none;width:14px;height:14px}
   .flyCoin{display:block}.flyCoin>b{display:block;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 32%,#fff6c0,#e8b445 55%,#9a6414);border:2px solid #17120e;box-sizing:border-box;animation:cSpin .42s linear infinite;box-shadow:inset 0 0 0 2px rgba(255,240,180,.35)}
   .flyCoin{background:none;border:0}
   @keyframes cSpin{0%{transform:scaleX(1)}25%{transform:scaleX(.18)}50%{transform:scaleX(-1)}75%{transform:scaleX(-.18)}100%{transform:scaleX(1)}}
@@ -294,6 +294,8 @@ window.NEKO_FIREBASE = null;
   @keyframes gShine{to{left:130%}}
   .goldPop .coin.big{flex:none;width:32px;height:32px;animation:cSpin .55s ease-in-out 2}
   .goldPop span{font:900 28px system-ui,-apple-system,sans-serif;color:#ffe08a;text-shadow:0 2px 0 #17120e;font-variant-numeric:tabular-nums;letter-spacing:.5px}
+  .goldGlow.mini{width:150px;height:150px;margin:-75px 0 0 -75px}
+  .goldPop.mini{gap:6px;padding:4px 12px 4px 6px;box-shadow:0 0 0 2px #c9952f inset,0 4px 0 #17120e,0 6px 14px rgba(0,0,0,.4)}.goldPop.mini .coin.big{width:20px;height:20px}.goldPop.mini span{font-size:18px}
   .gSpark{position:fixed;z-index:31;pointer-events:none;width:22px;height:22px;margin:-11px 0 0 -11px;background:radial-gradient(circle,#fff8d0 0 18%,rgba(255,215,110,.8) 30%,rgba(255,215,110,0) 62%);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
   #catInfo .bio{font-size:13.5px;line-height:1.4;margin:10px 0 12px;opacity:.92}
   #catInfo .skill{background:rgba(0,0,0,.28);border:2px solid #17120e;border-radius:12px;padding:10px 12px;text-align:left}
@@ -575,7 +577,22 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
       tone(115,.45,{type:'sawtooth',vol:.035,f2:92,at:.02});tone(98,.4,{type:'sawtooth',vol:.03,f2:85,at:.5})},
     poof(){noise(.38,{vol:.17,f:900,f2:280,q:.6,rev:.3});tone(480,.14,{type:'sine',vol:.05,f2:880})},
     ghost(){tone(420,.9,{type:'sine',vol:.08,f2:300,rev:.6});tone(630,.8,{type:'sine',vol:.04,at:.1,f2:470,rev:.6})},
-    boo(){tone(180,.4,{type:'sawtooth',vol:.12,f2:90});noise(.3,{vol:.15,f:500,q:.6,rev:.4})},
+    boo(){ // the haunter possesses a cat: an icy rush of air swoops in, a hollow ghostly 'BOOoo' (two voices through a vowel filter,
+           // with a wobble), a soft low hit as it grabs hold, and an eerie theremin wail that warbles off into the reverb
+      if(!ac)return;const t0=ac.currentTime+LA;
+      tone(180,.4,{type:'sawtooth',vol:.12,f2:90});noise(.3,{vol:.15,f:500,q:.6,rev:.4});                              // the original buzz and hiss, layered in
+      noise(.28,{vol:.09,f:500,f2:3200,q:1.4,att:.2});noise(.22,{vol:.05,f:4200,f2:1500,q:2,at:.2,rev:.5});           // swoop in
+      tone(70,.45,{type:'sine',vol:.15,f2:42,at:.2});noise(.12,{vol:.05,f:220,q:.8,type:'lowpass',at:.2});             // the grab
+      const voice=(f,f2,dur,at,vol,type,vib,vf,rv)=>{const t=t0+at,o=ac.createOscillator(),lf=ac.createOscillator(),lg=ac.createGain(),fl=ac.createBiquadFilter(),g=ac.createGain();
+        o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);lf.frequency.value=vf;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*vib,t+dur*.5);lf.connect(lg);lg.connect(o.frequency);
+        fl.type='bandpass';fl.Q.value=4;fl.frequency.setValueAtTime(900,t);fl.frequency.exponentialRampToValueAtTime(420,t+dur);   // 'oo' vowel closing down
+        g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.06);g.gain.setValueAtTime(vol,t+dur*.35);g.gain.exponentialRampToValueAtTime(.0008,t+dur);
+        o.connect(fl);fl.connect(g);g.connect(sfxG);const r=ac.createGain();r.gain.value=rv;g.connect(r);r.connect(sfxRev);o.start(t);lf.start(t);o.stop(t+dur+.05);lf.stop(t+dur+.05)};
+      voice(330,165,.75,.2,.16,'sawtooth',.03,6,.5);voice(333,163,.75,.21,.11,'sawtooth',.03,5.4,.5);                // the 'BOOoo'
+      const th=(f,f2,dur,at,vol)=>{const t=t0+at,o=ac.createOscillator(),lf=ac.createOscillator(),lg=ac.createGain(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+        lf.frequency.value=7;lg.gain.value=f*.025;lf.connect(lg);lg.connect(o.frequency);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.25);g.gain.exponentialRampToValueAtTime(.0008,t+dur);
+        o.connect(g);g.connect(sfxG);const r=ac.createGain();r.gain.value=.8;g.connect(r);r.connect(sfxRev);o.start(t);lf.start(t);o.stop(t+dur+.05);lf.stop(t+dur+.05)};
+      th(1046,698,1.3,.45,.035);th(1568,1046,1.1,.55,.012)},                                                            // the theremin wail
     spotted(){tone(1500,.12,{type:'square',vol:.07});tone(1100,.18,{type:'square',vol:.07,at:.12});noise(.2,{vol:.12,f:2500,q:1})},
     taiko(){tone(75,.8,{type:'sine',vol:.6,f2:45,rev:.5});noise(.25,{vol:.25,f:300,q:.6});tone(150,.3,{type:'triangle',vol:.15,f2:90})},
     hush(){noise(.35,{vol:.05,f:3000,f2:1500,q:.8,att:.05})},
@@ -2115,7 +2132,7 @@ function drawVaultStatic(c,f,cc,d,ax,ay){const D=VAULT_DESIGNS[vdClamp(d)],I=vau
   for(let k=0;k<12;k++){c.rotate(Math.PI/6);c.fillStyle=k%3?'rgba(60,40,10,.75)':'#2a1a0e';c.fillRect(-.8,-10,1.6,k%3?2.5:4)}c.beginPath();c.arc(0,0,4,0,7);c.fillStyle='rgba(40,25,8,.85)';c.fill();c.fillStyle='#fff3c4';c.fillRect(-1,-9,2,5);c.restore();
   drawVaultFx(c,D,x0,y0)}
 // moving/landing into the vault room right now: a tap gets buffered and opens the vault once the cat can (touch version of the E-key buffer)
-function vaultSoon(ct){return !!(ct&&ct.cell&&!isOut(ct)&&!ct.stun&&isVault(ct.cell.f,ct.cell.c)&&(ct.mv||ct.land||ct.bump||(ct.act&&(ct.act.type==='slip'||ct.act.type==='free')))&&!vault.opened&&!vault.opening&&!vault.cracking)}
+function vaultSoon(ct){return !!(ct&&ct.cell&&!isOut(ct)&&isVault(ct.cell.f,ct.cell.c)&&(ct.stun||ct.mv||ct.land||ct.bump||(ct.act&&(ct.act.type==='slip'||ct.act.type==='free')))&&!vault.opened&&!vault.opening&&!vault.cracking)}
 function vaultAction(ct){
   if(!ct||!ct.cell||isOut(ct)||!isVault(ct.cell.f,ct.cell.c)||ct.mv||ct.bump||ct.land||ct.act||ct.stun)return null;   // possessed (haunter stun): no vault until it wears off
   return !vault.opened&&!vault.opening&&!vault.cracking?'open':null;
@@ -5395,19 +5412,20 @@ function goldPend(){return Math.max(0,+SS.getItem('goldPend')||0)}
 // back home after a win (and/or a daily chest): once every popup is done, the gold bursts out and streams into the coin counter
 let goldAnimOn=false;
 function runGoldCollect(){const amt=goldPend();if(!amt||goldAnimOn)return;goldAnimOn=true;const pill=document.getElementById('coinPill'),pr=pill.getBoundingClientRect(),tx=pr.left+16,ty=pr.top+pr.height/2;
-  const cx=innerWidth/2,cy=innerHeight*.45,N=Math.min(18,6+Math.round(amt/25)),base=Math.max(0,COINS-amt);let got=0;
+  /* a compact version that pops up just under the gold counter (not in the middle of the screen) */
+  const cx=Math.min(innerWidth-80,Math.max(80,pr.left+pr.width/2)),cy=pr.bottom+40,N=Math.min(12,5+Math.round(amt/35)),base=Math.max(0,COINS-amt);let got=0;
   /* a warm glow with slow rays, a wooden chip that pops in with a spinning coin and the amount counting up (a shine sweeps across it),
      then the coins burst out of it, spinning, and arc up into the gold counter one after another, each landing with a little star */
-  const glow=document.createElement('div');glow.className='goldGlow';glow.style.left=cx+'px';glow.style.top=cy+'px';document.body.appendChild(glow);
+  const glow=document.createElement('div');glow.className='goldGlow mini';glow.style.left=cx+'px';glow.style.top=cy+'px';document.body.appendChild(glow);
   glow.animate([{transform:'scale(.3)',opacity:0},{transform:'scale(1.05)',opacity:1,offset:.22},{transform:'scale(1)',opacity:.85,offset:.6},{transform:'scale(1.15)',opacity:0}],{duration:1900,easing:'ease-out',fill:'both'}).onfinish=()=>glow.remove();
-  const lab=document.createElement('div');lab.className='goldPop';lab.innerHTML=`<i class="coin big"></i><span>+0</span>`;lab.style.left=cx+'px';lab.style.top=cy+'px';document.body.appendChild(lab);
+  const lab=document.createElement('div');lab.className='goldPop mini';lab.innerHTML=`<i class="coin big"></i><span>+0</span>`;lab.style.left=cx+'px';lab.style.top=cy+'px';document.body.appendChild(lab);
   lab.animate([{transform:'translate(-50%,-50%) scale(.5)',opacity:0},{transform:'translate(-50%,-50%) scale(1.08)',opacity:1,offset:.16},{transform:'translate(-50%,-50%) scale(1)',opacity:1,offset:.26},{transform:'translate(-50%,-50%) scale(1)',opacity:1,offset:.7},{transform:'translate(-50%,-75%) scale(.92)',opacity:0}],{duration:1900,easing:'ease-out',fill:'both'}).onfinish=()=>lab.remove();
   {const sp=lab.querySelector('span'),t0=performance.now(),D=650;const tick=()=>{const q=Math.min(1,(performance.now()-t0-120)/D);if(q>0)sp.textContent='+'+Math.round(amt*(1-Math.pow(1-q,3)));if(q<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}
   sfx('goldPop');
   for(let i=0;i<N;i++){const c=document.createElement('i');c.className='flyCoin';c.innerHTML='<b></b>';c.firstChild.style.animationDelay=(-Math.random()*.42)+'s';document.body.appendChild(c);
-    const a=i/N*Math.PI*2+Math.random()*.4,r=46+Math.random()*44,bx=cx+Math.cos(a)*r,by=cy+Math.sin(a)*r*.6-10;
+    const a=i/N*Math.PI*2+Math.random()*.4,r=34+Math.random()*24,bx=cx+Math.cos(a)*r,by=cy+Math.abs(Math.sin(a))*r*.5+6;   // they spill out below and to the sides of the chip
     /* the trip to the counter is a curve (it swings out to one side and up), sampled into keyframes and sped up toward the end */
-    const side=bx<cx?-1:1,kx=(bx+tx)/2+side*(60+Math.random()*50),ky=Math.min(by,ty)-30-Math.random()*40,K=[];
+    const side=bx<cx?-1:1,kx=(bx+tx)/2+side*(26+Math.random()*24),ky=Math.min(by,ty)-6-Math.random()*16,K=[];
     K.push({transform:`translate(${cx}px,${cy}px) scale(.2) rotate(0deg)`,opacity:0,offset:0});
     K.push({transform:`translate(${bx}px,${by}px) scale(1.25)`,opacity:1,offset:.26,easing:'ease-in-out'});
     K.push({transform:`translate(${bx}px,${by-5}px) scale(1.15)`,opacity:1,offset:.38});
@@ -5416,7 +5434,7 @@ function runGoldCollect(){const amt=goldPend();if(!amt||goldAnimOn)return;goldAn
     an.onfinish=()=>{c.remove();got++;const n=document.getElementById('coinN');if(n)n.textContent=base+Math.round(amt*got/N);if(got%2===0||got===N)sfx('coinAt',0);pill.animate([{transform:'scale(1)',filter:'brightness(1)'},{transform:'scale(1.16)',filter:'brightness(1.35)'},{transform:'scale(1)',filter:'brightness(1)'}],{duration:180});
       const st=document.createElement('div');st.className='gSpark';st.style.left=tx+'px';st.style.top=ty+'px';document.body.appendChild(st);st.animate([{transform:'scale(.3) rotate(0deg)',opacity:1},{transform:'scale(1.4) rotate(45deg)',opacity:0}],{duration:320,easing:'ease-out'}).onfinish=()=>st.remove();
       if(got===N){SS.removeItem('goldPend');goldAnimOn=false;try{refreshLeagueUI()}catch(e){}}}}}
-setInterval(()=>{if(goldPend()>0&&!goldAnimOn&&MODE==='hub'&&typeof BOOT!=='undefined'&&BOOT.done&&!notifyHold&&!modalOpen&&!trans&&!finding&&getComputedStyle(document.getElementById('endScreen')).display==='none')runGoldCollect()},300);
+setInterval(()=>{if(goldPend()>0&&!goldAnimOn&&MODE==='hub'&&typeof BOOT!=='undefined'&&BOOT.title&&!titleCovers&&(BOOT.done||Date.now()-BOOT.t0>250)&&!modalOpen&&!trans&&!finding&&getComputedStyle(document.getElementById('endScreen')).display==='none')runGoldCollect()},300);
 function setEbal(v){document.querySelector('#endScreen .ebal').innerHTML=`<i class="coin"></i><span id="ebalN">${v}</span>`}
 // rank only fully counts online against real players: offline heists are practice (no rank, half coins); a computer manor used as a
 // fallback while online moves rank half as much. Stops farming the fixed computer manors offline to climb the leagues
