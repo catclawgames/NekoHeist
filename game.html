@@ -4229,6 +4229,7 @@ function updateLootDrop(dt){const L=lootDrop;if(!L)return;L.t+=dt;
   if(L.state==='drop'&&L.t>=.45){L.state='ground';L.t=0}
   if(L.state==='ground'){for(const ct of cats){if(!ct.cell||isOut(ct)||ct.escape||ct.dragging)continue;const vc=vcellOf(ct);if(ct.mv&&ct.mv.type==='jump'&&!ct.mv.crossed)continue;
       if(vc.f===L.f&&vc.c===L.c){L.state='fly';L.t=0;L.cat=ct;break}}}
+  if(L.state==='fly'&&(isOut(L.cat)||!L.cat.cell)){L.state='ground';L.t=0;L.cat=null;return}   /* the cat was caught while the treasure flew to it: it falls back to the floor */
   if(L.state==='fly'&&L.t>=.45){L.cat.loot=true;sfx('treasure');const p=catWorldPos(L.cat);sparkBurst(p.x-.09*CAT_WORLD*L.cat.face,p.y-CAT_WORLD*.45,20,70);lootDrop=null}}
 function drawLootDrop(c){const L=lootDrop;if(!L||!fogAt(L.f,L.c).vis&&!fogAt(L.f,L.c).disc)return;let x,y,sc=.6,rot=0;
   if(L.state==='drop'){const q=Math.min(1,L.t/.45);x=L.x+(L.gx-L.x)*q;y=L.y+(L.gy-L.y)*q-Math.sin(q*Math.PI)*30;rot=q*Math.PI*2*(L.gx>L.x?1:-1)*(1-q)}
@@ -5027,7 +5028,7 @@ function flushRaids(){if(!ONLINE||!MYID||raidFlushing)return;const q=(prog.get('
   Promise.all(q.map(r=>Promise.resolve().then(()=>ONLINE.doc('raids/'+r.id).set(r.doc)).then(()=>drop(r.id)).catch(e=>{if(e&&e.code==='permission-denied')drop(r.id)})))   // denied = it's already on the server (records can't be overwritten) or was refused: stop retrying
     .finally(()=>{raidFlushing=false})}
 addEventListener('online',()=>{try{flushRaids()}catch(e){}});
-const GAME_V=37; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
+const GAME_V=38; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
 const RAID_KEEP_DAYS=30,RAID_KEEP_MAX=40,REPLAY_KEEP=10;   // the log lists up to 40 break-ins from the last 30 days; only the newest 10 keep a replay (and a copy on the server)
 function raidList(){const h=(prog.get('raidHist',[])||[]).filter(x=>x&&!RAIDS.some(r=>r.id===x.id));return[...RAIDS,...h].sort((a,b)=>b.at-a.at).slice(0,RAID_KEEP_MAX)}
 const DEF_WIN=12,DEF_LOSS=10; // your rank when someone raids you, at equal ranks: + for a base that held, - for a robbery
