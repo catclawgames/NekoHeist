@@ -1828,7 +1828,7 @@ const GROUND_Y=26;
 const CT={x0:-1000,x1:W+1000,y0:BY0-180};
 let selCat=null,camFollow=false,povZ=null,mmE=0,camVel={x:0,y:0,lz:0};
 function headingOut(k){const m=k.mv;return !!(k.loot&&k.cell&&m&&m.type==='walk'&&!isOut(k)&&isExitCol(k.cell.c))}
-let povOff=false,rpFree=false,rpPan=null,rpSpeed=1;   /* replays: rpFree = the viewer has dragged the camera away from the burglar's view; rpSpeed = 1x or 2x */
+let povOff=false,rpFree=false,rpPan=null,rpSpeed=1,rpTarget=null,rpTap2=null;   /* replays: rpFree = the viewer has dragged the camera away from the burglar's view; rpSpeed = 1x or 2x */
 const isPOV=()=>!!(selCat&&selCat.cell&&!povOff&&!selCat.escape&&!gameOver);
 let gameOver=null;
 function BOT(){return bandCur||RHv+UB}
@@ -1994,9 +1994,9 @@ cv.addEventListener('pointermove',e=>{if(isHub()){hubMove(e);return}const p=ptrs
     else{const sz=c.cell?CAT_WORLD*cam.z:roadCatSize();drag={cat:c,from:c.cell,x:e.clientX,y:e.clientY,sz,hover:-1,id:e.pointerId,vx:0,sw:0,sv:0,lift:0};c.dragging=true;swipe=null;hideHint();return}}
   if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>9)tap=null;
   /* watching a replay: drag to look around freely (stops following the burglar), pinch to zoom; "Follow" brings the view back */
-  if(REPLAY&&!drag&&!trans){if(ptrs.size>=2){const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(rpPan&&rpPan.d){const k=d/rpPan.d;cam.z=Math.max(.35,Math.min(3,cam.z*k))}rpPan={d};rpFreeOn();swipe=null;tap=null;clampCam();camTw={from:{...cam},to:{...cam},t:1,dur:1,vel:null};return}
+  if(REPLAY&&!drag&&!trans){if(ptrs.size>=2){const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(rpPan&&rpPan.d){const k=d/rpPan.d;cam.z=Math.max(.35,Math.min(3,cam.z*k))}rpPan={d};rpFreeOn();rpTarget=null;swipe=null;tap=null;clampCam();camTw={from:{...cam},to:{...cam},t:1,dur:1,vel:null};return}
     if(!rpPan&&swipe&&Math.hypot(e.clientX-swipe.x,e.clientY-swipe.y)>10)rpPan={};
-    if(rpPan){rpFreeOn();cam.x-=dx/cam.z;cam.y-=dy/cam.z;clampCam();camTw={from:{...cam},to:{...cam},t:1,dur:1,vel:null};swipe=null;tap=null;return}}
+    if(rpPan){rpFreeOn();rpTarget=null;cam.x-=dx/cam.z;cam.y-=dy/cam.z;clampCam();camTw={from:{...cam},to:{...cam},t:1,dur:1,vel:null};swipe=null;tap=null;return}}
   if(swipe&&isPOV()&&ptrs.size===1){const sx=e.clientX-swipe.x,sy=e.clientY-swipe.y;
     if(Math.hypot(sx,sy)>32){if(Math.abs(sx)>Math.abs(sy))moveCat(selCat,sx>0?1:-1,0,'s');else moveCat(selCat,0,sy<0?1:-1,'s');swipe=null;tap=null}}
   clampCam();hideHint()});
@@ -2014,7 +2014,7 @@ function up(e){if(isHub()){hubUp(e);return}ptrs.delete(e.pointerId);
     if(press.cat===selCat&&!press.card&&(vaultAction(press.cat)||vaultSoon(press.cat))){doInteract();press=null;tap=null;swipe=null;return}
     selectCat(press.cat===selCat&&!press.cat.cell?null:press.cat);if(press.cat.cell){camFollow=true;anim=null}press=null;tap=null;swipe=null;vel={x:0,y:0};hideHint();return}
   swipe=null;
-  if(tap&&ptrs.size===0&&performance.now()-tap.t<400){tapBalcony(tap.x,tap.y);vel={x:0,y:0}}
+  if(tap&&ptrs.size===0&&performance.now()-tap.t<400){if(REPLAY)rpDoubleTap(tap.x,tap.y);else tapBalcony(tap.x,tap.y);vel={x:0,y:0}}
   if(performance.now()-lastMove>80)vel={x:0,y:0};
   if(ptrs.size<2)pinch=null;if(ptrs.size===1)tap=null}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('pointerup',()=>setTimeout(()=>{if(ptrs.size<2&&rpPan&&rpPan.d)rpPan=null;if(!ptrs.size)rpPan=null}),true);cv.addEventListener('pointercancel',()=>{rpPan=null},true);
@@ -4242,7 +4242,7 @@ const HUB_SPOTS=[{f:1,c:2},{f:3,c:5},{f:2,c:7},{f:0,c:4},{f:4,c:3},{f:1,c:8},{f:
 function makeHubCat(k,i){const s=HUB_SPOTS[i%HUB_SPOTS.length];return{k,slot:i,f:s.f,c:s.c,x:cellX0(s.c)+ROOM*(.35+.3*Math.random()),act:'idle',t:0,dur:1,face:Math.random()<.5?1:-1,
   walk:0,tailT:Math.random()*6,blink:0,blinkT:1+Math.random()*3,earT:0,hp:1,pose:{},tx:0,ball:null,placed:false,hop:0}}
 const hubCats=COATS.map((k,i)=>({k,i})).filter(o=>owns(o.k.name)).map(o=>makeHubCat(o.k,o.i));
-const HUB_ACTS=['wander','nap','groom','play','stretch','idle'];
+const HUB_ACTS=['wander','nap','groom','play','stretch','idle'],TAG_T=5;   /* how long a cat's name tag stays up after you touch it */
 /* each cat has a mood for the day, shown on its name tag and card, that steers which idle animations it picks. The day's mood is
    settled per cat (sleepier late at night); winning a heist makes the cats who went proud for a while, and a cat sharing a room is often happy for the company */
 const MOODS={sleepy:{icon:'💤',label:'Sleepy',w:{nap:4,groom:1.5,stretch:1.5,idle:1,wander:.6,play:.3}},
@@ -4437,7 +4437,7 @@ function drawHubCats(c,z){
         const sp=isHubBal(h.c)?hubSpan(h.c):[cellX0(h.c),cellX0(h.c)+ROOM],out=Math.max(0,sp[0]-sx,sx-sp[1]),gap=y-fy,
           sh=gap<-2?0:Math.max(0,Math.min(1,1-gap/FH))*Math.max(0,1-out/30);
         if(sh>.01){c.fillStyle=`rgba(0,0,0,${.33*sh})`;c.beginPath();c.ellipse(Math.max(sp[0]-10,Math.min(sp[1]+10,sx)),y-1,CAT_WORLD*.36*(.5+.5*sh),5,0,0,7);c.fill()}
-        h.tagAt={x:px,y:py-CAT_WORLD*.42};drawDangle(c,px,py,CAT_WORLD,z,h,h.face,D.sw*(1-q),D.lift*(1-e));continue}
+        h.tagAt={x:px-.08*CAT_WORLD*h.face,y:py-CAT_WORLD*.6};   /* same x as when standing (the cat is held a little off-centre, by the scruff) */drawDangle(c,px,py,CAT_WORLD,z,h,h.face,D.sw*(1-q),D.lift*(1-e));continue}
     c.fillStyle='rgba(0,0,0,.33)';c.beginPath();c.ellipse(x,y-1,CAT_WORLD*.36*(1-(h.hop||0)/40),5,0,0,7);c.fill();
     for(const b of [h.ball,h.ballOut])if(b){c.save();if(b.a!=null)c.globalAlpha*=Math.max(0,b.a)*(2-Math.max(0,b.a));c.translate(b.x,y-8+b.y);c.rotate(b.x*.08);c.beginPath();c.arc(0,0,7,0,7);c.fillStyle=h.k.sack;c.fill();c.lineWidth=2;c.strokeStyle=OUT;c.stroke();
       c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=1.2;c.beginPath();c.arc(0,0,4,0,4);c.stroke();c.restore()}
@@ -4449,8 +4449,8 @@ function drawHubCats(c,z){
     // lifted from where it stood up to the finger
     const L=C.lift,e=1-Math.pow(1-L,3),sx=C.fx+.08*CAT_WORLD*h.face+(p.x-C.fx-.08*CAT_WORLD*h.face)*e,sy=(C.fy-CAT_WORLD*.62)+(p.y-(C.fy-CAT_WORLD*.62))*e;C.px=sx;C.py=sy;drawDangle(c,sx,sy,CAT_WORLD,z,h,h.face,C.sw,L)}
   /* name tags: a little wooden tag with the cat's name and mood pops up over a cat you touch (and stays while you pet it) */
-  for(const h of hubCats){if(h.carry||h.drop)h.tagT=Math.max(h.tagT||0,.6);if(!(h.tagT>0))continue;h.tagT-=1/60;const t=h.tagT,a=Math.min(1,t/.3,(2.4-t)/.15+.0001),pop=t>2.2?easeOut((2.4-t)/.2):1;if(a<=0)continue;
-    const md=MOODS[moodOf(h.k.name,h)],txt=h.k.name+'  '+md.icon,an=h.carry&&h.carry.px!=null?{x:h.carry.px,y:h.carry.py-CAT_WORLD*.42}:h.tagAt||{x:h.x,y:hubFY(h)-CAT_WORLD*1.22-(h.hop||0)},x=an.x,y=an.y;h.tagAt=null;   /* held or dropping: the tag rides above the cat, not its old spot */c.save();c.globalAlpha=Math.max(0,Math.min(1,a));const TS=Math.max(1,.85/(hubZ()*hubZf));c.translate(x,y);c.scale(pop*TS,pop*TS);c.translate(0,-16*(TS-1)/TS);   /* readable when zoomed out too */
+  for(const h of hubCats){if(h.carry||h.drop)h.tagT=Math.max(h.tagT||0,.6);if(!(h.tagT>0))continue;h.tagT-=1/60;const t=h.tagT,a=Math.min(1,t/.4,(TAG_T-t)/.15+.0001),pop=t>TAG_T-.2?easeOut((TAG_T-t)/.2):1;if(a<=0)continue;
+    const md=MOODS[moodOf(h.k.name,h)],txt=h.k.name+'  '+md.icon,an=h.carry&&h.carry.px!=null?{x:h.carry.px-.08*CAT_WORLD*h.face,y:h.carry.py-CAT_WORLD*.6}:h.tagAt||{x:h.x,y:hubFY(h)-CAT_WORLD*1.22-(h.hop||0)},x=an.x,y=an.y;h.tagAt=null;   /* held or dropping: the tag rides above the cat, not its old spot */c.save();c.globalAlpha=Math.max(0,Math.min(1,a));const TS=Math.max(1,.85/(hubZ()*hubZf));c.translate(x,y);c.scale(pop*TS,pop*TS);c.translate(0,-16*(TS-1)/TS);   /* readable when zoomed out too */
     c.font='800 13px system-ui,-apple-system,sans-serif';const w=c.measureText(txt).width+18;rr(c,-w/2,-11,w,22,8);c.fillStyle='#3a2715';c.fill();c.lineWidth=2.5;c.strokeStyle='#17120e';c.stroke();
     c.beginPath();c.moveTo(-5,11);c.lineTo(0,16);c.lineTo(5,11);c.fillStyle='#3a2715';c.fill();c.stroke();c.fillStyle='#3a2715';c.fillRect(-5,9,10,3);
     c.fillStyle='#f3e2b8';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,0,1);c.restore()}
@@ -4463,7 +4463,7 @@ function hubDown(e){if(modalOpen||trans||finding||!BOOT.done)return;hubIntro=nul
   else if(isSec()&&hubPtrs.size===0&&secDown(e)){secDrag.pid=e.pointerId;return}
   if(hubCarry)return;   // holding a cat: other fingers are ignored
   hubPtrs.set(e.pointerId,{x:e.clientX,y:e.clientY});hubVel=hubVelY=0;
-  if(hubPtrs.size===1&&MODE==='hub'){const h=hubCatAt(e.clientX,e.clientY);if(h){h.react={t:0};h.hop=0;h.tagT=2.4;sfx('mew',h.slot);if(h.act==='nap'){h.blink=0;hubPick(h,true)}hubPress={h,pid:e.pointerId,t0:performance.now(),x0:e.clientX,y0:e.clientY}}else hubPress=null}else hubPress=null;
+  if(hubPtrs.size===1&&MODE==='hub'){const h=hubCatAt(e.clientX,e.clientY);if(h){h.react={t:0};h.hop=0;h.tagT=TAG_T;sfx('mew',h.slot);if(h.act==='nap'){h.blink=0;hubPick(h,true)}hubPress={h,pid:e.pointerId,t0:performance.now(),x0:e.clientX,y0:e.clientY}}else hubPress=null}else hubPress=null;
   if(hubPtrs.size===1)hubDrag={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,moved:false,lt:performance.now()};
   else{const [a,b]=[...hubPtrs.values()];hubPinch={d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,my:(a.y+b.y)/2};hubDrag=null}}
 function secCancel(){const d=secDrag;if(!d)return;if(d.picked&&d.from)myTraps.push({type:d.type,f:d.from.f,c:d.from.c});secDrag=null;secTray.classList.remove('dragging');refreshSec()}
@@ -4479,7 +4479,11 @@ function hubUp(e){hubPtrs.delete(e.pointerId);if(hubPress&&hubPress.pid===e.poin
   if(hubCarry&&hubCarry.carry&&hubCarry.carry.pid===e.pointerId){hubCarryEnd(hubCarry);hubDrag=null;hubVel=hubVelY=0;return}if(hubPtrs.size<2)hubPinch=null;const d=hubDrag;
   if(hubPtrs.size===1){hubDrag=null;hubVel=hubVelY=0;return}   // after a pinch the finger left on screen doesn't drag the camera (easy to fling it by accident)
   if(hubPtrs.size>0)return;hubDrag=null;if(!d)return;if(performance.now()-d.lt>90)hubVel=hubVelY=0;
-  if(!d.moved&&MODE==='hub'){hubVel=hubVelY=0;const h=hubCatAt(e.clientX,e.clientY);if(h)openInfo(h);else{const p=toWorld(e.clientX,e.clientY),at=hubCellAtWorld(p.x,p.y);if(at&&at.f===MY_VAULT.f&&at.c===MY_VAULT.c)openVaultUp()}}}
+  if(!d.moved&&MODE==='hub'){hubVel=hubVelY=0;const h=hubCatAt(e.clientX,e.clientY);if(h){openInfo(h);hubTap2=null}else{const p=toWorld(e.clientX,e.clientY),at=hubCellAtWorld(p.x,p.y);if(at&&at.f===MY_VAULT.f&&at.c===MY_VAULT.c){openVaultUp();hubTap2=null}else hubDoubleTap(e.clientX,e.clientY,p)}}}
+/* double-tap an empty spot in the manor: zoom in on it; double-tap again (anywhere empty) to zoom back out. The camera eases there */
+let hubTap2=null;
+function hubDoubleTap(sx,sy,p){const now=performance.now(),q=hubTap2;hubTap2={t:now,x:sx,y:sy};if(!q||now-q.t>330||Math.hypot(sx-q.x,sy-q.y)>40)return;hubTap2=null;
+  if(hubZf>1.3){hubZf=1;hubY=null}else{hubZf=Math.min(HUB_ZMAX,2.2);hubX=p.x;hubY=p.y}hubVel=hubVelY=0;hubCamApply();sfx('tap')}
 cv.addEventListener('wheel',e=>{if(!isHub()||modalOpen)return;e.preventDefault();hubZoomAt(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
 
 /* ---- team: which cats go on the heist (max 3), remembered on this device ---- */
@@ -5778,8 +5782,15 @@ async function openLeaderboard(){
   if(!mine){const g=document.createElement('div');g.className='lbGap';g.textContent='• • •';body.appendChild(g);row(0,PNAME||'Player',RANK,true)}}
 document.getElementById('lbBtn').addEventListener('click',openLeaderboard);updateRaidDot();
 document.getElementById('replayExit').addEventListener('click',e=>{e.stopPropagation();goHome()});
+/* replays get the hub's double-tap zoom: double-tap a spot to ease in on it (this frees the camera, like dragging), double-tap again
+   to ease back out to the whole manor. Follow returns to the burglar's view */
+function rpDoubleTap(sx,sy){if(gameOver||trans)return;const now=performance.now(),q=rpTap2;rpTap2={t:now,x:sx,y:sy};if(!q||now-q.t>330||Math.hypot(sx-q.x,sy-q.y)>40)return;rpTap2=null;
+  const wide=selView(),zoomedIn=cam.z>wide.z*1.45;let to;
+  if(zoomedIn)to={...wide};else{const p=toWorld(sx,sy);to={x:p.x,y:p.y,z:Math.min(3,Math.max(wide.z*2.4,(isPOV()?povView(selCat).z:0)))}}
+  const keep={...cam};Object.assign(cam,to);clampCam();to={x:cam.x,y:cam.y,z:cam.z};Object.assign(cam,keep);   // keep the target inside the camera limits
+  rpFreeOn();rpTarget=to;camTw={from:{...cam},to,t:0,dur:.45,vel:null};sfx('tap')}
 function rpFreeOn(){if(rpFree)return;rpFree=true;const b=document.getElementById('rpFollow');b.style.display='';b.animate([{transform:'scale(.6)',opacity:0},{transform:'scale(1.1)',opacity:1},{transform:'scale(1)'}],{duration:260,easing:'ease-out'})}
-document.getElementById('rpFollow').addEventListener('click',e=>{e.stopPropagation();rpFree=false;e.currentTarget.style.display='none';sfx('tap')});
+document.getElementById('rpFollow').addEventListener('click',e=>{e.stopPropagation();rpFree=false;rpTarget=null;e.currentTarget.style.display='none';sfx('tap')});
 document.getElementById('rpSpeed').addEventListener('click',e=>{e.stopPropagation();rpSpeed=rpSpeed===1?2:1;e.currentTarget.textContent=rpSpeed+'×';e.currentTarget.classList.toggle('on',rpSpeed===2);sfx('tap')});document.getElementById('replayBar').addEventListener('pointerdown',e=>e.stopPropagation());
 // ---- first-time welcome ----
 function showWelcome(){const el=document.getElementById('welcome'),page=el.querySelector('.wpage'),dots=el.querySelector('.wdots'),btn=el.querySelector('.wnext');let i=0;modalOpen=true;
@@ -6082,7 +6093,7 @@ function frameRest(dt){
   if(isHub())updateHub(dt);
   else { // automatic camera: ease-in-out tween toward the current target
     const wiped=!drag&&camTw&&cats.length&&cats.every(k=>k.arrested||k.fainted);   /* every cat caught or knocked out: the camera stays where the run ended (no pan back to the west side) until the results come up */
-    const v=REPLAY&&rpFree&&!gameOver?{x:cam.x,y:cam.y,z:cam.z}:wiped?camTw.to:drag||cats.some(k=>k.escape||headingOut(k))?selView():isPOV()?povView(selCat):selView();   // walking out onto a balcony with the treasure: one smooth move straight to the wide shot, instead of a pan to the balcony and then another
+    const v=REPLAY&&rpFree&&!gameOver?(rpTarget||{x:cam.x,y:cam.y,z:cam.z}):wiped?camTw.to:drag||cats.some(k=>k.escape||headingOut(k))?selView():isPOV()?povView(selCat):selView();   // walking out onto a balcony with the treasure: one smooth move straight to the wide shot, instead of a pan to the balcony and then another
     if(!camTw||Math.abs(camTw.to.x-v.x)>.5||Math.abs(camTw.to.y-v.y)>.5||Math.abs(camTw.to.z-v.z)>.0005){const rel=Math.abs(v.z-cam.z)/Math.max(.01,cam.z)+Math.hypot(v.x-cam.x,v.y-cam.y)*cam.z/Math.max(1,SW),moving=camTw&&camTw.t<1;
       const out=!drag&&cats.some(k=>k.escape||headingOut(k));camTw={from:{...cam},to:v,t:0,dur:out?1.15:isPOV()&&!drag?.3:.42+.33*Math.min(1,rel/.6),vel:moving?{...camVel}:null}}   // the pull back to the wide shot for a getaway is slow and smooth   // a short hop (e.g. zooming out from the balcony, no sideways slide) takes less time than a long pan, so it doesn't feel sluggish
     camTw.t=Math.min(1,camTw.t+dt/camTw.dur);const A=camTw.from,B=camTw.to,px=cam.x,py=cam.y,pz=cam.z;
