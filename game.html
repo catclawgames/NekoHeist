@@ -302,6 +302,27 @@ window.NEKO_FIREBASE = null;
   #climbTip .gd div b{position:absolute;z-index:1;inset:0;display:flex;align-items:center;justify-content:center;font:900 24px system-ui;color:#ffd45a;text-shadow:0 2px 0 #17120e}
   #climbTip .f{font:600 12px/1.35 system-ui;opacity:.85;margin-bottom:14px}
   #climbTip button{font:900 15px system-ui;padding:10px 26px;border:3px solid #17120e;border-radius:12px;background:#ffd45a;color:#2a1c10;box-shadow:0 4px 0 #17120e;cursor:pointer}
+  /* heist stats under the rank on the result card */
+  #endScreen .hstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 2px}
+  #endScreen .hstats>div{position:relative;background:rgba(20,12,6,.55);border:2px solid #17120e;border-radius:10px;padding:6px 2px 5px;text-align:center;animation:pop .4s cubic-bezier(.2,1.6,.4,1) both}
+  #endScreen .hstats b{display:block;font:900 16px/1.1 system-ui;color:#fff3c4;font-variant-numeric:tabular-nums}#endScreen .hstats span{display:block;font:800 8.5px/1.2 system-ui;letter-spacing:.4px;color:#c9ad7a;margin-top:2px;text-transform:uppercase}
+  #endScreen .hstats i{position:absolute;top:-9px;left:50%;transform:translateX(-50%);font:900 9px system-ui;font-style:normal;letter-spacing:.6px;color:#fff;background:#e8483c;border:2px solid #17120e;border-radius:6px;padding:1px 4px;white-space:nowrap}
+  /* replay commentary: one line at a time, just above the cat cards */
+  #rpTalk{position:fixed;left:50%;z-index:6;max-width:calc(100vw - 30px);display:flex;align-items:center;gap:7px;padding:6px 12px 6px 8px;background:rgba(18,12,6,.88);border:2.5px solid #17120e;border-radius:14px;box-shadow:0 3px 0 #17120e;color:#fff3c4;font:800 13px/1.25 system-ui;pointer-events:none;transform:translateX(-50%);white-space:nowrap}
+  #rpTalk svg{flex:none;width:18px;height:18px}#rpTalk span{overflow:hidden;text-overflow:ellipsis}#rpTalk.hot{color:#ffd45a}
+  /* market restock: a fresh league shelf slides in */
+  #market .restock{margin-left:auto;font:900 10px system-ui;letter-spacing:.8px;color:#fff;background:#e8483c;border:2px solid #17120e;border-radius:7px;padding:2px 6px;box-shadow:0 2px 0 #17120e}
+  #endScreen .perfect.rev{background:linear-gradient(#ff8a6a,#d8382a);color:#fff;text-shadow:0 1px 0 #17120e}
+  /* hero of the heist: a gold star on that cat's team chip */
+  #teamChips .chip{position:relative;display:block}#teamChips .chip .hs{position:absolute;top:-7px;right:-6px;width:18px;height:18px;filter:drop-shadow(0 1px 0 #17120e);animation:heroTw 2.4s ease-in-out infinite}
+  @keyframes heroTw{0%,100%{transform:rotate(-8deg) scale(1)}50%{transform:rotate(8deg) scale(1.12)}}
+  /* daily streak: seven little chests, today's glowing, the seventh a big gold one */
+  #endScreen .streak{display:flex;justify-content:center;align-items:flex-end;gap:4px;margin:2px 0 6px}
+  #endScreen .streak .d{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;font:900 9px system-ui;color:#c9ad7a}
+  #endScreen .streak svg{width:26px;height:24px;display:block}#endScreen .streak .d.big svg{width:36px;height:33px}
+  #endScreen .streak .d.done svg{opacity:.45}#endScreen .streak .d.done::after{content:'✓';position:absolute;top:2px;left:50%;transform:translateX(-50%);font:900 13px system-ui;color:#7fe08a;text-shadow:0 1px 0 #17120e}
+  #endScreen .streak .d.later{opacity:.5}#endScreen .streak .d.today{color:#ffd45a}#endScreen .streak .d.today svg{animation:stToday 1s ease-in-out infinite;filter:drop-shadow(0 0 6px rgba(255,212,90,.9))}
+  @keyframes stToday{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
   .rankFly{position:fixed;left:0;top:0;z-index:30;pointer-events:none;font:900 14px system-ui;padding:3px 7px;border:2px solid #17120e;border-radius:9px;box-shadow:0 2px 0 #17120e}
   .newTag{position:absolute;z-index:3;padding:2px 5px 1px;border-radius:7px;background:#e8483c;border:2px solid #17120e;color:#fff;font:900 9px/1 system-ui;letter-spacing:.5px;box-shadow:0 2px 0 #17120e;pointer-events:none;animation:pulse 1s infinite alternate}
   #market .good .newTag{top:-8px;left:-6px}#market .good.new{border-color:#e8483c;box-shadow:0 0 0 2px #17120e}
@@ -2769,7 +2790,7 @@ function elementAt(f,c){if(isVault(f,c))return'vault';if(dogAt(f,c))return'dog';
 const CAN_COLS=['#c8323c','#2f7bd5','#e3a21f','#2f9e6a','#8a48d0'];
 // tin-can alarm line: cans hang on a cord strung across the room; brushing it rattles them (every time)
 const CAN_N=5;
-function triggerTrap(f,c,ct){tinkerDisarmHere(ct);const tr=trapAt(f,c);if(!tr)return;if(tryDisarm(ct,TRAPS,tr,'Can alarm'))return;sfx('clank');
+function triggerTrap(f,c,ct){tinkerDisarmHere(ct);const tr=trapAt(f,c);if(!tr)return;if(tryDisarm(ct,TRAPS,tr,'Can alarm'))return;heistEv('trap',ct,'Can alarm');sfx('clank');
   tr.t=0;tr.hits++;const cx=cellX0(c)+ROOM/2,fy=floorBottom(f)-22;emitNoise(f,c,cx,fy,2);shake=Math.max(shake,.08);
 }
 function updateTraps(dt){for(const tr of TRAPS)tr.t+=dt}
@@ -2822,7 +2843,7 @@ function updateHealth(dt){
     if(selCat===ct&&pt<FAINT_DZ+1.8&&f.t>=FAINT_DZ+1.8)selCat=null}
 }
 // landing in or walking into a caltrops room always hurts at least once, however quickly the cat moves on
-function stepOnSpikes(ct){const vc=vcellOf(ct),ca=calAt(vc.f,vc.c);if(!ca||isOut(ct)||ct.escape)return;if(tryDisarm(ct,CALTROPS,ca,'Caltrops'))return;
+function stepOnSpikes(ct){const vc=vcellOf(ct),ca=calAt(vc.f,vc.c);if(!ca||isOut(ct)||ct.escape)return;if(tryDisarm(ct,CALTROPS,ca,'Caltrops'))return;heistEv('trap',ct,'Caltrops');
   ct.hp=Math.max(0,(ct.hp==null?1:ct.hp)-CAL_HIT*dmgMul(ct));ct.hurtT=.32;sfx('ouch');ct.flashT=.13;ct.flashCol='255,40,50';if(dmgMul(ct)<1){ct.shieldT=.35;ct.flashCol='255,150,150'}
   const p=catWorldPos(ct);for(let k=0;k<3;k++)sparks.push({x:p.x+(Math.random()-.5)*30,y:p.y-4,vx:(Math.random()-.5)*60,vy:-60-Math.random()*40,life:.35,max:.7,r:2.2,col:'#ff6a6a'});if(ct.hp<=0)faint(ct)}
 const CAL_HIT=.06;
@@ -2863,7 +2884,7 @@ const SHROOMS=[[0,9],[1,6],[2,2],[4,9]].map(([f,c],i)=>({f,c,t:9,ph:i*1.3}));
 const shroomAt=(f,c)=>SHROOMS.find(s=>s.f===f&&s.c===c);
 const SICK_DUR=4.5,SICK_DPS=.09,fumes=[];
 function shroomX(m){return cellX0(m.c)+ROOM*.74}
-function triggerShroom(ct){const vc=vcellOf(ct),m=shroomAt(vc.f,vc.c);if(!m)return;if(tryDisarm(ct,SHROOMS,m,'Poison mushroom'))return;sfx('puff');m.t=0;
+function triggerShroom(ct){const vc=vcellOf(ct),m=shroomAt(vc.f,vc.c);if(!m)return;if(tryDisarm(ct,SHROOMS,m,'Poison mushroom'))return;heistEv('trap',ct,'Poison mushroom');sfx('puff');m.t=0;
   const x=shroomX(m),y=floorBottom(m.f)-22-46;
   for(let k=0;k<22;k++){const a=Math.PI+Math.random()*Math.PI,s=30+Math.random()*90;fumes.push({x:x+(Math.random()-.5)*30,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s*.5-10,r:8+Math.random()*10,life:1.4+Math.random()*.8,max:2.2})}
   ct.sick=SICK_DUR;ct.sickTick=.1}
@@ -2966,7 +2987,7 @@ function drawLights(c,list=LIGHTS,all=false){
 const BANANAS=(L2ON?[[1,7],[4,5]]:[]).map(([f,c],i)=>({f,c,t:9,rot:0}));
 const bananaAt=(f,c)=>BANANAS.find(b=>b.f===f&&b.c===c);
 const SLIP_DUR=1.2,SLIP_HIT=.36,SLIP_UP=.8,SLIP_CTRL=.98; // control returns at SLIP_CTRL
-function checkBanana(ct){if(!ct.cell||isOut(ct)||ct.escape)return false;const b=bananaAt(ct.cell.f,ct.cell.c);if(!b)return false;if(tryDisarm(ct,BANANAS,b,'Banana peel'))return false;
+function checkBanana(ct){if(!ct.cell||isOut(ct)||ct.escape)return false;const b=bananaAt(ct.cell.f,ct.cell.c);if(!b)return false;if(tryDisarm(ct,BANANAS,b,'Banana peel'))return false;heistEv('trap',ct,'Banana peel');
   b.t=0;b.dir=ct.face;ct.queued=null;sfx('slip');
   ct.act={type:'slip',t:0,dur:SLIP_DUR,fire:SLIP_HIT,fn:()=>{const p=catWorldPos(ct),fb=Math.max(0,b.f-1);sfx('bigLand');shake=Math.max(shake,.18);landFx(p.x,p.y);landFx(p.x-ct.face*20,p.y);landFx(p.x+ct.face*20,p.y);
     for(let k=0;k<8;k++)puff(p.x+(Math.random()-.5)*50,p.y-4,(Math.random()-.5)*160,-10-Math.random()*20,3+Math.random()*3,.35);
@@ -3118,7 +3139,7 @@ const NESTS=(L3ON?[[2,7],[4,8]]:[]).map(([f,c],i)=>({f,c,state:'hang',t:0,ph:i*1
 const nestAt=(f,c)=>NESTS.find(n=>n.f===f&&n.c===c);
 const NEST_FALL=.42,SWARM_DUR=1.5;
 function nestX(n){return cellX0(n.c)+ROOM*.5}
-function triggerNest(ct){const vc=vcellOf(ct),n=nestAt(vc.f,vc.c);if(!n||n.state!=='hang')return;if(tryDisarm(ct,NESTS,n,'Hornet nest'))return;n.state='fall';n.t=0;n.victim=ct;sfx('rustle');
+function triggerNest(ct){const vc=vcellOf(ct),n=nestAt(vc.f,vc.c);if(!n||n.state!=='hang')return;if(tryDisarm(ct,NESTS,n,'Hornet nest'))return;heistEv('trap',ct,'Hornet nest');n.state='fall';n.t=0;n.victim=ct;sfx('rustle');
   n.bugs=Array.from({length:14},(_,i)=>({a:Math.random()*6.28,r:18+Math.random()*22,sp:5+Math.random()*5,h:Math.random()*40,ph:Math.random()*6}))}
 function updateNests(dt){for(const n of NESTS){n.t+=dt;
   if(n.state==='fall'&&n.t>=NEST_FALL){n.state='swarm';n.t=0;sfx('splat');shake=Math.max(shake,.12);const fy=floorBottom(n.f)-10;for(let k=0;k<8;k++)puff(nestX(n)+(Math.random()-.5)*30,fy,(Math.random()-.5)*120,-10-Math.random()*30,3+Math.random()*3,.4)}
@@ -3163,7 +3184,7 @@ function canEnter(f,c,nc){if(nc<0||nc>=NC)return false;const dc=nc-c;
   if(redAt(f,c)||redAt(f,nc))return false;return true}
 function breakIce(ice){if(ice.broken)return;ice.broken=true;ice.t=0;sfx('iceBreak');const fy=floorBottom(ice.f)-9,x0=cellX0(ice.c);
   ice.shards=Array.from({length:22},()=>({x:x0+14+Math.random()*(ROOM-28),y:fy,vx:(Math.random()-.5)*240,vy:-90-Math.random()*190,r:Math.random()*6,s:4+Math.random()*8}));shake=Math.max(shake,.15)}
-function startSlide(ct,dir){const {f,c}=ct.cell,ice=iceAt(f,c);if(!ice)return false;if(tryDisarm(ct,ICES,ice,'Icy floor'))return false;const from=catWorldPos(ct);ct.queued=null;
+function startSlide(ct,dir){const {f,c}=ct.cell,ice=iceAt(f,c);if(!ice)return false;if(tryDisarm(ct,ICES,ice,'Icy floor'))return false;heistEv('trap',ct,'Icy floor');const from=catWorldPos(ct);ct.queued=null;
   if(!canEnter(f,c,c+dir)){ // skid into whatever is in the way
     const wx=dir>0?cellX0(c)+ROOM-26:cellX0(c)+26;ct.mv={type:'bonk',from,to:{x:wx,y:from.y},back:catRestPos(ct),t:0,dc:dir,fromCell:{f,c},crossed:true,ice};ct.face=dir;sfx('slide');return true}
   ice.uses++;ice.t=0;sfx('slide');const fromCell={f,c};ct.cell={f,c:c+dir};const to=catRestPos(ct);
@@ -3213,7 +3234,7 @@ function bonkPos(m){const t=m.t,a=m.from,w=m.to,b=m.back;if(t<BONK_HIT){const q=
 const NETS=(L3ON?[[3,3],[0,8]]:[]).map(([f,c])=>({f,c,state:'set',t:0,cat:null,wob:0,dx:0,armed:true}));
 const netAt=(f,c)=>NETS.find(n=>n.f===f&&n.c===c);
 const NET_TAPS=5,NET_DROP=.22,BOX_W=84,BOX_H=62,BOX_FLY=1.05,BOX_RESET=1.2,BOX_TILT=-.5;
-function checkNet(ct){if(!ct.cell||isOut(ct)||ct.escape)return false;const n=netAt(ct.cell.f,ct.cell.c);if(!n||(n.state!=='set'&&n.state!=='reset'))return false;if(tryDisarm(ct,NETS,n,'Cat trap'))return false;
+function checkNet(ct){if(!ct.cell||isOut(ct)||ct.escape)return false;const n=netAt(ct.cell.f,ct.cell.c);if(!n||(n.state!=='set'&&n.state!=='reset'))return false;if(tryDisarm(ct,NETS,n,'Cat trap'))return false;heistEv('trap',ct,'Cat trap');
   if(n.state==='reset'){n.dropFrom={dx:n.dx*(1-Math.min(1,n.t/BOX_RESET))}}else n.dropFrom=null;  // caught mid-reset: the box snaps straight down
   n.state='drop';n.t=0;n.cat=ct;n.dx=0;ct.netted={t:0,taps:0,net:n};ct.queued=null;ct.mv=null;sfx('whoosh');
   emitNoise(n.f,n.c,cellX0(n.c)+ROOM/2,floorBottom(n.f)-22,2);return true}
@@ -3280,7 +3301,7 @@ const L4ON=LEAGUE.n>=4;
 /* --- Tinker's skill: the first trap Tinker touches is disarmed instead of going off (once per heist; not dogs) --- */
 const disarmFx=[];
 function tryDisarm(ct,list,obj,label){if(!ct||!obj||psv(ct)!=='disarm'||ct.disarmUsed)return false;const i=list.indexOf(obj);if(i<0)return false;
-  ct.disarmUsed=true;list.splice(i,1);const x=cellX0(obj.c)+ROOM/2,y=floorBottom(obj.f)-40;disarmFx.push({x,y,t:0,label});sfx('disarm');
+  ct.disarmUsed=true;list.splice(i,1);const x=cellX0(obj.c)+ROOM/2,y=floorBottom(obj.f)-40;disarmFx.push({x,y,t:0,label});heistEv('disarm',ct,label);sfx('disarm');
   for(let k=0;k<10;k++)sparks.push({x:x+(Math.random()-.5)*60,y:y+10,vx:(Math.random()-.5)*120,vy:-50-Math.random()*70,life:.4,max:.8,r:2.4,col:'#7ff0c8'});
   for(let k=0;k<6;k++)puff(x+(Math.random()-.5)*70,floorBottom(obj.f)-14,(Math.random()-.5)*60,-10-Math.random()*20,3+Math.random()*3,.4);return true}
 function drawDisarmParts(c,f){const t=f.t,gx=f.x,gy=f.y+40,cx=f.x,cy=f.y+24;c.save();c.lineJoin='round';c.lineCap='round';
@@ -3309,7 +3330,7 @@ function drawDisarmFx(c){for(const f of disarmFx){if(f.t>1.6||f.oops)continue;if
 const TATAMI=(L3ON?[[1,8],[3,7]]:[]).map(([f,c],i)=>({f,c,t:9,dir:1}));
 const tatamiAt=(f,c)=>TATAMI.find(m=>m.f===f&&m.c===c);
 const TAT_DMG=.45,TAT_HIT=.07,TAT_L=112,FL_DUR=2.1,FL_LAND=.55,FL_UP=.85;
-function triggerTatami(ct,dir){const m=tatamiAt(ct.cell.f,ct.cell.c);if(!m)return false;if(tryDisarm(ct,TATAMI,m,'Tatami mat'))return false;m.t=0;m.dir=dir;sfx('whoosh');
+function triggerTatami(ct,dir){const m=tatamiAt(ct.cell.f,ct.cell.c);if(!m)return false;if(tryDisarm(ct,TATAMI,m,'Tatami mat'))return false;heistEv('trap',ct,'Tatami mat');m.t=0;m.dir=dir;sfx('whoosh');
   // the cat is flung back toward the door, lands in a heap, then stumbles back to the middle of the room
   const from=catWorldPos(ct);ct.queued=null;ct.mv={type:'flung',from,back:{x:from.x-dir*48,y:from.y},to:catRestPos(ct),t:0,dc:dir,df:0,crossed:true,fromCell:{...ct.cell},hit:false};return true}
 function tatamiHit(ct){const dir=ct.mv.dc;sfx('smack');shake=Math.max(shake,.25);ct.hp=Math.max(0,(ct.hp==null?1:ct.hp)-TAT_DMG*dmgMul(ct));ct.flashT=.18;ct.flashCol='255,40,50';if(dmgMul(ct)<1){ct.shieldT=.4;ct.flashCol='255,150,150'}
@@ -3546,7 +3567,7 @@ function drawPickFx(c){for(const ct of cats){const a=ct.act;if(!(a&&a.type==='pi
 const ALARMS=(L5ON?[[2,8],[4,1]]:[]).map(([f,c],i)=>({f,c,t:9,ph:i*1.4}));
 const alarmAt=(f,c)=>ALARMS.find(a=>a.f===f&&a.c===c);
 const ALARM_RING=3;
-function triggerAlarm(ct){const vc=vcellOf(ct),a=alarmAt(vc.f,vc.c);if(!a||a.t<ALARM_RING)return;if(tryDisarm(ct,ALARMS,a,'Alarm'))return;a.t=0;sfx('alarm');shake=Math.max(shake,.12);emitNoiseAll(a.f,a.c)}
+function triggerAlarm(ct){const vc=vcellOf(ct),a=alarmAt(vc.f,vc.c);if(!a||a.t<ALARM_RING)return;if(tryDisarm(ct,ALARMS,a,'Alarm'))return;heistEv('trap',ct,'Alarm');a.t=0;sfx('alarm');shake=Math.max(shake,.12);emitNoiseAll(a.f,a.c)}
 function emitNoiseAll(f,c){noises.push({f,c,t:0,kind:'all',life:ALARM_RING});for(let ff=0;ff<FLOORS;ff++)emitNoise(ff,c,0,0,NC,{f,c},true,true)}
 function updateAlarms(dt){for(const a of ALARMS)a.t+=dt}
 function drawAlarms(c,list=ALARMS,all=false){
@@ -3667,7 +3688,7 @@ function haunterArrive(ct){const h=ct.cursedBy;if(!h||h.state!=='follow'||!h.lef
 function catFree(ct){return !ct.act&&!ct.netted&&!ct.land&&!ct.stun&&!(ct.mv&&['slide','bonk','flung','fall'].includes(ct.mv.type))}  // ordinary walking and jumping don't hold it off
 function updateHaunters(dt){for(const h of HAUNTERS){h.t+=dt;const hm=haunterHome(h);
   if(h.state==='home'){h.x=hm.x;h.y=hm.y;const ct=cats.find(k=>k.cell&&!isOut(k)&&!k.escape&&!k.cursedBy&&(()=>{const v=vcellOf(k);return v.f===h.f&&v.c===h.c})());
-    if(ct){if(tryDisarm(ct,HAUNTERS,h,'Haunter'))continue;h.state='follow';h.t=0;h.cat=ct;h.left=false;ct.cursedBy=h;sfx('ghost')}}
+    if(ct){if(tryDisarm(ct,HAUNTERS,h,'Haunter'))continue;heistEv('trap',ct,'Haunter');h.state='follow';h.t=0;h.cat=ct;h.left=false;ct.cursedBy=h;sfx('ghost')}}
   else if(h.state==='follow'){const ct=h.cat;if(!ct||!ct.cell||isOut(ct)||ct.escape){if(ct)ct.cursedBy=null;h.state='away';h.t=0;continue}
     const p=catWorldPos(ct),tx=p.x-ct.face*34,ty=p.y-CAT_WORLD*1.05+Math.sin(T*3+h.ph)*5;h.x+=(tx-h.x)*Math.min(1,dt*4);h.y+=(ty-h.y)*Math.min(1,dt*4);
     const v=vcellOf(ct);if(v.f!==h.f||v.c!==h.c)h.left=true;
@@ -3764,7 +3785,7 @@ const LAN_ON=3,LAN_OFF=3.2,LAN_P=LAN_ON+LAN_OFF,LAN_DMG=.18;
 const lanternOn=l=>((T+l.ph)%LAN_P)<LAN_ON;
 function lanternWarm(l){const q=(T+l.ph)%LAN_P;if(q<LAN_ON)return q<.25?q/.25:q>LAN_ON-.2?(LAN_ON-q)/.2:1;const w=LAN_P-q;return w<.6?.25*Math.max(0,Math.sin((.6-w)*40)):0}  // flickers before lighting
 function triggerLantern(ct){}
-function spotByLantern(l,ct){if(tryDisarm(ct,LANTERNS,l,'Watchful lantern'))return;
+function spotByLantern(l,ct){if(tryDisarm(ct,LANTERNS,l,'Watchful lantern'))return;heistEv('trap',ct,'Watchful lantern');
   l.flash=0;l.spot=ct;sfx('spotted');{const p=catWorldPos(ct);for(let k=0;k<7;k++)sparks.push({x:p.x+(Math.random()-.5)*30,y:p.y-CAT_WORLD*.5,vx:(Math.random()-.5)*150,vy:-50-Math.random()*80,life:.45,max:.8,r:2.2,col:k%2?'#ffd27a':'#ff9a3a'})}shake=Math.max(shake,.12);emitNoise(l.f,l.c,cellX0(l.c)+ROOM/2,floorBottom(l.f)-22,2);
   ct.hp=Math.max(0,(ct.hp==null?1:ct.hp)-LAN_DMG*dmgMul(ct));ct.flashT=.2;ct.flashCol='255,170,60';if(dmgMul(ct)<1){ct.shieldT=.35;ct.flashCol='255,200,150'}if(ct.hp<=0)faint(ct)}
 function updateLanterns(dt){for(let i=LANTERNS.length-1;i>=0;i--){const l=LANTERNS[i];l.flash+=dt;if(!lanternOn(l)||lanternWarm(l)<.6)continue;const cyc=Math.floor((T+l.ph)/LAN_P);
@@ -3827,7 +3848,7 @@ const colAtX=x=>x<BAL?0:x>=W-BAL?NC-1:1+Math.floor((x-BAL)/ROOM);
 const lzSides=c=>[-1,1].filter(d=>!(d<0&&c<=1)&&!(d>0&&c>=NC-2));
 function laserOn(l){return !!(l&&l.on)}
 function laserBlocks(f,c){return laserOn(laserAt(f,c))}
-function triggerLaser(ct){const vc=vcellOf(ct),l=laserAt(vc.f,vc.c);if(!l)return;if(tryDisarm(ct,LASERS,l,'Laser firecracker'))return;
+function triggerLaser(ct){const vc=vcellOf(ct),l=laserAt(vc.f,vc.c);if(!l)return;if(tryDisarm(ct,LASERS,l,'Laser firecracker'))return;heistEv('trap',ct,'Laser firecracker');
   l.on=true;l.hold=0;l.t=0;l.offT=null;const x0=cellX0(l.c),src={f:l.f,c:l.c};
   // each firework flies 3 rooms out (or to the last room before the balcony) and bursts over that room's centre
   const tgt=dir=>{const tc=Math.max(1,Math.min(NC-2,l.c+dir*ROCKET_RANGE));return{tc,tx:cellX0(tc)+ROOM/2}};
@@ -3931,7 +3952,7 @@ function drawLaserFx(c){const dt=_dt||1/60;
 const DRUMS=(L5ON?[[4,3],[1,1]]:[]).map(([f,c],i)=>({f,c,t:9,ph:i}));
 const drumAt=(f,c)=>DRUMS.find(d=>d.f===f&&d.c===c);
 const DRUM_CD=0;
-function triggerDrum(ct){const vc=vcellOf(ct),d=drumAt(vc.f,vc.c);if(!d||d.t<DRUM_CD)return;if(tryDisarm(ct,DRUMS,d,'Taiko drum'))return;
+function triggerDrum(ct){const vc=vcellOf(ct),d=drumAt(vc.f,vc.c);if(!d||d.t<DRUM_CD)return;if(tryDisarm(ct,DRUMS,d,'Taiko drum'))return;heistEv('trap',ct,'Taiko drum');
   d.t=0;sfx('taiko');shake=Math.max(shake,.25);emitNoiseV(d.f,d.c,FLOORS,{f:d.f,c:d.c})}
 function updateDrums(dt){for(const d of DRUMS)d.t+=dt}
 function drawDrums(c,list=DRUMS,all=false){
@@ -3991,7 +4012,7 @@ function drawDrums(c,list=DRUMS,all=false){
 const JARS=[];
 const jarAt=(f,c)=>JARS.find(j=>j.f===f&&j.c===c);
 const jarX=j=>cellX0(j.c)+ROOM*.7;
-function triggerJar(ct){const vc=vcellOf(ct),j=jarAt(vc.f,vc.c);if(!j||j.broken)return;if(tryDisarm(ct,JARS,j,'Firefly jar'))return;
+function triggerJar(ct){const vc=vcellOf(ct),j=jarAt(vc.f,vc.c);if(!j||j.broken)return;if(tryDisarm(ct,JARS,j,'Firefly jar'))return;heistEv('trap',ct,'Firefly jar');
   j.broken=true;j.t=0;j.cat=ct;sfx('iceBreak');const x=jarX(j),fy=floorBottom(j.f)-7;
   for(let k=0;k<10;k++)j.shards.push({x:x+(Math.random()-.5)*16,y:fy-12-Math.random()*16,vx:(Math.random()-.5)*160,vy:-60-Math.random()*120,r:Math.random()*6,vr:(Math.random()-.5)*14,s:2+Math.random()*3,rest:false});
   if(!ct.fireflies){ct.fireflies=true;ct.ffT=0;ct.ffFrom={x,y:fy-16}}}
@@ -4146,7 +4167,7 @@ const PH_OPEN=.16,PH_HIT=.85,PH_CLOSE=1.25,PH_SLAM=1.5,PH_DONE=2.3,PH_N=7,PH_DW=
 const PH_COAT={base:'#1f3346',dark:'#0e1824',belly:'#35506a',tip:'#7ff6ff',pat:'phantom',eye:'#a6fff6',mask:'#dce6ea',sack:'#1a2633',acc:null};   // deep spectral blue with a bone-white mask, so it never reads as Shadow
 const phantomCoat=k=>k._ph||(k._ph={...k,...PH_COAT});
 const phHash=(i,s=0)=>{const v=Math.sin(i*127.1+s*311.7)*43758.5453;return v-Math.floor(v)};
-function triggerPhantom(ct){const vc=vcellOf(ct),p=phantomAt(vc.f,vc.c);if(!p)return;if(tryDisarm(ct,PHANTOMS,p,'Spirit gate'))return;
+function triggerPhantom(ct){const vc=vcellOf(ct),p=phantomAt(vc.f,vc.c);if(!p)return;if(tryDisarm(ct,PHANTOMS,p,'Spirit gate'))return;heistEv('trap',ct,'Spirit gate');
   if(!p.hit&&p.cat&&p.cat!==ct){if(p.t<.25){p.extra=p.extra||[];if(!p.extra.some(o=>o.ct===ct))p.extra.push({ct,again:!!ct.phantom});return}   // two cats arriving together: the spirits split between them and both are possessed at once
     phantomPossess(p.cat);for(const o of p.extra||[])phantomPossess(o.ct)}   // another cat walked in mid-animation: the cats already targeted are possessed now, then the doors restart for the new cat
   p.t=0;p.cat=ct;p.extra=[];p.hit=false;p.slam=false;p.again=!!ct.phantom;sfx('phantomOpen');sfx('spirits');shake=Math.max(shake,.12)}
@@ -4435,8 +4456,13 @@ function updateHub(dt){
     if(h.react){const r=h.react;r.t+=dt;const q=r.t;let sq=0,hop=0;
       if(q<.08)sq=q/.08;else if(q<.36){const u=(q-.08)/.28;hop=Math.sin(u*Math.PI);sq=1-Math.min(1,u*4)-hop*.6}else{const u=Math.min(1,(q-.36)/.14);sq=.45*Math.sin(u*Math.PI)}
       P=Object.assign({},P,{earUp:1,sy:(P.sy||1)*(1-.16*sq),sx:(P.sx||1)*(1+.1*sq),headRot:(P.headRot||0)-.1*(1-Math.min(1,q/.5))});h.hop=hop*10;if(q>=.5){h.react=null;h.hop=0}}
+    /* raid news: everyone hops for joy when the manor held, or crouches and glances around after a break-in */
+    if(h.mood){const m=h.mood;m.t+=dt;const q=m.t;if(q>=0){if(h.act==='nap'){h.blink=0;hubPick(h,true)}
+      if(m.k==='cheer'){const b=q<1.65?Math.max(0,Math.sin((q%.55)/.55*Math.PI)):0;P=Object.assign({},P,{earUp:1,wide:1,tailA:-1.75,tailCurl:.5,headRot:-.15,sy:(P.sy||1)*(1+.05*b)});h.hop=b*16}
+      else{P=Object.assign({},P,{earsBack:1,crouch:.35,wide:1,tailA:-3.5,tailCurl:0,headRot:Math.sin(q*3.2)*.45,tilt:Math.sin(q*22)*.03});h.hop=0}
+      if(q>=(m.k==='cheer'?1.75:2.6)){h.mood=null;h.hop=0}}}
     /* ease every pose value toward its target, so switching activities (or any sudden change) flows instead of snapping */
-    if(h.react)h.poseS=Object.assign({},P);else{const S=h.poseS||{},k=Math.min(1,dt*12),out={};for(const key of new Set([...Object.keys(S),...Object.keys(P)])){const tv=P[key];
+    if(h.react||(h.mood&&h.mood.t>=0))h.poseS=Object.assign({},P);else{const S=h.poseS||{},k=Math.min(1,dt*12),out={};for(const key of new Set([...Object.keys(S),...Object.keys(P)])){const tv=P[key];
         if(typeof tv==='boolean'){out[key]=tv;continue}if(tv==null&&(key==='tailA'||key==='tailCurl'))continue;
         const d=key==='sx'||key==='sy'?1:0,to=tv==null?d:tv,from=typeof S[key]==='number'?S[key]:(key==='tailA'||key==='tailCurl'?to:d),v=from+(to-from)*k;if(tv==null&&Math.abs(v-d)<.002)continue;out[key]=v}
       h.poseS=out;P=out}
@@ -4502,6 +4528,10 @@ function drawHubCats(c,z){
     if(!t.home){const fy=floorBottom(t.f)-8,fx=Math.max(cellX0(t.c)+30,Math.min(cellX0(t.c)+ROOM-30,p.x)),d=Math.max(0,fy-p.y);c.fillStyle=`rgba(0,0,0,${.28*Math.max(.25,1-d/400)})`;c.beginPath();c.ellipse(fx,fy,CAT_WORLD*.3,4,0,0,7);c.fill()}
     // lifted from where it stood up to the finger
     const L=C.lift,e=1-Math.pow(1-L,3),sx=C.fx+.08*CAT_WORLD*h.face+(p.x-C.fx-.08*CAT_WORLD*h.face)*e,sy=(C.fy-CAT_WORLD*.62)+(p.y-(C.fy-CAT_WORLD*.62))*e;C.px=sx;C.py=sy;drawDangle(c,sx,sy,CAT_WORLD,z,h,h.face,C.sw,L)}
+  /* hero of the last heist: a little gold star twinkles over that cat (hidden while its name tag is up) */
+  {const hero=store.get('heroCat',null);if(hero)for(const h of hubCats){if(h.k.name!==hero||h.carry||h.drop||h.tagT>0)continue;const TS=Math.max(1,.85/(hubZ()*hubZf)),x=h.x+h.face*CAT_WORLD*.14,y=hubFY(h)-CAT_WORLD*1.08-(h.hop||0)+Math.sin(T*2.6)*3;
+    c.save();c.translate(x,y);c.scale(TS,TS);c.rotate(Math.sin(T*1.7)*.15);const R=9,r=4;c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr2=i%2?r:R;c.lineTo(Math.cos(a)*rr2,Math.sin(a)*rr2)}c.closePath();
+    c.fillStyle='#ffd45a';c.fill();c.lineWidth=2.4;c.strokeStyle='#17120e';c.lineJoin='round';c.stroke();c.globalAlpha=.5+.5*Math.sin(T*4);c.fillStyle='#fff6cf';c.beginPath();c.arc(-2.5,-3,1.4,0,7);c.fill();c.restore()}}
   /* name tags: a little wooden tag with the cat's name and mood pops up over a cat you touch (and stays while you pet it) */
   for(const h of hubCats){if(h.carry||h.drop)h.tagT=Math.max(h.tagT||0,.6);if(h===infoCat&&h.tagT<TAG_T-.2)h.tagT=TAG_T-.2+1/60;if(!(h.tagT>0))continue;h.tagT-=1/60;const t=h.tagT,a=Math.min(1,t/.4,(TAG_T-t)/.15+.0001),pop=t>TAG_T-.2?easeOut((TAG_T-t)/.2):1;if(a<=0)continue;
     const md=MOODS[moodOf(h.k.name,h)],txt=h.k.name+'  '+md.icon,an=h.carry&&h.carry.px!=null?{x:h.carry.px-.08*CAT_WORLD*h.face,y:h.carry.py-CAT_WORLD*.6}:h.tagAt||{x:h.x,y:hubFY(h)-CAT_WORLD*1.22-(h.hop||0)},x=an.x,y=an.y;h.tagAt=null;   /* held or dropping: the tag rides above the cat, not its old spot */c.save();c.globalAlpha=Math.max(0,Math.min(1,a));const TS=Math.max(1,.85/(hubZ()*hubZf));c.translate(x,y);c.scale(pop*TS,pop*TS);c.translate(0,-16*(TS-1)/TS);   /* readable when zoomed out too */
@@ -4631,7 +4661,8 @@ vaultEl.querySelector('.vbuy').onclick=()=>{const b=vaultEl.querySelector('.vbuy
 // swipe the preview left/right to browse
 {let sx=null;const cv2=vaultEl.querySelector('canvas');cv2.addEventListener('pointerdown',e=>{sx=e.clientX});cv2.addEventListener('pointerup',e=>{if(sx==null)return;const d=e.clientX-sx;sx=null;if(Math.abs(d)>30)vaultEl.querySelector(d<0?'.next':'.prev').click()})}
 for(const el of [infoEl,teamEl,vaultEl]){el.addEventListener('pointerdown',e=>{el._bd=e.target===el;e.stopPropagation()});el.addEventListener('click',e=>{if(e.target.closest('.x')||e.target.classList.contains('done')||(e.target===el&&el._bd))closeModals()})}
-function drawTeamChips(){const box=document.getElementById('teamChips');clearEl(box);team.forEach(n=>{const k=COATS.find(q=>q.name===n),i=COATS.indexOf(k);const cv2=document.createElement('canvas');cv2.width=72;cv2.height=72;portraitInto(cv2,{k,slot:i},78,.97,.34,true);box.appendChild(cv2)})}
+const HERO_STAR='<svg class="hs" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#ffd45a" stroke="#17120e" stroke-width="2" stroke-linejoin="round"/><path d="M9.5 8.5l1.5-3" stroke="#fff6cf" stroke-width="1.4" stroke-linecap="round"/></svg>';
+function drawTeamChips(){const box=document.getElementById('teamChips');clearEl(box);const hero=store.get('heroCat',null);team.forEach(n=>{const k=COATS.find(q=>q.name===n),i=COATS.indexOf(k);const w=document.createElement('span');w.className='chip';const cv2=document.createElement('canvas');cv2.width=72;cv2.height=72;portraitInto(cv2,{k,slot:i},78,.97,.34,true);w.appendChild(cv2);if(n===hero){w.insertAdjacentHTML('beforeend',HERO_STAR);w.title=n+' is the hero of your last heist'}box.appendChild(w)})}
 
 /* ---- leaving the hub for a heist ---- */
 for(const [nm,ty,arg] of [['moveCat','m',(ct,dc,df,src)=>[cats.indexOf(ct),dc,df,src==='k'?'k':'s']],['selectCat','s',ct=>[ct?cats.indexOf(ct):-1]],['doInteract','i',()=>[]],['netTap','n',ct=>[cats.indexOf(ct)]]]){
@@ -5066,9 +5097,9 @@ async function pickOpponent(){if(!ONLINE||!MYID)throw new Error('offline');const
   const pickFrom=(list,extra)=>tl==null?null:weighted(list,r=>lg(r)===tl&&!recent.has(r.id)?(extra?extra(r):1):0);
   // raids on this player since they last played (their base's "updated" time); 10+ means dormant: still robbable, but it won't touch their rank or log
   const hitsSince=async r=>{try{const t=upd(r),rs=await rows(ONLINE.collection('raids').where('defender','==',r.id).limit(60));return rs.filter(x=>x.data&&(+x.data.at||0)>t).length}catch(e){return 0}};
-  const byId=new Map(bases.map(r=>[r.id,r]));let pick=null,revenge=null;
+  const byId=new Map(bases.map(r=>[r.id,r]));let pick=null,revenge=null,revengeAt=0;
   try{const done=new Set(prog.get('avenged',[])),mine=(await rows(ONLINE.collection('raids').where('defender','==',MYID).limit(60))).filter(r=>r.data&&r.data.at).sort((a,b)=>b.data.at-a.data.at).slice(0,10).filter(r=>r.data.win&&!done.has(r.id));
-    const tg=mine.map(r=>byId.get(r.data.attacker)).filter(Boolean);if(tg.length&&Math.random()<MM_REVENGE_P){pick=weighted(tg,lw);if(pick)revenge=mine.filter(r=>r.data.attacker===pick.id).map(r=>r.id)}}catch(e){}
+    const tg=mine.map(r=>byId.get(r.data.attacker)).filter(Boolean);if(tg.length&&Math.random()<MM_REVENGE_P){pick=weighted(tg,lw);if(pick){const hit=mine.filter(r=>r.data.attacker===pick.id);revenge=hit.map(r=>r.id);revengeAt=hit[0]&&hit[0].data.at}}}catch(e){}
   let dormant=false;
   if(pick)dormant=(await hitsSince(pick))>=MM_DORMANT_HITS;
   else for(let k=0;k<4&&!pick;k++){const c=pickFrom(bases,r=>MM_POOL_W[pool(r)]);if(!c)break;const hit=(await hitsSince(c))>=MM_DORMANT_HITS;
@@ -5076,7 +5107,7 @@ async function pickOpponent(){if(!ONLINE||!MYID)throw new Error('offline');const
     pick=c;dormant=hit}
   if(!pick)return null;
   const r=pick,base=cleanBase(r.data);let name=typeof r.data.name==='string'&&r.data.name.trim()?r.data.name.slice(0,16):'';if(!name){try{const ps=await USERS.profiles([r.id]);name=(ps&&ps[r.id]&&ps[r.id].name)||'Someone'}catch(e){name='Someone'}}
-  return{id:r.id,name,rank:r.data.rank|0,base,revenge,dormant}}
+  return{id:r.id,name,rank:r.data.rank|0,base,revenge,revengeAt,dormant}}
 function noteOpponent(id){const L=prog.get('recentOpps',[]).filter(x=>x!==id);L.push(id);prog.set('recentOpps',L.slice(-RECENT_N))}
 // replay input log: stored as JSON text (Firestore can't hold arrays inside arrays); older raids in the Claude version stored the array itself
 function raidEvents(r){try{return typeof r.ev==='string'?JSON.parse(r.ev):Array.isArray(r.ev)?r.ev:[]}catch(e){return[]}}
@@ -5539,7 +5570,14 @@ function spendFly(r,amt,before){const bal=mkEl.querySelector('.bal');if(!bal||!r
     for(let j=0;j<=8;j++){const u=j/8,x=(1-u)*(1-u)*sx+2*(1-u)*u*kx+u*u*tx,y=(1-u)*(1-u)*sy+2*(1-u)*u*ky+u*u*ty;K.push({transform:`translate(${x}px,${y}px) scale(${.8+.5*Math.sin(u*Math.PI)-.3*u})`,opacity:j===0?0:1})}
     const an=c.animate(K,{duration:520,delay:i*60,easing:'ease-in',fill:'both'});
     an.onfinish=()=>{c.remove();if(i%2===0)sfx('coinAt',0);const st=document.createElement('div');st.className='gSpark';st.style.left=tx+'px';st.style.top=ty+'px';document.body.appendChild(st);st.animate([{transform:'scale(.3) rotate(0deg)',opacity:1},{transform:'scale(1.3) rotate(45deg)',opacity:0}],{duration:300,easing:'ease-out'}).onfinish=()=>st.remove()}}}
-function openMarket(){mkNew=new Set(marketFresh());if(mkNew.size){prog.set('seenGoods',[...prog.get('seenGoods',[]),...mkNew]);saveProg()}newsUI();modalOpen=true;renderMarket();mkEl.style.display='flex';const card=mkEl.querySelector('.shop');card.style.animation='none';void card.offsetWidth;card.style.animation=''}
+/* the first time you open the market after a promotion, the new league's shelf slides in and its goods pop onto it */
+function restockAnim(n){const L=LEAGUES[n-1];if(!L)return;const sec=[...mkEl.querySelectorAll('.shelf')].find(x=>{const b=x.querySelector('.sh-head b');return b&&b.textContent===L.name});if(!sec)return;
+  const shop=mkEl.querySelector('.shop'),goods=[...sec.querySelectorAll('.good')];goods.forEach(g=>g.style.opacity='0');sec.style.opacity='0';
+  setTimeout(()=>{shop.scrollTo({top:Math.max(0,sec.offsetTop-80),behavior:'smooth'});
+    setTimeout(()=>{sec.style.opacity='';sec.animate([{transform:'translateX(110%) rotate(3deg)'},{transform:'translateX(-4%) rotate(-1deg)',offset:.7},{transform:'none'}],{duration:520,easing:'cubic-bezier(.2,.9,.3,1.1)'});sfx('slide');
+      const hd=sec.querySelector('.sh-head');if(hd&&!hd.querySelector('.restock')){hd.insertAdjacentHTML('beforeend','<span class="restock">NEW STOCK!</span>');hd.querySelector('.restock').animate([{transform:'scale(0) rotate(-20deg)'},{transform:'scale(1.2) rotate(4deg)',offset:.7},{transform:'none'}],{duration:420,delay:450,fill:'backwards'})}
+      goods.forEach((g,i)=>setTimeout(()=>{g.style.opacity='';g.animate([{transform:'translateY(-30px) scale(.4)',opacity:0},{transform:'translateY(4px) scale(1.08)',opacity:1,offset:.7},{transform:'none'}],{duration:380,easing:'ease-out'});if(i%2===0)sfx('pop')},560+i*140))},420)},150)}
+function openMarket(){mkNew=new Set(marketFresh());if(mkNew.size){prog.set('seenGoods',[...prog.get('seenGoods',[]),...mkNew]);saveProg()}newsUI();modalOpen=true;renderMarket();mkEl.style.display='flex';{const rs=prog.get('shelfSeen',1)|0;if(hasWon()&&LEAGUE.n>rs){prog.set('shelfSeen',LEAGUE.n);restockAnim(LEAGUE.n)}}const card=mkEl.querySelector('.shop');card.style.animation='none';void card.offsetWidth;card.style.animation=''}
 function closeMarket(){mkEl.style.display='none';modalOpen=false}
 mkEl.addEventListener('pointerdown',e=>{mkEl._bd=e.target===mkEl;e.stopPropagation()});mkEl.addEventListener('click',e=>{if(e.target.closest('.x')||(e.target===mkEl&&mkEl._bd))closeMarket()});
 function renderMarket(){mkEl.querySelector('.bal').innerHTML=`<i class="coin"></i>${COINS}`;const box=mkEl.querySelector('.shelves');clearEl(box);
@@ -5607,10 +5645,10 @@ function showRaidCard(o,done){const held=o.delta>=0,list=o.list||[],nm=r=>escHtm
   if(held){A('.sh',[{transform:'translate(32px,32px) scale(1.7) rotate(-12deg) translate(-32px,-32px)',opacity:0},{transform:'translate(32px,32px) scale(.92) rotate(3deg) translate(-32px,-32px)',opacity:1,offset:.6},{transform:'none',opacity:1}],{duration:420,delay:200,easing:'ease-out',fill:'backwards'});
     A('.rd',[{transform:'translate(80px,8px) rotate(0deg)',opacity:1},{transform:'translate(52px,26px) rotate(-10deg)',opacity:1,offset:.38},{transform:'translate(64px,4px) rotate(140deg)',opacity:1,offset:.62},{transform:'translate(84px,70px) rotate(380deg)',opacity:0}],{duration:1000,delay:650,easing:'ease-in-out',fill:'both'});
     A('.sp',[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'scale(1)',offset:.3},{opacity:0,transform:'scale(1.2)'}],{duration:420,delay:1000,fill:'both'});
-    setTimeout(()=>{if(!gone)sfx('bonk')},1020)}
+    setTimeout(()=>{if(!gone)sfx('bonk')},1020);setTimeout(()=>{try{hubCatsReact('cheer')}catch(e){}},1150)}
   else{const d=el.querySelector('.door');if(d){d.style.transformBox='view-box';d.style.transformOrigin='12px 29px'}
     A('.door',[{transform:'scaleX(1)'},{transform:'scaleX(1)',offset:.25},{transform:'scaleX(.12)'}],{duration:700,delay:300,easing:'cubic-bezier(.5,0,.3,1.3)',fill:'both'});setTimeout(()=>{if(!gone)sfx('vaultOpen')},480);
-    el.querySelectorAll('.paw').forEach((pw,i)=>pw.animate([{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.75},{opacity:.0}],{duration:1900,delay:900+i*260,fill:'both'}))}
+    setTimeout(()=>{try{hubCatsReact('nervous')}catch(e){}},1000);el.querySelectorAll('.paw').forEach((pw,i)=>pw.animate([{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.75},{opacity:.0}],{duration:1900,delay:900+i*260,fill:'both'}))}
   /* the number counts up, then a copy hops into the league bar and the bar slides to the new rank */
   setTimeout(()=>{if(gone)return;const t0=performance.now(),C=520;const tick=()=>{if(gone)return;const q=Math.min(1,(performance.now()-t0)/C);num.textContent=(held?'+':'−')+Math.round(D*(1-Math.pow(1-q,3)));if(q<1)requestAnimationFrame(tick);else fly()};tick()},900);
   const fly=()=>{if(gone)return;const lb=document.getElementById('leagueBar'),a=el.querySelector('.dl').getBoundingClientRect(),b=lb.getBoundingClientRect();
@@ -5644,6 +5682,7 @@ function showClimbTip(done){if(!climbTipDue()){climbQueued=false;done();return}s
   gd.querySelectorAll('div').forEach((d,i)=>d.animate([{transform:'scale(.4)',opacity:0},{transform:'scale(1.1)',opacity:1,offset:.7},{transform:'scale(1)',opacity:1}],{duration:380,delay:1100+i*140,easing:'ease-out',fill:'backwards'}));
   let gone=false;const close=()=>{if(gone)return;gone=true;sfx('tap');el.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'}).onfinish=()=>{el.remove();modalOpen=false;done()}};
   el.querySelector('button').onclick=close;el.addEventListener('click',e=>{if(e.target===el)close()})}
+function hubCatsReact(kind){if(MODE!=='hub')return;hubCats.forEach((h,i)=>{if(!h.drop)h.mood={k:kind,t:-i*.16}})}
 function escHtml(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.remove('show');void el.offsetWidth;el.classList.add('show')}
 // ---- Results: chest reward, rank change, promotion / demotion ----
@@ -5656,13 +5695,16 @@ async function serverNow(){if(window.__serverNow)return window.__serverNow();if(
 async function checkDaily(){if(dailyStarted)return;dailyStarted=true;window.__dailyT=Date.now();
   try{if(MODE!=='hub'||!prog.get('firstRunDone',false)||(prog.get('dailyDay',-1)|0)>=dayOf(Date.now()+864e5*0)&&SS.getItem('srvOff')!=null){releaseNotify();return}const now=await serverNow();
     if(now==null||MODE!=='hub'){releaseNotify();return}const day=dayOf(now);if((prog.get('dailyDay',-1)|0)>=day){releaseNotify();return}showDaily(day)}catch(e){releaseNotify()}}
-function showDaily(day){const gold=DAILY_GOLD[LEAGUE.n-1]||40;prog.set('dailyDay',day);setEbal(COINS);COINS+=gold;SS.setItem('goldPend',String(goldPend()+gold));saveProg();
+/* daily streak: days in a row (1-7, then it starts over); each day pays a bit more and day 7 pays triple. Missing a day just starts again at day 1 */
+function showDaily(day){const last=prog.get('dailyDay',-1)|0,st=last===day-1?((prog.get('dailyStreak',0)|0)%7)+1:1,base=DAILY_GOLD[LEAGUE.n-1]||40,gold=st===7?base*3:Math.round(base*(1+(st-1)*.1));prog.set('dailyStreak',st);prog.set('dailyDay',day);setEbal(COINS);COINS+=gold;SS.setItem('goldPend',String(goldPend()+gold));saveProg();
   result={win:true,daily:true,gold,t:0,opened:false};modalOpen=true;const ov=document.getElementById('endScreen');ov.classList.remove('lose');ov.querySelector('.card').classList.add('win');ov.style.display='flex';requestAnimationFrame(()=>ov.classList.add('show'));
-  ov.querySelector('h2').textContent='Daily reward';ov.querySelector('p.sub2').textContent=`A gift for ${leagueTitle(RANK)} thieves. Tap the chest!`;ov.querySelector('.reveal').innerHTML='';ov.querySelector('.row').innerHTML='';
+  {ov.querySelectorAll('.streak').forEach(e=>e.remove());const ch=g=>`<svg viewBox="0 0 24 22"><rect x="2" y="9" width="20" height="11" rx="2" fill="${g?'#e8a520':'#a8672e'}" stroke="#17120e" stroke-width="2"/><path d="M2 11a10 7 0 0 1 20 0z" fill="${g?'#ffd45a':'#c9843d'}" stroke="#17120e" stroke-width="2" stroke-linejoin="round"/><rect x="10" y="9.5" width="4" height="5" rx="1" fill="${g?'#fff3c4':'#ffd45a'}" stroke="#17120e" stroke-width="1.5"/></svg>`;
+    let h='<div class="streak">';for(let i=1;i<=7;i++)h+=`<div class="d ${i<st?'done':i===st?'today':'later'}${i===7?' big':''}">${ch(i===7)}<span>${i===7?'DAY 7':i}</span></div>`;ov.querySelector('p.sub2').insertAdjacentHTML('afterend',h+'</div>')}
+  ov.querySelector('h2').textContent=st>1?`Daily reward · Day ${st}`:'Daily reward';ov.querySelector('p.sub2').textContent=`A gift for ${leagueTitle(RANK)} thieves. Tap the chest!`;ov.querySelector('.reveal').innerHTML='';ov.querySelector('.row').innerHTML='';
   ov.querySelector('.chestBox').style.display='';ov.querySelector('.tapHint').style.display='';sfx('heistGo')}
-function dailyDone(){const ov=document.getElementById('endScreen');ov.querySelector('.reveal').insertAdjacentHTML('beforeend','<div class="testNote">Come back tomorrow for a new daily reward!</div>');
+function dailyDone(){const ov=document.getElementById('endScreen');ov.querySelector('.reveal').insertAdjacentHTML('beforeend',`<div class="testNote">${(prog.get('dailyStreak',1)|0)>=7?'7-day streak! A new streak starts tomorrow.':`Day ${prog.get('dailyStreak',1)|0} streak! Come back tomorrow for day ${(prog.get('dailyStreak',1)|0)+1}.`}</div>`);
   const row=ov.querySelector('.row');row.innerHTML='';const b=document.createElement('button');b.textContent='Collect';
-  b.onclick=()=>{sfx('coin');try{refreshLeagueUI()}catch(e){}ov.classList.remove('show');setTimeout(()=>{ov.style.display='none'},350);result=null;modalOpen=false;releaseNotify()};row.appendChild(b)}
+  b.onclick=()=>{sfx('coin');try{refreshLeagueUI()}catch(e){}ov.classList.remove('show');setTimeout(()=>{ov.style.display='none';ov.querySelectorAll('.streak').forEach(e=>e.remove())},350);result=null;modalOpen=false;releaseNotify()};row.appendChild(b)}
 function goldPend(){return Math.max(0,+SS.getItem('goldPend')||0)}
 // back home after a win (and/or a daily chest): once every popup is done, the gold bursts out and streams into the coin counter
 let goldAnimOn=false;
@@ -5698,9 +5740,11 @@ function heistKind(){return OPP&&OPP.first?'cpu':!ONLINE||(OPP&&OPP.practice)?'o
 const isPractice=()=>!!(OPP&&OPP.practice&&!OPP.first);   /* decided when the manor was picked (offline then), not by whether the new page has reconnected yet */
 function scaledRankDelta(win){const k=heistKind();if(k==='offline')return 0;const d=rankDelta(win,OPP&&!OPP.cpu&&typeof OPP.rank==='number'?OPP.rank:RANK);
   return k==='cpu'?Math.sign(d)*Math.max(1,Math.round(Math.abs(d)*CPU_RANK_MUL)):d}
-function startResults(win,ct){sfx(win?'win':'lose');const kind=heistKind(),oldR=RANK,oldL=LEAGUE,d=scaledRankDelta(win),newR=Math.max(0,RANK+d),L2=leagueOf(newR),gold0=win?Math.round(oldL.reward[0]+Math.random()*(oldL.reward[1]-oldL.reward[0])):0,gold1=kind==='offline'?Math.round(gold0*OFFLINE_COIN_MUL):gold0,clean=win&&!cats.some(c=>isOut(c)),bonus=clean?Math.max(10,Math.round(gold1*.25)):0,gold=gold1+bonus;
+function startResults(win,ct){document.querySelectorAll('#endScreen .streak').forEach(e=>e.remove());sfx(win?'win':'lose');const kind=heistKind(),oldR=RANK,oldL=LEAGUE,d=scaledRankDelta(win),newR=Math.max(0,RANK+d),L2=leagueOf(newR),gold0=win?Math.round(oldL.reward[0]+Math.random()*(oldL.reward[1]-oldL.reward[0])):0,gold1=kind==='offline'?Math.round(gold0*OFFLINE_COIN_MUL):gold0,clean=win&&!cats.some(c=>isOut(c)),bonus=clean?Math.max(10,Math.round(gold1*.25)):0,gold=gold1+bonus;
   setEbal(COINS);RANK=newR;BEST=Math.max(BEST,RANK);COINS+=gold;if(gold>0)SS.setItem('goldPend',String(goldPend()+gold));saveProg();prog.set('pendingLeague',L2.n!==oldL.n?{from:oldL.n,to:L2.n}:null);
-  result={win,ct,oldR,newR,d,oldL,L2,gold,bonus,kind,stage:win?'chest':'rank',t:0,opened:false,shown:0};
+  let stats=null;try{stats=heistStats();if(win&&kind!=='offline'){const b=+store.get('bestHeistT',0)||0;if(!b||stats.t<b-.05){stats.best=!!b;store.set('bestHeistT',Math.round(stats.t*10)/10)}}}catch(e){}
+  const avenge=!!(win&&OPP&&OPP.revenge&&OPP.revenge.length&&!TEST_HEIST&&!REPLAY);if(!TEST_HEIST&&!REPLAY)store.set('heroCat',win&&ct&&ct.k?ct.k.name:null);
+  result={win,ct,oldR,newR,d,oldL,L2,gold,bonus,stats,avenge,kind,stage:win?'chest':'rank',t:0,opened:false,shown:0};
   const ov=document.getElementById('endScreen');ov.classList.toggle('lose',!win);ov.querySelector('.card').classList.toggle('win',win);ov.style.display='flex';requestAnimationFrame(()=>ov.classList.add('show'));
   ov.querySelector('h2').textContent=win?'Heist complete!':'No cats left';ov.querySelector('p.sub2').textContent=win?`${ct.k.name} escaped with ${OPP?OPP.name+'\'s':'the'} treasure.`:OPP?`${OPP.name}\'s base held. Every cat was caught or knocked out.`:'Every cat was caught or knocked out.';
   const rv=ov.querySelector('.reveal');rv.innerHTML='';ov.querySelector('.row').innerHTML='';ov.querySelector('.chestBox').style.display=win?'':'none';ov.querySelector('.tapHint').style.display=win?'':'none';
@@ -5715,12 +5759,14 @@ function startResults(win,ct){sfx(win?'win':'lose');const kind=heistKind(),oldR=
 document.querySelector('#endScreen .chestBox').addEventListener('pointerdown',()=>{if(!result||result.opened)return;result.opened=true;result.t=0;sfx('chestShake');setTimeout(()=>sfx('chestOpen'),450);document.querySelector('#endScreen .tapHint').style.display='none';
   setTimeout(()=>{const rv=document.querySelector('#endScreen .reveal');rv.innerHTML=`<div class="gold"><i class="coin big"></i><b>+<span id="goldN">0</span></b></div>`;const bn=result.bonus|0,base=result.gold-bn;countTo('goldN',base,700);countTo('ebalN',COINS-bn,700,COINS-result.gold);
     if(bn>0)setTimeout(()=>{if(!result)return;rv.insertAdjacentHTML('beforeend',`<div class="perfect"><svg viewBox="0 0 24 24"><g fill="#fff3c4" stroke="#17120e" stroke-width="1.6"><ellipse cx="12" cy="15.5" rx="5" ry="4.2"/><circle cx="6.3" cy="9.6" r="2.1"/><circle cx="10" cy="6.6" r="2.1"/><circle cx="14" cy="6.6" r="2.1"/><circle cx="17.7" cy="9.6" r="2.1"/></g></svg>No cats lost! <b>+${bn}</b></div>`);sfx('treasure');countTo('goldN',result.gold,600,base);countTo('ebalN',COINS,600,COINS-bn)},850);
-    setTimeout(result.daily?dailyDone:showRank,bn>0?1900:1100)},900)});
+    if(result.avenge)setTimeout(()=>{if(!result)return;rv.insertAdjacentHTML('beforeend',`<div class="perfect rev"><svg viewBox="0 0 24 24"><path d="M4 20L15 9M9 4l11 11M20 20L9 9M15 4L4 15" stroke="#17120e" stroke-width="3.4" stroke-linecap="round"/><path d="M4 20L15 9M20 20L9 9" stroke="#fff3c4" stroke-width="1.6" stroke-linecap="round"/></svg>Revenge served!</div>`);sfx('taiko')},bn>0?1450:850);
+    setTimeout(result.daily?dailyDone:showRank,(bn>0?1900:1100)+(result.avenge?600:0))},900)});
 function countTo(id,to,ms,from=0){const t0=performance.now(),el=()=>document.getElementById(id);const step=()=>{const q=Math.min(1,(performance.now()-t0)/ms),v=Math.round(from+(to-from)*(1-Math.pow(1-q,3)));if(el())el().textContent=v;if(q<1)requestAnimationFrame(step)};step()}
 function showRank(){const r=result,ov=document.getElementById('endScreen'),rv=ov.querySelector('.reveal');
   const N=nextLeague(r.oldL),p0=leagueProgress(r.oldR);
   rv.insertAdjacentHTML('beforeend',`<div class="rankBox">${leagueBadge(r.oldL,34)}<div class="rk"><div class="rl">${leagueTitle(r.oldR)}</div><div class="rn"><b id="rankN">${r.oldR}</b><span class="${r.d>=0?'up':'down'}">${r.d>=0?'+':''}${r.d}</span></div>
     <div class="pb big"><i id="rankBar" style="width:${Math.round(p0*100)}%"></i></div></div></div>${r.kind==='offline'?'<div class="rankNote">Offline practice · rank only changes online · half coins</div>':''}`);
+  if(r.stats){const S=r.stats,mm=Math.floor(S.t/60),ss=String(Math.floor(S.t%60)).padStart(2,'0');rv.insertAdjacentHTML('beforeend',`<div class="hstats"><div style="animation-delay:.5s"><b>${mm}:${ss}</b><span>Time</span>${S.best?'<i>NEW BEST</i>':''}</div><div style="animation-delay:.62s"><b>${S.woke}/${S.dogs}</b><span>Guards woke</span></div><div style="animation-delay:.74s"><b>${S.traps}</b><span>Traps sprung</span></div><div style="animation-delay:.86s"><b>${S.hits}</b><span>Hits taken</span></div></div>`)}
   setTimeout(()=>{countTo('rankN',r.newR,800,r.oldR);if(r.d>0)sfx('rankUp');const bar=document.getElementById('rankBar');
     const tierUp=r.L2.n===r.oldL.n&&tierOf(r.newR)!==tierOf(r.oldR),crossed=r.L2.n!==r.oldL.n||tierUp,upw=r.L2.n>r.oldL.n||(tierUp&&tierOf(r.newR)>tierOf(r.oldR));bar.style.transition='width .8s cubic-bezier(.3,.9,.3,1)';bar.style.width=(crossed?(upw?100:0):Math.round(leagueProgress(r.newR)*100))+'%';
     setTimeout(()=>{if(crossed)leagueChange();else finishResults()},950)},250)}
@@ -6261,10 +6307,42 @@ function frame(now){if(LEAVING)return;   /* handed over to the next scene: freez
   const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;_dt=dt;simAcc+=dt*(REPLAY&&!gameOver?rpSpeed:1);let n=0;perfWatch(raw);{const bt=bandTarget();bandCur=!bandCur||Math.abs(bt-bandCur)<.5?bt:bandCur+(bt-bandCur)*Math.min(1,dt*10)}
   requestAnimationFrame(frame);   // scheduled first, so one bad frame can never stop the game loop for good
   while(simAcc>=SIM_DT&&n<12){simAcc-=SIM_DT;n++;runSimStep()}if(n>=12)simAcc=0;
-  try{frameRest(dt)}catch(e){console.error(e)}if(!titleCovers)try{draw()}catch(e){console.error(e)}   // nothing to draw under the (opaque) title screen
+  if(MODE==='heist')try{heistWatch();talkTick(dt)}catch(e){}try{frameRest(dt)}catch(e){console.error(e)}if(!titleCovers)try{draw()}catch(e){console.error(e)}   // nothing to draw under the (opaque) title screen
   if(drawnN<3&&++drawnN===2)try{if(parent!==window&&parent.__nekoDrawn)parent.__nekoDrawn(window)}catch(e){}   /* tell the shell this scene has painted, so it can swap over with no blank frame */
 }
 let drawnN=0;
+/* ---- heist watch: a read-only look at the heist after each frame's sim steps. It never changes the simulation and never draws
+   a random number from it, so replays stay exact. It counts the result-card stats and, in replays, writes the commentary ---- */
+const HEV=[];function heistEv(k,ct,name){if(HEV.length<300)HEV.push({k,c:ct&&ct.k?ct.k.name:'',n:name||''})}
+const HST={traps:0,disarms:0,hits:0,woke:new Set(),cp:new Map(),dp:new Map(),cr:false,go:false,first:true,intro:false};
+let hwN=0;const hwPick=a=>a[((++hwN)*2654435761>>>0)%a.length],hwLow=t=>t.charAt(0).toLowerCase()+t.slice(1);
+function heistWatch(){if(MODE!=='heist')return;const say=(pri,txt)=>{if(REPLAY)talkPush(pri,txt)},A=REPLAY&&REPLAY.name||'The thief';
+  if(!HST.intro){HST.intro=true;say(1,`${A} is sizing up your manor…`)}
+  for(const e of HEV.splice(0)){if(e.k==='trap'){HST.traps++;say(2,hwPick([`${e.c} sets off the ${hwLow(e.n)}!`,`Ooh, ${e.c} walks right into the ${hwLow(e.n)}!`,`The ${hwLow(e.n)} gets ${e.c}!`]))}
+    else if(e.k==='disarm'){HST.disarms++;say(2,hwPick([`${e.c} disarms the ${hwLow(e.n)}. Smooth!`,`${e.c} quietly takes apart the ${hwLow(e.n)}.`]))}}
+  for(const ct of cats){const nm=ct.k.name,hp=ct.hp==null?1:ct.hp,p=HST.cp.get(ct)||{hp,hitT:-9};
+    if(ct.cell&&!p.in){p.in=true;say(1,HST.first?`${A} sends in ${nm}!`:hwPick([`Here comes ${nm}!`,`${nm} slips onto the balcony.`,`${A} sends in ${nm} too.`]));HST.first=false}
+    if(hp<p.hp-.02){if(T-p.hitT>.6){HST.hits++;if(!isOut(ct))say(1,hwPick([`Ouch! ${nm} takes a hit.`,`${nm} is hurt!`,`That one stung, ${nm}!`]))}p.hitT=T}
+    const out=isOut(ct);if(out&&!p.out)say(3,ct.arrested?hwPick([`${nm} gets caught!`,`Caught! ${nm} is out.`]):hwPick([`${nm} is knocked out!`,`${nm} is down!`]));
+    if(ct.netted&&!p.net)say(2,`${nm} is tangled in a net!`);if(ct.confused&&!p.conf)say(1,hwPick([`${nm} is seeing stars!`,`${nm} is dizzy!`]));
+    if(ct.loot&&!p.loot)say(3,`The vault is open! ${nm} grabs the treasure!`);
+    if(ct.escape&&!p.esc)say(3,ct.loot?`${nm} makes it out with the loot!`:hwPick([`${nm} slips back out.`,`${nm} gets out safely.`]));
+    p.hp=hp;p.out=out;p.loot=!!ct.loot;p.esc=!!ct.escape;p.net=!!ct.netted;p.conf=!!ct.confused;HST.cp.set(ct,p)}
+  for(const d of DOGS){const st=d.state,ps=HST.dp.get(d);
+    if(ps==='sleep'&&st&&st!=='sleep'){HST.woke.add(d);say(3,hwPick([`${d.name} wakes up!`,`Uh oh, ${d.name} is awake!`]))}
+    else if(st==='chase'&&ps&&ps!=='chase'&&ps!=='sleep'&&ps!=='wake')say(2,hwPick([`${d.name} is back on the chase!`,`${d.name} picks up the scent!`]));
+    else if(st==='chase'&&ps==='wake')say(2,hwPick([`${d.name} gives chase!`,`${d.name} is on the hunt!`]));HST.dp.set(d,st)}
+  if(vault.cracking&&!HST.cr){const c=cats.find(k=>k.act&&k.act.type==='crack');say(2,`${c?c.k.name:'A cat'} starts cracking the vault…`)}HST.cr=!!vault.cracking;
+  if(gameOver&&!HST.go){HST.go=true;say(4,gameOver.win?'They got away with it!':'Your manor held!')}}
+function heistStats(){return{t:SIMSTEP*SIM_DT,woke:DOGS.filter(d=>HST.woke.has(d)||d.state&&d.state!=='sleep').length,dogs:DOGS.length,traps:HST.traps+HEV.filter(e=>e.k==='trap').length,hits:HST.hits}}
+const TALK={q:[],cur:null,t:0,el:null};
+function talkPush(pri,txt){TALK.q.push({pri,txt});if(TALK.q.length>4){let mi=0;for(let i=1;i<TALK.q.length;i++)if(TALK.q[i].pri<TALK.q[mi].pri)mi=i;TALK.q.splice(mi,1)}}
+function talkTick(dt){if(!REPLAY)return;if(!TALK.el){const e=document.createElement('div');e.id='rpTalk';e.style.display='none';e.innerHTML='<svg viewBox="0 0 24 24"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="#ffd45a" stroke="#17120e" stroke-width="1.8"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="#ffd45a" stroke-width="2" stroke-linecap="round"/></svg><span></span>';document.body.appendChild(e);TALK.el=e}
+  const el=TALK.el;el.style.top=Math.round(roadTop()-46)+'px';TALK.t+=dt;
+  const hold=TALK.cur?Math.max(.9,(TALK.cur.pri>=3?2.1:1.6)-TALK.q.length*.35):0;
+  if((!TALK.cur||TALK.t>=hold)&&TALK.q.length){TALK.cur=TALK.q.shift();TALK.t=0;el.style.display='flex';el.classList.toggle('hot',TALK.cur.pri>=3);el.querySelector('span').textContent=TALK.cur.txt;
+    el.animate([{transform:'translate(-50%,8px)',opacity:0},{transform:'translateX(-50%)',opacity:1}],{duration:200,easing:'ease-out'})}
+  else if(TALK.cur&&!TALK.q.length&&TALK.t>(TALK.cur.pri>=4?99:3.2)&&el.style.display!=='none'){el.animate([{opacity:1},{opacity:0}],{duration:250}).onfinish=()=>{if(!TALK.q.length)el.style.display='none'};TALK.cur=null}}
 function simStep(dt){
   for(const s of shutters){if(s.rt!=null)s.rt+=dt;
     if(s.pendClose){if(s.target!==1)s.pendClose=false;else if(!cats.some(c=>c.cell&&!isOut(c)&&(()=>{const v=vcellOf(c);return v.f===s.i&&(s.side?v.c===NC-1:v.c===0)})())){s.target=0;s.pendClose=false}}   // a cat still on the balcony keeps its shutter up
@@ -6623,8 +6701,13 @@ function drawOppBanner(c){const now=performance.now(),dt=Math.min(.05,(now-(oppB
   oppBE=Math.max(0,Math.min(1,oppBE+(on?dt/.6:-dt/.28)));if(oppBE<=0||!has){oppBX=0;return}
   const e=on?bo(oppBE):oppBE*oppBE;oppBX=e;
   let t1,t1b='',t2;if(REPLAY){t1=REPLAY.name||'A thief';t1b=' robbed you';t2='REPLAY'}else if(TEST_HEIST){t1='Your manor';t2='TEST HEIST · NO REWARDS'}
-  else{const r=typeof OPP.rank==='number'?OPP.rank:0;t1=OPP.name||'Rival';t1b='’s manor';t2=`${OPP.friendly?'FRIENDLY HEIST · ':isPractice()?'PRACTICE · ':''}RANK ${r} · ${leagueTitle(r).toUpperCase()}`}
-  bannerArt(c,e,t1,t1b,t2,safeTop+12)}
+  else{const r=typeof OPP.rank==='number'?OPP.rank:0;t1=OPP.name||'Rival';t1b='’s manor';t2=`${OPP.friendly?'FRIENDLY HEIST · ':isPractice()?'PRACTICE · ':''}RANK ${r} · ${leagueTitle(r).toUpperCase()}`;
+    if(OPP.revenge&&OPP.revenge.length){const at=OPP.revengeAt,wn=!at?'RECENTLY':Date.now()-at<864e5*2&&new Date(at).getDate()!==new Date().getDate()?'YESTERDAY':timeAgo(at).toUpperCase();t2=`THEY ROBBED YOU ${wn} · RANK ${r}`}}
+  bannerArt(c,e,t1,t1b,t2,safeTop+12);
+  /* a revenge match: a red REVENGE! tag hangs under the banner (the banner's second line says when they robbed you) */
+  if(OPP&&OPP.revenge&&OPP.revenge.length&&!REPLAY&&!TEST_HEIST){const txt='REVENGE!';c.save();c.setTransform(dpr,0,0,dpr,0,0);c.font='900 12px system-ui,-apple-system,sans-serif';const w=c.measureText(txt).width+22,x=18,y=safeTop+12+58;
+    c.translate(-(1-e)*(w+x+60),0);c.translate(x,y);c.rotate(-.05+Math.sin(performance.now()/260)*.012);rr(c,0,0,w,24,7);c.fillStyle='#d8382a';c.fill();c.lineWidth=2.5;c.strokeStyle='#17120e';c.stroke();
+    c.fillStyle='#fff';c.textAlign='left';c.textBaseline='middle';c.fillText(txt,11,12.5);c.restore()}}
 /* the brush-stroke banner with the paw seal: used for the manor you're robbing and for 'Back home' after a heist */
 function bannerArt(c,e,t1,t1b,t2,y){
   const F1='900 19px system-ui,-apple-system,sans-serif',F1b='800 13px system-ui,-apple-system,sans-serif',F2='800 11px system-ui,-apple-system,sans-serif';
