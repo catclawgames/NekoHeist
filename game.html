@@ -527,6 +527,7 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
     disarm(){[0,.07,.14].forEach((at,i)=>tone(1800+i*400,.06,{type:'square',vol:.06,at}));[1047,1319,1568].forEach((f,i)=>tone(f,.25,{type:'sine',vol:.1,at:.22+i*.06}))},
     pop(){noise(.12,{vol:.5,f:2500,q:.6,att:.002});tone(900,.08,{type:'square',vol:.1,f2:200});noise(.5,{vol:.08,f:800,q:.5,at:.05,rev:.4})},
     mew(s){const p=1+(((s||0)*37)%7-3)*.045;tone(560*p,.13,{type:'triangle',vol:.06,f2:880*p,att:.01});tone(880*p,.16,{type:'triangle',vol:.05,f2:600*p,at:.11,rev:.25});tone(1700*p,.1,{type:'sine',vol:.012,f2:1300*p,at:.05})},
+    laserHum(){tone(118,.38,{type:'sawtooth',vol:.016,att:.05});tone(119.6,.38,{type:'square',vol:.008,att:.05});tone(1720,.36,{type:'sine',vol:.007,att:.06,f2:1790})},   /* re-struck every 0.3s while the lasers are up: a buzzing electric hum with a faint whine on top */
     laserOn(){tone(2400,.18,{type:'square',vol:.04,f2:500});tone(220,.6,{type:'sawtooth',vol:.03,at:.05});tone(440,.6,{type:'sine',vol:.03,at:.05})},
     laserOff(){tone(600,.25,{type:'square',vol:.035,f2:120})},
     zap(){noise(.08,{vol:.18,f:3200,q:1.5});tone(1600,.1,{type:'square',vol:.05,f2:300})},
@@ -3780,6 +3781,7 @@ function triggerLaser(ct){const vc=vcellOf(ct),l=laserAt(vc.f,vc.c);if(!l)return
   for(const d of lzSides(l.c))laserFx.push({kind:'launch',f:l.f,c:l.c,x:d<0?x0+20:x0+ROOM-20,t:0,dir:d});l._mmT0=null;   // fires the moment the cat lands
   if(inView(x0+ROOM/2,floorBottom(l.f)-40,80)){sfx('laserOn');sfx('plate');sfx('mortar');shake=Math.max(shake,.2)}}
 function updateLasers(dt){for(const l of LASERS){l.t+=dt;if(l.offT!=null)l.offT+=dt;if(l.zapT!=null)l.zapT+=dt;
+    if(l.on){l.humT=(l.humT==null?.15:l.humT)-dt;if(l.humT<=0){l.humT+=.3;if(inView(cellX0(l.c)+ROOM/2,floorBottom(l.f)-40,60))sfx('laserHum')}}else l.humT=null;   /* the lasers hum the whole time they're on */
     if(l.on){const inside=cats.some(ct=>{if(!ct.cell||isOut(ct)||ct.escape)return false;const v=vcellOf(ct);return v.f===l.f&&v.c===l.c});
       if(inside){l.hold+=dt;if(l.hold>=LASER_HOLD){l.on=false;l.offT=0;if(inView(cellX0(l.c)+ROOM/2,floorBottom(l.f)-40,60))sfx('laserOff')}}else{l.on=false;l.offT=0}}
     const src={f:l.f,c:l.c};
@@ -4281,8 +4283,9 @@ function hubRest(h){h.lastAct=h.act;h.act='rest';h.t=0;h.dur=.6+Math.random()*.9
 function hubShareEnd(h){if(h&&h.act==='share'){h.blink=0;h.mate=null;hubPick(h,true)}}
 function hubStartShare(a,b){hubBounds(a);for(const [x,y] of [[a,b],[b,a]]){x.act='share';x.t=0;x.st=0;x.dur=5.5;x.mate=y;x.ball=null;x.heartT=.25;x.blink=0}}
 function hubFree(h){return h&&!h.carry&&!h.drop}
+function hubAir(h){return (h.hop||0)>.05||(h.act==='play'&&h.pt>.5&&h.pt<.9)}   /* mid-hop or mid-pounce: can't start the nose-touch (it would float) */
 function hubPick(h,noShare){const prev=h.act==='rest'?h.lastAct:h.act;let a;
-  const m=hubRoomCats(h.f,h.c,h)[0];if(!noShare&&prev!=='share'&&m&&hubFree(h)&&hubFree(m)&&m.act!=='share'&&Math.random()<.3){hubStartShare(h,m);return}
+  const m=hubRoomCats(h.f,h.c,h)[0];if(!noShare&&prev!=='share'&&m&&hubFree(h)&&hubFree(m)&&!hubAir(h)&&!hubAir(m)&&m.act!=='share'&&Math.random()<.3){hubStartShare(h,m);return}
   {const W=MOODS[moodOf(h.k.name,h)].w;do{let r=Math.random()*HUB_ACTS.reduce((s,k)=>s+(W[k]||1),0);a=HUB_ACTS.find(k=>(r-=(W[k]||1))<=0)||'idle'}while(a===prev&&Math.random()<.7)}   // weighted by the cat's mood
   h.act=a;h.t=0;h.mate=null;h.ps=0;h.pt=0;h.batted=false;if(!h.react)h.hop=0;h.dur=a==='nap'?6+Math.random()*5:a==='wander'?3+Math.random()*3:a==='play'?4+Math.random()*2:a==='stretch'?1.6:2.5+Math.random()*2.5;
   const [x0,x1]=hubBounds(h);h.tx=x0+Math.random()*(x1-x0);
@@ -4324,7 +4327,7 @@ function updateHub(dt){
     if(h.drop){const D=h.drop;D.t+=dt;const q=Math.min(1,D.t/D.dur);h.moving=false;
       if(q>=1){D.land+=dt;const u=Math.min(1,D.land/.2);if(!D.landed){D.landed=true;h.x=D.fx;sfx('place')}
         const s=Math.sin(u*Math.PI);h.pose={sy:1-.16*s,sx:1+.1*s,crouch:.3*s};
-        if(u>=1){h.drop=null;h.pose={};const m=D.pair;if(m&&hubFree(m)&&m.f===h.f&&m.c===h.c)hubStartShare(h,m);else hubPick(h,true)}}
+        if(u>=1){h.drop=null;h.pose={};const m=D.pair;if(m&&hubFree(m)&&!hubAir(m)&&m.f===h.f&&m.c===h.c)hubStartShare(h,m);else hubPick(h,true)}}
       else h.pose={};
       continue}
     const [x0,x1]=hubBounds(h);let P={};h.moving=false;
@@ -4474,8 +4477,9 @@ function hubUp(e){hubPtrs.delete(e.pointerId);if(hubPress&&hubPress.pid===e.poin
   if(hubCarry&&hubCarry.carry&&hubCarry.carry.pid===e.pointerId){hubCarryEnd(hubCarry);hubDrag=null;hubVel=hubVelY=0;return}if(hubPtrs.size<2)hubPinch=null;const d=hubDrag;
   if(hubPtrs.size===1){hubDrag=null;hubVel=hubVelY=0;return}   // after a pinch the finger left on screen doesn't drag the camera (easy to fling it by accident)
   if(hubPtrs.size>0)return;hubDrag=null;if(!d)return;if(performance.now()-d.lt>90)hubVel=hubVelY=0;
-  if(!d.moved&&MODE==='hub'){hubVel=hubVelY=0;const h=hubCatAt(e.clientX,e.clientY);if(h){openInfo(h);hubTap2=null}else{const p=toWorld(e.clientX,e.clientY),at=hubCellAtWorld(p.x,p.y);if(at&&at.f===MY_VAULT.f&&at.c===MY_VAULT.c){openVaultUp();hubTap2=null}else hubDoubleTap(e.clientX,e.clientY,p)}}}
-/* double-tap an empty spot in the manor: zoom in on it; double-tap again (anywhere empty) to zoom back out. The camera eases there */
+  if(!d.moved&&MODE==='hub'){hubVel=hubVelY=0;const h=hubCatAt(e.clientX,e.clientY);if(h){openInfo(h);hubTap2=null}else{const p=toWorld(e.clientX,e.clientY),at=hubCellAtWorld(p.x,p.y);if(at&&at.f===MY_VAULT.f&&at.c===MY_VAULT.c){openVaultUp();hubTap2=null}else hubDoubleTap(e.clientX,e.clientY,p)}}
+  else if(!d.moved&&isSec()){hubVel=hubVelY=0;hubDoubleTap(e.clientX,e.clientY,toWorld(e.clientX,e.clientY))}}   /* edit mode: double-tap an empty spot to zoom in/out too */
+/* double-tap an empty spot in the manor (or while editing it): zoom in on it; double-tap again (anywhere empty) to zoom back out. The camera eases there */
 let hubTap2=null;
 function hubDoubleTap(sx,sy,p){const now=performance.now(),q=hubTap2;hubTap2={t:now,x:sx,y:sy};if(!q||now-q.t>330||Math.hypot(sx-q.x,sy-q.y)>40)return;hubTap2=null;
   if(hubZf>1.3){hubZf=1;hubY=null}else{hubZf=Math.min(HUB_ZMAX,2.2);hubX=p.x;hubY=p.y}hubVel=hubVelY=0;hubCamApply();sfx('tap')}
