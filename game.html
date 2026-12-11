@@ -140,6 +140,9 @@ window.NEKO_FIREBASE = null;
   #endScreen .chestBox canvas{width:200px;height:240px;display:block;margin:-47px auto;pointer-events:none}#endScreen h2,#endScreen .sub2,#endScreen .tapHint,#endScreen .reveal,#endScreen .row{position:relative}
   #endScreen .tapHint{font:800 13px system-ui;color:#ffd45a;animation:pulse 1s infinite alternate}
   @keyframes pulse{from{opacity:.5;transform:scale(.96)}to{opacity:1;transform:scale(1.04)}}
+  /* "No cats lost!" bonus: a little stamp under the gold on a clean win */
+  #endScreen .perfect{display:inline-flex;align-items:center;gap:6px;margin:-2px auto 8px;padding:4px 10px 4px 7px;border:2.5px solid #17120e;border-radius:11px;background:linear-gradient(#9be27f,#3fbf6a);color:#10301a;font:900 13px system-ui;box-shadow:0 3px 0 #17120e;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+  #endScreen .perfect b{font-size:14px}#endScreen .perfect svg{width:18px;height:18px}
   #endScreen .gold{display:flex;align-items:center;justify-content:center;gap:8px;font:900 30px system-ui;color:#ffd45a;text-shadow:0 3px 0 #17120e;margin:2px 0 8px;animation:pop .4s cubic-bezier(.2,1.6,.4,1)}
   #endScreen .rankBox{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.28);border:2px solid #17120e;border-radius:12px;padding:10px;margin:4px 0 14px;text-align:left;animation:pop .4s cubic-bezier(.2,1.6,.4,1)}
   #endScreen .rk{flex:1}#endScreen .rl{font:800 11px system-ui;opacity:.75;text-transform:uppercase;letter-spacing:.4px}#endScreen .rn{display:flex;align-items:baseline;gap:8px}#endScreen .rn b{font:900 24px system-ui;color:#fff}
@@ -211,6 +214,12 @@ window.NEKO_FIREBASE = null;
   #secBar .bar{flex:1;height:14px;border:2px solid #17120e;border-radius:8px;background:#120c06;overflow:hidden}
   #secBar .fill{height:100%;width:0;background:linear-gradient(#9be27f,#3fbf6a);transition:width .25s}
   #secBar .fill.full{background:linear-gradient(#ffb07a,#e3602a)}
+  /* while a trap is dragged: a striped ghost shows what it would add (red if it won't fit), or what a cheaper swap frees up */
+  #secBar .bar{position:relative}#secBar .fill{position:relative;z-index:1}#secBar .ghost{position:absolute;z-index:0;top:0;bottom:0;left:0;width:0;display:none;background:repeating-linear-gradient(-45deg,rgba(190,245,160,.95) 0 4px,rgba(120,210,100,.55) 4px 8px);animation:ghostPulse .7s ease-in-out infinite alternate}
+  #secBar .ghost.less{background:repeating-linear-gradient(-45deg,rgba(18,12,6,.85) 0 4px,rgba(60,45,30,.8) 4px 8px);animation:none}
+  #secBar .ghost.over{background:repeating-linear-gradient(-45deg,#ff6a50 0 4px,#c8382a 4px 8px)}#secBar .bar.over{border-color:#e8483c;animation:barNope .35s ease-in-out infinite alternate}
+  #secBar .val.prev{color:#c9f5a8}#secBar .val.over{color:#ff7a62}
+  @keyframes ghostPulse{from{opacity:.65}to{opacity:1}}@keyframes barNope{from{box-shadow:0 0 0 0 rgba(232,72,60,0)}to{box-shadow:0 0 0 3px rgba(232,72,60,.45)}}
   #secBar button{white-space:nowrap}
   @media (max-width:430px){#secBar .ttl{display:none}#secBar button{padding:7px 8px;font-size:12px}#secBar{gap:6px}#secBar .val{min-width:40px}}
   #secBar button.clr{background:#8a6237;color:#f3e2b8}
@@ -224,9 +233,13 @@ window.NEKO_FIREBASE = null;
   #secTray .ti{position:relative;flex:none;width:86px;border:3px solid #17120e;border-radius:12px;background:linear-gradient(#5a3e20,#3a2715);padding:4px 4px 20px;cursor:grab;box-shadow:0 3px 0 #17120e}
   #secTray .ti canvas{width:100%;aspect-ratio:1;display:block;border-radius:8px;background:radial-gradient(#4a3a28,#2a1d11)}
   #secTray .ti .nm{position:absolute;left:0;right:0;bottom:3px;text-align:center;font:800 10.5px system-ui;color:#f3e2b8}
-  #secTray .ti .cost{position:absolute;top:-8px;right:-8px;min-width:22px;height:22px;box-sizing:border-box;padding:0 4px;display:flex;align-items:center;justify-content:center;border-radius:11px;background:#ffd45a;border:2px solid #17120e;font:900 12px system-ui;color:#2a1c10;line-height:1;font-variant-numeric:tabular-nums}
+  /* security points: a little gold shield, like the Security button */
+  #secTray .ti .cost{position:absolute;top:-11px;right:-4px;width:27px;height:30px;box-sizing:border-box;padding-bottom:4px;display:flex;align-items:center;justify-content:center;font:900 13px system-ui;color:#2a1c10;line-height:1;font-variant-numeric:tabular-nums;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 27 30'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe68a'/%3E%3Cstop offset='1' stop-color='%23e8a520'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M13.5 1.5 L25 5.5 V14 C25 21.5 19.5 26 13.5 28.5 C7.5 26 2 21.5 2 14 V5.5 Z' fill='url(%23g)' stroke='%2317120e' stroke-width='2.6' stroke-linejoin='round'/%3E%3Cpath d='M6 7.6 L13.5 4.6 L21 7.6' fill='none' stroke='%23fff6cf' stroke-width='1.6' stroke-linecap='round' opacity='.85'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 2px 0 #17120e)}
+  /* noise badge: top left, opposite the cost */
+  #secTray .ti .nz{position:absolute;top:-10px;left:-3px;width:28px;height:28px;pointer-events:none;filter:drop-shadow(0 2px 0 #17120e)}
   #secTray .ti.poor,#secTray .ti.locked{filter:grayscale(.8) brightness(.6)}
-  @media (orientation:landscape) and (max-height:520px){#secTray{padding:2px 10px calc(var(--hb,20px)*.35 + 2px);gap:2px}#secTray .items{padding:9px 8px 3px;gap:8px}#secTray .ti{width:52px!important;padding:3px 3px 14px!important;border-radius:10px}#secTray .ti .nm{font-size:7.5px!important;bottom:2px}#secTray .ti .cost{min-width:18px;height:18px;padding:0 3px;font-size:10px;top:-7px;right:-7px}}
+  @media (orientation:landscape) and (max-height:520px){#secTray{padding:2px 10px calc(var(--hb,20px)*.35 + 2px);gap:2px}#secTray .items{padding:9px 8px 3px;gap:8px}#secTray .ti{width:52px!important;padding:3px 3px 14px!important;border-radius:10px}#secTray .ti .nm{font-size:7.5px!important;bottom:2px}#secTray .ti .cost{width:20px;height:22px;padding-bottom:3px;font-size:10px;top:-8px;right:-5px}#secTray .ti .nz{width:20px;height:20px;top:-7px;left:-4px}#secTray .ti .newTag{font-size:7px;padding:1px 3px 0;margin-left:-11px;top:-6px}}
   @media (max-height:520px){#secTray .hintTxt{display:none}#secTray{padding-top:6px}#secTray .ti{width:66px;padding-bottom:17px}#secTray .ti .nm{font-size:8.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px}#secBar{padding:5px 8px}}
   #toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.8);opacity:0;pointer-events:none;z-index:8;background:rgba(15,10,6,.9);border:3px solid #17120e;border-radius:12px;padding:10px 18px;color:#ffd45a;font:800 15px system-ui}
   #toast.show{animation:toast 1.6s ease forwards}
@@ -237,12 +250,18 @@ window.NEKO_FIREBASE = null;
     background:linear-gradient(#ffe48a,#e3a21f);box-shadow:inset 0 3px 0 rgba(255,255,255,.5),0 6px 0 #17120e;text-shadow:0 1px 0 rgba(255,255,255,.5)}
   #heistBtn.found .hb1{display:none!important}   /* once found, only GO! shows (the finding class is still on) */
   #heistBtn{position:relative}#heistBtn .hb1,#heistBtn .hb2{display:none}#heistBtn.finding .hb0,#heistBtn.found .hb0,#heistBtn.found .hb1{display:none}#heistBtn.finding .hb1,#heistBtn.found .hb2{display:inline}
-  #heistBtn.hl,#secBtn.hl{animation:hlPulse 1.2s ease-in-out infinite}
+  #heistBtn.hl,#heistBtn.hl2,#secBtn.hl{animation:hlPulse 1.2s ease-in-out infinite}
+  /* after the first win: a one-time bubble over HEIST saying the next manor belongs to a real player */
+  #heistBtn .tipB{position:absolute;right:-2px;bottom:calc(100% + 14px);width:200px;text-align:left;font:700 12px/1.35 system-ui,-apple-system,sans-serif;letter-spacing:0;color:#2a1c10;background:#fff3c4;border:3px solid #17120e;border-radius:12px;padding:8px 10px;box-shadow:0 4px 0 #17120e;pointer-events:none;text-shadow:none;animation:tipIn .35s cubic-bezier(.2,1.6,.4,1)}
+  #heistBtn .tipB b{display:block;font:900 13px system-ui;margin-bottom:2px}#heistBtn .tipB::before{content:'';position:absolute;right:40px;bottom:-12px;border:9px solid transparent;border-top:10px solid #17120e;border-bottom:0}
+  #heistBtn.finding .tipB,#heistBtn.found .tipB{display:none}
   @keyframes hlPulse{0%,100%{box-shadow:inset 0 3px 0 rgba(255,255,255,.45),0 6px 0 #17120e,0 3px 0 3px rgba(255,228,138,.95)}55%{box-shadow:inset 0 3px 0 rgba(255,255,255,.45),0 6px 0 #17120e,0 3px 0 17px rgba(255,228,138,0)}}   /* ring shifted down 3px and grown 3px so it wraps the button and its 6px base evenly */
   #heistBtn.hl::before{content:'Start here!';position:absolute;left:50%;bottom:calc(100% + 14px);transform:translateX(-50%);white-space:nowrap;font:900 13px system-ui,-apple-system,sans-serif;letter-spacing:.3px;color:#2a1c10;background:#fff3c4;border:3px solid #17120e;border-radius:10px;padding:4px 10px;box-shadow:0 3px 0 #17120e;animation:hlBob 1s ease-in-out infinite;pointer-events:none;text-shadow:none}
   @keyframes hlBob{0%,100%{margin-bottom:0}50%{margin-bottom:6px}}
-  #secBtn{position:relative}#hubLeft:has(.hl){z-index:6}#secBtn .tipB{position:absolute;left:-2px;bottom:calc(100% + 14px);width:200px;text-align:left;font:700 12px/1.35 system-ui,-apple-system,sans-serif;letter-spacing:0;color:#2a1c10;background:#fff3c4;border:3px solid #17120e;border-radius:12px;padding:8px 10px;box-shadow:0 4px 0 #17120e;pointer-events:none;animation:tipIn .35s cubic-bezier(.2,1.6,.4,1)}
-  #secBtn .tipB b{display:block;font:900 13px system-ui;margin-bottom:2px}#secBtn .tipB::before{content:'';position:absolute;left:28px;bottom:-12px;border:9px solid transparent;border-top:10px solid #17120e;border-bottom:0}
+  #secBtn{position:relative}#hubLeft:has(.hl){z-index:6}#secBtn .tipB{position:absolute;left:calc(100% - 24px);bottom:calc(100% + 6px);width:136px;z-index:2;text-align:left;font:700 12px/1.35 system-ui,-apple-system,sans-serif;letter-spacing:0;color:#2a1c10;background:#fff3c4;border:3px solid #17120e;border-radius:12px;padding:8px 10px;box-shadow:0 4px 0 #17120e;pointer-events:none;animation:tipIn .35s cubic-bezier(.2,1.6,.4,1)}
+  #secBtn .tipB b{display:block;font:900 13px system-ui;margin-bottom:2px}#secBtn .tipB::before,#secBtn .tipB::after{content:'';position:absolute;border-style:solid;transform:skewX(-34deg);transform-origin:top}
+  #secBtn .tipB::before{left:12px;bottom:-21px;border-width:21px 12px 0 12px;border-color:#17120e transparent transparent transparent}
+  #secBtn .tipB::after{left:16.5px;bottom:-15px;border-width:16px 7.5px 0 7.5px;border-color:#fff3c4 transparent transparent transparent}   /* a speech-bubble tail leaning down into Security; the bubble may overlap the Market button a little */
   @keyframes tipIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
   #heistBtn.go{animation:heistGo .5s cubic-bezier(.3,1.5,.5,1) forwards}
   #heistBtn.go::after{content:'';position:absolute;inset:-6px;border-radius:20px;border:4px solid #ffe48a;pointer-events:none;animation:heistRing .55s ease-out forwards}
@@ -252,6 +271,41 @@ window.NEKO_FIREBASE = null;
   #teamBtn{width:64px;height:64px;border:4px solid #17120e;border-radius:14px;background:linear-gradient(#7a5530,#4e341b);box-shadow:inset 0 3px 0 rgba(255,220,160,.25),0 6px 0 #17120e;
     color:#f3e2b8;font:800 10px system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0}
   #teamBtn svg{width:30px;height:30px}
+  /* red "something new" dots: market offers you haven't looked at, traps you bought but haven't seen in the editor */
+  #marketBtn,#secBtn{position:relative}#marketBtn.nudge::after,#secBtn.nudge::after{content:'';position:absolute;top:-7px;right:-7px;width:16px;height:16px;border-radius:50%;background:#e8483c;border:3px solid #17120e;animation:pulse 1s infinite alternate;z-index:2}
+  /* raid result card: drops in under the top bar when someone broke into (or bounced off) your manor while you were away */
+  #raidCard{position:fixed;left:50%;z-index:8;width:min(340px,calc(100vw - 24px));box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:12px 12px 12px 10px;
+    background:linear-gradient(#5a3e20,#3a2715);border:3px solid #17120e;border-radius:16px;box-shadow:inset 0 2px 0 rgba(255,220,160,.2),0 5px 0 #17120e,0 10px 24px rgba(0,0,0,.35);
+    color:#f3e2b8;font-family:system-ui,-apple-system,sans-serif;cursor:pointer;transform:translateX(-50%);-webkit-tap-highlight-color:transparent}
+  #raidCard .rib{position:absolute;top:-12px;left:14px;font:900 10.5px system-ui;letter-spacing:1.2px;padding:3px 9px 2px;border:2.5px solid #17120e;border-radius:8px;box-shadow:0 2px 0 #17120e;color:#fff}
+  #raidCard.held .rib{background:#3fbf6a}#raidCard.robbed .rib{background:#e8483c}
+  #raidCard .ic{flex:none;width:64px;height:64px;overflow:visible}
+  #raidCard .tx{flex:1;min-width:0}#raidCard .tt{font:900 17px/1.15 system-ui;color:#ffd45a}#raidCard.robbed .tt{color:#ff8a72}
+  #raidCard .sb{font:600 12px/1.3 system-ui;margin-top:3px;opacity:.92}#raidCard .sb b{color:#fff}
+  #raidCard .hn{font:700 10px system-ui;margin-top:5px;opacity:.55;letter-spacing:.2px}
+  #raidCard .dl{flex:none;min-width:52px;text-align:center;padding:6px 7px 5px;border:2.5px solid #17120e;border-radius:12px;box-shadow:0 3px 0 #17120e;font:900 19px/1 system-ui;font-variant-numeric:tabular-nums}
+  #raidCard .dl small{display:block;font:800 9px system-ui;letter-spacing:.6px;opacity:.85;margin-top:2px}
+  #raidCard.held .dl{background:linear-gradient(#9be27f,#3fbf6a);color:#10301a}#raidCard.robbed .dl{background:linear-gradient(#ff9a7a,#e3482a);color:#3a0c06}
+  /* halfway-to-the-next-league card (shown once, in the quiet middle of the Sneak League climb) */
+  #climbTip{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:rgba(8,10,24,.55);padding:16px}
+  #climbTip .cc{position:relative;width:min(330px,100%);box-sizing:border-box;padding:18px 16px 16px;text-align:center;background:linear-gradient(#5a3e20,#3a2715);border:3px solid #17120e;border-radius:18px;box-shadow:inset 0 2px 0 rgba(255,220,160,.2),0 6px 0 #17120e;color:#f3e2b8;font-family:system-ui,-apple-system,sans-serif}
+  #climbTip h3{margin:0;font:900 20px/1.15 system-ui;color:#ffd45a}#climbTip .s{font:600 12.5px/1.35 system-ui;opacity:.9;margin:4px 0 12px}
+  #climbTip .trk{display:flex;align-items:center;gap:8px;margin:0 2px 14px}#climbTip .trk .lbadge{flex:none}
+  #climbTip .tb{position:relative;flex:1;height:16px;border:2.5px solid #17120e;border-radius:9px;background:#120c06}
+  #climbTip .tb i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:6px;background:linear-gradient(#ffe68a,#e8a520)}
+  #climbTip .tb em{position:absolute;top:-25px;transform:translateX(-50%);font:900 11px system-ui;font-style:normal;color:#2a1c10;background:#fff3c4;border:2px solid #17120e;border-radius:7px;padding:1px 5px;white-space:nowrap}
+  #climbTip .nx{animation:nxGlow 1.4s ease-in-out infinite}@keyframes nxGlow{0%,100%{filter:drop-shadow(0 0 0 rgba(255,212,90,0))}50%{filter:drop-shadow(0 0 7px rgba(255,212,90,.9))}}
+  #climbTip .un{font:900 11px system-ui;letter-spacing:.8px;color:#d9c08a;margin-bottom:6px}
+  #climbTip .gd{display:flex;justify-content:center;gap:8px;margin-bottom:12px}
+  #climbTip .gd div{position:relative;width:60px;height:60px;border:2.5px solid #17120e;border-radius:11px;background:#2a1c10;overflow:hidden;box-shadow:0 3px 0 #17120e}
+  #climbTip .gd div.cat{background:radial-gradient(#3a4f7a,#141a33)}#climbTip .gd canvas{width:100%;height:100%;display:block}#climbTip .gd div::after{content:'';position:absolute;inset:0;background:rgba(12,8,4,.6)}
+  #climbTip .gd div b{position:absolute;z-index:1;inset:0;display:flex;align-items:center;justify-content:center;font:900 24px system-ui;color:#ffd45a;text-shadow:0 2px 0 #17120e}
+  #climbTip .f{font:600 12px/1.35 system-ui;opacity:.85;margin-bottom:14px}
+  #climbTip button{font:900 15px system-ui;padding:10px 26px;border:3px solid #17120e;border-radius:12px;background:#ffd45a;color:#2a1c10;box-shadow:0 4px 0 #17120e;cursor:pointer}
+  .rankFly{position:fixed;left:0;top:0;z-index:30;pointer-events:none;font:900 14px system-ui;padding:3px 7px;border:2px solid #17120e;border-radius:9px;box-shadow:0 2px 0 #17120e}
+  .newTag{position:absolute;z-index:3;padding:2px 5px 1px;border-radius:7px;background:#e8483c;border:2px solid #17120e;color:#fff;font:900 9px/1 system-ui;letter-spacing:.5px;box-shadow:0 2px 0 #17120e;pointer-events:none;animation:pulse 1s infinite alternate}
+  #market .good .newTag{top:-8px;left:-6px}#market .good.new{border-color:#e8483c;box-shadow:0 0 0 2px #17120e}
+  #secTray .ti .newTag{top:-9px;left:50%;margin-left:-19px}#secTray .ti.new{border-color:#e8483c}
   #teamBtn{position:relative}#teamBtn.nudge::after{content:'';position:absolute;top:-7px;right:-7px;width:16px;height:16px;border-radius:50%;background:#e8483c;border:3px solid #17120e;animation:pulse 1s infinite alternate}
   #teamChips{display:flex;gap:4px;padding:4px 6px;border-radius:20px;background:rgba(15,10,6,.55);border:2px solid #17120e}
   #teamChips canvas{width:34px;height:34px;border-radius:50%;border:3px solid #17120e;background:#2b1d11}
@@ -355,7 +409,7 @@ window.NEKO_FIREBASE = null;
 <button id="secTest" class="pillBtn" aria-label="Test heist"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M7 4l13 8-13 8z" fill="#ffd45a" stroke="#17120e" stroke-width="2" stroke-linejoin="round"/></svg>Test heist</button>
 <div id="replayBar" class="pillBtn" style="cursor:default"><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="8" fill="#e3402a" stroke="#17120e" stroke-width="2"/></svg>REPLAY<button id="rpFollow" style="display:none">Follow</button><button id="rpSpeed">1×</button><button id="replayExit">Exit</button></div>
 <button id="testEdit" class="pillBtn" aria-label="Edit base"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 20l1-5L15 5l4 4L9 19z" fill="#ffd45a" stroke="#17120e" stroke-width="2" stroke-linejoin="round"/><path d="M13 7l4 4" stroke="#17120e" stroke-width="2"/></svg>Edit base</button>
-<div id="secBar"><div class="ttl">Security</div><div class="bar"><div class="fill"></div></div><div class="val"></div><button id="secClear" class="clr">Clear all</button><button id="secDone">Done</button></div>
+<div id="secBar"><div class="ttl">Security</div><div class="bar"><div class="fill"></div><div class="ghost"></div></div><div class="val"></div><button id="secClear" class="clr">Clear all</button><button id="secDone">Done</button></div>
 <div id="secTray"><div class="hintTxt">Drag a trap into a room · drag a placed trap here to remove it · the vault and dogs can be moved</div><div class="items"></div></div>
 <div id="toast"></div>
 <div id="hubLoad"><div class="paws"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="16" rx="5.5" ry="4.6"/><circle cx="5.5" cy="10" r="2.3"/><circle cx="9.5" cy="6" r="2.4"/><circle cx="14.5" cy="6" r="2.4"/><circle cx="18.5" cy="10" r="2.3"/></svg><svg viewBox="0 0 24 24"><ellipse cx="12" cy="16" rx="5.5" ry="4.6"/><circle cx="5.5" cy="10" r="2.3"/><circle cx="9.5" cy="6" r="2.4"/><circle cx="14.5" cy="6" r="2.4"/><circle cx="18.5" cy="10" r="2.3"/></svg><svg viewBox="0 0 24 24"><ellipse cx="12" cy="16" rx="5.5" ry="4.6"/><circle cx="5.5" cy="10" r="2.3"/><circle cx="9.5" cy="6" r="2.4"/><circle cx="14.5" cy="6" r="2.4"/><circle cx="18.5" cy="10" r="2.3"/></svg><svg viewBox="0 0 24 24"><ellipse cx="12" cy="16" rx="5.5" ry="4.6"/><circle cx="5.5" cy="10" r="2.3"/><circle cx="9.5" cy="6" r="2.4"/><circle cx="14.5" cy="6" r="2.4"/><circle cx="18.5" cy="10" r="2.3"/></svg></div>Loading</div>
@@ -1844,7 +1898,7 @@ function clampCam(){
   cam.x=Math.max(Math.min(-420+hw,BAL/2),Math.min(Math.max(W+420-hw,BAL/2),cam.x));
   cam.y=(y1-CT.y0)<2*hh?y1-hh:Math.max(CT.y0+hh,Math.min(y1-hh,cam.y));
 }
-function selView(){const z=zSel(),east=cats.some(k=>k.escape&&k.escape.dir>0);return{z,x:east?W-BAL/2:BAL/2,y:GROUND_Y+BOT()/z-SHh/2/z}} // an east-side escape is watched from the east end
+function selView(){const z=zSel(),east=cats.some(k=>k.escape&&k.escape.dir>0||headingOut(k)&&k.cell.c===NC-1);   /* walking out the east side: watched from the east end from the first step, not swung across when the run starts */return{z,x:east?W-BAL/2:BAL/2,y:GROUND_Y+BOT()/z-SHh/2/z}} // an east-side escape is watched from the east end
 function allView(){const z=zFitAll();return{z,x:W/2,y:GROUND_Y+BOT()/z-SHh/2/z}}
 function povView(ct){const z=povZ||povZ0();const vc=camCellOf(ct);const p={x:vc.c===0?BAL/2:vc.c===NC-1?W-BAL/2:cellCX(vc.c),y:floorBottom(vc.f)};   // balconies: frame the middle of the balcony (same x as the zoomed-out view), so zooming in never needs a sideways correction at the end
   const cy=p.y-FH/2+4,ys=mmH()+(SHh-mmH()-BOT())/2;
@@ -2390,7 +2444,7 @@ function dogHomeX(d){return cellX0(d.c)+ROOM/2+12}
 const LIE_HOP=.3,LIE_TURN=.3,LIE_DOWN=.58;   // getting into bed: hop up, lower straight down (then the settle, until DOG_LIE)
 function dogCellX(c,d){return d&&c===d.c&&d.cell.f===d.f?dogHomeX(d):cellX0(c)+ROOM/2}
 // the rooms a noise reaches, and their centre — the effect is drawn there, not at whatever made the sound
-/* a closed balcony shutter stops a noise's ripples at the door (only the look: guard dogs are never out on a balcony) */
+/* a closed balcony shutter stops a noise at the door: the ripples here, and what guards hear in emitNoise */
 function shutClosed(f,side){try{const sh=shutterAt(f,side);return !!sh&&sh.target===0}catch(e){return false}}
 function doorTrim(c0,c1,src,fs){const shut=side=>fs.every(f=>shutClosed(f,side));
   if(src===0){if(c1>0&&shut(0))c1=0}else if(c0===0&&shut(0))c0=1;
@@ -2406,7 +2460,8 @@ function noiseSpan0(n){if(n.kind==='all'){const X0=cellX0(0),X1=cellX0(NC-1)+cel
 function emitNoiseV(f,c,vr,src){sfx('noise');noises.push({f,c,t:0,vr,kind:'v'});for(let df=-vr;df<=vr;df++){const ff=f+df;if(ff<0||ff>=FLOORS)continue;emitNoise(ff,c,0,0,0,src,true,true)}}
 function emitNoise(f,c,x,y,range=1,src=null,quiet=false,noDraw=false){if(!quiet)sfx('noise');const sf=src?src.f:f,sc=src?src.c:c;
   if(!noDraw)noises.push({f,c,x,y,t:0,range});
-  for(const d of DOGS){if(d.cell.f!==f||Math.abs(d.cell.c-c)>range)continue;
+  const [nc0,nc1]=doorTrim(c-range,c+range,c,[f]);   /* a closed balcony shutter stops the sound at the door, just as the ripples show */
+  for(const d of DOGS){if(d.cell.f!==f||Math.abs(d.cell.c-c)>range||d.cell.c<nc0||d.cell.c>nc1)continue;
     if(d.state!=='sleep'&&d.state!=='lie'){   // awake dogs ignore new noise, unless they're following fireflies: a noise comes first
       if(d.spooked||!(d.lure||(d.lastSeen&&d.state==='chase'))||!['chase','search','notice','return'].includes(d.state))continue;
       const tgt=Math.max(1,Math.min(NC-2,sc));d.outside=sc<1||sc>NC-2;d.target={f:sf,c:tgt};d.order=Math.random()<.5?'h':'v';d.alertT=.9;if(tgt!==d.cell.c)d.face=tgt>d.cell.c?1:-1;
@@ -2913,7 +2968,7 @@ const bananaAt=(f,c)=>BANANAS.find(b=>b.f===f&&b.c===c);
 const SLIP_DUR=1.2,SLIP_HIT=.36,SLIP_UP=.8,SLIP_CTRL=.98; // control returns at SLIP_CTRL
 function checkBanana(ct){if(!ct.cell||isOut(ct)||ct.escape)return false;const b=bananaAt(ct.cell.f,ct.cell.c);if(!b)return false;if(tryDisarm(ct,BANANAS,b,'Banana peel'))return false;
   b.t=0;b.dir=ct.face;ct.queued=null;sfx('slip');
-  ct.act={type:'slip',t:0,dur:SLIP_DUR,fire:SLIP_HIT,fn:()=>{const p=catWorldPos(ct),fb=Math.max(0,b.f-1);sfx('bigLand');shake=Math.max(shake,.45);landFx(p.x,p.y);landFx(p.x-ct.face*20,p.y);landFx(p.x+ct.face*20,p.y);
+  ct.act={type:'slip',t:0,dur:SLIP_DUR,fire:SLIP_HIT,fn:()=>{const p=catWorldPos(ct),fb=Math.max(0,b.f-1);sfx('bigLand');shake=Math.max(shake,.18);landFx(p.x,p.y);landFx(p.x-ct.face*20,p.y);landFx(p.x+ct.face*20,p.y);
     for(let k=0;k<8;k++)puff(p.x+(Math.random()-.5)*50,p.y-4,(Math.random()-.5)*160,-10-Math.random()*20,3+Math.random()*3,.35);
     emitNoise(fb,b.c,cellX0(b.c)+ROOM/2,floorTop(fb)+20,NC,{f:b.f,c:b.c})}};return true}
 function slipHop(ct){if(!(ct.act&&ct.act.type==='slip'))return 0;const t=ct.act.t;
@@ -3535,9 +3590,10 @@ const MOUSE_RUN=.9;
 function updateWindups(dt){for(const w of WINDUPS){w.t+=dt;
   const live=cats.filter(ct=>ct.cell&&!isOut(ct)&&!ct.escape&&!ct.dragging),inRoom=ct=>{const v=vcellOf(ct);return v.f===w.f&&v.c===w.c};
   // any cat in the room winds it up; it stays wound while any cat is inside, and the first one to leave sideways sets it off that way
-  if(w.state==='idle'){const inside=live.filter(inRoom);if(inside.length){if(tryDisarm(inside[0],WINDUPS,w,'Wind-up mouse'))continue;w.state='armed';w.t=0;w.cat=inside[0];w.inside=inside;w.tick=0;if(inView(cellX0(w.c)+ROOM/2,floorBottom(w.f)-30,30))sfx('windup')}}
+  if(w.state==='idle'){const inside=live.filter(inRoom);if(inside.length){if(inside.some(ct=>tryDisarm(ct,WINDUPS,w,'Wind-up mouse')))continue;   /* Tinker disarms it even if another cat walked in first */w.state='armed';w.t=0;w.cat=inside[0];w.inside=inside;w.tick=0;if(inView(cellX0(w.c)+ROOM/2,floorBottom(w.f)-30,30))sfx('windup')}}
   else if(w.state==='armed'){if(Math.floor(w.t*5)!==Math.floor((w.t-dt)*5)&&inView(cellX0(w.c)+ROOM/2,floorBottom(w.f)-30,30))sfx('tick');
-    const cur=live.filter(inRoom);let fired=false;
+    const cur=live.filter(inRoom);if(cur.some(ct=>tryDisarm(ct,WINDUPS,w,'Wind-up mouse')))continue;   /* wound up by another cat: Tinker in the room can still disarm it */
+    let fired=false;
     for(const ct of (w.inside||[])){if(cur.includes(ct)||!ct.cell||isOut(ct)||ct.escape)continue;const v=vcellOf(ct);if(v.f!==w.f)continue;   // left by jumping up or down: doesn't set it off
       w.cat=ct;w.dir=Math.sign(v.c-w.c);w.tc=Math.max(0,Math.min(NC-1,w.c+2*w.dir));w.tx=null;
       /* a closed balcony shutter stops it: it runs up to the door and squeaks inside the last room */
@@ -4496,8 +4552,16 @@ function saveTeam(){try{localStorage.setItem('heistTeam',JSON.stringify(team))}c
 let modalOpen=false,infoCat=null;   /* cat whose bio is open: its name tag holds until the popup closes */
 const infoEl=document.getElementById('catInfo'),teamEl=document.getElementById('teamPick');
 const PASS_COL={hiss:'#c8323c',swift:'#2f7bd5',tough:'#2f9e6a',silent:'#6a48c8',sight:'#d99a1e',disarm:'#1f9c8a',pick:'#b0487a'};
-function portraitInto(cv2,cat,size,yk=.97,xk=.34){const m=cv2.getContext('2d');m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,cv2.width,cv2.height);
-  const fake={k:cat.k,slot:cat.slot,pose:{},walk:0,tailT:0,blink:0,earT:0,hp:1};drawCat(m,cv2.width*xk,cv2.height*yk,size,1,fake,1,false)}
+/* each cat's pose on its team icon: a bit of its personality at a glance */
+const CHIP_POSE={Mochi:{puff:.8,earUp:1,tailA:-3,tailCurl:.1,headRot:-.3,tilt:-.1,wide:1},   /* the bold one: chin up, fur out */
+  Kumo:{tailA:-1.5,tailCurl:1.3,headRot:.12,crouch:.15,_blink:.55},                            /* unhurried, eyes half shut */
+  Hana:{_blink:.5,headRot:-.3,tailCurl:1.4,tailA:-1.8,tilt:-.04},                              /* dreamy: eyes half shut, daydreaming about the fish market */
+  Shadow:{sneak:1,crouch:.5,earsBack:.8,tailA:-1.8,headRot:.1},                                /* creeping low */
+  Miru:{headRot:-.55,wide:1,earUp:1,tailA:-2.8,tailCurl:.9},                                 /* the sightseer: head tipped back, gazing up at the view */
+  Tinker:{reach:1.1,headRot:-.45,tilt:-.05,earUp:1},                                          /* chin up, paw raised, keen to take something apart */
+  Kagi:{wink:1,tailCurl:1.4,headRot:.2,tilt:.05}};                                             /* a sly wink */
+function portraitInto(cv2,cat,size,yk=.97,xk=.34,posed){const m=cv2.getContext('2d');m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,cv2.width,cv2.height);
+  const ps=posed&&CHIP_POSE[cat.k.name]||{},fake={k:cat.k,slot:cat.slot,pose:ps,walk:0,tailT:0,blink:ps._blink||0,earT:0,hp:1};drawCat(m,cv2.width*xk,cv2.height*yk,size,1,fake,1,false)}
 function openInfo(h){const d=CAT_INFO[h.k.name];if(!d)return;modalOpen=true;infoCat=h;if(!(h.tagT>0))h.tagT=TAG_T;
   infoEl.querySelector('h2').textContent=h.k.name;infoEl.querySelector('.sub').textContent=d.title;infoEl.querySelector('.bio').textContent=d.bio;
   infoEl.querySelector('.sk-head b').textContent=d.skill;infoEl.querySelector('.tag').textContent=d.type;infoEl.querySelector('.skill p').textContent=d.desc;
@@ -4533,7 +4597,7 @@ function openTeam(){modalOpen=true;const grid=teamEl.querySelector('.grid');clea
   COATS.map((k,i)=>[k,i]).sort((a,b)=>(CAT_LEAGUE[a[0].name]||9)-(CAT_LEAGUE[b[0].name]||9)||a[1]-b[1]).forEach(([k,i])=>{if(!owns(k.name))return;const b=document.createElement('button');b.className='tm';   /* ordered by the league each cat comes from */b.dataset.n=k.name;const cv2=document.createElement('canvas');cv2.width=160;cv2.height=160;b.appendChild(cv2);
     const nm=document.createElement('span');nm.className='nm';nm.textContent=k.name;b.appendChild(nm);const num=document.createElement('span');num.className='num';b.appendChild(num);
     const sb=document.createElement('canvas');sb.width=sb.height=48;sb.className='sk';skillBadge(sb,PASSIVE[k.name]);b.appendChild(sb);
-    portraitInto(cv2,{k,slot:i},170);b.onclick=()=>{const j=team.indexOf(k.name),n0=team.join();if(j>=0){if(team.length>1)team.splice(j,1)}else if(team.length<TEAM_MAX)team.push(k.name);if(team.join()!==n0&&!prog.get('teamChanged',false)){prog.set('teamChanged',true);prog.set('teamNudge',false);saveProg();teamNudgeUI()}refreshTeam()};grid.appendChild(b)});
+    portraitInto(cv2,{k,slot:i},170,.97,.34,true);b.onclick=()=>{const j=team.indexOf(k.name),n0=team.join();if(j>=0){if(team.length>1)team.splice(j,1)}else if(team.length<TEAM_MAX)team.push(k.name);if(team.join()!==n0&&!prog.get('teamChanged',false)){prog.set('teamChanged',true);prog.set('teamNudge',false);saveProg();teamNudgeUI()}refreshTeam()};grid.appendChild(b)});
   refreshTeam();teamEl.style.display='flex'}
 function refreshTeam(){teamEl.querySelectorAll('.tm').forEach(b=>{const j=team.indexOf(b.dataset.n);b.classList.toggle('on',j>=0);b.querySelector('.num').textContent=j>=0?j+1:''});
   teamEl.querySelector('.count').textContent=`${team.length} / ${TEAM_MAX}`;saveTeam();drawTeamChips()}
@@ -4567,7 +4631,7 @@ vaultEl.querySelector('.vbuy').onclick=()=>{const b=vaultEl.querySelector('.vbuy
 // swipe the preview left/right to browse
 {let sx=null;const cv2=vaultEl.querySelector('canvas');cv2.addEventListener('pointerdown',e=>{sx=e.clientX});cv2.addEventListener('pointerup',e=>{if(sx==null)return;const d=e.clientX-sx;sx=null;if(Math.abs(d)>30)vaultEl.querySelector(d<0?'.next':'.prev').click()})}
 for(const el of [infoEl,teamEl,vaultEl]){el.addEventListener('pointerdown',e=>{el._bd=e.target===el;e.stopPropagation()});el.addEventListener('click',e=>{if(e.target.closest('.x')||e.target.classList.contains('done')||(e.target===el&&el._bd))closeModals()})}
-function drawTeamChips(){const box=document.getElementById('teamChips');clearEl(box);team.forEach(n=>{const k=COATS.find(q=>q.name===n),i=COATS.indexOf(k);const cv2=document.createElement('canvas');cv2.width=72;cv2.height=72;portraitInto(cv2,{k,slot:i},78);box.appendChild(cv2)})}
+function drawTeamChips(){const box=document.getElementById('teamChips');clearEl(box);team.forEach(n=>{const k=COATS.find(q=>q.name===n),i=COATS.indexOf(k);const cv2=document.createElement('canvas');cv2.width=72;cv2.height=72;portraitInto(cv2,{k,slot:i},78,.97,.34,true);box.appendChild(cv2)})}
 
 /* ---- leaving the hub for a heist ---- */
 for(const [nm,ty,arg] of [['moveCat','m',(ct,dc,df,src)=>[cats.indexOf(ct),dc,df,src==='k'?'k':'s']],['selectCat','s',ct=>[ct?cats.indexOf(ct):-1]],['doInteract','i',()=>[]],['netTap','n',ct=>[cats.indexOf(ct)]]]){
@@ -5026,7 +5090,7 @@ function flushRaids(){if(!ONLINE||!MYID||raidFlushing)return;const q=(prog.get('
   Promise.all(q.map(r=>Promise.resolve().then(()=>ONLINE.doc('raids/'+r.id).set(r.doc)).then(()=>drop(r.id)).catch(e=>{if(e&&e.code==='permission-denied')drop(r.id)})))   // denied = it's already on the server (records can't be overwritten) or was refused: stop retrying
     .finally(()=>{raidFlushing=false})}
 addEventListener('online',()=>{try{flushRaids()}catch(e){}});
-const GAME_V=38; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
+const GAME_V=39; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
 const RAID_KEEP_DAYS=30,RAID_KEEP_MAX=40,REPLAY_KEEP=10;   // the log lists up to 40 break-ins from the last 30 days; only the newest 10 keep a replay (and a copy on the server)
 function raidList(){const h=(prog.get('raidHist',[])||[]).filter(x=>x&&!RAIDS.some(r=>r.id===x.id));return[...RAIDS,...h].sort((a,b)=>b.at-a.at).slice(0,RAID_KEEP_MAX)}
 const DEF_WIN=12,DEF_LOSS=10; // your rank when someone raids you, at equal ranks: + for a base that held, - for a robbery
@@ -5038,10 +5102,11 @@ async function loadRaids(){if(!ONLINE||!MYID)return;try{flushRaids()}catch(e){}t
   // tidy up: raids older than RAID_KEEP_DAYS are deleted unread; the rest count toward rank, then only the newest RAID_KEEP_MAX are kept
   const cut=Date.now()-RAID_KEEP_DAYS*864e5,expired=RAIDS.filter(r=>r.at<cut||r.dormant);RAIDS=RAIDS.filter(r=>r.at>=cut&&!r.dormant);   // dormant: made while you were away 10+ raids, never counted
   if(!CLOUD_READY){updateRaidDot();return}   // save not settled yet (just signed in): list only, rank changes are applied once it is
-  const seen=new Set(prog.get('seenRaids',[]));let delta=0,fresh=0,held=0;for(const r of RAIDS){if(seen.has(r.id))continue;seen.add(r.id);fresh++;delta+=defDelta(r);if(!r.win)held++}if(held)store.set('defHeld',(store.get('defHeld',0)|0)+held);
+  const seen=new Set(prog.get('seenRaids',[]));let delta=0,fresh=0,held=0;const fl=[];for(const r of RAIDS){if(seen.has(r.id))continue;seen.add(r.id);fresh++;fl.push(r);delta+=defDelta(r);if(!r.win)held++}if(held)store.set('defHeld',(store.get('defHeld',0)|0)+held);
   if(fresh){prog.set('seenRaids',[...seen].slice(-300));prog.set('unreadRaids',(prog.get('unreadRaids',0)|0)+fresh);
-    const oldL=LEAGUE;RANK=Math.max(0,RANK+delta);BEST=Math.max(BEST,RANK);saveProg();const L2=leagueOf(RANK);
-    refreshLeagueUI();notify(()=>{if(L2.n!==oldL.n)playLeagueChange(oldL.n,L2.n);toast(delta>=0?`Your base held off ${fresh>1?'raids':'a raid'}! +${delta} rank`:`You were robbed! ${delta} rank`)})}
+    const oldL=LEAGUE,r0=RANK;RANK=Math.max(0,RANK+delta);BEST=Math.max(BEST,RANK);saveProg();const L2=leagueOf(RANK),r1=RANK;
+    if(L2.n!==oldL.n)prog.set('pendingLeague',{from:oldL.n,to:L2.n});   /* kept even if the card never gets to play */
+    if(MODE==='hub')rankShow=r0;refreshLeagueUI();notify(()=>queueCard(done=>showRaidCard({list:fl,delta,r0,r1},()=>{done();if(L2.n!==oldL.n)playLeagueChange(oldL.n,L2.n)})))}
   const extra=RAIDS.slice(REPLAY_KEEP);RAIDS=RAIDS.slice(0,REPLAY_KEEP);
   {let hist=prog.get('raidHist',[]);if(!Array.isArray(hist))hist=[];for(const r of extra)if(!hist.some(h=>h.id===r.id))hist.push({id:r.id,attacker:r.attacker,attackerName:r.attackerName,win:!!r.win,at:r.at,arank:r.arank,drank:r.drank});
     hist=hist.filter(h=>h&&h.at>=cut&&!RAIDS.some(r=>r.id===h.id)).sort((a,b)=>b.at-a.at).slice(0,Math.max(0,RAID_KEEP_MAX-RAIDS.length));prog.set('raidHist',hist)}
@@ -5180,7 +5245,7 @@ function secCanAfford(type,from){const extra=from!=null?trapCost(myTraps[from]?m
 // ---- UI ----
 const secBar=document.getElementById('secBar'),secTray=document.getElementById('secTray');
 function enterSecurity(){document.getElementById('secTest').style.display='flex';document.getElementById('secSlots').style.display='flex';renderSlots();MODE='security';closeModals();document.getElementById('hubTop').style.display='none';document.getElementById('hubUI').style.display='none';document.getElementById('hubLeft').style.display='none';
-  secBar.style.display='flex';secTray.style.display='flex';buildTray();refreshSec();measureSecBand();secCenterCam()}
+  secBar.style.display='flex';secTray.style.display='flex';trayNew=new Set(prog.get('newTraps',[]));if(trayNew.size){prog.set('newTraps',[]);saveProg();newsUI()}buildTray();{const nb=secTray.querySelector('.ti.new');if(nb){const it=secTray.querySelector('.items');it.scrollLeft=Math.max(0,nb.offsetLeft-it.clientWidth/2+nb.offsetWidth/2)}}refreshSec();measureSecBand();secCenterCam()}
 // landscape: start the edit view centred a bit higher, splitting the spare scroll room above and below instead of resting on the street
 function secCenterCam(){if(SW<=SHh*1.15)return;const z=hubZ()*hubZf,p=hubPads(),mid=((ROOF_YB-ROOF_H-28)+GROUND_Y)/2;hubY=mid-((p.t+SHh-p.b)/2-SHh/2)/z;hubCamApply()}   // the manor (roof peak to street) centred in the space between the Security bar and the tray
 function exitSecurity(){hubRoomsDirty=true;document.getElementById('secTest').style.display='none';document.getElementById('secSlots').style.display='none';MODE='hub';secBand=0;saveBase();commitBase();secBar.style.display='none';secTray.style.display='none';document.getElementById('hubUI').style.display='';document.getElementById('hubLeft').style.display='';document.getElementById('hubTop').style.display=''}
@@ -5255,17 +5320,49 @@ function trapIcon(cv2,id){const m=cv2.getContext('2d');m.setTransform(1,0,0,1,0,
   else if(id==='jar'){m.save();m.translate(45,74);m.scale(1.05,1.05);drawJars(m,[{f:0,c:0,t:9,ph:0,broken:false,shards:[]}],true);m.restore()}
   else if(id==='apple'){m.save();m.translate(45,50);m.scale(.62,.62);m.translate(-cellX0(1)-ROOM*.38,-floorTop(0)-70);drawTrees(m,[{f:0,c:1,apples:3,show:3,grow:0,shakeT:9,ph:0}],true);m.restore()}
   else{m.save();m.translate(45,82);m.scale(.8,.8);const fake={f:0,c:0,t:9,ph:0};const sv=shroomX;m.translate(-cellX0(0)-ROOM*.74,-(floorBottom(0)-22));drawShrooms(m,[fake],true);m.restore()}}
+/* in the editor's trap bar, noise-making traps wear a little sound badge (opposite the cost); the symbol tells what kind of noise it is and which way it carries */
+const NOISE_KIND={cans:'clang',drum:'boom',laser:'bang',windup:'squeak',banana:'thud',net:'crash',balloon:'pop',lantern:'alert',alarm:'bell'};
+function noiseBadge(m,id,x=73,y=17){const kind=NOISE_KIND[id];if(!kind)return;const R=13;m.save();m.setLineDash([]);
+  m.beginPath();m.arc(x,y,R,0,Math.PI*2);m.fillStyle='#ff5a3c';m.fill();m.lineWidth=3;m.strokeStyle='#17120e';m.stroke();
+  m.beginPath();m.arc(x,y,R-3,Math.PI*1.1,Math.PI*1.6);m.strokeStyle='rgba(255,210,195,.85)';m.lineWidth=2;m.stroke();   /* a little shine */
+  m.strokeStyle=m.fillStyle='#17120e';m.lineWidth=2.2;m.lineCap='round';m.lineJoin='round';const P=(pts,close)=>{m.beginPath();pts.forEach(([a,b],i)=>i?m.lineTo(x+a,y+b):m.moveTo(x+a,y+b));if(close){m.closePath();m.fill()}else m.stroke()},A=(r,a0,a1,cx=0,cy=0)=>{m.beginPath();m.arc(x+cx,y+cy,r,a0,a1);m.stroke()};
+  if(kind==='clang'){P([[-7,-3],[-4,-3],[0,-7],[0,7],[-4,3],[-7,3]],true);A(4,-.9,.9,1);A(7.5,-.9,.9,1)}                                     /* can alarm: a clatter around it */
+  else if(kind==='boom'){P([[0,-9],[0,9]]);P([[-3,-6],[0,-9],[3,-6]]);P([[-3,6],[0,9],[3,6]]);A(5,-.6,.6,0);A(5,Math.PI-.6,Math.PI+.6,0)}   /* drum: booms up and down the column */
+  else if(kind==='bang'){m.beginPath();for(let i=0;i<16;i++){const r=i%2?3.5:9,a=i/16*Math.PI*2-Math.PI/2;i?m.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r):m.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}m.closePath();m.fill()}   /* firecracker: bangs */
+  else if(kind==='squeak'){m.beginPath();m.ellipse(x-5,y+1.5,3.3,2.5,-.4,0,Math.PI*2);m.fill();m.lineWidth=2.3;P([[-2.1,.8],[-2.1,-8.5],[2.5,-6.3]]);m.lineWidth=2.8;P([[-.5,6],[5,6]]);m.beginPath();m.moveTo(x+9.5,y+6);m.lineTo(x+4.5,y+2);m.lineTo(x+4.5,y+10);m.closePath();m.fill()}   /* wind-up mouse: a squeak carried off to the side */
+  else if(kind==='thud'){P([[0,-8],[0,3]]);P([[-4,-1],[0,3],[4,-1]]);P([[-8,7],[8,7]]);m.lineWidth=1.6;P([[-8,10],[-4,10]]);P([[4,10],[8,10]])}   /* banana: a thud through the floor below */
+  else if(kind==='crash'){P([[0,-8],[0,8]]);P([[-8,0],[8,0]]);m.beginPath();m.arc(x,y,3,0,Math.PI*2);m.fill()}                                /* box: heard along its row and column */
+  else if(kind==='pop'){A(4.5,0,Math.PI*2);for(let i=0;i<6;i++){const a=i/6*Math.PI*2;P([[Math.cos(a)*6.5,Math.sin(a)*6.5],[Math.cos(a)*9,Math.sin(a)*9]])}}   /* balloon: a pop */
+  else if(kind==='alert'){m.lineWidth=3.2;P([[0,-8],[0,3]]);m.beginPath();m.arc(x,y+7,1.9,0,Math.PI*2);m.fill()}                             /* lantern: raises the alarm when it spots a cat */
+  else if(kind==='bell'){m.translate(x,y);m.rotate(-.22);m.translate(-x,-y);m.beginPath();m.moveTo(x-6.5,y+4);m.quadraticCurveTo(x-5.5,y-6.5,x,y-6.5);m.quadraticCurveTo(x+5.5,y-6.5,x+6.5,y+4);m.closePath();m.fill();m.lineWidth=2.6;P([[-8,4.2],[8,4.2]]);m.beginPath();m.arc(x,y+7,2.2,0,Math.PI*2);m.fill();m.beginPath();m.arc(x,y-7.8,1.6,0,Math.PI*2);m.fill()}   /* alarm: the whole manor hears it */
+  m.restore()}
 function buildTray(){const box=secTray.querySelector('.items');clearEl(box);
-  for(const d of TRAP_DEFS){if(!d.unlocked)continue;const b=document.createElement('div');b.className='ti';b.dataset.id=d.id;
+  for(const d of TRAP_DEFS){if(!d.unlocked)continue;const b=document.createElement('div');b.className='ti'+(trayNew.has(d.id)?' new':'');b.dataset.id=d.id;if(trayNew.has(d.id))b.insertAdjacentHTML('beforeend','<span class="newTag">NEW</span>');
     const cv2=document.createElement('canvas');cv2.width=120;cv2.height=120;b.appendChild(cv2);trapIcon(cv2,d.id);
-    b.insertAdjacentHTML('beforeend',`<span class="nm">${d.name}</span><span class="cost">${d.cost}</span>`);
+    b.insertAdjacentHTML('beforeend',`<span class="nm">${d.name}</span><span class="cost" title="Security points">${d.cost}</span>`);
+    if(NOISE_KIND[d.id]){const nz=document.createElement('canvas');nz.className='nz';nz.width=nz.height=60;const m=nz.getContext('2d');m.setTransform(2,0,0,2,0,0);noiseBadge(m,d.id,15,15);nz.title='Makes noise';b.appendChild(nz)}
     b.addEventListener('pointerdown',e=>{e.preventDefault();const fl=trayFlinging();cancelAnimationFrame(trayFling);trayFlingOn=false;trayPend={d,x0:e.clientX,y0:e.clientY,sl:box.scrollLeft,box,mode:null,t0:performance.now(),stopped:fl,hist:[{t:performance.now(),x:e.clientX}]}});
     box.appendChild(b)}
   /* the gaps and padding between the traps scroll the tray too (they used to be dead spots where a flick did nothing) */
   if(!box._bg){box._bg=1;box.addEventListener('pointerdown',e=>{if(e.target.closest('.ti'))return;e.preventDefault();cancelAnimationFrame(trayFling);trayFlingOn=false;trayPend={d:null,x0:e.clientX,y0:e.clientY,sl:box.scrollLeft,box,mode:null,t0:performance.now(),stopped:true,hist:[{t:performance.now(),x:e.clientX}]}})}}
 function refreshSec(){const u=secUsed();secBar.querySelector('.fill').style.width=Math.min(100,u/SEC_LIMIT*100)+'%';secBar.querySelector('.val').textContent=`${u} / ${SEC_LIMIT}`;
   secBar.querySelector('.fill').classList.toggle('full',u>=SEC_LIMIT);
-  secTray.querySelectorAll('.ti').forEach(el=>{const d=TRAP_DEFS.find(q=>q.id===el.dataset.id);el.classList.toggle('poor',d.unlocked&&u+d.cost>SEC_LIMIT)})}
+  secTray.querySelectorAll('.ti').forEach(el=>{const d=TRAP_DEFS.find(q=>q.id===el.dataset.id);el.classList.toggle('poor',d.unlocked&&u+d.cost>SEC_LIMIT)});secGhost()}
+/* the Security bar previews a dragged trap: what it adds where it would land, what a cheaper swap frees, or red when it won't fit */
+function secGhost(){const g=secBar.querySelector('.ghost'),v=secBar.querySelector('.val'),bar=secBar.querySelector('.bar');if(!g)return;const d=secDrag,u=secUsed();
+  let n=u;if(d&&!d.kind&&MODE==='security'){const h=d.hover,tk=h&&myCellTaken(h.f,h.c);
+    /* the held trap's cost shows for as long as it's held, wherever it is; only dropping a new one onto a different placed trap previews the swap */
+    n=u+trapCost(d.type);if(tk==='trap'&&!d.picked){const o=myTraps.find(o=>o.f===h.f&&o.c===h.c);if(o)n=o.type===d.type?u:u-trapCost(o.type)+trapCost(d.type)}}
+  const over=n>SEC_LIMIT,a=Math.min(u,n),b=Math.min(SEC_LIMIT,Math.max(u,n));
+  /* a trap just placed: the preview stays put while the real bar slides in over it, then goes */
+  if(n===u&&g.style.display==='block'&&!g.classList.contains('over')&&!g.classList.contains('less')&&(g._n!=null&&g._n>=u||g._hide)){bar.classList.remove('over');v.textContent=`${n} / ${SEC_LIMIT}`;v.classList.remove('over','prev');
+    /* a held trap dropped off (removed): its preview slides back down instead of vanishing */
+    if(!g._hide){if(g._n!=null&&g._n>u){g.style.transition='width .25s';g.style.width='0%'}g._hide=setTimeout(()=>{g.style.display='none';g.style.transition='';g._hide=null},g._n!=null&&g._n>u?280:340)}g._n=null;return}
+  clearTimeout(g._hide);g._hide=null;const wasHidden=g.style.display!=='block';g._n=n;g.style.transition='';g.style.display=n===u?'none':'block';g.style.left=(over?Math.min(a,SEC_LIMIT-2):a)/SEC_LIMIT*100+'%';g.style.width=(over?Math.max(2,b-a):b-a)/SEC_LIMIT*100+'%';
+  g.classList.toggle('over',over);g.classList.toggle('less',n<u);bar.classList.toggle('over',over);
+  /* picking a trap from the bar: its preview slides up from the current amount (a trap lifted off the manor already filled that space) */
+  if(wasHidden&&n>u&&!(d&&d.picked)&&g.animate)g.animate([{width:'0%'},{width:g.style.width}],{duration:250,easing:'ease-out'});
+  v.textContent=`${n} / ${SEC_LIMIT}`;v.classList.toggle('over',over);v.classList.toggle('prev',n!==u&&!over)}
 let secDrag=null,trayPend=null;
 // tray gesture: sideways drag scrolls the tray, an upward drag picks the trap up
 addEventListener('pointermove',e=>{const p=trayPend;if(!p)return;const dx=e.clientX-p.x0,dy=e.clientY-p.y0;
@@ -5282,7 +5379,7 @@ addEventListener('pointermove',e=>{const p=trayPend;if(!p)return;const dx=e.clie
   if(p.mode==='scroll'){const t=p.sl-dx;p.box.scrollLeft=t;
     if(p.d&&(t<-70||t>maxS+70))p.mode='pick';else return}   // kept dragging past the end of the tray: pick the trap up
   if(p.mode==='pick'){trayPend=null;const d=p.d;if(!d.unlocked){shakeEl&&shakeEl(p.box.querySelector(`[data-id="${d.id}"]`));return}
-    secDrag={type:d.id,x:e.clientX,y:e.clientY,hover:null};secTray.classList.add('dragging')}},true);
+    secDrag={type:d.id,x:e.clientX,y:e.clientY,hover:null};secTray.classList.add('dragging');secGhost()}},true);
 // letting go of a sideways swipe: the tray keeps gliding and slows down (a flick scrolls further), like other scrolling menus
 let trayFling=0,trayFlingOn=false,trayFlingV0=0;const trayFlinging=()=>trayFlingOn&&Math.abs(trayFlingV0)>.08;   // still gliding fast enough that a touch is "catching" it, not a tap
 function flingTray(box,v){cancelAnimationFrame(trayFling);let last=performance.now(),pos=box.scrollLeft;trayFlingOn=true;trayFlingV0=v;const maxS=Math.max(0,box.scrollWidth-box.clientWidth);
@@ -5298,7 +5395,7 @@ addEventListener('pointerup',e=>{const p=trayPend;trayPend=null;if(p&&p.mode==='
 addEventListener('pointercancel',()=>{trayPend=null},true);
 addEventListener('pointercancel',()=>{trayPend=null},true);
 function secCellAt(sx,sy){const p=toWorld(sx,sy);for(let f=0;f<FLOORS;f++){if(p.y<floorTop(f)-(f<FLOORS-1?BEAM:0)||p.y>floorBottom(f)+(f===0?BEAM:0))continue;for(let cc=1;cc<NC-1;cc++)if(p.x>=cellX0(cc)&&p.x<cellX0(cc)+ROOM)return{f,c:cc}}return null}
-addEventListener('pointermove',e=>{if(!secDrag)return;secDrag.x=e.clientX;secDrag.y=e.clientY;secDrag.hover=e.clientY<SHh-secTray.offsetHeight-8?secCellAt(e.clientX,e.clientY):null});
+addEventListener('pointermove',e=>{if(!secDrag)return;secDrag.x=e.clientX;secDrag.y=e.clientY;const h0=secDrag.hover;secDrag.hover=e.clientY<SHh-secTray.offsetHeight-8?secCellAt(e.clientX,e.clientY):null;const h1=secDrag.hover;if(!h0!==!h1||h0&&h1&&(h0.f!==h1.f||h0.c!==h1.c))secGhost()});
 addEventListener('pointerup',e=>{if(!secDrag)return;const d=secDrag,h=d.hover;
   // dropping a part on another part swaps them (only for parts picked up from the manor)
   const putPiece=(kind,idx,type,cell)=>{if(kind==='vault'){MY_VAULT.f=cell.f;MY_VAULT.c=cell.c}else if(kind==='dog'){const g=MY_DOGS[idx];g.f=cell.f;g.c=cell.c;g.x=dogHomeX(g)}else myTraps.push({type,f:cell.f,c:cell.c})};
@@ -5307,7 +5404,7 @@ addEventListener('pointerup',e=>{if(!secDrag)return;const d=secDrag,h=d.hover;
     putPiece(d.kind||'trap',d.idx,d.type,h);puff(cellX0(h.c)+ROOM/2,floorBottom(h.f)-24,0,-20,10,.4);puff(cellX0(d.from.c)+ROOM/2,floorBottom(d.from.f)-24,0,-20,10,.4);saveBase();refreshSec();return}
   if(d.kind){const free=h&&!myCellTaken(h.f,h.c),dest=free?h:d.from;secDrag=null;
     if(d.kind==='vault'){MY_VAULT.f=dest.f;MY_VAULT.c=dest.c}else{const g=MY_DOGS[d.idx];g.f=dest.f;g.c=dest.c;g.x=dogHomeX(g)}
-    puff(cellX0(dest.c)+ROOM/2,floorBottom(dest.f)-24,0,-20,10,.4);saveBase();return}
+    puff(cellX0(dest.c)+ROOM/2,floorBottom(dest.f)-24,0,-20,10,.4);saveBase();secGhost();return}
   secDrag=null;secTray.classList.remove('dragging');
   // dropping a new trap from the tray onto a placed trap replaces it (if the points allow)
   if(h&&myCellTaken(h.f,h.c)==='trap'){const i=myTraps.findIndex(o=>o.f===h.f&&o.c===h.c),old=myTraps[i];
@@ -5373,7 +5470,7 @@ function glideCard(card,oh,nh,host){host=host||panel;const r=card.getBoundingCli
   const a=card.animate(grow?[{transform:`translateY(${dy}px)`,clipPath:`inset(-2px -2px ${cut}px -2px round 20px)`},{transform:'translateY(0)',clipPath:'inset(-2px -2px -10px -2px round 20px)'}]
                            :[{transform:`translateY(${dy}px)`},{transform:'translateY(0)'}],{duration:D,easing:E,composite:'add'});a.id='glide';   /* added on top of the opening pop, rather than replacing it */
   if(!grow)return;const ed=document.createElement('div');ed.className='glideEdge';
-  ed.style.cssText=`position:fixed;z-index:${(parseInt(getComputedStyle(host).zIndex)||40)+1};left:${r.left}px;width:${r.width}px;top:${r.bottom-26}px;height:26px;box-sizing:border-box;border:4px solid #17120e;border-top:0;border-radius:0 0 18px 18px;background:#2b1d11;box-shadow:0 8px 0 #17120e;pointer-events:none`;
+  ed.style.cssText=`position:fixed;z-index:${(parseInt(getComputedStyle(host).zIndex)||40)+1};left:${r.left}px;width:${r.width}px;top:${r.bottom-26}px;height:26px;box-sizing:border-box;border:4px solid #17120e;border-top:0;border-radius:0 0 18px 18px;background:transparent;box-shadow:0 8px 0 #17120e;pointer-events:none`;   /* see-through inside: it shows whatever the card's real bottom shows, so nothing pops when it goes (a long scrolling list runs right to the edge) */
   document.body.appendChild(ed);const b=ed.animate([{transform:`translateY(${-dy}px)`},{transform:'translateY(0)'}],{duration:D,easing:E});b.onfinish=b.oncancel=()=>ed.remove();a.oncancel=()=>ed.remove()}
 /* when a panel's content arrives after "Loading…" (or changes size later), the card glides to its new height and the new content
    fades in, instead of jumping */
@@ -5405,25 +5502,44 @@ document.getElementById('profBtn').addEventListener('click',()=>{if(document.get
 /* the profile button shows an ID card icon (no cat portrait) */
 // ---- onboarding nudges: the Heist button glows until the first game; after 3 heists without opening Security, Security glows once with a tip ----
 function onboardUI(){const hb=document.getElementById('heistBtn'),sb=document.getElementById('secBtn');hb.classList.toggle('hl',!prog.get('firstRunDone',false));
+  /* shown once, after the first win: the next heist is against a real player's manor. Gone after the next heist starts, whatever its result */
+  const showNext=prog.get('firstRunDone',false)&&(store.get('heistWins',0)|0)>=1&&!store.get('nextRunHintDone',false);hb.classList.toggle('hl2',showNext);
+  {let t=hb.querySelector('.tipB');if(showNext&&!t){t=document.createElement('span');t.className='tipB';t.innerHTML='<b>Find a new player!</b>Every manor is built by a real player, so every heist is different. Who will you rob next?';hb.appendChild(t)}else if(!showNext&&t)t.remove()}
   const showSec=prog.get('firstRunDone',false)&&!store.get('secVisited',false)&&!store.get('secHintDone',false)&&(store.get('heistsNoSec',0)|0)>=3;sb.classList.toggle('hl',showSec);
   let tip=sb.querySelector('.tipB');if(showSec&&!tip){tip=document.createElement('span');tip.className='tipB';tip.innerHTML='<b>Protect your manor</b>Place traps and move your vault and guard dogs so raiders have a harder time.';sb.appendChild(tip)}else if(!showSec&&tip)tip.remove()}
 onboardUI();
 {const d=dayOf(Date.now());if((prog.get('lastPlayDay',-1)|0)!==d){prog.set('lastPlayDay',d);prog.set('loginDays',(prog.get('loginDays',0)|0)+1)}}   // days played (profile stat)
-{const iv=setInterval(()=>{const H=document.documentElement;if(MODE==='hub'&&BOOT.title&&BOOT.net&&!trans)checkDaily();
-  if(MODE!=='hub'||(BOOT.title&&((BOOT.net&&!trans&&(!notifyHold||modalOpen))||Date.now()-BOOT.t0>8000))){BOOT.done=true;H.classList.remove('bootlock');H.classList.remove('hubLoading');clearInterval(iv);if(MODE!=='hub'||!dailyStarted){dailyStarted=true;releaseNotify()}}else{H.classList.add('bootlock');if(trans)BOOT.tOpen=Date.now();H.classList.toggle('hubLoading',BOOT.title&&MODE==='hub'&&!trans&&Date.now()-BOOT.t0>350&&Date.now()-(BOOT.tOpen||0)>150)}},100)}   // only after a moment, so a quick load never flashes it
+{const iv=setInterval(()=>{const H=document.documentElement;if(MODE==='hub'&&BOOT.title&&BOOT.net&&!trans&&!goldAnimOn&&!goldPend())checkDaily();   /* won gold lands in the counter first, then the daily chest */
+  if(MODE!=='hub'||(BOOT.title&&((BOOT.net&&!trans&&(!notifyHold||modalOpen))||Date.now()-BOOT.t0>8000))){BOOT.done=true;H.classList.remove('bootlock');H.classList.remove('hubLoading');clearInterval(iv);if(MODE!=='hub'||!dailyStarted){dailyStarted=true;releaseNotify()}}else{H.classList.add('bootlock');if(trans)BOOT.tOpen=Date.now();H.classList.toggle('hubLoading',BOOT.title&&MODE==='hub'&&!trans&&!goldAnimOn&&!goldPend()&&Date.now()-(window.__dailyT||0)>1200&&Date.now()-BOOT.t0>350&&Date.now()-(BOOT.tOpen||0)>150)}},100)}   // only after a moment, so a quick load never flashes it
 document.getElementById('secBtn').addEventListener('click',()=>{store.set('secVisited',true);onboardUI()});
-document.getElementById('heistBtn').addEventListener('click',()=>{if(trans||finding||store.get('secVisited',false))return;if(document.getElementById('secBtn').classList.contains('hl'))store.set('secHintDone',true);store.set('heistsNoSec',(store.get('heistsNoSec',0)|0)+1)},true);
+document.getElementById('heistBtn').addEventListener('click',()=>{if(!trans&&!finding&&document.getElementById('heistBtn').classList.contains('hl2')){store.set('nextRunHintDone',true);onboardUI()}if(trans||finding||store.get('secVisited',false))return;if(document.getElementById('secBtn').classList.contains('hl'))store.set('secHintDone',true);store.set('heistsNoSec',(store.get('heistsNoSec',0)|0)+1)},true);
 
 /* ============ PROGRESSION UI: league bar, coins, market, results ============ */
 const LCOL=L=>L.th.roofA;
 function leagueBadge(L,size){return `<span class="lbadge" style="--lc:${LCOL(L)};--lg:${L.th.chest.band};width:${size}px;height:${size}px;font-size:${Math.round(size*.45)}px">${L.n}</span>`}
-function refreshLeagueUI(){try{itchNudge()}catch(e){}const L=LEAGUE,N=nextGoal(RANK),p=leagueProgress(RANK);
-  document.querySelector('#profBtn small').textContent=leagueTitle(RANK);
-  const lb=document.getElementById('leagueBar');lb.innerHTML=`${leagueBadge(L,22)}<div class="lt"><div class="ln">${leagueTitle(RANK)}<span>${RANK}${N?' / '+N.min:''}</span></div><div class="pb"><i style="width:${Math.round(p*100)}%"></i></div></div>`;
+function refreshLeagueUI(){try{itchNudge()}catch(e){}try{newsUI()}catch(e){}const RK=rankShow!=null?rankShow:RANK,L=leagueOf(RK),N=nextGoal(RK),p=leagueProgress(RK);
+  document.querySelector('#profBtn small').textContent=leagueTitle(RK);
+  const lb=document.getElementById('leagueBar');lb.innerHTML=`${leagueBadge(L,22)}<div class="lt"><div class="ln">${leagueTitle(RK)}<span>${RK}${N?' / '+N.min:''}</span></div><div class="pb"><i style="width:${Math.round(p*100)}%"></i></div></div>`;
   document.getElementById('coinPill').innerHTML=`<i class="coin"></i><span id="coinN">${Math.max(0,COINS-goldPend())}</span>`}   // gold still to be collected (win / daily chest) is counted in by the collect animation
 // ---- Market (cozy shop) ----
 const mkEl=document.getElementById('market');
-function openMarket(){modalOpen=true;renderMarket();mkEl.style.display='flex';const card=mkEl.querySelector('.shop');card.style.animation='none';void card.offsetWidth;card.style.animation=''}
+/* what's new: market goods you could buy but haven't looked at yet (seenGoods), and bought traps not yet seen in the editor (newTraps) */
+let mkNew=new Set(),trayNew=new Set();
+/* only after the first win, and only goods you can afford now or that a promotion just unlocked; a starter-shelf item you can't afford
+   yet stays unseen, so the dot comes back the moment you can buy it */
+function marketFresh(){if(!hasWon())return[];const seen=prog.get('seenGoods',[]),out=[],ok=(price,lg)=>price<=COINS||lg>=2;
+  for(const k of COATS){const lg=CAT_LEAGUE[k.name]||1;if(CAT_PRICE[k.name]&&!owns(k.name)&&LEAGUE.n>=lg&&ok(CAT_PRICE[k.name],lg)&&!seen.includes('c:'+k.name))out.push('c:'+k.name)}
+  for(const d of TRAP_DEFS){const lg=d.league||1;if(d.price&&!d.unlocked&&LEAGUE.n>=lg&&ok(d.price,lg)&&!seen.includes('t:'+d.id))out.push('t:'+d.id)}return out}
+function newsUI(){const m=document.getElementById('marketBtn'),sb=document.getElementById('secBtn');if(m)m.classList.toggle('nudge',marketFresh().length>0);if(sb)sb.classList.toggle('nudge',prog.get('newTraps',[]).length>0)}
+/* buying: a few coins hop from the market balance into what you bought, and the balance counts down */
+function spendFly(r,amt,before){const bal=mkEl.querySelector('.bal');if(!bal||!r)return;const br=bal.getBoundingClientRect(),sx=br.left+15,sy=br.top+br.height/2,tx=r.left+r.width/2,ty=r.top+r.height/2,N=Math.min(8,3+Math.round(amt/300));
+  bal.innerHTML=`<i class="coin"></i><span id="mkBalN">${before}</span>`;countTo('mkBalN',COINS,520,before);bal.animate([{transform:'scale(1)'},{transform:'scale(.88)'},{transform:'scale(1)'}],{duration:240,easing:'ease-out'});
+  for(let i=0;i<N;i++){const c=document.createElement('i');c.className='flyCoin';c.innerHTML='<b></b>';c.firstChild.style.animationDelay=(-Math.random()*.42)+'s';document.body.appendChild(c);
+    const kx=(sx+tx)/2+(Math.random()-.5)*70,ky=Math.min(sy,ty)-30-Math.random()*40,K=[];
+    for(let j=0;j<=8;j++){const u=j/8,x=(1-u)*(1-u)*sx+2*(1-u)*u*kx+u*u*tx,y=(1-u)*(1-u)*sy+2*(1-u)*u*ky+u*u*ty;K.push({transform:`translate(${x}px,${y}px) scale(${.8+.5*Math.sin(u*Math.PI)-.3*u})`,opacity:j===0?0:1})}
+    const an=c.animate(K,{duration:520,delay:i*60,easing:'ease-in',fill:'both'});
+    an.onfinish=()=>{c.remove();if(i%2===0)sfx('coinAt',0);const st=document.createElement('div');st.className='gSpark';st.style.left=tx+'px';st.style.top=ty+'px';document.body.appendChild(st);st.animate([{transform:'scale(.3) rotate(0deg)',opacity:1},{transform:'scale(1.3) rotate(45deg)',opacity:0}],{duration:300,easing:'ease-out'}).onfinish=()=>st.remove()}}}
+function openMarket(){mkNew=new Set(marketFresh());if(mkNew.size){prog.set('seenGoods',[...prog.get('seenGoods',[]),...mkNew]);saveProg()}newsUI();modalOpen=true;renderMarket();mkEl.style.display='flex';const card=mkEl.querySelector('.shop');card.style.animation='none';void card.offsetWidth;card.style.animation=''}
 function closeMarket(){mkEl.style.display='none';modalOpen=false}
 mkEl.addEventListener('pointerdown',e=>{mkEl._bd=e.target===mkEl;e.stopPropagation()});mkEl.addEventListener('click',e=>{if(e.target.closest('.x')||(e.target===mkEl&&mkEl._bd))closeMarket()});
 function renderMarket(){mkEl.querySelector('.bal').innerHTML=`<i class="coin"></i>${COINS}`;const box=mkEl.querySelector('.shelves');clearEl(box);
@@ -5431,21 +5547,21 @@ function renderMarket(){mkEl.querySelector('.bal').innerHTML=`<i class="coin"></
     sec.innerHTML=`<div class="sh-head">${leagueBadge(L,26)}<b>${L.name}</b>${unlocked?'':`<span class="req">Reach ${L.min} rank</span>`}</div><div class="goods"></div>`;
     const goods=sec.querySelector('.goods');
     const cats=COATS.filter(k=>CAT_LEAGUE[k.name]===L.n);
-    for(const k of cats){const own=owns(k.name),price=CAT_PRICE[k.name]||0,i=COATS.indexOf(k);const g=document.createElement('div');g.className='good cat';
-      const cv2=document.createElement('canvas');cv2.width=140;cv2.height=140;g.appendChild(cv2);portraitInto(cv2,{k,slot:i},150);
+    for(const k of cats){const own=owns(k.name),price=CAT_PRICE[k.name]||0,i=COATS.indexOf(k);const g=document.createElement('div');g.className='good cat';if(!own&&mkNew.has('c:'+k.name)){g.classList.add('new');g.insertAdjacentHTML('beforeend','<span class="newTag">NEW</span>')}
+      const cv2=document.createElement('canvas');cv2.width=140;cv2.height=140;g.appendChild(cv2);portraitInto(cv2,{k,slot:i},150,.97,.34,true);
       const info=CAT_INFO[k.name]||{};g.insertAdjacentHTML('beforeend',`<span class="gn">${k.name}</span><span class="gs">${info.skill||''}</span>`);
       const btn=document.createElement('button');btn.className='buy';
       if(own){btn.textContent=CAT_PRICE[k.name]?'Owned':'Starter';btn.disabled=true;btn.classList.add('own')}
       else if(!unlocked){btn.innerHTML='🔒';btn.disabled=true}
-      else{btn.innerHTML=`<i class="coin"></i>${price}`;if(COINS<price)btn.classList.add('poor');btn.onclick=()=>{if(COINS<price){shakeEl(btn);return}COINS-=price;OWNED.push(k.name);prog.set('ownedCats',OWNED);saveProg();if(!prog.get('teamChanged',false))prog.set('teamNudge',true);teamNudgeUI();
-        hubAddCat(k,i);sfx('buy');refreshLeagueUI();renderMarket();toast(`${k.name} joined your crew!`)}}
+      else{btn.innerHTML=`<i class="coin"></i>${price}`;if(COINS<price)btn.classList.add('poor');btn.onclick=()=>{if(COINS<price){shakeEl(btn);return}const r0=btn.getBoundingClientRect(),b0=COINS;COINS-=price;OWNED.push(k.name);prog.set('ownedCats',OWNED);saveProg();if(team.length<TEAM_MAX&&!team.includes(k.name)){team.push(k.name);saveTeam();try{drawTeamChips()}catch(e){}}else if(!prog.get('teamChanged',false))prog.set('teamNudge',true);teamNudgeUI();
+        hubAddCat(k,i);sfx('buy');refreshLeagueUI();renderMarket();spendFly(r0,price,b0);toast(`${k.name} joined your crew!`)}}
       g.appendChild(btn);g.onclick=e=>{if(e.target===btn)return;openInfo({k,slot:i})};goods.appendChild(g)}
     const lt=TRAP_DEFS.filter(d=>d.league===L.n);
-    if(lt.length){for(const d of lt){const g=document.createElement('div');g.className='good trap';const cv2=document.createElement('canvas');cv2.width=120;cv2.height=120;g.appendChild(cv2);trapIcon(cv2,d.id);
+    if(lt.length){for(const d of lt){const g=document.createElement('div');g.className='good trap';if(!d.unlocked&&mkNew.has('t:'+d.id)){g.classList.add('new');g.insertAdjacentHTML('beforeend','<span class="newTag">NEW</span>')}const cv2=document.createElement('canvas');cv2.width=120;cv2.height=120;g.appendChild(cv2);trapIcon(cv2,d.id);
       g.insertAdjacentHTML('beforeend',`<span class="gn">${d.name}</span><span class="gs">Trap · ${d.cost} pts</span>`);const btn=document.createElement('button');btn.className='buy';
       if(d.unlocked){btn.textContent=d.price?'Owned':'Starter';btn.disabled=true;btn.classList.add('own')}
       else if(!unlocked){btn.innerHTML='🔒';btn.disabled=true}
-      else{btn.innerHTML=`<i class="coin"></i>${d.price}`;if(COINS<d.price)btn.classList.add('poor');btn.onclick=()=>{if(COINS<d.price){shakeEl(btn);return}COINS-=d.price;OWNED_TRAPS.push(d.id);prog.set('ownedTraps',OWNED_TRAPS);saveProg();sfx('buy');refreshLeagueUI();renderMarket();toast(`${d.name} unlocked!`)}}
+      else{btn.innerHTML=`<i class="coin"></i>${d.price}`;if(COINS<d.price)btn.classList.add('poor');btn.onclick=()=>{if(COINS<d.price){shakeEl(btn);return}const r0=btn.getBoundingClientRect(),b0=COINS;COINS-=d.price;OWNED_TRAPS.push(d.id);prog.set('ownedTraps',OWNED_TRAPS);prog.set('newTraps',[...prog.get('newTraps',[]),d.id]);saveProg();newsUI();sfx('buy');refreshLeagueUI();renderMarket();spendFly(r0,d.price,b0);toast(`${d.name} unlocked!`)}}
       g.appendChild(btn);g.onclick=e=>{if(e.target===btn)return;openTrapInfo(d)};goods.appendChild(g)}}
     else{const soon=document.createElement('div');soon.className='good soon';soon.innerHTML=`<span class="q">?</span><span class="gn">New traps</span><span class="gs">Coming soon</span>`;goods.appendChild(soon);
       if(!cats.length){const s2=soon.cloneNode(true);s2.querySelector('.gn').textContent='New cat';goods.prepend(s2)}}
@@ -5457,6 +5573,78 @@ function dragScroll(el){let d=null;
   addEventListener('pointerup',()=>{if(!d)return;if(d.moved){const kill=ev=>{ev.stopPropagation();ev.preventDefault()};addEventListener('click',kill,{capture:true,once:true});setTimeout(()=>removeEventListener('click',kill,true),0)}el.style.cursor='';el.style.userSelect='';d=null})}
 dragScroll(document.querySelector('#market .shop'));
 function shakeEl(el){el.classList.remove('nope');void el.offsetWidth;el.classList.add('nope')}
+/* ---- on-screen notification queue: cards that take the stage one at a time, only on a calm hub (no popup, no gold
+   flying in, no daily chest, no scene change). Each card calls done() when it has left; the next one waits a beat ---- */
+var rankShow=null;const NQ=[];let nqBusy=false,nqTimer=0;
+function nqCalm(){try{return MODE==='hub'&&!notifyHold&&!modalOpen&&!goldAnimOn&&!goldPend()&&!trans&&!finding&&!titleCovers&&!document.getElementById('title')&&getComputedStyle(document.getElementById('endScreen')).display==='none'&&(typeof BOOT==='undefined'||BOOT.done)}catch(e){return false}}
+function queueCard(show){NQ.push(show);pumpNQ()}
+function pumpNQ(){clearTimeout(nqTimer);if(nqBusy||!NQ.length)return;if(!nqCalm()){nqTimer=setTimeout(pumpNQ,300);return}
+  nqBusy=true;const f=NQ.shift();let over=false;const done=()=>{if(over)return;over=true;nqBusy=false;nqTimer=setTimeout(pumpNQ,450)};try{f(done)}catch(e){done()}}
+/* the raid card: a shield that knocks the raider away (held), or a vault door swinging open with paw prints leaving (robbed);
+   the rank change counts up, then hops up into the league bar, which slides to the new rank */
+function showRaidCard(o,done){const held=o.delta>=0,list=o.list||[],nm=r=>escHtml((r.attackerName||'A thief').slice(0,16));
+  const robbers=list.filter(r=>r.win),blocked=list.filter(r=>!r.win),who=held?blocked:robbers,more=who.length-1;
+  let sub=held?`<b>${who.length?nm(who[0]):'A thief'}</b>${more>0?` and ${more} other${more>1?'s':''}`:''} couldn't get in.`:`<b>${nm(who[0]||{})}</b>${more>0?` and ${more} other${more>1?'s':''}`:''} cracked your vault.`;
+  if(held&&robbers.length)sub+=` ${robbers.length} got through.`;else if(!held&&blocked.length)sub+=` ${blocked.length} held off.`;
+  const icon=held?`<svg class="ic" viewBox="0 0 64 64"><g class="sp" stroke="#ffe68a" stroke-width="3" stroke-linecap="round" opacity="0"><path d="M50 10l5-5M56 22h7M54 33l6 4M44 4l1-4"/></g>
+      <g class="sh"><path d="M32 6l20 7v15c0 13-8.5 22-20 26-11.5-4-20-13-20-26V13z" fill="#6fcf5c" stroke="#17120e" stroke-width="3.5" stroke-linejoin="round"/><path d="M32 12l14 5v11c0 9.5-6 16.5-14 19.5z" fill="#a9ec8c"/><path d="M23 31l6.5 6.5L42 24" fill="none" stroke="#17120e" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <g class="rd" opacity="0"><path d="M-7-3l2-8 5 5M7-3l-2-8-5 5" fill="#8f96ad" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round"/><circle r="8.5" fill="#a3aac0" stroke="#17120e" stroke-width="2.5"/><rect x="-8.5" y="-3.5" width="17" height="5" fill="#17120e"/><circle cx="-3.5" cy="-1" r="1.3" fill="#fff"/><circle cx="3.5" cy="-1" r="1.3" fill="#fff"/></g></svg>`
+    :`<svg class="ic" viewBox="0 0 64 64"><rect x="6" y="8" width="44" height="42" rx="7" fill="#7a5d3c" stroke="#17120e" stroke-width="3.5"/><rect x="12" y="14" width="32" height="30" rx="3" fill="#120c06"/><circle cx="21" cy="37" r="2.2" fill="#e8b445"/><circle cx="31" cy="39" r="2" fill="#e8b445"/>
+      <g class="door"><rect x="12" y="14" width="32" height="30" rx="3" fill="#d6ab52" stroke="#17120e" stroke-width="3"/><circle cx="28" cy="29" r="7" fill="#b58a35" stroke="#17120e" stroke-width="2.8"/><path d="M28 22v14M21 29h14" stroke="#17120e" stroke-width="2.2"/></g>
+      <g fill="#ffd9c8" stroke="#17120e" stroke-width="1.4"><g class="paw" opacity="0" transform="translate(44 57) rotate(20)"><ellipse rx="3.4" ry="2.8"/><circle cx="-3.3" cy="-3.6" r="1.3"/><circle cx="0" cy="-4.6" r="1.3"/><circle cx="3.3" cy="-3.6" r="1.3"/></g><g class="paw" opacity="0" transform="translate(53 50) rotate(40)"><ellipse rx="3.4" ry="2.8"/><circle cx="-3.3" cy="-3.6" r="1.3"/><circle cx="0" cy="-4.6" r="1.3"/><circle cx="3.3" cy="-3.6" r="1.3"/></g><g class="paw" opacity="0" transform="translate(60 59) rotate(25)"><ellipse rx="3.4" ry="2.8"/><circle cx="-3.3" cy="-3.6" r="1.3"/><circle cx="0" cy="-4.6" r="1.3"/><circle cx="3.3" cy="-3.6" r="1.3"/></g></g></svg>`;
+  const el=document.createElement('div');el.id='raidCard';el.className=held?'held':'robbed';
+  el.innerHTML=`<span class="rib">${held?'DEFENDED':'BREAK-IN'}</span>${icon}<div class="tx"><div class="tt">${held?'Your manor held!':'You were robbed!'}</div><div class="sb">${sub}</div><div class="hn">Tap to watch the replay</div></div><div class="dl"><span>${held?'+':'−'}0</span><small>RANK</small></div>`;
+  const tb=document.getElementById('coinPill').getBoundingClientRect();el.style.top=Math.round(tb.bottom+16)+'px';document.body.appendChild(el);
+  let gone=false,watch=0;const D=Math.abs(o.delta),num=el.querySelector('.dl span');
+  const leave=(then)=>{if(gone)return;gone=true;clearInterval(watch);clearTimeout(auto);finishBar();
+    el.animate([{transform:'translateX(-50%)',opacity:1},{transform:'translate(-50%,-30px) scale(.96)',opacity:0}],{duration:260,easing:'ease-in',fill:'forwards'}).onfinish=()=>{el.remove();done();then&&then()}};
+  /* the bar catches up to the real rank however the card ends */
+  let barDone=false;const finishBar=()=>{if(barDone)return;barDone=true;rankShow=null;try{refreshLeagueUI()}catch(e){}};
+  el.addEventListener('click',()=>leave(()=>{try{openRaidLog()}catch(e){}}));
+  el.animate([{transform:'translate(-50%,-140%)',opacity:0},{transform:'translate(-50%,8%)',opacity:1,offset:.7},{transform:'translateX(-50%)',opacity:1}],{duration:480,easing:'cubic-bezier(.2,.9,.3,1.2)'});
+  sfx('whoosh');
+  const A=(sel,k,opt)=>{const e=el.querySelector(sel);return e&&e.animate?e.animate(k,opt):null};
+  if(held){A('.sh',[{transform:'translate(32px,32px) scale(1.7) rotate(-12deg) translate(-32px,-32px)',opacity:0},{transform:'translate(32px,32px) scale(.92) rotate(3deg) translate(-32px,-32px)',opacity:1,offset:.6},{transform:'none',opacity:1}],{duration:420,delay:200,easing:'ease-out',fill:'backwards'});
+    A('.rd',[{transform:'translate(80px,8px) rotate(0deg)',opacity:1},{transform:'translate(52px,26px) rotate(-10deg)',opacity:1,offset:.38},{transform:'translate(64px,4px) rotate(140deg)',opacity:1,offset:.62},{transform:'translate(84px,70px) rotate(380deg)',opacity:0}],{duration:1000,delay:650,easing:'ease-in-out',fill:'both'});
+    A('.sp',[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'scale(1)',offset:.3},{opacity:0,transform:'scale(1.2)'}],{duration:420,delay:1000,fill:'both'});
+    setTimeout(()=>{if(!gone)sfx('bonk')},1020)}
+  else{const d=el.querySelector('.door');if(d){d.style.transformBox='view-box';d.style.transformOrigin='12px 29px'}
+    A('.door',[{transform:'scaleX(1)'},{transform:'scaleX(1)',offset:.25},{transform:'scaleX(.12)'}],{duration:700,delay:300,easing:'cubic-bezier(.5,0,.3,1.3)',fill:'both'});setTimeout(()=>{if(!gone)sfx('vaultOpen')},480);
+    el.querySelectorAll('.paw').forEach((pw,i)=>pw.animate([{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.75},{opacity:.0}],{duration:1900,delay:900+i*260,fill:'both'}))}
+  /* the number counts up, then a copy hops into the league bar and the bar slides to the new rank */
+  setTimeout(()=>{if(gone)return;const t0=performance.now(),C=520;const tick=()=>{if(gone)return;const q=Math.min(1,(performance.now()-t0)/C);num.textContent=(held?'+':'−')+Math.round(D*(1-Math.pow(1-q,3)));if(q<1)requestAnimationFrame(tick);else fly()};tick()},900);
+  const fly=()=>{if(gone)return;const lb=document.getElementById('leagueBar'),a=el.querySelector('.dl').getBoundingClientRect(),b=lb.getBoundingClientRect();
+    const f=document.createElement('div');f.className='rankFly';f.style.background=held?'#7fd36a':'#ff7a5a';f.textContent=(held?'+':'−')+D;document.body.appendChild(f);
+    const x0=a.left+a.width/2-18,y0=a.top+4,x1=b.right-40,y1=b.top+b.height/2-12;
+    f.animate([{transform:`translate(${x0}px,${y0}px) scale(1)`},{transform:`translate(${(x0+x1)/2}px,${Math.min(y0,y1)-34}px) scale(1.15)`,offset:.5},{transform:`translate(${x1}px,${y1}px) scale(.6)`,opacity:.2}],{duration:560,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>{f.remove();if(barDone)return;
+      sfx(held?'coinAt':'tick');lb.animate([{boxShadow:'0 0 0 0 rgba(0,0,0,0)'},{boxShadow:`0 0 0 4px ${held?'rgba(127,211,106,.8)':'rgba(255,110,80,.8)'}`},{boxShadow:'0 0 0 0 rgba(0,0,0,0)'}],{duration:700});
+      const r0=o.r0,r1=o.r1,t0=performance.now(),C=650;const step=()=>{if(barDone)return;const q=Math.min(1,(performance.now()-t0)/C);rankShow=Math.round(r0+(r1-r0)*(1-Math.pow(1-q,3)));try{refreshLeagueUI()}catch(e){}if(q<1)requestAnimationFrame(step);else finishBar()};step()}};
+  const auto=setTimeout(()=>leave(),5200);
+  /* step aside at once if anything else takes over the hub (a popup, a heist starting, the editor) */
+  watch=setInterval(()=>{if(MODE!=='hub'||modalOpen||trans||finding)leave()},150)}
+/* once, in the quiet stretch of the first climb: how far you are to the Thief League, and a peek at what unlocks there */
+function climbTipDue(){try{return MODE==='hub'&&LEAGUE.n===1&&RANK>=100&&!store.get('climbTipDone',false)&&!document.querySelector('#hubLeft .hl,#heistBtn.hl,#heistBtn.hl2')}catch(e){return false}}
+let climbQueued=false;setInterval(()=>{if(!climbQueued&&climbTipDue()&&nqCalm()){climbQueued=true;queueCard(showClimbTip)}},1000);
+function showClimbTip(done){if(!climbTipDue()){climbQueued=false;done();return}store.set('climbTipDone',true);
+  const L=LEAGUE,N=nextLeague(L),p=leagueProgress(RANK),left=N.min-RANK,ncats=COATS.filter(k=>CAT_LEAGUE[k.name]===N.n),ntr=TRAP_DEFS.filter(d=>d.league===N.n);
+  const el=document.createElement('div');el.id='climbTip';modalOpen=true;
+  el.innerHTML=`<div class="cc"><h3>${p>=.5?'Halfway':'On your way'} to the ${N.name}!</h3><div class="s">${left} more rank and you're promoted.</div>
+    <div class="trk">${leagueBadge(L,30)}<div class="tb"><i></i><em>${RANK}</em></div><span class="nx">${leagueBadge(N,34)}</span></div>
+    <div class="un">WAITING IN THE ${N.name.toUpperCase()}</div><div class="gd"></div>
+    <div class="f">Every new league opens a new market shelf with new cats and traps.</div><button>Keep stealing!</button></div>`;
+  const gd=el.querySelector('.gd');
+  for(const k of ncats.slice(0,2)){const d=document.createElement('div');d.className='cat';const cv=document.createElement('canvas');cv.width=cv.height=120;d.appendChild(cv);d.insertAdjacentHTML('beforeend','<b>?</b>');gd.appendChild(d);try{portraitInto(cv,{k,slot:COATS.indexOf(k)},130,.97,.34,true)}catch(e){}}
+  for(const t of ntr.slice(0,4-Math.min(2,ncats.length))){const d=document.createElement('div');const cv=document.createElement('canvas');cv.width=cv.height=120;d.appendChild(cv);d.insertAdjacentHTML('beforeend','<b>?</b>');gd.appendChild(d);try{trapIcon(cv,t.id)}catch(e){}}
+  document.body.appendChild(el);const cc=el.querySelector('.cc');
+  el.animate([{opacity:0},{opacity:1}],{duration:220});cc.animate([{transform:'scale(.8)',opacity:0},{transform:'scale(1.04)',opacity:1,offset:.7},{transform:'scale(1)'}],{duration:420,easing:'ease-out'});sfx('whoosh');
+  /* the bar fills to where you are, the marker rides along, the next badge glows; the locked goods pop in one by one */
+  const bar=el.querySelector('.tb i'),mk=el.querySelector('.tb em');mk.style.left='0%';
+  bar.animate([{width:'0%'},{width:p*100+'%'}],{duration:900,delay:350,easing:'cubic-bezier(.3,.9,.3,1)',fill:'forwards'});mk.animate([{left:'0%'},{left:p*100+'%'}],{duration:900,delay:350,easing:'cubic-bezier(.3,.9,.3,1)',fill:'forwards'});
+  setTimeout(()=>sfx('rankUp'),500);
+  gd.querySelectorAll('div').forEach((d,i)=>d.animate([{transform:'scale(.4)',opacity:0},{transform:'scale(1.1)',opacity:1,offset:.7},{transform:'scale(1)',opacity:1}],{duration:380,delay:1100+i*140,easing:'ease-out',fill:'backwards'}));
+  let gone=false;const close=()=>{if(gone)return;gone=true;sfx('tap');el.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'}).onfinish=()=>{el.remove();modalOpen=false;done()}};
+  el.querySelector('button').onclick=close;el.addEventListener('click',e=>{if(e.target===el)close()})}
+function escHtml(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.remove('show');void el.offsetWidth;el.classList.add('show')}
 // ---- Results: chest reward, rank change, promotion / demotion ----
 let result=null;
@@ -5465,7 +5653,7 @@ const DAILY_GOLD=[40,80,130,200,300];let dailyStarted=false;
 function dayOf(t){return Math.floor((t-new Date().getTimezoneOffset()*6e4)/864e5)}
 async function serverNow(){if(window.__serverNow)return window.__serverNow();if(BACKEND==='claude')return Date.now();const off=SS.getItem('srvOff');if(off!=null&&isFinite(+off))return Date.now()+(+off);   // already checked with the server this session
   try{const r=await withTimeout(fetch(location.href.split('#')[0],{method:'HEAD',cache:'no-store'}),3000),d=r.headers.get('date'),t=d?Date.parse(d):NaN;if(isFinite(t)){SS.setItem('srvOff',String(t-Date.now()));return t}}catch(e){}return null}
-async function checkDaily(){if(dailyStarted)return;dailyStarted=true;
+async function checkDaily(){if(dailyStarted)return;dailyStarted=true;window.__dailyT=Date.now();
   try{if(MODE!=='hub'||!prog.get('firstRunDone',false)||(prog.get('dailyDay',-1)|0)>=dayOf(Date.now()+864e5*0)&&SS.getItem('srvOff')!=null){releaseNotify();return}const now=await serverNow();
     if(now==null||MODE!=='hub'){releaseNotify();return}const day=dayOf(now);if((prog.get('dailyDay',-1)|0)>=day){releaseNotify();return}showDaily(day)}catch(e){releaseNotify()}}
 function showDaily(day){const gold=DAILY_GOLD[LEAGUE.n-1]||40;prog.set('dailyDay',day);setEbal(COINS);COINS+=gold;SS.setItem('goldPend',String(goldPend()+gold));saveProg();
@@ -5510,9 +5698,9 @@ function heistKind(){return OPP&&OPP.first?'cpu':!ONLINE||(OPP&&OPP.practice)?'o
 const isPractice=()=>!!(OPP&&OPP.practice&&!OPP.first);   /* decided when the manor was picked (offline then), not by whether the new page has reconnected yet */
 function scaledRankDelta(win){const k=heistKind();if(k==='offline')return 0;const d=rankDelta(win,OPP&&!OPP.cpu&&typeof OPP.rank==='number'?OPP.rank:RANK);
   return k==='cpu'?Math.sign(d)*Math.max(1,Math.round(Math.abs(d)*CPU_RANK_MUL)):d}
-function startResults(win,ct){sfx(win?'win':'lose');const kind=heistKind(),oldR=RANK,oldL=LEAGUE,d=scaledRankDelta(win),newR=Math.max(0,RANK+d),L2=leagueOf(newR),gold0=win?Math.round(oldL.reward[0]+Math.random()*(oldL.reward[1]-oldL.reward[0])):0,gold=kind==='offline'?Math.round(gold0*OFFLINE_COIN_MUL):gold0;
+function startResults(win,ct){sfx(win?'win':'lose');const kind=heistKind(),oldR=RANK,oldL=LEAGUE,d=scaledRankDelta(win),newR=Math.max(0,RANK+d),L2=leagueOf(newR),gold0=win?Math.round(oldL.reward[0]+Math.random()*(oldL.reward[1]-oldL.reward[0])):0,gold1=kind==='offline'?Math.round(gold0*OFFLINE_COIN_MUL):gold0,clean=win&&!cats.some(c=>isOut(c)),bonus=clean?Math.max(10,Math.round(gold1*.25)):0,gold=gold1+bonus;
   setEbal(COINS);RANK=newR;BEST=Math.max(BEST,RANK);COINS+=gold;if(gold>0)SS.setItem('goldPend',String(goldPend()+gold));saveProg();prog.set('pendingLeague',L2.n!==oldL.n?{from:oldL.n,to:L2.n}:null);
-  result={win,ct,oldR,newR,d,oldL,L2,gold,kind,stage:win?'chest':'rank',t:0,opened:false,shown:0};
+  result={win,ct,oldR,newR,d,oldL,L2,gold,bonus,kind,stage:win?'chest':'rank',t:0,opened:false,shown:0};
   const ov=document.getElementById('endScreen');ov.classList.toggle('lose',!win);ov.querySelector('.card').classList.toggle('win',win);ov.style.display='flex';requestAnimationFrame(()=>ov.classList.add('show'));
   ov.querySelector('h2').textContent=win?'Heist complete!':'No cats left';ov.querySelector('p.sub2').textContent=win?`${ct.k.name} escaped with ${OPP?OPP.name+'\'s':'the'} treasure.`:OPP?`${OPP.name}\'s base held. Every cat was caught or knocked out.`:'Every cat was caught or knocked out.';
   const rv=ov.querySelector('.reveal');rv.innerHTML='';ov.querySelector('.row').innerHTML='';ov.querySelector('.chestBox').style.display=win?'':'none';ov.querySelector('.tapHint').style.display=win?'':'none';
@@ -5525,7 +5713,9 @@ function startResults(win,ct){sfx(win?'win':'lose');const kind=heistKind(),oldR=
   mo.observe(card,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']});
   new MutationObserver(()=>{h=es.classList.contains('show')?card.offsetHeight:0}).observe(es,{attributes:true,attributeFilter:['class']})}
 document.querySelector('#endScreen .chestBox').addEventListener('pointerdown',()=>{if(!result||result.opened)return;result.opened=true;result.t=0;sfx('chestShake');setTimeout(()=>sfx('chestOpen'),450);document.querySelector('#endScreen .tapHint').style.display='none';
-  setTimeout(()=>{const rv=document.querySelector('#endScreen .reveal');rv.innerHTML=`<div class="gold"><i class="coin big"></i><b>+<span id="goldN">0</span></b></div>`;countTo('goldN',result.gold,700);countTo('ebalN',COINS,700,COINS-result.gold);setTimeout(result.daily?dailyDone:showRank,1100)},900)});
+  setTimeout(()=>{const rv=document.querySelector('#endScreen .reveal');rv.innerHTML=`<div class="gold"><i class="coin big"></i><b>+<span id="goldN">0</span></b></div>`;const bn=result.bonus|0,base=result.gold-bn;countTo('goldN',base,700);countTo('ebalN',COINS-bn,700,COINS-result.gold);
+    if(bn>0)setTimeout(()=>{if(!result)return;rv.insertAdjacentHTML('beforeend',`<div class="perfect"><svg viewBox="0 0 24 24"><g fill="#fff3c4" stroke="#17120e" stroke-width="1.6"><ellipse cx="12" cy="15.5" rx="5" ry="4.2"/><circle cx="6.3" cy="9.6" r="2.1"/><circle cx="10" cy="6.6" r="2.1"/><circle cx="14" cy="6.6" r="2.1"/><circle cx="17.7" cy="9.6" r="2.1"/></g></svg>No cats lost! <b>+${bn}</b></div>`);sfx('treasure');countTo('goldN',result.gold,600,base);countTo('ebalN',COINS,600,COINS-bn)},850);
+    setTimeout(result.daily?dailyDone:showRank,bn>0?1900:1100)},900)});
 function countTo(id,to,ms,from=0){const t0=performance.now(),el=()=>document.getElementById(id);const step=()=>{const q=Math.min(1,(performance.now()-t0)/ms),v=Math.round(from+(to-from)*(1-Math.pow(1-q,3)));if(el())el().textContent=v;if(q<1)requestAnimationFrame(step)};step()}
 function showRank(){const r=result,ov=document.getElementById('endScreen'),rv=ov.querySelector('.reveal');
   const N=nextLeague(r.oldL),p0=leagueProgress(r.oldR);
@@ -5801,7 +5991,7 @@ function showWelcome(){const el=document.getElementById('welcome'),page=el.query
     {art:()=>[['trap','light'],['trap','apple'],['trap','net']],h:'Guard your own manor',p:'Other players will try to rob you too. Use Security to place traps and move your vault and dogs. Check your Defense log to see who raided you and watch the replay.'},
     {art:()=>[],h:'What should we call you?',p:'Other players see this name when they raid your manor.',name:true}];
   const render=()=>{const P=pages[i];clearEl(page);const art=document.createElement('div');art.className='wart';
-    for(const [kind,v,big] of P.art()){const cv=document.createElement('canvas');if(kind==='cat'){cv.width=cv.height=big?220:170;if(big)cv.className='big';portraitInto(cv,{k:COATS[v],slot:v},big?230:180)}else{cv.width=cv.height=160;cv.className='trap';trapIcon(cv,v)}art.appendChild(cv)}
+    for(const [kind,v,big] of P.art()){const cv=document.createElement('canvas');if(kind==='cat'){cv.width=cv.height=big?220:170;if(big)cv.className='big';portraitInto(cv,{k:COATS[v],slot:v},big?230:180,.97,.34,true)}else{cv.width=cv.height=160;cv.className='trap';trapIcon(cv,v)}art.appendChild(cv)}
     if(P.art().length)page.appendChild(art);const h=document.createElement('h3');h.textContent=P.h;page.appendChild(h);const p=document.createElement('p');p.textContent=P.p;page.appendChild(p);
     if(P.name){const inp=document.createElement('input');inp.maxLength=16;inp.placeholder='Player';inp.value=PNAME;inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')btn.click()});page.appendChild(inp);setTimeout(()=>inp.focus(),50)}
     dots.innerHTML=pages.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('');btn.textContent=i===pages.length-1?"Let's go!":'Next'};
