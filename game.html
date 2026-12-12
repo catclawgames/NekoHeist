@@ -1603,8 +1603,8 @@ function drawCat(c,x,y,sz,ppu,cat,face,mov){
       c.beginPath();c.ellipse(ex,-.01,er*1.25,er*1.15,0,0,7);c.fillStyle='#070b12';c.fill();c.lineWidth=lw*.7;c.strokeStyle=OUT;c.stroke();
       c.beginPath();c.ellipse(ex+er*.1,-.01,er*1.05,er*.75,0,0,7);c.fillStyle=`rgba(127,246,255,${.6*gl})`;c.fill();
       c.beginPath();c.moveTo(ex-er*.8,-.01+er*.25);c.quadraticCurveTo(ex,-.01-er*.75,ex+er*.85,-.01-er*.35);c.quadraticCurveTo(ex+er*.1,-.01+er*.5,ex-er*.8,-.01+er*.25);c.closePath();c.fillStyle='#f2fffe';c.fill();continue}
-    if(P.dizzy){c.beginPath();c.ellipse(ex,-.01,er,er*1.1,0,0,7);c.fillStyle='#fff';c.fill();c.lineWidth=lw*.7;c.strokeStyle=OUT;c.stroke();   // spiral "dizzy" eyes, turning
-      c.beginPath();const sp=T*9*(ex>.1?-1:1);for(let i=0;i<=28;i++){const a=i/28*Math.PI*4,r=er*.85*i/28;c.lineTo(ex+Math.cos(a+sp)*r,-.01+Math.sin(a+sp)*r*1.05)}c.lineWidth=lw*.75;c.strokeStyle='#2a1c2e';c.stroke();continue}
+    if(P.dizzy){   /* dizzy eyes: a white swirl drawn straight on the mask, like the closed-eye line of a blink, turning slowly */
+      c.beginPath();const sp=T*4.5*(ex>.1?-1:1);for(let i=0;i<=48;i++){const q=i/48,a=q*Math.PI*4.4,r=er*(.12+.98*q);c.lineTo(ex+Math.cos(a+sp)*r,-.01+Math.sin(a+sp)*r*1.08)}c.lineWidth=lw*.95;c.strokeStyle='#fff';c.stroke();continue}
     if(blink||(P.wink&&ex>.1)){c.beginPath();c.moveTo(ex-er,-.01);c.quadraticCurveTo(ex,.02,ex+er,-.01);c.lineWidth=lw*.9;c.strokeStyle='#fff';c.stroke();continue}
     c.beginPath();c.ellipse(ex,-.01,er,er*1.1*squint,0,0,7);c.fillStyle='#fff';c.fill();c.lineWidth=lw*.7;c.strokeStyle=OUT;c.stroke();
     const pr=P.scared?.45:P.wide?1.18:1;c.save();c.clip();c.beginPath();c.ellipse(ex+er*.3,-.005,er*.62*pr,er*.8*pr,0,0,7);c.fillStyle=k.eye;c.fill();
