@@ -108,6 +108,11 @@ window.NEKO_FIREBASE = null;
   #panel .frTabs{display:flex;gap:6px;margin:-4px 0 12px}#panel .frTabs button{flex:1;position:relative;font:800 13px system-ui;padding:8px 6px;border:3px solid #17120e;border-radius:10px;background:#3a2715;color:#f3e2b8}
   #panel .frTabs button.on{background:#ffd45a;color:#2a1c10}#panel .frTabs .dot,#panel .frRow .dot{position:absolute;top:-6px;right:-6px;width:12px;height:12px;border-radius:50%;background:#e3402a;border:2px solid #17120e;display:none}
   /* friend cards */
+  #panel .frExp{display:flex;align-items:center;gap:8px;width:100%;margin:6px 0 4px;padding:10px 12px;border-radius:12px;background:#3a2715;border:2.5px solid #17120e;box-shadow:0 3px 0 #17120e;color:#ffd45a;font:900 14px system-ui;text-align:left;cursor:pointer}
+  #panel .frExp .pl{display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#ffd45a;color:#2a1c10;font:900 17px/1 system-ui;border:2px solid #17120e}
+  #panel .frExp .t{flex:1}#panel .frExp .ct{font:800 10.5px system-ui;color:#f3e2b8;background:rgba(0,0,0,.3);border-radius:8px;padding:2px 7px}
+  #panel .frExp .ch{width:18px;height:18px;color:#f3e2b8;transition:transform .2s}#panel .frExp.open .ch{transform:rotate(180deg)}#panel .frExp:active{transform:translateY(2px);box-shadow:0 1px 0 #17120e}
+  #panel .frExpBody{padding:6px 2px 2px}
   #panel .frCard{position:relative;padding:10px;border-radius:14px;background:linear-gradient(rgba(0,0,0,.18),rgba(0,0,0,.3));border:2.5px solid #17120e;margin-bottom:10px;box-shadow:inset 0 1px 0 rgba(255,220,160,.12)}
   #panel .frCard.hot{border-color:#e3402a;box-shadow:0 0 0 2px rgba(227,64,42,.35)}#panel .frCard.hot::after{content:'';position:absolute;top:-6px;right:-6px;width:12px;height:12px;border-radius:50%;background:#e3402a;border:2px solid #17120e}
   #panel .fcTop{display:flex;align-items:center;gap:10px;cursor:pointer}
@@ -6028,7 +6033,7 @@ function frResults(win,ct){sfx(win?'win':'lose');result=null;const ov=document.g
     em.appendChild(bx);ov.querySelector('.reveal').appendChild(em)}}
 // ---- the Friends window ----
 let frTab='list';
-function frAvatar(u,size){const cv=document.createElement('canvas');cv.width=cv.height=size*2;cv.className='frAv';cv.style.width=cv.style.height=size+'px';const p=FR.pubs[u],k=COATS.find(k=>k.name===(p&&p.av))||COATS[0];try{portraitInto(cv,{k,slot:0},size*2)}catch(e){}return cv}
+function frAvatar(u,size){const cv=document.createElement('canvas');cv.width=cv.height=size*2;cv.className='frAv';cv.style.width=cv.style.height=size+'px';const p=FR.pubs[u],k=COATS.find(k=>k.name===(p&&p.av))||COATS[0];try{portraitInto(cv,{k,slot:COATS.indexOf(k)},size*2,.97,.34,true)}catch(e){}return cv}   /* their chosen cat, in its signature pose */
 function frEl(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 async function openFriends(tab){if(tab)frTab=tab;
   if(!ONLINE||!MYID){openPanel('Friends',`<p class="muted">${ONLINE?'Win your first heist to unlock friends.':'Friends show up once you are online.'}</p>`);return}
@@ -6087,7 +6092,11 @@ function frRenderList(body,mySeq){const s=frSeen(),fresh=new Set(frPlayedNew()),
   body.appendChild(frEl('p','muted small','Friendly heists give no rewards and don\'t affect rank'));
   // seen: new-friend notes clear once shown here; a friend's attempt clears when watched (its row stays marked until then)
   s.notes=[];frSaveSeen(s);updateFrDot()}
-function frRenderAdd(body,mySeq){body.appendChild(frEl('h3',null,'Add a friend'));
+/* adding a friend sits in a fold-out that starts closed: less clutter, and your friend code stays hidden (handy when streaming) */
+function frRenderAdd(outer,mySeq){const hd=frEl('button','frExp'+(FR.addOpen?' open':''));hd.innerHTML=`<span class="pl">+</span><span class="t">Add a friend</span>${FR.out.length?`<span class="ct">${FR.out.length} sent</span>`:''}<svg class="ch" viewBox="0 0 20 20"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const body=frEl('div','frExpBody');body.style.display=FR.addOpen?'':'none';
+  hd.onclick=()=>{FR.addOpen=!FR.addOpen;hd.classList.toggle('open',FR.addOpen);sfx('tick');if(FR.addOpen){body.style.display='';body.animate([{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'});setTimeout(()=>{try{hd.scrollIntoView({block:'nearest',behavior:'smooth'});body.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}},60)}else body.style.display='none'};
+  outer.appendChild(hd);outer.appendChild(body);
   const me=frEl('div','frCode');me.appendChild(frEl('small',null,'Your friend code'));const code=frEl('b',null,frFmt(FR.code)||'…');me.appendChild(code);
   const bb=frEl('div','frBtns');const cp=frEl('button','btn sm fcB');cp.appendChild(fIcon('copy','Copy code'));cp.onclick=()=>{frCopy(frFmt(FR.code),'Code copied');cp.innerHTML='';cp.appendChild(fIcon('copy','Copied ✓'));cp.classList.add('ok');code.animate([{transform:'scale(1)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:260,easing:'ease-out'});clearTimeout(cp._t);cp._t=setTimeout(()=>{cp.innerHTML='';cp.appendChild(fIcon('copy','Copy code'));cp.classList.remove('ok')},1500)};bb.appendChild(cp);me.appendChild(bb);body.appendChild(me);
   // add by code (sends a request) or scan a QR code (instant)
@@ -6097,7 +6106,7 @@ function frRenderAdd(body,mySeq){body.appendChild(frEl('h3',null,'Add a friend')
   if(FR.out.length){body.appendChild(frEl('h3',null,'Sent'));for(const r of FR.out){const row=frEl('div','frRow');row.appendChild(frAvatar(r.uid,36));const who=frEl('div','who');who.appendChild(frEl('b',null,frName(r.uid)));
     const left=Math.max(1,Math.ceil((r.at+FR_REQ_DAYS*864e5-Date.now())/864e5));who.appendChild(frEl('small',null,`Waiting · expires in ${left} day${left>1?'s':''}`));row.appendChild(who);
     const c=frEl('button','btn sm warn','Cancel');c.onclick=async()=>{await frCancel(r);frRender(mySeq)};row.appendChild(c);body.appendChild(row)}}
-  body.appendChild(frEl('p','muted small',`${FR.list.length}/${FR_MAX} friends`))}
+  outer.appendChild(frEl('p','muted small',`${FR.list.length}/${FR_MAX} friends`))}
 function frCopy(t,msg){const done=()=>{toast(msg);sfx('tick')};try{navigator.clipboard.writeText(t).then(done,()=>{fb()})}catch(e){fb()}function fb(){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){}ta.remove()}}
 // a player's profile: from the friends list (try / watch / remove) or from a request (accept / decline)
 const frEmote=r=>{const e=r&&FR_EMOTES.find(q=>q[0]===r.emote);return e?e[1]+' '+e[2]:''};
