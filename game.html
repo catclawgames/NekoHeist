@@ -34,7 +34,6 @@ window.NEKO_FIREBASE = null;
   html.uiPre #hubTop .tl>:not(#leagueBar):not(#coinPill),html.uiPre #hubTop .tr,html.uiPre #hubLeft,html.uiPre #hubUI{opacity:0}
   html.uiPre:not(.uiInfo) #leagueBar,html.uiPre:not(.uiInfo) #coinPill{opacity:0}
   /* coming back from a heist or test: the buttons simply fade in once they can be pressed (the fly-in build is only for opening the game) */
-  html.uiFade #hubTop .tl>*,html.uiFade #hubTop .tr,html.uiFade #hubLeft,html.uiFade #hubUI{animation:uiFadeIn .3s ease-out both}@keyframes uiFadeIn{from{opacity:0}to{opacity:1}}   /* the rank bar and coins stay up while gold or rank is still landing in them */
   html.uiBuild .ub{animation:ubIn .55s cubic-bezier(.25,1.55,.45,1) both;animation-delay:var(--d,0s)}
   /* buttons that have their own pulse (Start here, the Security hint, new-item dots) still build in first: the pulse starts once they've landed */
   html.uiBuild #heistBtn.ub,html.uiBuild #secBtn.ub,html.uiBuild #teamBtn.ub,html.uiBuild #marketBtn.ub{animation:ubIn .55s cubic-bezier(.25,1.55,.45,1) both;animation-delay:var(--d,0s)}
@@ -6399,7 +6398,13 @@ if(!location.hash)showTitle();else document.getElementById('title').remove();
    still flying in. Until then only the rank bar and coin counter show (and only if something is about to land in them) */
 function hubUiReady(){try{return MODE==='hub'&&!window.__welPend&&BOOT.done&&!notifyHold&&!modalOpen&&!goldAnimOn&&!goldPend()&&!trans&&!finding&&!titleCovers&&!document.getElementById('title')&&getComputedStyle(document.getElementById('endScreen')).display==='none'&&getComputedStyle(document.getElementById('welcome')).display==='none'}catch(e){return false}}
 if(!location.hash||location.hash==='#home'){const H=document.documentElement;H.classList.add('uiPre');if(location.hash==='#home'&&goldPend()>0)H.classList.add('uiInfo');
-  const iv=setInterval(()=>{if(!H.classList.contains('uiPre')){clearInterval(iv);return}if(goldPend()>0||rankShow!=null)H.classList.add('uiInfo');if(hubUiReady()){clearInterval(iv);if(location.hash==='#home'){H.classList.add('uiFade');H.classList.remove('uiPre','uiInfo');setTimeout(()=>H.classList.remove('uiFade'),400)}else buildHubUI()}},120)}
+  const iv=setInterval(()=>{if(!H.classList.contains('uiPre')){clearInterval(iv);return}if(goldPend()>0||rankShow!=null)H.classList.add('uiInfo');if(hubUiReady()){clearInterval(iv);if(location.hash==='#home')hubUiFadeIn();else buildHubUI()}},120)}
+/* coming back to the hub: the hidden buttons fade in together. Done with a separate opacity animation (not by swapping the CSS animation),
+   so buttons keep their own pulses and nudges without restarting, nothing blinks on for a frame first, and the rank bar and coins,
+   already showing while gold or rank landed, are left alone */
+function hubUiFadeIn(){const H=document.documentElement,keep=H.classList.contains('uiInfo');
+  const els=[...document.querySelectorAll('#hubTop .tl>*,#hubTop .tr,#hubLeft,#hubUI')].filter(e=>!(keep&&(e.id==='leagueBar'||e.id==='coinPill')));
+  const an=els.map(e=>e.animate([{opacity:0},{opacity:1}],{duration:340,easing:'ease-out',fill:'backwards'}));H.classList.remove('uiPre','uiInfo');return an}
 function startTestHeist(){if(trans)return;saveBase();sfx('whoosh');trans={t:0,phase:'close',retry:true,test:true}}
 function goRetry(){if(trans)return;sfx('whoosh');const ov=document.getElementById('endScreen');ov.classList.remove('show');setTimeout(()=>ov.style.display='none',350);trans={t:0,phase:'close',retry:true}}
 // reward chest on the results card: idle rattle -> tap -> shake & light leaks -> lid bursts open -> coin fountain
