@@ -3075,7 +3075,7 @@ const bananaAt=(f,c)=>BANANAS.find(b=>b.f===f&&b.c===c);
 const SLIP_DUR=1.2,SLIP_HIT=.36,SLIP_UP=.8,SLIP_CTRL=.98; // control returns at SLIP_CTRL
 function checkBanana(ct){if(!ct.cell||isOut(ct)||ct.escape)return false;const b=bananaAt(ct.cell.f,ct.cell.c);if(!b)return false;if(tryDisarm(ct,BANANAS,b,'Banana peel'))return false;heistEv('trap',ct,'Banana peel');
   b.t=0;b.dir=ct.face;ct.queued=null;sfx('slip');
-  ct.act={type:'slip',t:0,dur:SLIP_DUR,fire:SLIP_HIT,fn:()=>{const p=catWorldPos(ct),fb=Math.max(0,b.f-1);sfx('bigLand');shake=Math.max(shake,.18);landFx(p.x,p.y);landFx(p.x-ct.face*20,p.y);landFx(p.x+ct.face*20,p.y);
+  ct.act={type:'slip',t:0,dur:SLIP_DUR,fire:SLIP_HIT,fn:()=>{const p=catWorldPos(ct),fb=Math.max(0,b.f-1);sfx('bigLand');shake=Math.max(shake,.26);landFx(p.x,p.y);landFx(p.x-ct.face*20,p.y);landFx(p.x+ct.face*20,p.y);
     for(let k=0;k<8;k++)puff(p.x+(Math.random()-.5)*50,p.y-4,(Math.random()-.5)*160,-10-Math.random()*20,3+Math.random()*3,.35);
     emitNoise(fb,b.c,cellX0(b.c)+ROOM/2,floorTop(fb)+20,NC,{f:b.f,c:b.c})}};return true}
 function slipHop(ct){if(!(ct.act&&ct.act.type==='slip'))return 0;const t=ct.act.t;
@@ -4576,6 +4576,8 @@ let hubX=W*.25,hubY=null,hubVel=0,hubVelY=0,hubDrag=null,hubZf=1,hubPinch=null;c
 const HUB_ZMAX=3;
 function hubPads(){return isSec()?{b:secPadB||(secTray.offsetHeight||140)+6,t:safeTop+(secBar.offsetHeight||50)+16}:{b:BOT(),t:0}}
 function hubZ(){const p=hubPads(),H=GROUND_Y-(BY0-40),z=(SHh-p.b-p.t)/H;if(!isSec()||SW<=SHh*1.15)return z;const zHub=(SHh-BOT())/H;return z+(zHub-z)*.6}   // Security on a landscape screen pulls back only a little from the home view (portrait keeps the full step back)   // same top edge as hubCamApply's scroll limit, so fully zoomed out fills it exactly (no leftover vertical scroll)
+/* the hub and the Security editor each remember their own view (position and the actual zoom), since the two zoom from different starting points */
+function hubCamRestore(mode){try{const o=JSON.parse(SS.getItem('hubCam')||'null'),v=o&&o[mode];if(v&&isFinite(v.x)){hubX=v.x;hubY=v.y==null?null:+v.y;hubZf=Math.max(1,Math.min(HUB_ZMAX,(+v.z||0)/hubZ()||1));hubCamApply();if(hubT)Object.assign(cam,hubT)}}catch(e){}}
 function hubCamApply(){const z=hubZ()*hubZf,hw=SW/2/z,hh=SHh/2/z,lo=-260+hw,hi=W+260-hw;hubX=lo>hi?W/2:Math.max(lo,Math.min(hi,hubX));
   const yBot=GROUND_Y+hubPads().b/z-hh,yTop=Math.min(yBot,BY0-40+hh-(isSec()&&SW>SHh*1.15?hubPads().t/z:0));if(hubY==null)hubY=yBot;hubY=Math.max(yTop,Math.min(yBot,hubY));
   hubT={x:hubX,y:hubY,z}}
@@ -4786,7 +4788,7 @@ let trans=null;
    game loop, saves or syncing, so nothing it does can overwrite what the next scene writes */
 var LEAVING=false;
 function inShell(){try{return window.parent!==window&&typeof window.parent.__nekoGo==='function'}catch(e){return false}}
-function sceneReload(){holdAudioFocus();try{if(MODE==='hub'||MODE==='security')SS.setItem('hubCam',JSON.stringify({x:hubX,y:hubY,zf:hubZf}))}catch(e){}   /* remember where the camera was in the hub / editor, to come back to the same view */
+function sceneReload(){holdAudioFocus();try{if(MODE==='hub'||MODE==='security'){let o={};try{o=JSON.parse(SS.getItem('hubCam')||'{}')||{}}catch(e){}if(o.x!=null)o={};o[MODE]={x:hubX,y:hubY,z:hubZ()*hubZf};SS.setItem('hubCam',JSON.stringify(o))}}catch(e){}   /* remember where the camera was in the hub / editor, to come back to the same view */
   try{const P=window.parent;if(P!==window&&typeof P.__nekoGo==='function'){try{csPush(false)}catch(e){}LEAVING=true;P.__nekoGo(location.hash);return}}catch(e){}location.reload()}
 function holdAudioFocus(){try{if(window.parent!==window)window.parent.__nekoHold=Date.now()+4000}catch(e){}}   // keep the shell's audio from muting while the scene reloads (the home riff plays on through it)
 function goHome(){if(trans)return;sfx('whoosh');const ov=document.getElementById('endScreen');ov.classList.remove('show');setTimeout(()=>ov.style.display='none',350);trans={t:0,phase:'close',home:true}}const T_CLOSE=.45,T_HOLD=.55,T_OPEN=.6,HOME_HOLD=.6;  // HOME_HOLD: a beat on the closed screen so the home riff can finish before the reload
@@ -7104,8 +7106,8 @@ else if(REPLAY){team.splice(0,team.length,...REPLAY.team.filter(n=>COATS.some(k=
 else if(location.hash==='#heist'&&!TEST_HEIST&&prog.get('heistInProgress',null)){location.hash='home';location.reload()}   // refreshed mid-heist: back home (the penalty is applied there), not a free restart
 else if(location.hash==='#heist'||TEST_HEIST){startHeist(true);trans={t:0,phase:'hold',retry:true,short:true,hold:TEST_HEIST?.55:.8}}   // a real heist lingers on "Robbing X's manor" a moment longer
 if(location.hash==='#home'&&SS.getItem('openFriends')){SS.removeItem('openFriends');setTimeout(()=>{try{openFriends('list')}catch(e){}},400)}
-if(location.hash==='#home'){try{const v=JSON.parse(SS.getItem('hubCam')||'null');if(v&&isFinite(v.x)){hubX=v.x;hubY=v.y==null?null:+v.y;hubZf=Math.max(1,Math.min(HUB_ZMAX,+v.zf||1));hubCamApply();if(hubT)Object.assign(cam,hubT)}}catch(e){}}   /* back to the view you left */
-if(location.hash==='#home'&&SS.getItem('openSecurity')){SS.removeItem('openSecurity');setTimeout(()=>{enterSecurity();try{const v=JSON.parse(SS.getItem('hubCam')||'null');if(v&&isFinite(v.x)){hubX=v.x;hubY=v.y==null?null:+v.y;hubZf=Math.max(1,Math.min(HUB_ZMAX,+v.zf||1));hubCamApply();if(hubT)Object.assign(cam,hubT)}}catch(e){}},50)}
+if(location.hash==='#home')hubCamRestore('hub');   /* back to the view you left */
+if(location.hash==='#home'&&SS.getItem('openSecurity')){SS.removeItem('openSecurity');setTimeout(()=>{enterSecurity();hubCamRestore('security');},50)}
 {const qn=SS.getItem('quitNotice');if(qn){SS.removeItem('quitNotice');try{const o=JSON.parse(qn);notify(()=>showQuitNotice(o.opp,o.loss))}catch(e){}}}   // abandoned-heist notice after a demotion scene
 if(location.hash==='#home'){let pl=prog.get('pendingLeague',null);prog.set('pendingLeague',null);
   if(pl&&prog.get('firstRunDone',false)&&(prog.get('dailyDay',-1)|0)<dayOf(Date.now())){const p=pl;notify(()=>playLeagueChange(p.from,p.to));pl=null}   // a daily chest may be due: it shows first, then the league scene
