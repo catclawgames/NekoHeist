@@ -6781,6 +6781,7 @@ function draw(){
   if(!HUB){drawVault(c);
     drawTraps(c);drawCaltrops(c);drawShrooms(c);drawIce(c);drawLights(c);drawBananas(c);drawTrees(c);drawNests(c);drawTatami(c);drawBalloons(c);drawAlarms(c);drawLanterns(c);drawDrums(c);drawJars(c);drawLasers(c);drawPhantoms(c);drawNets(c);drawNets(c,NETS,false,true);drawTdoors(c);drawLootDrop(c);
     drawDogRooms(c,z);drawDogs(c,z);
+    drawWindups(c,WINDUPS.filter(w=>fogAt(w.f,w.c).a>.01));   /* a mouse in a room that's dimmed (out of view) goes under the dimming, like everything else in there */
     for(const ct of cats)if(ct.cell&&isOut(ct)&&!ct.dragging&&!ct.escape){drawManorCat(c,ct,z);if(ct.arrested)drawCage(c,ct.arrested)} // caged / fainted cats: in front of dog beds and dogs, behind active cats
     }
   // fog of war over rooms
@@ -6805,7 +6806,7 @@ function draw(){
   if(MODE==='hub')drawHubCats(c,z);
   // cats in the manor
   if(MODE!=='hub')drawFootprints(c);drawInk(c);for(const ct of cats){if(!ct.cell||ct.dragging||ct.escape||isOut(ct))continue;drawManorCat(c,ct,z)}
-  if(!HUB)drawWindups(c);   // the wind-up mouse zips around in front of the guards and the cats
+  if(!HUB)drawWindups(c,WINDUPS.filter(w=>fogAt(w.f,w.c).a<=.01));   // the wind-up mouse zips around in front of the guards and the cats (in rooms in view)
   drawDogs(c,z,true); // a biting dog is drawn in front of its prey
   drawScuffle(c);
   drawPassiveFx(c);drawFaintStars(c);drawSickFx(c);drawFallingApples(c);drawBonk(c);if(!HUB){drawSwarms(c);drawNetHints(c);drawLanternSpot(c);drawFireflyLures(c);drawCatFireflies(c);drawBooms(c);drawConfused(c);drawDisarmFx(c);drawPickFx(c);drawCurseFx(c);drawHaunters(c)}drawTreasureFlight(c);drawSparks(c);if(!HUB){drawLaserFx(c);drawPhantomFx(c);drawTutorialGuide(c)}
