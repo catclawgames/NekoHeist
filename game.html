@@ -1603,8 +1603,11 @@ function drawCat(c,x,y,sz,ppu,cat,face,mov){
       c.beginPath();c.ellipse(ex,-.01,er*1.25,er*1.15,0,0,7);c.fillStyle='#070b12';c.fill();c.lineWidth=lw*.7;c.strokeStyle=OUT;c.stroke();
       c.beginPath();c.ellipse(ex+er*.1,-.01,er*1.05,er*.75,0,0,7);c.fillStyle=`rgba(127,246,255,${.6*gl})`;c.fill();
       c.beginPath();c.moveTo(ex-er*.8,-.01+er*.25);c.quadraticCurveTo(ex,-.01-er*.75,ex+er*.85,-.01-er*.35);c.quadraticCurveTo(ex+er*.1,-.01+er*.5,ex-er*.8,-.01+er*.25);c.closePath();c.fillStyle='#f2fffe';c.fill();continue}
-    if(P.dizzy){   /* dizzy eyes: a white swirl drawn straight on the mask, like the closed-eye line of a blink, turning slowly */
-      c.beginPath();const sp=T*4.5*(ex>.1?-1:1);for(let i=0;i<=48;i++){const q=i/48,a=q*Math.PI*4.4,r=er*(.12+.98*q);c.lineTo(ex+Math.cos(a+sp)*r,-.01+Math.sin(a+sp)*r*1.08)}c.lineWidth=lw*.95;c.strokeStyle='#fff';c.stroke();continue}
+    if(P.dizzy){   /* dizzy eyes: a dark swirl in a white eye, turning slowly. Sized to the pixels on screen: zoomed out (outlines relatively thick)
+       it takes fewer turns with a bolder line, so it still reads as a swirl rather than a grey smudge */
+      c.beginPath();c.ellipse(ex,-.01,er,er*1.1,0,0,7);c.fillStyle='#fff';c.fill();c.lineWidth=lw*.7;c.strokeStyle=OUT;c.stroke();
+      const ppx=Math.max(1,sz*ppu),epx=er*ppx,turns=epx<6?1.1:epx<10?1.5:2.1,sw=Math.max(1.15/ppx,er*(turns<1.3?.34:turns<2?.26:.19)),sp=T*4.5*(ex>.1?-1:1),N=Math.round(18+turns*14),r1=er*1.1-sw*.75;
+      c.beginPath();for(let i=0;i<=N;i++){const q=i/N,a=q*Math.PI*2*turns,r=r1*(.08+.92*q);c.lineTo(ex+Math.cos(a+sp)*r,-.01+Math.sin(a+sp)*r*1.08)}c.lineWidth=sw;c.strokeStyle='#1d1420';c.stroke();continue}
     if(blink||(P.wink&&ex>.1)){c.beginPath();c.moveTo(ex-er,-.01);c.quadraticCurveTo(ex,.02,ex+er,-.01);c.lineWidth=lw*.9;c.strokeStyle='#fff';c.stroke();continue}
     c.beginPath();c.ellipse(ex,-.01,er,er*1.1*squint,0,0,7);c.fillStyle='#fff';c.fill();c.lineWidth=lw*.7;c.strokeStyle=OUT;c.stroke();
     const pr=P.scared?.45:P.wide?1.18:1;c.save();c.clip();c.beginPath();c.ellipse(ex+er*.3,-.005,er*.62*pr,er*.8*pr,0,0,7);c.fillStyle=k.eye;c.fill();
@@ -4570,14 +4573,14 @@ function updateHub(dt){
     else{const bot=trayTop;if(secDrag.y>bot-E&&secDrag.y<bot)hubY=Math.min(hubY+sp*Math.min(1,(secDrag.y-(bot-E))/E),Math.max(hubY,rB-ob))}   // just above the parts tray pans down (dropping on the tray itself still removes the part)
     mv=hubX!==x0||hubY!==y0;
     if(mv){hubVel=hubVelY=0;secDrag.hover=secDrag.y<SHh-secTray.offsetHeight-8?secCellAt(secDrag.x,secDrag.y):null}}   // hold a part near the edge to pan
-  hubCamApply();hubCamEase(dt);
+  hubCamApply();hubCamEase(dt);if((hubSaveT=(hubSaveT||0)-dt)<=0){hubSaveT=.5;const k=MODE+(hubX|0)+','+(hubY|0)+','+hubZf.toFixed(3);if(k!==hubSaveK){hubSaveK=k;hubCamSave()}}   /* keep the view saved as you look around, so it's there whichever way you leave (a heist, a refresh, closing the app) */
 }
 let hubX=W*.25,hubY=null,hubVel=0,hubVelY=0,hubDrag=null,hubZf=1,hubPinch=null;const hubPtrs=new Map();
-const HUB_ZMAX=3;
+const HUB_ZMAX=3;let hubSaveT=0,hubSaveK='';
 function hubPads(){return isSec()?{b:secPadB||(secTray.offsetHeight||140)+6,t:safeTop+(secBar.offsetHeight||50)+16}:{b:BOT(),t:0}}
 function hubZ(){const p=hubPads(),H=GROUND_Y-(BY0-40),z=(SHh-p.b-p.t)/H;if(!isSec()||SW<=SHh*1.15)return z;const zHub=(SHh-BOT())/H;return z+(zHub-z)*.6}   // Security on a landscape screen pulls back only a little from the home view (portrait keeps the full step back)   // same top edge as hubCamApply's scroll limit, so fully zoomed out fills it exactly (no leftover vertical scroll)
 /* the hub and the Security editor each remember their own view (position and the actual zoom), since the two zoom from different starting points */
-function hubCamRestore(mode){try{const o=JSON.parse(SS.getItem('hubCam')||'null'),v=o&&o[mode];if(v&&isFinite(v.x)){hubX=v.x;hubY=v.y==null?null:+v.y;hubZf=Math.max(1,Math.min(HUB_ZMAX,(+v.z||0)/hubZ()||1));hubCamApply();if(hubT)Object.assign(cam,hubT)}}catch(e){}}
+function hubCamRestore(mode){try{const o=JSON.parse(localStorage.getItem('hubCam')||'null'),v=o&&o[mode];if(v&&isFinite(v.x)){hubX=v.x;hubY=v.y==null?null:+v.y;hubZf=Math.max(1,Math.min(HUB_ZMAX,(+v.z||0)/hubZ()||1));hubCamApply();if(hubT)Object.assign(cam,hubT)}}catch(e){}}
 function hubCamApply(){const z=hubZ()*hubZf,hw=SW/2/z,hh=SHh/2/z,lo=-260+hw,hi=W+260-hw;hubX=lo>hi?W/2:Math.max(lo,Math.min(hi,hubX));
   const yBot=GROUND_Y+hubPads().b/z-hh,yTop=Math.min(yBot,BY0-40+hh-(isSec()&&SW>SHh*1.15?hubPads().t/z:0));if(hubY==null)hubY=yBot;hubY=Math.max(yTop,Math.min(yBot,hubY));
   hubT={x:hubX,y:hubY,z}}
@@ -4788,7 +4791,8 @@ let trans=null;
    game loop, saves or syncing, so nothing it does can overwrite what the next scene writes */
 var LEAVING=false;
 function inShell(){try{return window.parent!==window&&typeof window.parent.__nekoGo==='function'}catch(e){return false}}
-function sceneReload(){holdAudioFocus();try{if(MODE==='hub'||MODE==='security'){let o={};try{o=JSON.parse(SS.getItem('hubCam')||'{}')||{}}catch(e){}if(o.x!=null)o={};o[MODE]={x:hubX,y:hubY,z:hubZ()*hubZf};SS.setItem('hubCam',JSON.stringify(o))}}catch(e){}   /* remember where the camera was in the hub / editor, to come back to the same view */
+function hubCamSave(){try{if((MODE==='hub'||MODE==='security')&&!hubIntro&&isFinite(hubX)){let o={};try{o=JSON.parse(localStorage.getItem('hubCam')||'{}')||{}}catch(e){}if(o.x!=null)o={};o[MODE]={x:hubX,y:hubY,z:hubZ()*hubZf};localStorage.setItem('hubCam',JSON.stringify(o))}}catch(e){}}
+function sceneReload(){holdAudioFocus();hubCamSave();   /* remember where the camera was in the hub / editor, to come back to the same view */
   try{const P=window.parent;if(P!==window&&typeof P.__nekoGo==='function'){try{csPush(false)}catch(e){}LEAVING=true;P.__nekoGo(location.hash);return}}catch(e){}location.reload()}
 function holdAudioFocus(){try{if(window.parent!==window)window.parent.__nekoHold=Date.now()+4000}catch(e){}}   // keep the shell's audio from muting while the scene reloads (the home riff plays on through it)
 function goHome(){if(trans)return;sfx('whoosh');const ov=document.getElementById('endScreen');ov.classList.remove('show');setTimeout(()=>ov.style.display='none',350);trans={t:0,phase:'close',home:true}}const T_CLOSE=.45,T_HOLD=.55,T_OPEN=.6,HOME_HOLD=.6;  // HOME_HOLD: a beat on the closed screen so the home riff can finish before the reload
@@ -7106,7 +7110,7 @@ else if(REPLAY){team.splice(0,team.length,...REPLAY.team.filter(n=>COATS.some(k=
 else if(location.hash==='#heist'&&!TEST_HEIST&&prog.get('heistInProgress',null)){location.hash='home';location.reload()}   // refreshed mid-heist: back home (the penalty is applied there), not a free restart
 else if(location.hash==='#heist'||TEST_HEIST){startHeist(true);trans={t:0,phase:'hold',retry:true,short:true,hold:TEST_HEIST?.55:.8}}   // a real heist lingers on "Robbing X's manor" a moment longer
 if(location.hash==='#home'&&SS.getItem('openFriends')){SS.removeItem('openFriends');setTimeout(()=>{try{openFriends('list')}catch(e){}},400)}
-if(location.hash==='#home')hubCamRestore('hub');   /* back to the view you left */
+if(location.hash==='#home'||location.hash===''||location.hash==='#')hubCamRestore('hub');   /* back to the view you left */
 if(location.hash==='#home'&&SS.getItem('openSecurity')){SS.removeItem('openSecurity');setTimeout(()=>{enterSecurity();hubCamRestore('security');},50)}
 {const qn=SS.getItem('quitNotice');if(qn){SS.removeItem('quitNotice');try{const o=JSON.parse(qn);notify(()=>showQuitNotice(o.opp,o.loss))}catch(e){}}}   // abandoned-heist notice after a demotion scene
 if(location.hash==='#home'){let pl=prog.get('pendingLeague',null);prog.set('pendingLeague',null);
