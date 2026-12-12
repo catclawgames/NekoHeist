@@ -5975,6 +5975,7 @@ async function frAdd(raw,instant){const code=frNorm(raw);if(!ONLINE||!MYID){toas
   try{await frSend(uid,'req','pending');FR.out.push({id:MYID+'_'+uid,uid,at:Date.now()});FR.pubs[uid]=theirs&&theirs.pub||null;toast(`Friend request sent to ${tname}`);sfx('coin');return true}catch(e){toast("Couldn't send the request. Try again.");return false}}
 async function frAccept(r){if(FR.list.length>=FR_MAX){toast(`Your friend list is full (${FR_MAX})`);return}
   try{await ONLINE.doc('freq/'+r.id).set({from:r.uid,to:MYID,fromName:String(r.name||'').slice(0,16),kind:'req',status:'accepted',at:r.at})}catch(e){}
+  try{await frSend(r.uid,'add','done')}catch(e){}   /* and tell them directly too, so their friends list updates even if marking the request failed */
   if(!frIsFriend(r.uid))FR.list.push(r.uid);FR.inc=FR.inc.filter(x=>x.id!==r.id);const s=frSeen(),b=FR.bases[r.uid]||await frGet('bases/'+r.uid);s.def[r.uid]=frBaseHash(b);frSaveSeen(s);await frSaveDoc();sfx('coin');toast(`You and ${frName(r.uid)} are now friends!`);updateFrDot()}
 async function frDecline(r){try{await ONLINE.doc('freq/'+r.id).delete()}catch(e){}FR.inc=FR.inc.filter(x=>x.id!==r.id);updateFrDot()}
 async function frCancel(r){try{await ONLINE.doc('freq/'+r.id).delete()}catch(e){}FR.out=FR.out.filter(x=>x.id!==r.id)}
@@ -6083,6 +6084,7 @@ async function frScan(mySeq){if(!navigator.mediaDevices||!navigator.mediaDevices
       if(txt&&await found(txt))return}}catch(e){}timer=setTimeout(tick,160)};tick()}
 // a friend link (?f=CODE) opened the game: remember it and add them once we're online and signed in
 try{const m=(location.search||'').match(/[?&]f=([A-Za-z0-9-]+)/);if(m){store.set('frLink',m[1]);const u=location.pathname+location.hash;history.replaceState(null,'',u)}}catch(e){}
+setInterval(()=>{try{if(FR.ready&&!FR.busy&&MODE==='hub'&&!trans&&!finding&&!document.hidden&&!(panel.style.display==='flex'))frSync().catch(()=>{})}catch(e){}},20000);
 document.getElementById('frBtn').addEventListener('click',()=>{const d=updateFrDot();openFriends(d.inc&&!d.lst?'add':'list')});
 // ---- leaderboard: the highest-ranked real players' bases ----
 async function openLeaderboard(){
