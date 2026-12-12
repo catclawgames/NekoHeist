@@ -6306,7 +6306,12 @@ function showTitle(){BOOT.title=false;document.documentElement.classList.add('ui
       const s=u*.012*p.s;m.save();m.translate(p.x*W,p.y*H);m.rotate(t*p.v+p.p);m.scale(1,.55+.45*Math.sin(t*2*p.v+p.p));m.beginPath();m.moveTo(0,-s);m.quadraticCurveTo(s,-s*.2,0,s);m.quadraticCurveTo(-s,-s*.2,0,-s);m.fillStyle='#f7b8cc';m.fill();m.lineWidth=Math.max(1,s*.18);m.strokeStyle='rgba(23,18,14,.7)';m.stroke();m.restore()}
     // tap prompt
     const a=.7+.3*Math.sin(t*3.2),fs=Math.max(15,u*.042);m.font=`900 ${fs}px system-ui,-apple-system,sans-serif`;m.textAlign='center';m.textBaseline='middle';m.lineJoin='round';
-    const py=ry+(H-ry)*.52;m.globalAlpha=a;m.lineWidth=fs*.3;m.strokeStyle=OL;m.strokeText('TAP ANYWHERE TO START',W/2,py);m.fillStyle='#f6e7c4';m.fillText('TAP ANYWHERE TO START',W/2,py);m.globalAlpha=1;
+    const py=ry+(H-ry)*.52;m.globalAlpha=.82+.18*Math.sin(t*3.2);m.lineWidth=fs*.3;m.strokeStyle=OL;
+    /* a wave runs through the letters every couple of seconds: each one hops up, grows a little and flashes gold as it passes */
+    {const TX='TAP ANYWHERE TO START',tw=m.measureText(TX).width,ph=(t*.62)%1.9-.25;let x=W/2-tw/2;m.textAlign='center';
+      for(let i=0;i<TX.length;i++){const ch=TX[i],cw=m.measureText(ch).width;if(ch!==' '){const k=Math.max(0,1-Math.abs(ph-i/(TX.length-1))/.13),l=k*k*(3-2*k);
+        m.save();m.translate(x+cw/2,py-l*fs*.38);m.rotate(l*.09*(i%2?1:-1));m.scale(1+l*.16,1+l*.16);m.strokeText(ch,0,0);m.fillStyle=l>.05?`rgb(${246+l*9|0},${231-l*19|0},${196-l*106|0})`:'#f6e7c4';m.fillText(ch,0,0);m.restore()}x+=cw}}
+    m.globalAlpha=1;
     // grain + vignette
     m.setTransform(1,0,0,1,0,0);m.drawImage(layO,0,0);m.setTransform(dpr,0,0,dpr,0,0);
     if(t<.6){m.fillStyle=`rgba(5,6,16,${1-t/.6})`;m.fillRect(0,0,W,H)}}
