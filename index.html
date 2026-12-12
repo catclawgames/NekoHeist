@@ -72,7 +72,8 @@ addEventListener('focus', function () { try { g.focus(); } catch (e) {} });
 </script>
 <script src="pwa.js"></script>
 <script>/* the shell page never scrolls either: iOS sometimes leaves it offset after a rotation, which shifts every tap inside the game */
-(function(){function u(){var d=document.documentElement,b=document.body;if(scrollX||scrollY||d.scrollTop||b.scrollTop){scrollTo(0,0);d.scrollTop=0;b.scrollTop=0}}
+(function(){function typing(){try{var a=g.contentDocument&&g.contentDocument.activeElement;return!!(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.isContentEditable))}catch(e){return false}}   /* a text box in the game has the keyboard up: leave the page where the phone slid it */
+function u(){if(typing())return;var d=document.documentElement,b=document.body;if(scrollX||scrollY||d.scrollTop||b.scrollTop){scrollTo(0,0);d.scrollTop=0;b.scrollTop=0}}
 ['resize','orientationchange','scroll','focusout','pageshow'].forEach(function(e){addEventListener(e,function(){u();setTimeout(u,120);setTimeout(u,500)},{passive:true})});
 if(window.visualViewport){visualViewport.addEventListener('resize',function(){u();setTimeout(u,200)});visualViewport.addEventListener('scroll',u)}})();
 </script>

@@ -32,7 +32,9 @@ window.NEKO_FIREBASE = null;
   #c{position:fixed;inset:0;width:100%;height:100%;display:block}
   /* first arrival in the hub: the buttons pop into place one after another */
   html.uiPre #hubTop .tl>:not(#leagueBar):not(#coinPill),html.uiPre #hubTop .tr,html.uiPre #hubLeft,html.uiPre #hubUI{opacity:0}
-  html.uiPre:not(.uiInfo) #leagueBar,html.uiPre:not(.uiInfo) #coinPill{opacity:0}   /* the rank bar and coins stay up while gold or rank is still landing in them */
+  html.uiPre:not(.uiInfo) #leagueBar,html.uiPre:not(.uiInfo) #coinPill{opacity:0}
+  /* coming back from a heist or test: the buttons simply fade in once they can be pressed (the fly-in build is only for opening the game) */
+  html.uiFade #hubTop .tl>*,html.uiFade #hubTop .tr,html.uiFade #hubLeft,html.uiFade #hubUI{animation:uiFadeIn .3s ease-out both}@keyframes uiFadeIn{from{opacity:0}to{opacity:1}}   /* the rank bar and coins stay up while gold or rank is still landing in them */
   html.uiBuild .ub{animation:ubIn .55s cubic-bezier(.25,1.55,.45,1) both;animation-delay:var(--d,0s)}
   /* buttons that have their own pulse (Start here, the Security hint, new-item dots) still build in first: the pulse starts once they've landed */
   html.uiBuild #heistBtn.ub,html.uiBuild #secBtn.ub,html.uiBuild #teamBtn.ub,html.uiBuild #marketBtn.ub{animation:ubIn .55s cubic-bezier(.25,1.55,.45,1) both;animation-delay:var(--d,0s)}
@@ -245,7 +247,8 @@ window.NEKO_FIREBASE = null;
   #secTray .ti.poor,#secTray .ti.locked{filter:grayscale(.8) brightness(.6)}
   @media (orientation:landscape) and (max-height:520px){#secTray{padding:2px 10px calc(var(--hb,20px)*.35 + 2px);gap:2px}#secTray .items{padding:9px 8px 3px;gap:8px}#secTray .ti{width:52px!important;padding:3px 3px 14px!important;border-radius:10px}#secTray .ti .nm{font-size:7.5px!important;bottom:2px}#secTray .ti .cost{width:20px;height:22px;padding-bottom:3px;font-size:10px;top:-8px;right:-5px}#secTray .ti .nz{width:20px;height:20px;top:-7px;left:-4px}#secTray .ti .newTag{font-size:7px;padding:1px 3px 0;margin-left:-11px;top:-6px}}
   @media (max-height:520px){#secTray .hintTxt{display:none}#secTray{padding-top:6px}#secTray .ti{width:66px;padding-bottom:17px}#secTray .ti .nm{font-size:8.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px}#secBar{padding:5px 8px}}
-  #toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.8);opacity:0;pointer-events:none;z-index:8;background:rgba(15,10,6,.9);border:3px solid #17120e;border-radius:12px;padding:10px 18px;color:#ffd45a;font:800 15px system-ui}
+  #panel .btn.ok{background:linear-gradient(#9be27f,#3fbf6a)!important;color:#10301a!important}
+  #toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.8);opacity:0;pointer-events:none;z-index:40;max-width:calc(100vw - 40px);text-align:center;background:rgba(15,10,6,.9);border:3px solid #17120e;border-radius:12px;padding:10px 18px;color:#ffd45a;font:800 15px system-ui}
   #toast.show{animation:toast 1.6s ease forwards}
   @keyframes toast{0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}12%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
   #hubUI{position:fixed;right:calc(var(--sa-right,env(safe-area-inset-right)) + 12px);bottom:calc(var(--hb,20px) + 12px);display:flex;flex-direction:column;align-items:flex-end;gap:8px;z-index:4}
@@ -329,6 +332,11 @@ window.NEKO_FIREBASE = null;
   #endScreen .streak .d.done svg{opacity:.45}#endScreen .streak .d.done::after{content:'✓';position:absolute;top:2px;left:50%;transform:translateX(-50%);font:900 13px system-ui;color:#7fe08a;text-shadow:0 1px 0 #17120e}
   #endScreen .streak .d.later{opacity:.5}#endScreen .streak .d.today{color:#ffd45a}#endScreen .streak .d.today svg{animation:stToday 1s ease-in-out infinite;filter:drop-shadow(0 0 6px rgba(255,212,90,.9))}
   @keyframes stToday{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+  /* robbed card: a real vault door, hinged on the left, swinging out toward you in 3D */
+  #raidCard .vlt{position:relative;perspective:170px}#raidCard .vlt>svg{position:absolute;inset:0;width:64px;height:64px;overflow:visible}
+  #raidCard .vlt .dr{position:absolute;left:12px;top:14px;width:32px;height:30px;transform-origin:0 50%;transform-style:preserve-3d}
+  #raidCard .vlt .df,#raidCard .vlt .db{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}#raidCard .vlt .df svg{display:block;width:32px;height:30px}
+  #raidCard .vlt .db{transform:rotateY(180deg);border:3px solid #17120e;border-radius:3px;box-sizing:border-box;background:linear-gradient(90deg,#6e5222,#9c7a34 60%,#7d5f28)}
   .rankFly{position:fixed;left:0;top:0;z-index:30;pointer-events:none;font:900 14px system-ui;padding:3px 7px;border:2px solid #17120e;border-radius:9px;box-shadow:0 2px 0 #17120e}
   .newTag{position:absolute;z-index:3;padding:2px 5px 1px;border-radius:7px;background:#e8483c;border:2px solid #17120e;color:#fff;font:900 9px/1 system-ui;letter-spacing:.5px;box-shadow:0 2px 0 #17120e;pointer-events:none;animation:pulse 1s infinite alternate}
   #market .good .newTag{top:-8px;left:-6px}#market .good.new{border-color:#e8483c;box-shadow:0 0 0 2px #17120e}
@@ -5537,7 +5545,7 @@ function haptic(kind){try{if(!settings.hap||document.hidden)return;const now=per
       const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;l.appendChild(i);document.body.appendChild(l);hapSw=l}
     hapSw.click();if(kind==='heavy'||kind==='win'||kind==='lose')setTimeout(()=>hapSw.click(),90)}catch(e){}}
 const panel=document.getElementById('panel');
-function openPanel(title,html){panel._seq=(panel._seq||0)+1;modalOpen=true;panel.querySelector('h2').textContent=title;panel.querySelector('.body').innerHTML=html;panel.style.display='flex';const card=panel.querySelector('.card');card.style.animation='none';void card.offsetWidth;card.style.animation='';card._h=card.offsetHeight}
+function openPanel(title,html){panel._back=null;panel._seq=(panel._seq||0)+1;modalOpen=true;panel.querySelector('h2').textContent=title;panel.querySelector('.body').innerHTML=html;panel.style.display='flex';const card=panel.querySelector('.card');card.style.animation='none';void card.offsetWidth;card.style.animation='';card._h=card.offsetHeight}
 /* the size change is done without re-laying-out the card every frame (that was choppy with a tall list): the card takes its new size
    at once, and a clip reveals it from the old size while it slides into place; a copy of the card's bottom edge rides along the
    clipped edge so the card always looks whole. Only transform and clip animate */
@@ -5558,8 +5566,8 @@ function glideCard(card,oh,nh,host){host=host||panel;const r=card.getBoundingCli
     if(wasLoading&&!ld)body.animate([{opacity:0},{opacity:1}],{duration:200,easing:'ease-out'});
     card._h=nh;wasLoading=ld}).observe(body,{childList:true,subtree:true,characterData:true});
   const o=openPanel;openPanel=(t,h)=>{o(t,h);wasLoading=isLoading()}}
-function closePanel(){panel._seq=(panel._seq||0)+1;panel.style.display='none';modalOpen=false}
-panel.addEventListener('pointerdown',e=>{panel._bd=e.target===panel;e.stopPropagation()});panel.addEventListener('click',e=>{if(e.target.closest('.x')||(e.target===panel&&panel._bd))closePanel()});
+function closePanel(){panel._back=null;panel._seq=(panel._seq||0)+1;panel.style.display='none';modalOpen=false}
+panel.addEventListener('pointerdown',e=>{panel._bd=e.target===panel;e.stopPropagation()});panel.addEventListener('click',e=>{if(e.target.closest('.x')||(e.target===panel&&panel._bd)){const bk=panel._back;if(bk){panel._back=null;bk()}else closePanel()}});
 
 let PNAME=(store.get('playerName','')||'').slice(0,16);
 function showName(){document.getElementById('pName').textContent=PNAME||'Player'}showName();
@@ -5675,9 +5683,15 @@ function showRaidCard(o,done){const held=o.delta>=0,list=o.list||[],nm=r=>escHtm
   const icon=held?`<svg class="ic" viewBox="0 0 64 64"><g class="sp" stroke="#ffe68a" stroke-width="3" stroke-linecap="round" opacity="0"><path d="M50 10l5-5M56 22h7M54 33l6 4M44 4l1-4"/></g>
       <g class="sh"><path d="M32 6l20 7v15c0 13-8.5 22-20 26-11.5-4-20-13-20-26V13z" fill="#6fcf5c" stroke="#17120e" stroke-width="3.5" stroke-linejoin="round"/><path d="M32 12l14 5v11c0 9.5-6 16.5-14 19.5z" fill="#a9ec8c"/><path d="M23 31l6.5 6.5L42 24" fill="none" stroke="#17120e" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g>
       <g class="rd" opacity="0"><path d="M-7-3l2-8 5 5M7-3l-2-8-5 5" fill="#8f96ad" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round"/><circle r="8.5" fill="#a3aac0" stroke="#17120e" stroke-width="2.5"/><rect x="-8.5" y="-3.5" width="17" height="5" fill="#17120e"/><circle cx="-3.5" cy="-1" r="1.3" fill="#fff"/><circle cx="3.5" cy="-1" r="1.3" fill="#fff"/></g></svg>`
-    :`<svg class="ic" viewBox="0 0 64 64"><rect x="6" y="8" width="44" height="42" rx="7" fill="#7a5d3c" stroke="#17120e" stroke-width="3.5"/><rect x="12" y="14" width="32" height="30" rx="3" fill="#120c06"/><circle cx="21" cy="37" r="2.2" fill="#e8b445"/><circle cx="31" cy="39" r="2" fill="#e8b445"/>
-      <g class="door"><rect x="12" y="14" width="32" height="30" rx="3" fill="#d6ab52" stroke="#17120e" stroke-width="3"/><circle cx="28" cy="29" r="7" fill="#b58a35" stroke="#17120e" stroke-width="2.8"/><path d="M28 22v14M21 29h14" stroke="#17120e" stroke-width="2.2"/></g>
-      <g fill="#ffd9c8" stroke="#17120e" stroke-width="1.4"><g class="paw" opacity="0" transform="translate(44 57) rotate(20)"><ellipse rx="3.4" ry="2.8"/><circle cx="-3.3" cy="-3.6" r="1.3"/><circle cx="0" cy="-4.6" r="1.3"/><circle cx="3.3" cy="-3.6" r="1.3"/></g><g class="paw" opacity="0" transform="translate(53 50) rotate(40)"><ellipse rx="3.4" ry="2.8"/><circle cx="-3.3" cy="-3.6" r="1.3"/><circle cx="0" cy="-4.6" r="1.3"/><circle cx="3.3" cy="-3.6" r="1.3"/></g><g class="paw" opacity="0" transform="translate(60 59) rotate(25)"><ellipse rx="3.4" ry="2.8"/><circle cx="-3.3" cy="-3.6" r="1.3"/><circle cx="0" cy="-4.6" r="1.3"/><circle cx="3.3" cy="-3.6" r="1.3"/></g></g></svg>`;
+    :`<div class="ic vlt"><svg viewBox="0 0 64 64"><defs><radialGradient id="vglow" cx=".45" cy=".6" r=".7"><stop offset="0" stop-color="#c99a4a"/><stop offset=".6" stop-color="#6a4520"/><stop offset="1" stop-color="#1a1008"/></radialGradient></defs>
+      <rect x="6" y="8" width="44" height="42" rx="7" fill="#7a5d3c" stroke="#17120e" stroke-width="3.5"/><rect x="9" y="11" width="38" height="3" rx="1.5" fill="rgba(255,225,170,.25)"/>
+      <rect x="12" y="14" width="32" height="30" rx="3" fill="#120c06"/><rect class="vin" x="12" y="14" width="32" height="30" rx="3" fill="url(#vglow)" opacity="0"/>
+      <g class="vgold" opacity="0"><path d="M14 29h28" stroke="#5a3e1c" stroke-width="2"/><ellipse cx="20" cy="42" rx="2.6" ry="1.3" fill="#ffd45a" stroke="#17120e" stroke-width="1.1"/><ellipse cx="36" cy="41.5" rx="2.4" ry="1.2" fill="#ffd45a" stroke="#17120e" stroke-width="1.1"/><path d="M26 42.5l3-1.5" stroke="#ffd45a" stroke-width="1.6" stroke-linecap="round"/></g>
+      <rect x="11" y="13" width="3" height="32" fill="#4a3826"/>
+      <g fill="#ffd9c8" stroke="#17120e" stroke-width="1.4"><g class="paw" opacity="0" transform="translate(44 57) rotate(20)"><ellipse rx="3.4" ry="2.8"/><circle cx="-3.3" cy="-3.6" r="1.3"/><circle cx="0" cy="-4.6" r="1.3"/><circle cx="3.3" cy="-3.6" r="1.3"/></g><g class="paw" opacity="0" transform="translate(53 50) rotate(40)"><ellipse rx="3.4" ry="2.8"/><circle cx="-3.3" cy="-3.6" r="1.3"/><circle cx="0" cy="-4.6" r="1.3"/><circle cx="3.3" cy="-3.6" r="1.3"/></g><g class="paw" opacity="0" transform="translate(60 59) rotate(25)"><ellipse rx="3.4" ry="2.8"/><circle cx="-3.3" cy="-3.6" r="1.3"/><circle cx="0" cy="-4.6" r="1.3"/><circle cx="3.3" cy="-3.6" r="1.3"/></g></g></svg>
+      <div class="dr"><div class="df"><svg viewBox="0 0 32 30"><rect x="1.5" y="1.5" width="29" height="27" rx="3" fill="#d6ab52" stroke="#17120e" stroke-width="3"/><rect x="4" y="4" width="24" height="3" rx="1.5" fill="rgba(255,245,210,.45)"/>
+        <circle cx="5" cy="25" r="1.3" fill="#8a6624"/><circle cx="27" cy="25" r="1.3" fill="#8a6624"/><circle cx="27" cy="5" r="1.3" fill="#8a6624"/>
+        <g class="wh"><circle cx="16" cy="15" r="7" fill="#b58a35" stroke="#17120e" stroke-width="2.6"/><path d="M16 8v14M9 15h14M11 10l10 10M21 10L11 20" stroke="#17120e" stroke-width="1.8"/><circle cx="16" cy="15" r="2.2" fill="#ffd45a" stroke="#17120e" stroke-width="1.4"/></g></svg></div><div class="db"></div></div></div>`;
   const el=document.createElement('div');el.id='raidCard';el.className=held?'held':'robbed';
   el.innerHTML=`<span class="rib">${held?'DEFENDED':'BREAK-IN'}</span>${icon}<div class="tx"><div class="tt">${held?'Your manor held!':'You were robbed!'}</div><div class="sb">${sub}</div><div class="hn">Tap to watch the replay</div></div><div class="dl"><span>${held?'+':'−'}0</span><small>RANK</small></div>`;
   const tb=document.getElementById('coinPill').getBoundingClientRect();el.style.top=Math.round(tb.bottom+16)+'px';document.body.appendChild(el);
@@ -5694,8 +5708,10 @@ function showRaidCard(o,done){const held=o.delta>=0,list=o.list||[],nm=r=>escHtm
     A('.rd',[{transform:'translate(80px,8px) rotate(0deg)',opacity:1},{transform:'translate(52px,26px) rotate(-10deg)',opacity:1,offset:.38},{transform:'translate(64px,4px) rotate(140deg)',opacity:1,offset:.62},{transform:'translate(84px,70px) rotate(380deg)',opacity:0}],{duration:1000,delay:650,easing:'ease-in-out',fill:'both'});
     A('.sp',[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'scale(1)',offset:.3},{opacity:0,transform:'scale(1.2)'}],{duration:420,delay:1000,fill:'both'});
     setTimeout(()=>{if(!gone)sfx('bonk')},1020);setTimeout(()=>{try{hubCatsReact('cheer')}catch(e){}},1150)}
-  else{const d=el.querySelector('.door');if(d){d.style.transformBox='view-box';d.style.transformOrigin='12px 29px'}
-    A('.door',[{transform:'scaleX(1)'},{transform:'scaleX(1)',offset:.25},{transform:'scaleX(.12)'}],{duration:700,delay:300,easing:'cubic-bezier(.5,0,.3,1.3)',fill:'both'});setTimeout(()=>{if(!gone)sfx('vaultOpen')},480);
+  else{const wh=el.querySelector('.wh');if(wh){wh.style.transformBox='fill-box';wh.style.transformOrigin='center'}
+    A('.wh',[{transform:'rotate(0deg)'},{transform:'rotate(-560deg)'}],{duration:520,delay:260,easing:'cubic-bezier(.4,0,.2,1)',fill:'both'});
+    A('.dr',[{transform:'rotateY(0deg)'},{transform:'rotateY(0deg) translateX(.6px)',offset:.38},{transform:'rotateY(-4deg)',offset:.44},{transform:'rotateY(-2deg)',offset:.48},{transform:'rotateY(-128deg)',offset:.85},{transform:'rotateY(-112deg)',offset:.93},{transform:'rotateY(-118deg)'}],{duration:1150,delay:260,easing:'ease-out',fill:'both'});
+    A('.vin',[{opacity:0},{opacity:0,offset:.45},{opacity:1}],{duration:900,delay:260,fill:'both'});A('.vgold',[{opacity:0},{opacity:0,offset:.5},{opacity:1}],{duration:900,delay:260,fill:'both'});setTimeout(()=>{if(!gone)sfx('vaultOpen')},480);
     setTimeout(()=>{try{hubCatsReact('nervous')}catch(e){}},1000);el.querySelectorAll('.paw').forEach((pw,i)=>pw.animate([{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.75},{opacity:.0}],{duration:1900,delay:900+i*260,fill:'both'}))}
   /* the number counts up, then a copy hops into the league bar and the bar slides to the new rank */
   setTimeout(()=>{if(gone)return;const t0=performance.now(),C=520;const tick=()=>{if(gone)return;const q=Math.min(1,(performance.now()-t0)/C);num.textContent=(held?'+':'−')+Math.round(D*(1-Math.pow(1-q,3)));if(q<1)requestAnimationFrame(tick);else fly()};tick()},900);
@@ -5754,13 +5770,16 @@ function showDaily(day){const last=prog.get('dailyDay',-1)|0,st=last===day-1?((p
   ov.querySelector('.chestBox').style.display='';ov.querySelector('.tapHint').style.display='';sfx('heistGo')}
 function dailyDone(){const ov=document.getElementById('endScreen');ov.querySelector('.reveal').insertAdjacentHTML('beforeend',`<div class="testNote">${(prog.get('dailyStreak',1)|0)>=7?'7-day streak! A new streak starts tomorrow.':`Day ${prog.get('dailyStreak',1)|0} streak! Come back tomorrow for day ${(prog.get('dailyStreak',1)|0)+1}.`}</div>`);
   const row=ov.querySelector('.row');row.innerHTML='';const b=document.createElement('button');b.textContent='Collect';
-  b.onclick=()=>{sfx('coin');try{refreshLeagueUI()}catch(e){}ov.classList.remove('show');setTimeout(()=>{ov.style.display='none';ov.querySelectorAll('.streak').forEach(e=>e.remove())},350);result=null;modalOpen=false;releaseNotify()};row.appendChild(b)}
+  /* Collect: the button squashes, and the gold bursts straight out of it and streams into the counter while the card fades away */
+  b.onclick=()=>{if(b.disabled)return;b.disabled=true;const br=b.getBoundingClientRect(),from={x:br.left+br.width/2,y:br.top+br.height/2};sfx('coin');
+    b.animate([{transform:'scale(1)'},{transform:'scale(.88,.82)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:260,easing:'ease-out'});
+    document.documentElement.classList.add('uiInfo');try{refreshLeagueUI()}catch(e){}setTimeout(()=>{try{runGoldCollect(from)}catch(e){}},90);ov.classList.remove('show');setTimeout(()=>{ov.style.display='none';ov.querySelectorAll('.streak').forEach(e=>e.remove())},350);result=null;modalOpen=false;releaseNotify()};row.appendChild(b)}
 function goldPend(){return Math.max(0,+SS.getItem('goldPend')||0)}
 // back home after a win (and/or a daily chest): once every popup is done, the gold bursts out and streams into the coin counter
 let goldAnimOn=false;
-function runGoldCollect(){const amt=goldPend();if(!amt||goldAnimOn)return;goldAnimOn=true;const pill=document.getElementById('coinPill'),pr=pill.getBoundingClientRect(),ci=pill.querySelector('.coin'),cr=ci?ci.getBoundingClientRect():null,tx=cr&&cr.width?cr.left+cr.width/2:pr.left+16,ty=cr&&cr.height?cr.top+cr.height/2:pr.top+pr.height/2;   /* aim at the coin icon itself */
+function runGoldCollect(from){const amt=goldPend();if(!amt||goldAnimOn)return;goldAnimOn=true;const pill=document.getElementById('coinPill'),pr=pill.getBoundingClientRect(),ci=pill.querySelector('.coin'),cr=ci?ci.getBoundingClientRect():null,tx=cr&&cr.width?cr.left+cr.width/2:pr.left+16,ty=cr&&cr.height?cr.top+cr.height/2:pr.top+pr.height/2;   /* aim at the coin icon itself */
   /* a compact version that pops up just under the gold counter (not in the middle of the screen) */
-  const cx=Math.min(innerWidth-80,Math.max(80,pr.left+pr.width/2)),cy=pr.bottom+40,N=Math.min(12,5+Math.round(amt/35)),base=Math.max(0,COINS-amt);let got=0;
+  const cx=from?from.x:Math.min(innerWidth-80,Math.max(80,pr.left+pr.width/2)),cy=from?from.y:pr.bottom+40,   /* from: burst out of a button (the daily chest's Collect) instead of under the counter */N=Math.min(12,5+Math.round(amt/35)),base=Math.max(0,COINS-amt);let got=0;
   /* a warm glow with slow rays, a wooden chip that pops in with a spinning coin and the amount counting up (a shine sweeps across it),
      then the coins burst out of it, spinning, and arc up into the gold counter one after another, each landing with a little star */
   const glow=document.createElement('div');glow.className='goldGlow mini';glow.style.left=cx+'px';glow.style.top=cy+'px';document.body.appendChild(glow);
@@ -5986,7 +6005,12 @@ async function openFriends(tab){if(tab)frTab=tab;
   panel.querySelectorAll('.frTabs button').forEach(b=>b.onclick=()=>{frTab=b.dataset.t;frRender(mySeq)});
   if(!FR.ready)await frInit();else{try{await frSync()}catch(e){}}if(stale())return;
   await frLoadPeople([...new Set([...FR.list,...FR.inc.map(r=>r.uid),...FR.out.map(r=>r.uid)])]);try{const ro=await frRows(ONLINE.collection('fraids').where('attacker','==',MYID).limit(40));FR.raidOut={};for(const r of ro)FR.raidOut[r.data.defender]=r.data}catch(e){}
-  if(stale())return;frRender(mySeq)}
+  if(stale())return;frRender(mySeq);
+  const sig=()=>JSON.stringify([FR.inc.map(r=>r.id),FR.out.map(r=>r.id),FR.list]);
+  const iv=setInterval(async()=>{if(stale()){clearInterval(iv);return}const a=sig();try{await frSync()}catch(e){}if(stale()){clearInterval(iv);return}
+    if(sig()!==a){try{await frLoadPeople([...new Set([...FR.list,...FR.inc.map(r=>r.uid),...FR.out.map(r=>r.uid)])])}catch(e){}if(stale())return;
+      const inp=panel.querySelector('.frAdd input'),val=inp?inp.value:'',foc=inp&&document.activeElement===inp,card=panel.querySelector('.card'),st=card?card.scrollTop:0;
+      frRender(mySeq);const ni=panel.querySelector('.frAdd input');if(ni){ni.value=val;if(foc)ni.focus()}if(card)card.scrollTop=st;sfx('tick')}},5000)}
 function frRender(mySeq){if(panel._seq!==mySeq)return;const body=panel.querySelector('.frBody');if(!body)return;clearEl(body);
   updateFrDot();frRenderReqs(body,mySeq);frRenderList(body,mySeq);frRenderAdd(body,mySeq)}
 function frRenderReqs(body,mySeq){if(!FR.inc.length)return;body.appendChild(frEl('h3',null,'Requests'));for(const r of FR.inc){const row=frEl('div','frRow hot');row.appendChild(frAvatar(r.uid,36));const who=frEl('div','who');who.appendChild(frEl('b',null,frName(r.uid)));who.appendChild(frEl('small',null,'Wants to be friends · '+timeAgo(r.at)));who.onclick=()=>frProfile(r.uid,'req',r);row.appendChild(who);
@@ -6010,10 +6034,10 @@ function frRenderList(body,mySeq){const s=frSeen(),fresh=new Set(frPlayedNew()),
   s.notes=[];frSaveSeen(s);updateFrDot()}
 function frRenderAdd(body,mySeq){body.appendChild(frEl('h3',null,'Add a friend'));
   const me=frEl('div','frCode');me.appendChild(frEl('small',null,'Your friend code'));const code=frEl('b',null,frFmt(FR.code)||'…');me.appendChild(code);
-  const bb=frEl('div','frBtns');const cp=frEl('button','btn sm','Copy code');cp.onclick=()=>frCopy(frFmt(FR.code),'Code copied');bb.appendChild(cp);me.appendChild(bb);body.appendChild(me);
+  const bb=frEl('div','frBtns');const cp=frEl('button','btn sm','Copy code');cp.onclick=()=>{frCopy(frFmt(FR.code),'Code copied');cp.textContent='Copied ✓';cp.classList.add('ok');code.animate([{transform:'scale(1)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:260,easing:'ease-out'});clearTimeout(cp._t);cp._t=setTimeout(()=>{cp.textContent='Copy code';cp.classList.remove('ok')},1500)};bb.appendChild(cp);me.appendChild(bb);body.appendChild(me);
   // add by code (sends a request) or scan a QR code (instant)
   const add=frEl('div','frAdd');const inp=document.createElement('input');inp.placeholder='Friend code';inp.maxLength=12;inp.autocapitalize='characters';inp.spellcheck=false;inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')go.click()});
-  const go=frEl('button','btn sm','Send');go.onclick=async()=>{if(go.disabled)return;go.disabled=true;const ok=await frAdd(inp.value,false);go.disabled=false;if(ok){inp.value='';frRender(mySeq)}};
+  const go=frEl('button','btn sm','Send');go.onclick=async()=>{if(go.disabled)return;if(!inp.value.trim()){inp.focus();inp.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:220});return}go.disabled=true;go.textContent='Sending…';const ok=await frAdd(inp.value,false);go.disabled=false;go.textContent=ok?'Sent ✓':'Send';if(ok){go.classList.add('ok');setTimeout(()=>{inp.value='';frRender(mySeq)},700)}else{sfx('nope');inp.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:220})}};
   add.append(inp,go);body.appendChild(add);body.appendChild(frEl('small','muted small','Enter a friend\'s code to send them a request.'));
   if(FR.out.length){body.appendChild(frEl('h3',null,'Sent'));for(const r of FR.out){const row=frEl('div','frRow');row.appendChild(frAvatar(r.uid,36));const who=frEl('div','who');who.appendChild(frEl('b',null,frName(r.uid)));
     const left=Math.max(1,Math.ceil((r.at+FR_REQ_DAYS*864e5-Date.now())/864e5));who.appendChild(frEl('small',null,`Waiting · expires in ${left} day${left>1?'s':''}`));row.appendChild(who);
@@ -6028,7 +6052,7 @@ function frProfile(u,mode,req){const p=FR.pubs[u]||{},b=FR.bases[u],rk=p.rank!=n
   const head=panel.querySelector('.frProf');head.appendChild(frAvatar(u,84));
   if(mode==='friend'&&(rin||rout)){const h=frEl('div','h2hBig');h.append(frEl('span',null,'You'),frEl('b',null,`${rout?rout.wins|0:0} – ${rin?rin.wins|0:0}`),frEl('span',null,frName(u).slice(0,12)));head.appendChild(h);head.appendChild(frEl('small','muted','Heists won on each other\'s manors'))}
   const cats=panel.querySelector('.frCats');if(Array.isArray(p.cats)&&p.cats.length){const r=frEl('div','row');const sp=frEl('span',null,'Cats');sp.appendChild(frEl('small',null,p.cats.slice(0,20).join(', ')));r.append(sp,frEl('b',null,String(p.cats.length)));cats.appendChild(r)}
-  const bt=panel.querySelector('.frBtns'),back=()=>openFriends(mode==='req'?'add':'list');
+  const bt=panel.querySelector('.frBtns'),back=()=>openFriends(mode==='req'?'add':'list');panel._back=back;   /* the close button (or a tap outside) goes back to the friends list too */
   if(mode==='friend'){const t=frEl('button','btn','Try their manor');t.onclick=()=>frTry(u);bt.appendChild(t);
     if(rin&&rin.seed!=null&&rin.base&&rin.gv===GAME_V&&cleanBase(rin.base)){const w=frEl('button','btn',`Watch their last attempt (${rin.win?'robbed you':'caught'})`);w.onclick=()=>frWatch(u,rin);bt.appendChild(w)}
     const rm=frEl('button','btn warn','Remove friend');rm.onclick=()=>{if(rm.dataset.sure){frRemove(u).then(back);return}rm.dataset.sure='1';rm.textContent='Tap again to remove '+frName(u).slice(0,12)};bt.appendChild(rm)}
@@ -6222,7 +6246,7 @@ if(!location.hash)showTitle();else document.getElementById('title').remove();
    still flying in. Until then only the rank bar and coin counter show (and only if something is about to land in them) */
 function hubUiReady(){try{return MODE==='hub'&&!window.__welPend&&BOOT.done&&!notifyHold&&!modalOpen&&!goldAnimOn&&!goldPend()&&!trans&&!finding&&!titleCovers&&!document.getElementById('title')&&getComputedStyle(document.getElementById('endScreen')).display==='none'&&getComputedStyle(document.getElementById('welcome')).display==='none'}catch(e){return false}}
 if(!location.hash||location.hash==='#home'){const H=document.documentElement;H.classList.add('uiPre');if(location.hash==='#home'&&goldPend()>0)H.classList.add('uiInfo');
-  const iv=setInterval(()=>{if(!H.classList.contains('uiPre')){clearInterval(iv);return}if(goldPend()>0||rankShow!=null)H.classList.add('uiInfo');if(hubUiReady()){clearInterval(iv);buildHubUI()}},120)}
+  const iv=setInterval(()=>{if(!H.classList.contains('uiPre')){clearInterval(iv);return}if(goldPend()>0||rankShow!=null)H.classList.add('uiInfo');if(hubUiReady()){clearInterval(iv);if(location.hash==='#home'){H.classList.add('uiFade');H.classList.remove('uiPre','uiInfo');setTimeout(()=>H.classList.remove('uiFade'),400)}else buildHubUI()}},120)}
 function startTestHeist(){if(trans)return;saveBase();sfx('whoosh');trans={t:0,phase:'close',retry:true,test:true}}
 function goRetry(){if(trans)return;sfx('whoosh');const ov=document.getElementById('endScreen');ov.classList.remove('show');setTimeout(()=>ov.style.display='none',350);trans={t:0,phase:'close',retry:true}}
 // reward chest on the results card: idle rattle -> tap -> shake & light leaks -> lid bursts open -> coin fountain
@@ -6919,7 +6943,9 @@ function onResize(){clearTimeout(rzT);rzT=setTimeout(()=>{const sz=innerWidth+'x
 addEventListener('resize',onResize);
 // iOS can leave the page scrolled a few pixels after a rotation or after the keyboard closes; everything still draws in place but taps land
 // off (every button's hitbox shifts up until a reload). The game never scrolls, so snap it back whenever the viewport changes
-function unscroll(){const de=document.documentElement,b=document.body;if(scrollX||scrollY||de.scrollTop||b.scrollTop||de.scrollLeft){scrollTo(0,0);de.scrollTop=de.scrollLeft=0;b.scrollTop=b.scrollLeft=0}}
+/* while a text box has the keyboard up, let the phone keep the page slid up so the box stays visible; it snaps back once typing ends */
+const typingNow=()=>{const a=document.activeElement;return!!(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.isContentEditable))};
+function unscroll(){if(typingNow())return;const de=document.documentElement,b=document.body;if(scrollX||scrollY||de.scrollTop||b.scrollTop||de.scrollLeft){scrollTo(0,0);de.scrollTop=de.scrollLeft=0;b.scrollTop=b.scrollLeft=0}}
 for(const ev of ['resize','orientationchange','scroll','focusout','pageshow'])addEventListener(ev,()=>{unscroll();setTimeout(unscroll,120);setTimeout(unscroll,500)},{passive:true});
 if(window.visualViewport){visualViewport.addEventListener('resize',()=>{unscroll();setTimeout(unscroll,200)});visualViewport.addEventListener('scroll',unscroll)}
 // iOS reports rotation before the new size / safe areas settle: check again a little later
