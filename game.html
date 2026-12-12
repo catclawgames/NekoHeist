@@ -34,6 +34,8 @@ window.NEKO_FIREBASE = null;
   html.uiPre #hubTop .tl>:not(#leagueBar):not(#coinPill),html.uiPre #hubTop .tr,html.uiPre #hubLeft,html.uiPre #hubUI{opacity:0}
   html.uiPre:not(.uiInfo) #leagueBar,html.uiPre:not(.uiInfo) #coinPill{opacity:0}   /* the rank bar and coins stay up while gold or rank is still landing in them */
   html.uiBuild .ub{animation:ubIn .55s cubic-bezier(.25,1.55,.45,1) both;animation-delay:var(--d,0s)}
+  /* buttons that have their own pulse (Start here, the Security hint, new-item dots) still build in first: the pulse starts once they've landed */
+  html.uiBuild #heistBtn.ub,html.uiBuild #secBtn.ub,html.uiBuild #teamBtn.ub,html.uiBuild #marketBtn.ub{animation:ubIn .55s cubic-bezier(.25,1.55,.45,1) both;animation-delay:var(--d,0s)}
   @keyframes ubIn{0%{opacity:0;transform:translate(var(--fx,0px),var(--fy,24px)) scale(.55) rotate(var(--fr,0deg))}60%{opacity:1}100%{opacity:1;transform:none}}
   #tc{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:18}  /* the circle transition, above every button */
   /* home screen still loading (buttons locked): a row of paw prints padding along */

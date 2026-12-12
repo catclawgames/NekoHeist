@@ -20,7 +20,7 @@
   #ld img{width:96px;height:96px;border-radius:22px;box-shadow:0 6px 24px rgba(0,0,0,.5)}
   #ld .p{display:flex;gap:12px}
   #ld .p svg{width:18px;height:18px;fill:#ffd45a;animation:ldb 1.05s ease-in-out infinite;opacity:.35}
-  #ld .p svg:nth-child(2){animation-delay:.17s}#ld .p svg:nth-child(3){animation-delay:.34s}
+  /* the wave's offsets are set on each paw (negative, so all three are already moving from the first frame) */
   @keyframes ldb{0%,70%,100%{transform:translateY(0);opacity:.35}35%{transform:translateY(-9px);opacity:1}}
 </style>
 </head>
@@ -29,9 +29,9 @@
      playing while the game reloads its scene between the hub, heists and test heists. -->
 <div id="sa"></div>
 <div id="ld"><img src="icon-192.png" alt=""><div class="p">
-<svg viewBox="0 0 20 20"><ellipse cx="10" cy="13" rx="5" ry="4.2"/><circle cx="4" cy="7.6" r="2.1"/><circle cx="8" cy="4.4" r="2.1"/><circle cx="12" cy="4.4" r="2.1"/><circle cx="16" cy="7.6" r="2.1"/></svg>
-<svg viewBox="0 0 20 20"><ellipse cx="10" cy="13" rx="5" ry="4.2"/><circle cx="4" cy="7.6" r="2.1"/><circle cx="8" cy="4.4" r="2.1"/><circle cx="12" cy="4.4" r="2.1"/><circle cx="16" cy="7.6" r="2.1"/></svg>
-<svg viewBox="0 0 20 20"><ellipse cx="10" cy="13" rx="5" ry="4.2"/><circle cx="4" cy="7.6" r="2.1"/><circle cx="8" cy="4.4" r="2.1"/><circle cx="12" cy="4.4" r="2.1"/><circle cx="16" cy="7.6" r="2.1"/></svg>
+<svg viewBox="0 0 20 20" style="animation-delay:-1.05s"><ellipse cx="10" cy="13" rx="5" ry="4.2"/><circle cx="4" cy="7.6" r="2.1"/><circle cx="8" cy="4.4" r="2.1"/><circle cx="12" cy="4.4" r="2.1"/><circle cx="16" cy="7.6" r="2.1"/></svg>
+<svg viewBox="0 0 20 20" style="animation-delay:-.88s"><ellipse cx="10" cy="13" rx="5" ry="4.2"/><circle cx="4" cy="7.6" r="2.1"/><circle cx="8" cy="4.4" r="2.1"/><circle cx="12" cy="4.4" r="2.1"/><circle cx="16" cy="7.6" r="2.1"/></svg>
+<svg viewBox="0 0 20 20" style="animation-delay:-.71s"><ellipse cx="10" cy="13" rx="5" ry="4.2"/><circle cx="4" cy="7.6" r="2.1"/><circle cx="8" cy="4.4" r="2.1"/><circle cx="12" cy="4.4" r="2.1"/><circle cx="16" cy="7.6" r="2.1"/></svg>
 </div></div>
 <iframe id="g" allow="autoplay; fullscreen" title="Neko Heist"></iframe>
 <script>
