@@ -5236,16 +5236,17 @@ function updateRaidDot(){const un=(prog.get('unreadRaids',0)|0)>0,d=document.que
 function timeAgo(t){const s=(Date.now()-t)/1000;return s<60?'just now':s<3600?Math.floor(s/60)+'m ago':s<86400?Math.floor(s/3600)+'h ago':Math.floor(s/86400)+'d ago'}
 async function openRaidLog(){store.set('logsSeen',true);prog.set('unreadRaids',0);updateRaidDot();
   if(!ONLINE){openPanel('Defense log','<p class="muted">Raids on your base show up here once you are online.</p>');return}
-  openPanel('Defense log','<p class="muted">Loading…</p>');const mySeq=panel._seq;await loadRaids();prog.set('unreadRaids',0);updateRaidDot();if(panel._seq!==mySeq||panel.style.display!=='flex')return;   // closed or replaced by another panel while loading   /* raids that arrived while it loaded are being looked at right now */
+  openPanel('Defense log',RLC?'':'<p class="muted">Loading…</p>');const mySeq=panel._seq;if(RLC)rlDraw(RLC.list,RLC.ps);await loadRaids();prog.set('unreadRaids',0);updateRaidDot();if(panel._seq!==mySeq||panel.style.display!=='flex')return;   // closed or replaced by another panel while loading   /* raids that arrived while it loaded are being looked at right now */
   const LIST=raidList(),ids=[...new Set(LIST.map(r=>r.attacker))];let ps={};try{ps=await USERS.profiles(ids)}catch(e){}if(panel._seq!==mySeq||panel.style.display!=='flex')return;
-  const body=panel.querySelector('.body');body.innerHTML='';
+  const sig=JSON.stringify([LIST.map(r=>[r.attacker,r.at,r.win,r.gv,r.attackerName,timeAgo(r.at)]),ps,GAME_V]);if(RLC&&RLC.sig===sig)return;const keep=!!RLC;RLC={list:LIST,ps,sig};rlDraw(LIST,ps,keep)}
+function rlDraw(LIST,ps,keep){const body=panel.querySelector('.body');if(!body)return;const card=panel.querySelector('.card'),st=card?card.scrollTop:0;body.innerHTML='';
   if(!LIST.length){body.innerHTML='<p class="muted">Nobody has tried to rob your manor yet.</p>';return}
   for(const r of LIST){const row=document.createElement('div');row.className='row raid'+(r.win?' lost':' held');
     const left=document.createElement('span');const who=document.createElement('b');who.textContent=(typeof r.attackerName==='string'&&r.attackerName.trim()?r.attackerName.slice(0,16):'')||(ps[r.attacker]&&ps[r.attacker].name)||'Someone';left.appendChild(who);
     const sm=document.createElement('small');sm.textContent=(r.win?'Robbed you':'Got caught')+' · '+timeAgo(r.at);left.appendChild(sm);row.appendChild(left);
     const tag=document.createElement('span');tag.className='rk';{const dd=defDelta(r);tag.textContent=(dd>=0?'+':'')+dd}row.appendChild(tag);
     let w=document.createElement('button');w.className='btn';w.textContent='Watch';w.onclick=()=>{try{SS.setItem('replay',JSON.stringify({dt:r.dt||1/60,seed:r.seed,ev:raidEvents(r),team:r.team||[],base:cleanBase(r.base),name:who.textContent,win:r.win,drank:typeof r.drank==='number'?r.drank:RANK}))}catch(e){}
-      closePanel();sfx('whoosh');trans={t:0,phase:'close',retry:true,replay:true}};if(r.seed==null||!r.base){w=null}else if(!cleanBase(r.base))w.disabled=true;else if(r.gv!==GAME_V){w.disabled=true;w.textContent='Old';w.title='Recorded in an older version of the game'}if(w)row.appendChild(w);else{const sp=document.createElement('span');sp.style.width='64px';row.appendChild(sp)}body.appendChild(row)}}
+      closePanel();sfx('whoosh');trans={t:0,phase:'close',retry:true,replay:true}};if(r.seed==null||!r.base){w=null}else if(!cleanBase(r.base))w.disabled=true;else if(r.gv!==GAME_V){w.disabled=true;w.textContent='Old';w.title='Recorded in an older version of the game'}if(w)row.appendChild(w);else{const sp=document.createElement('span');sp.style.width='64px';row.appendChild(sp)}body.appendChild(row)}if(keep&&card)card.scrollTop=st}
 function replayEnd(win,ct){sfx(win?'lose':'win');const ov=document.getElementById('endScreen');ov.classList.toggle('lose',!!win);ov.querySelector('.card').classList.toggle('win',!win);ov.style.display='flex';requestAnimationFrame(()=>ov.classList.add('show'));
   ov.querySelector('h2').textContent=win?'They got away':'Your base held!';ov.querySelector('p.sub2').textContent=win?`${REPLAY.name} escaped with your treasure.`:`${REPLAY.name}\'s cats were all caught or knocked out.`;
   ov.querySelector('.chestBox').style.display='none';ov.querySelector('.tapHint').style.display='none';ov.querySelector('.reveal').innerHTML='<div class="testNote">Replay</div>';
@@ -6152,18 +6153,22 @@ document.getElementById('frBtn').addEventListener('click',()=>{const d=updateFrD
 // ---- leaderboard: the highest-ranked real players' bases ----
 async function openLeaderboard(){
   if(!ONLINE){openPanel('Leaderboard','<p class="muted">The leaderboard shows up once you are online.</p>');return}
-  openPanel('Leaderboard','<p class="muted">Loading…</p>');const mySeq=panel._seq,stale=()=>panel._seq!==mySeq||panel.style.display!=='flex';
+  openPanel('Leaderboard',LBC?'':'<p class="muted">Loading…</p>');const mySeq=panel._seq,stale=()=>panel._seq!==mySeq||panel.style.display!=='flex';if(LBC)lbDraw(LBC.list,LBC.ps);   /* opened before this session: show that straight away, then refresh it in place */
   const rows=async q=>{const snap=await q.get();return (snap.docs||snap||[]).map(d=>({id:d.id,data:typeof d.data==='function'?d.data():d.data})).filter(r=>r.data&&typeof r.data.rank==='number')};
   let list=[];try{list=await withTimeout(rows(ONLINE.collection('bases').orderBy('rank','desc').limit(50)),8000)}catch(e){try{list=await withTimeout(rows(ONLINE.collection('bases').limit(200)),8000)}catch(_){}}
   list.sort((a,b)=>b.data.rank-a.data.rank);list=list.slice(0,50);
   const need=list.filter(r=>!(typeof r.data.name==='string'&&r.data.name.trim())).map(r=>r.id);let ps={};if(need.length&&USERS)try{ps=await USERS.profiles(need)}catch(e){}
-  if(stale())return;const body=panel.querySelector('.body');if(!body)return;body.innerHTML='';   /* closed, or another page opened meanwhile: don't draw over it */
+  if(stale())return;   /* closed, or another page opened meanwhile: don't draw over it */
+  if(!list.length&&LBC)return;   /* couldn't reach the server: keep what's showing */
+  const sig=JSON.stringify([list.map(r=>[r.id,r.data.rank,r.data.name]),ps,RANK,PNAME]);if(LBC&&LBC.sig===sig)return;const keep=!!LBC;LBC={list,ps,sig};lbDraw(list,ps,keep)}
+let LBC=null,RLC=null;   /* the last leaderboard and defense log seen this session */
+function lbDraw(list,ps,keep){const body=panel.querySelector('.body');if(!body)return;const card=panel.querySelector('.card'),st=card?card.scrollTop:0;body.innerHTML='';
   if(!list.length){body.innerHTML='<p class="muted">No ranked players yet. Win some heists!</p>';return}
   const row=(pos,name,rank,me)=>{const d=document.createElement('div');d.className='lbRow'+(me?' me':'');const p=document.createElement('span');p.className='pos'+(pos&&pos<=3?' g'+pos:'');p.textContent=pos?'#'+pos:'—';
     const w=document.createElement('span');w.className='who';const b=document.createElement('b');b.textContent=name+(me?' (you)':'');const sm=document.createElement('small');sm.textContent=leagueTitle(rank);w.append(b,sm);
     const r=document.createElement('span');r.className='rk';r.textContent=rank;d.append(p,w,r);body.appendChild(d)};
   let mine=false;list.forEach((r,i)=>{const me=r.id===MYID;if(me)mine=true;row(i+1,me?(PNAME||'Player'):(typeof r.data.name==='string'&&r.data.name.trim()?r.data.name.slice(0,16):(ps[r.id]&&ps[r.id].name)||'Someone'),me?RANK:r.data.rank|0,me)});
-  if(!mine){const g=document.createElement('div');g.className='lbGap';g.textContent='• • •';body.appendChild(g);row(0,PNAME||'Player',RANK,true)}}
+  if(!mine){const g=document.createElement('div');g.className='lbGap';g.textContent='• • •';body.appendChild(g);row(0,PNAME||'Player',RANK,true)}if(keep&&card)card.scrollTop=st}
 document.getElementById('lbBtn').addEventListener('click',openLeaderboard);updateRaidDot();
 document.getElementById('replayExit').addEventListener('click',e=>{e.stopPropagation();goHome()});
 /* replays get the hub's double-tap zoom: double-tap a spot to ease in on it (this frees the camera, like dragging), double-tap again
