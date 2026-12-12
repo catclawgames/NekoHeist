@@ -435,6 +435,7 @@ window.NEKO_FIREBASE = null;
   button,.topBtn,.sideBtn,.pillBtn{background-clip:padding-box}
   /* a thin dark outline straddling the border's outer edge hides the faint light seam the browser leaves between a rounded border and its drop shadow */
   .topBtn,.sideBtn,#heistBtn,.pillBtn,.x{outline:2px solid #17120e;outline-offset:-1.5px}
+.xPin{position:sticky;height:0;z-index:4;pointer-events:none}.xPin>.x{pointer-events:auto}
   .x{position:absolute;z-index:4;top:8px;right:8px;width:34px;height:34px;border-radius:10px;border:3px solid #17120e;background:#ffd45a;color:#2a1c10;font:900 16px system-ui;box-shadow:0 3px 0 #17120e;padding:0;transition:transform .05s,box-shadow .05s}
   .x:active{transform:translateY(3px);box-shadow:0 0 0 #17120e;filter:brightness(.95)}   /* pressed in while held, like the other buttons */
   #teamPick .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
@@ -5806,7 +5807,11 @@ function showClimbTip(done){if(!climbTipDue()){climbQueued=false;done();return}s
   el.querySelector('button').onclick=close;el.addEventListener('click',e=>{if(e.target===el)close()})}
 function hubCatsReact(kind){if(MODE!=='hub')return;hubCats.forEach((h,i)=>{if(!h.drop)h.mood={k:kind,t:-i*.16}})}
 /* a popup's close button stays in its corner while the popup scrolls */
-document.addEventListener('scroll',e=>{const t=e.target;if(!t||!t.querySelector)return;const x=t.querySelector(':scope>.x');if(x)x.style.translate=`0 ${t.scrollTop}px`},true);
+/* the ✕ on scrolling popups stays put with CSS position:sticky (handled by the browser, in step with the scroll, so it never lags,
+   jumps or slides away when you pull past the top). Each ✕ sits in a zero-height sticky holder at the top of its scroll box */
+(function pinCloseBtns(){document.querySelectorAll('.x').forEach(x=>{const box=x.parentElement;if(!box||box.classList.contains('xPin'))return;const cs=getComputedStyle(box);if(!/(auto|scroll)/.test(cs.overflowY))return;
+  const pt=parseFloat(cs.paddingTop)||0,pr=parseFloat(cs.paddingRight)||0,pl=parseFloat(cs.paddingLeft)||0,top=parseFloat(getComputedStyle(x).top)||8,w=document.createElement('div');
+  w.className='xPin';w.style.top='0px';w.style.marginRight=(-pr)+'px';w.style.marginLeft=(-pl)+'px';box.insertBefore(w,box.firstChild);w.appendChild(x);x.style.top=(top-pt)+'px'})})();
 function escHtml(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.remove('show');void el.offsetWidth;el.classList.add('show')}
 // ---- Results: chest reward, rank change, promotion / demotion ----
