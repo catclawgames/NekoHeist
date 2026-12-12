@@ -5583,7 +5583,8 @@ function openPanel(title,html){panel._back=null;panel._seq=(panel._seq||0)+1;mod
 /* the size change is done without re-laying-out the card every frame (that was choppy with a tall list): the card takes its new size
    at once, and a clip reveals it from the old size while it slides into place; a copy of the card's bottom edge rides along the
    clipped edge so the card always looks whole. Only transform and clip animate */
-function glideCard(card,oh,nh,host){host=host||panel;const r=card.getBoundingClientRect(),D=240,E='cubic-bezier(.25,.8,.3,1)',dy=(nh-oh)/2;
+function glideCard(card,oh,nh,host){host=host||panel;if(card.getAnimations().some(a=>a.id!=='glide'&&a.playState==='running'))return;   /* still popping open (content came from the cache straight away): the pop already covers it, and its scaled size would put the bottom-edge copy in the wrong place */
+  const r=card.getBoundingClientRect(),D=240,E='cubic-bezier(.25,.8,.3,1)',dy=(nh-oh)/2;
   for(const a of card.getAnimations())if(a.id==='glide')a.cancel();document.querySelectorAll('.glideEdge').forEach(e=>e.remove());
   const cut=Math.max(0,nh-oh),grow=nh>oh;
   const a=card.animate(grow?[{transform:`translateY(${dy}px)`,clipPath:`inset(-2px -2px ${cut}px -2px round 20px)`},{transform:'translateY(0)',clipPath:'inset(-2px -2px -10px -2px round 20px)'}]
