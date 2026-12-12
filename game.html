@@ -610,13 +610,15 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
     treasure(){[784,988,1175,1568,1976].forEach((f,i)=>tone(f,.35,{vol:.1,type:'sine',at:i*.06,rev:.6}))},
     coin(){tone(1568,.12,{type:'square',vol:.05});tone(2093,.2,{type:'square',vol:.05,at:.05})},
     chestShake(){for(let i=0;i<6;i++)noise(.05,{vol:.1,f:600+i*100,q:2,at:i*.07})},
-    chestOpen(){ // wooden lid creaks and thunks open, then a little koto-style pentatonic riff with a soft coin shimmer
-      noise(.2,{vol:.1,f:650,f2:380,q:4});tone(110,.4,{type:'sine',vol:.42,f2:55,at:.05});noise(.22,{vol:.16,f:480,q:.8,at:.05});
-      /* the riff, in the same soft-sine voice as the scene-transition riffs: an easy rising phrase that lifts to a warm open chord, a faint chime on top */
-      const pl=(f,at,d,v)=>{tone(f,d,{type:'sine',vol:v,at,rev:.55,att:.03});tone(f*2,d*.5,{type:'sine',vol:v*.12,at:at+.01,rev:.55,att:.03})};
-      [[392,.22],[440,.36],[587,.5],[659,.66]].forEach(([f,a])=>pl(f,a,.7,.045));
-      pl(587,.9,1.3,.04);pl(440,.9,1.3,.03);pl(294,.9,1.4,.038);pl(1175,1.05,1,.011);
-      for(let i=0;i<5;i++)tone(1400+i*160+sr()*60,.4,{type:'sine',vol:.008,at:.3+i*.13,rev:.5})},
+    chestOpen(){ /* the latch clacks, the lid pops up with a solid wooden thunk, a bright magical swell rushes up out of it, and the treasure
+       sparkles (a quick glassy shimmer) with coins jingling over the top: one satisfying burst, no tune */
+      noise(.035,{vol:.16,f:2600,q:3});tone(880,.05,{type:'square',vol:.035,f2:600});noise(.03,{vol:.1,f:1800,q:4,at:.045});
+      tone(150,.28,{type:'sine',vol:.45,f2:62,at:.07});noise(.16,{vol:.2,f:420,q:.7,at:.07});noise(.09,{vol:.08,f:1100,q:1.2,at:.08});
+      noise(.42,{vol:.07,f:500,f2:4200,q:1.4,at:.1,att:.18,rev:.4});
+      const ting=(f,at,v)=>{tone(f,.55,{type:'sine',vol:v,at,att:.003,rev:.55});tone(f*2.76,.18,{type:'sine',vol:v*.18,at,att:.002})};
+      [[1568,.2],[1976,.235],[2349,.27],[3136,.305]].forEach(([f,at],i)=>ting(f,at,.05-i*.006));ting(2637,.38,.032);
+      for(let i=0;i<9;i++){const at=.24+i*.045+sr()*.03,f=2600+sr()*1900;tone(f,.07,{type:'triangle',vol:.018,at,att:.002});tone(f*1.41,.05,{type:'sine',vol:.008,at:at+.005,att:.002})}
+      tone(784,.9,{type:'sine',vol:.03,at:.2,att:.04,rev:.6});tone(1175,.9,{type:'sine',vol:.022,at:.2,att:.04,rev:.6})},
     goldPop(){ // the gold pops up on the hub: a soft bell 'ting' with a bright sparkle and a little purse-shake of coins under it
       tone(1568,.7,{type:'sine',vol:.05,att:.004,rev:.5});tone(1568*2.76,.25,{type:'sine',vol:.008,att:.003});tone(2093,.55,{type:'sine',vol:.028,at:.07,att:.004,rev:.5});
       tone(784,.4,{type:'triangle',vol:.03,att:.005,rev:.3});
@@ -888,7 +890,10 @@ const SFX=(()=>{try{const P=window.parent;if(P!==window&&P.NEKO_SHELL){   // hos
 /* sounds that also give a little buzz on phones (haptic() is defined with the settings; not during replays) */
 const SFX_HAPTIC={vaultOpen:'heavy',faint:'hit',cage:'hit',boo:'hit',zap:'hit',smack:'hit',bonk:'tap',ouch:'tap',slip:'tap',iceBreak:'tap',bigLand:'tap',botBoom:'heavy',mortar:'hit',
   win:'win',lose:'lose',spotted:'tap',alarm:'tap',chestShake:'tap',chestOpen:'hit',coinAt:'tick',treasure:'hit',rankUp:'win',buy:'tap',unlock:'tap',place:'soft',disarm:'tap',fireworkBoom:'tap'};
-const sfx=(n,...a)=>{const r=SFX.play(n,...a);const k=SFX_HAPTIC[n];if(k&&typeof haptic==='function'&&!(typeof REPLAY!=='undefined'&&REPLAY))haptic(k);return r};
+/* sounds pick their little random variations from the browser's own random, never the heist's seeded one: whether a sound plays depends on
+   the camera and on sound being switched on, and it must not change what happens in the heist (that would make replays drift) */
+const RND0=Math.random;
+const sfx=(n,...a)=>{const mr=Math.random;Math.random=RND0;let r;try{r=SFX.play(n,...a)}finally{Math.random=mr}const k=SFX_HAPTIC[n];if(k&&typeof haptic==='function'&&!(typeof REPLAY!=='undefined'&&REPLAY))haptic(k);return r};
 
 /* ============ LEAGUES, RANK, COINS ============ */
 const LEAGUES=[
@@ -2092,11 +2097,15 @@ function toWorld(sx,sy){return{x:(sx-SW/2)/cam.z+cam.x,y:(sy-SHh/2)/cam.z+cam.y}
 function toScreen(wx,wy){return{x:(wx-cam.x)*cam.z+SW/2,y:(wy-cam.y)*cam.z+SHh/2}}
 // is a world point inside the visible part of the screen (below the minimap, above the bottom bar)?
 function inView(wx,wy,pad=0){const s=toScreen(wx,wy),top=(typeof isPOV==='function'&&isPOV()&&typeof mmH==='function')?mmH():0;return s.x>=-pad&&s.x<=SW+pad&&s.y>=top-pad&&s.y<=SHh-BOT()+pad}
+/* sounds: heard when they're in the camera's view, OR inside the view the camera would have if it were centred on one of the active cats.
+   On an upright phone the camera often hasn't panned onto a dog or trap the cat is right next to yet; the cat should still hear it */
+function catSees(wx,wy,pad=0){try{const hw=SW/2/cam.z+pad,hh=SHh/2/cam.z+pad;for(const ct of cats){if(!ct||!ct.cell||ct.escape||ct.arrested)continue;const p=catWorldPos(ct);if(Math.abs(p.x-wx)<=hw&&Math.abs(p.y-wy)<=hh)return true}}catch(e){}return false}
+function heard(wx,wy,pad=0){return inView(wx,wy,pad)||catSees(wx,wy,pad)}
 /* is this room uncovered, counting rooms a cat is uncovering this very frame (the fog only updates once per frame, so a cat stepping
    into a can room wakes the guard next door a moment before that room's fog lifts) */
 function roomSeen(f,c){const o=fogAt(f,c);if(!o||o.disc)return true;
   for(const ct of cats){if(!ct.cell||isOut(ct))continue;const v=vcellOf(ct),R=ct===selCat&&psv(ct)==='sight'?2:1;if(Math.abs(v.f-f)<=R&&Math.abs(v.c-c)<=R)return true}return false}
-const dogInView=d=>{try{if(!roomSeen(d.cell.f,d.cell.c))return false}catch(e){}const s=toScreen(d.x,floorBottom(d.cell.f)-40),pad=Math.max(70,Math.min(SW,SHh)*.18);return s.x>=-pad&&s.x<=SW+pad&&s.y>=-pad&&s.y<=SHh+pad};   /* dog sounds when the dog's uncovered room is in the camera's view: the whole screen (minimap and cat cards included) plus a margin, since a phone held upright shows only a narrow slice */
+const dogInView=d=>{try{if(!roomSeen(d.cell.f,d.cell.c))return false}catch(e){}const s=toScreen(d.x,floorBottom(d.cell.f)-40),pad=Math.max(70,Math.min(SW,SHh)*.18);return s.x>=-pad&&s.x<=SW+pad&&s.y>=-pad&&s.y<=SHh+pad||catSees(d.x,floorBottom(d.cell.f)-40)};   /* dog sounds when the dog's uncovered room is in the camera's view: the whole screen (minimap and cat cards included) plus a margin, since a phone held upright shows only a narrow slice */
 function balconyAt(sx,sy){if(sy>roadTop()-4)return -1;const p=toWorld(sx,sy);
   for(let i=0;i<FLOORS;i++)if(p.x>=-70&&p.x<=BAL+10&&p.y>=floorTop(i)-BEAM&&p.y<=floorBottom(i)+6)return i;return -1}
 function catAt(sx,sy){
@@ -2595,7 +2604,7 @@ function updateDogs(dt){
       if(Math.abs(p.x-d.x)<reach&&!air){if(d.robot)explodeBomber(d,ct);else if(psv(ct)==='hiss'&&!ct.hissUsed)hissAway(d,ct);else catchCat(d,ct);break}
       if(vc.c===d.cell.c&&!d.step&&d.state!=='wake'){const dir=Math.sign(p.x-d.x)||1;d.face=dir;d.x+=dir*Math.min(Math.abs(p.x-d.x),150*dt);d.walk+=dt*20;d.pursuing=true;break}}}
   for(const ct of cats)if(ct.arrested){const a=ct.arrested,pt=a.t;a.t+=dt;
-    const iv=inView(a.x,a.y-30,20);
+    const iv=heard(a.x,a.y-30,20);
     if(pt<AR_POUNCE&&a.t>=AR_POUNCE){if(iv)sfx('whoosh');for(let k=0;k<5;k++)puff(a.x+ct.face*50,a.y-4,ct.face*(20+Math.random()*60),-10-Math.random()*20,3+Math.random()*3,.35)}
     if(pt<AR_LAND&&a.t>=AR_LAND){if(iv){sfx('scuffle');shake=Math.max(shake,.2)}for(let k=0;k<9;k++)puff(a.x,a.y-10,(Math.random()-.5)*160,-20-Math.random()*50,3+Math.random()*4,.4)}
     if(pt<AR_CLEAR&&a.t>=AR_CLEAR){landFx(a.x,a.y);landFx(a.x,a.y);if(iv){sfx('poof');sfx('smack');sfx('cage');shake=Math.max(shake,.24)}}
@@ -3037,7 +3046,7 @@ function updateLights(dt){
     l.t+=dt;if(l.state==='r'&&l.t>=LIGHT_R){l.state='g';l.t=0}
     if(l.state==='g'&&!live.some(ct=>inZone(vcellOf(ct)))){l.state='y'}}
   for(const l of LIGHTS){if(l.flashT>0)l.flashT-=dt;const s=lightState(l);
-  if(s!==l.last&&inView(cellX0(l.c)+ROOM/2,floorTop(l.f)+30,40)&&s!=='y')sfx(s==='r'?'lightRed':'lightGreen');l.last=s}}
+  if(s!==l.last&&heard(cellX0(l.c)+ROOM/2,floorTop(l.f)+30,40)&&s!=='y')sfx(s==='r'?'lightRed':'lightGreen');l.last=s}}
 function drawLights(c,list=LIGHTS,all=false){
   for(const l of list){if(!all&&!fogAt(l.f,l.c).disc)continue;const x0=cellX0(l.c),y0=floorTop(l.f),cx=x0+ROOM/2,s=all&&l.state?l.state:lightState(l),fy=floorBottom(l.f)-7;
     // light wash across the room + red barriers at both doorways
@@ -3441,7 +3450,7 @@ function drawTatami(c,list=TATAMI,all=false){
     // snaps up (accelerating), slams past upright and shudders, then slaps back down with a little bounce
     let a=0;const V=Math.PI/2;if(m.t<1.3){const t=m.t;if(t<TAT_HIT)a=V*(t/TAT_HIT)**1.6;else if(t<.62){const u=t-TAT_HIT;a=V+Math.exp(-u*7.5)*Math.sin(u*42)*.42}
       else if(t<.76){const q=(t-.62)/.14;a=V*(1-q*q*q)}else{const u=t-.76;a=Math.abs(Math.sin(u*26))*.2*Math.exp(-u*7)}}   // crashes down, then rattles against the floor
-    if(m.t>=.76&&!m.slapped){m.slapped=true;if(inView(cx,fy,40)){sfx('boxThud');shake=Math.max(shake,.1)}}if(m.t<.5)m.slapped=false;
+    if(m.t>=.76&&!m.slapped){m.slapped=true;if(heard(cx,fy,40)){sfx('boxThud');shake=Math.max(shake,.1)}}if(m.t<.5)m.slapped=false;
     const hx=cx-d*TAT_L/2;c.save();c.translate(hx,fy);c.scale(d,1);c.rotate(-a);drawTatamiMat(c,TAT_L,9);c.restore();
     if(m.t<.45&&m.t>=TAT_HIT){const q=(m.t-TAT_HIT)/.34;c.save();c.translate(cx-d*TAT_L/2-d*20,fy-90);c.rotate(-.15*d);c.scale(.8+q*.4,.8+q*.4);c.globalAlpha=1-q;
       c.font='900 22px system-ui,-apple-system,sans-serif';c.textAlign='center';c.lineJoin='round';c.lineWidth=6;c.strokeStyle=OUT;c.strokeText('SMACK!',0,0);c.fillStyle='#ffe28a';c.fillText('SMACK!',0,0);c.restore();c.globalAlpha=1}}}
@@ -3504,7 +3513,7 @@ function updateBalloons(dt){for(const b of BALLOONS){b.t+=dt;
   if(b.state==='popped'){b.pt=(b.pt||0)+dt;for(const p of b.bits){p.vy+=420*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt}if(b.pt>.9){b.state='refill';b.s=0;b.rp=0;b.p=0;b.bits=[]}continue}
   if(b.p==null){b.p=0;b.rp=1}
   if(b.state==='refill'){b.rp=Math.min(1,b.rp+dt/2.4);if(b.rp>=1)b.state='idle'}   // pump blows the new balloon up to its resting size
-  else if(inside.length){const pv=b.p;b.p+=dt/BAL_FILL;if(Math.floor(pv*10)!==Math.floor(b.p*10)&&inView(cellX0(b.c)+ROOM/2,floorBottom(b.f)-60,30))sfx('squeak',b.p);if(b.p>=1){popBalloon(b);continue}}
+  else if(inside.length){const pv=b.p;b.p+=dt/BAL_FILL;if(Math.floor(pv*10)!==Math.floor(b.p*10)&&heard(cellX0(b.c)+ROOM/2,floorBottom(b.f)-60,30))sfx('squeak',b.p);if(b.p>=1){popBalloon(b);continue}}
   else if(b.p>0)b.p=Math.max(0,b.p-dt*.22);                                              // slowly lets air out once the room is empty
   b.s=b.state==='refill'?BAL_BASE*easeIO(b.rp):BAL_BASE+(1-BAL_BASE)*easeIO(Math.min(1,b.p))}}
 function balloonPos(b){const x0=cellX0(b.c);return{x:x0+ROOM*.6,y:floorTop(b.f)+50}}
@@ -3688,8 +3697,8 @@ const MOUSE_RUN=.9;
 function updateWindups(dt){for(const w of WINDUPS){w.t+=dt;
   const live=cats.filter(ct=>ct.cell&&!isOut(ct)&&!ct.escape&&!ct.dragging),inRoom=ct=>{const v=vcellOf(ct);return v.f===w.f&&v.c===w.c};
   // any cat in the room winds it up; it stays wound while any cat is inside, and the first one to leave sideways sets it off that way
-  if(w.state==='idle'){const inside=live.filter(inRoom);if(inside.length){if(inside.some(ct=>tryDisarm(ct,WINDUPS,w,'Wind-up mouse')))continue;   /* Tinker disarms it even if another cat walked in first */w.state='armed';w.t=0;w.cat=inside[0];w.inside=inside;w.tick=0;if(inView(cellX0(w.c)+ROOM/2,floorBottom(w.f)-30,30))sfx('windup')}}
-  else if(w.state==='armed'){if(Math.floor(w.t*5)!==Math.floor((w.t-dt)*5)&&inView(cellX0(w.c)+ROOM/2,floorBottom(w.f)-30,30))sfx('tick');
+  if(w.state==='idle'){const inside=live.filter(inRoom);if(inside.length){if(inside.some(ct=>tryDisarm(ct,WINDUPS,w,'Wind-up mouse')))continue;   /* Tinker disarms it even if another cat walked in first */w.state='armed';w.t=0;w.cat=inside[0];w.inside=inside;w.tick=0;if(heard(cellX0(w.c)+ROOM/2,floorBottom(w.f)-30,30))sfx('windup')}}
+  else if(w.state==='armed'){if(Math.floor(w.t*5)!==Math.floor((w.t-dt)*5)&&heard(cellX0(w.c)+ROOM/2,floorBottom(w.f)-30,30))sfx('tick');
     const cur=live.filter(inRoom);if(cur.some(ct=>tryDisarm(ct,WINDUPS,w,'Wind-up mouse')))continue;   /* wound up by another cat: Tinker in the room can still disarm it */
     let fired=false;
     for(const ct of (w.inside||[])){if(cur.includes(ct)||!ct.cell||isOut(ct)||ct.escape)continue;const v=vcellOf(ct);if(v.f!==w.f)continue;   // left by jumping up or down: doesn't set it off
@@ -3773,7 +3782,7 @@ function updateHaunters(dt){for(const h of HAUNTERS){h.t+=dt;const hm=haunterHom
   else if(h.state==='strike'){const ct=h.cat;
     if(h.t>=.55){h.state='away';h.t=0;h.hit=false;if(ct)ct.cursedBy=null}}
   else if(h.state==='away'&&h.t>=HN_BACK+HN_FORM){h.state='home';h.t=0;h.cat=null}
-  if(h.state==='away'&&h.t>=HN_BACK&&h.t-dt<HN_BACK&&inView(hm.x,hm.y,40))sfx('ghost')}
+  if(h.state==='away'&&h.t>=HN_BACK&&h.t-dt<HN_BACK&&heard(hm.x,hm.y,40))sfx('ghost')}
   for(const ct of cats){if(ct.unstun){ct.unstun.t+=dt;if(ct.unstun.t>=UNSTUN||ct.mv||ct.act||isOut(ct))ct.unstun=null}if(!ct.stun)continue;if(!ct.mv)ct.stun.t-=dt;if(ct.stun.t<=0||isOut(ct)){ct.unstun=ct.mv||isOut(ct)?null:{t:US_LAND,h:0};ct.stun=null;unlockQ(ct);if(ct.queued&&!isOut(ct)){const q=ct.queued;ct.queued=null;if(qFresh(q))runQueued(ct,q)}else if(ct===selCat&&isPOV()){const hd=heldDir();if(hd)moveCat(ct,hd[0],hd[1],'k')}}}}
 function stunPose(ct,P){if(ct.stun.t<US_LAND&&!ct.mv)return unstunPose(ct,P,US_LAND-ct.stun.t);const e=STUN-ct.stun.t,jolt=Math.exp(-e*6);return{...P,sneak:false,crouch:0,scared:1,earsBack:1,puff:1,stretch:.5+.4*jolt,reach:.6+.2*Math.sin(T*23),reach2:.6+.2*Math.sin(T*19+1),
   headRot:-.25*jolt+Math.sin(T*9)*.12,tilt:Math.sin(T*31)*.05,sy:1.1+.08*jolt,sx:.92-.04*jolt+Math.sin(T*47)*.02,tailA:-1.3+Math.sin(T*13)*.15,tailCurl:-.5,pivY:.4,rot:Math.sin(T*6)*.08}}
@@ -3933,15 +3942,15 @@ function triggerLaser(ct){const vc=vcellOf(ct),l=laserAt(vc.f,vc.c);if(!l)return
   emitNoise(l.f,l.c,x0+ROOM/2,floorBottom(l.f)-30,0,src,true,true);noises.push({f:l.f,c:l.c,t:0,kind:'fw'});
   for(const r of l.rk)if(r.done){laserFx.push({kind:'boom',f:l.f,c:r.tc,x:r.x,t:0});emitNoise(l.f,r.tc,r.x,floorBottom(l.f)-30,0,src,true,true);noises.push({f:l.f,c:r.tc,t:0,kind:'fw'})}
   for(const d of lzSides(l.c))laserFx.push({kind:'launch',f:l.f,c:l.c,x:d<0?x0+20:x0+ROOM-20,t:0,dir:d});l._mmT0=null;   // fires the moment the cat lands
-  if(inView(x0+ROOM/2,floorBottom(l.f)-40,80)){sfx('laserOn');sfx('plate');sfx('mortar');shake=Math.max(shake,.2)}}
+  if(heard(x0+ROOM/2,floorBottom(l.f)-40,80)){sfx('laserOn');sfx('plate');sfx('mortar');shake=Math.max(shake,.2)}}
 function updateLasers(dt){for(const l of LASERS){l.t+=dt;if(l.offT!=null)l.offT+=dt;if(l.zapT!=null)l.zapT+=dt;
-    if(l.on){l.humT=(l.humT==null?.15:l.humT)-dt;if(l.humT<=0){l.humT+=.3;if(inView(cellX0(l.c)+ROOM/2,floorBottom(l.f)-40,60))sfx('laserHum')}}else l.humT=null;   /* the lasers hum the whole time they're on */
+    if(l.on){l.humT=(l.humT==null?.15:l.humT)-dt;if(l.humT<=0){l.humT+=.3;if(heard(cellX0(l.c)+ROOM/2,floorBottom(l.f)-40,60))sfx('laserHum')}}else l.humT=null;   /* the lasers hum the whole time they're on */
     if(l.on){const inside=cats.some(ct=>{if(!ct.cell||isOut(ct)||ct.escape)return false;const v=vcellOf(ct);return v.f===l.f&&v.c===l.c});
-      if(inside){l.hold+=dt;if(l.hold>=LASER_HOLD){l.on=false;l.offT=0;if(inView(cellX0(l.c)+ROOM/2,floorBottom(l.f)-40,60))sfx('laserOff')}}else{l.on=false;l.offT=0}}
+      if(inside){l.hold+=dt;if(l.hold>=LASER_HOLD){l.on=false;l.offT=0;if(heard(cellX0(l.c)+ROOM/2,floorBottom(l.f)-40,60))sfx('laserOff')}}else{l.on=false;l.offT=0}}
     const src={f:l.f,c:l.c};
-    if(l.rk&&l.rk.length&&l.rk[0].wait>0){const w0=l.rk[0].wait;for(const r of l.rk)r.wait-=dt;if(w0>0&&l.rk[0].wait<=0){const x0=cellX0(l.c);laserFx.push({kind:'launch',f:l.f,c:l.c,x:x0+20,t:0,dir:-1},{kind:'launch',f:l.f,c:l.c,x:x0+ROOM-20,t:0,dir:1});if(inView(x0+ROOM/2,floorBottom(l.f)-40,80)){sfx('mortar');shake=Math.max(shake,.2)}}}   // the fuse burns, then both launchers fire
+    if(l.rk&&l.rk.length&&l.rk[0].wait>0){const w0=l.rk[0].wait;for(const r of l.rk)r.wait-=dt;if(w0>0&&l.rk[0].wait<=0){const x0=cellX0(l.c);laserFx.push({kind:'launch',f:l.f,c:l.c,x:x0+20,t:0,dir:-1},{kind:'launch',f:l.f,c:l.c,x:x0+ROOM-20,t:0,dir:1});if(heard(x0+ROOM/2,floorBottom(l.f)-40,80)){sfx('mortar');shake=Math.max(shake,.2)}}}   // the fuse burns, then both launchers fire
     for(const r of (l.rk||[])){if(r.done||r.wait>0)continue;r.x+=r.dir*ROCKET_SPD*dt;const nc=Math.max(1,Math.min(NC-2,colAtX(r.x)));
-      if(nc!==r.c&&(r.dir>0?nc<=r.tc:nc>=r.tc)){r.c=nc;if(nc!==r.tc){emitNoise(l.f,nc,r.x,floorBottom(l.f)-30,0,src,true,true);noises.push({f:l.f,c:nc,t:0,kind:'fw'});laserFx.push({kind:'pop',f:l.f,c:nc,x:r.x,t:0});if(inView(r.x,floorBottom(l.f)-40,120))sfx('crackle')}}
+      if(nc!==r.c&&(r.dir>0?nc<=r.tc:nc>=r.tc)){r.c=nc;if(nc!==r.tc){emitNoise(l.f,nc,r.x,floorBottom(l.f)-30,0,src,true,true);noises.push({f:l.f,c:nc,t:0,kind:'fw'});laserFx.push({kind:'pop',f:l.f,c:nc,x:r.x,t:0});if(heard(r.x,floorBottom(l.f)-40,120))sfx('crackle')}}
       if(r.dir>0?r.x>=r.tx:r.x<=r.tx){r.x=r.tx;r.done=true;emitNoise(l.f,r.tc,r.x,floorBottom(l.f)-30,0,src,true,true);noises.push({f:l.f,c:r.tc,t:0,kind:'fw'});laserFx.push({kind:'boom',f:l.f,c:r.tc,x:r.x,t:0});sfx('fireworkBoom');shake=Math.max(shake,.1)}}}}
 // a mortar tube on a stand, aimed outward. t = time since the plate was hit: it trembles and glows while the fuse burns, then fires
 // (stretch + recoil + stand squash), wobbles back and stays hot for a moment with smoke curling from the mouth
@@ -5630,7 +5639,7 @@ function onboardUI(){const hb=document.getElementById('heistBtn'),sb=document.ge
   /* shown once, after the first win: the next heist is against a real player's manor. Gone after the next heist starts, whatever its result */
   const showNext=prog.get('firstRunDone',false)&&(store.get('heistWins',0)|0)>=1&&!store.get('nextRunHintDone',false);hb.classList.toggle('hl2',showNext);
   {let t=hb.querySelector('.tipB');if(showNext&&!t){t=document.createElement('span');t.className='tipB';t.innerHTML='<b>Find a new player!</b>Every manor is built by a real player, so every heist is different. Who will you rob next?';hb.appendChild(t)}else if(!showNext&&t)t.remove()}
-  const showSec=prog.get('firstRunDone',false)&&!store.get('secVisited',false)&&!store.get('secHintDone',false)&&(store.get('heistsNoSec',0)|0)>=3;sb.classList.toggle('hl',showSec);
+  const showSec=prog.get('firstRunDone',false)&&!store.get('secVisited',false)&&!store.get('secHintDone',false)&&(store.get('heistWins',0)|0)>=3;sb.classList.toggle('hl',showSec);   /* after their third win */
   let tip=sb.querySelector('.tipB');if(showSec&&!tip){tip=document.createElement('span');tip.className='tipB';tip.innerHTML='<b>Protect your manor</b>Place traps and move your vault and guard dogs so raiders have a harder time.';sb.appendChild(tip)}else if(!showSec&&tip)tip.remove()}
 onboardUI();
 {const d=dayOf(Date.now());if((prog.get('lastPlayDay',-1)|0)!==d){prog.set('lastPlayDay',d);prog.set('loginDays',(prog.get('loginDays',0)|0)+1)}}   // days played (profile stat)
@@ -5813,11 +5822,12 @@ function dailyDone(){const ov=document.getElementById('endScreen');ov.querySelec
   /* Collect: the button squashes, and the gold bursts straight out of it and streams into the counter while the card fades away */
   b.onclick=()=>{if(b.disabled)return;b.disabled=true;const br=b.getBoundingClientRect(),from={x:br.left+br.width/2,y:br.top+br.height/2};sfx('coin');
     b.animate([{transform:'scale(1)'},{transform:'scale(.88,.82)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:260,easing:'ease-out'});
-    document.documentElement.classList.add('uiInfo');try{refreshLeagueUI()}catch(e){}setTimeout(()=>{try{runGoldCollect(from)}catch(e){}},90);ov.classList.remove('show');setTimeout(()=>{ov.style.display='none';ov.querySelectorAll('.streak').forEach(e=>e.remove())},350);result=null;modalOpen=false;releaseNotify()};row.appendChild(b)}
+    document.documentElement.classList.add('uiInfo');try{refreshLeagueUI()}catch(e){}goldFrom=from;const go=()=>{if(goldAnimOn)return setTimeout(go,150);try{runGoldCollect(from)}catch(e){}};setTimeout(go,90);ov.classList.remove('show');   /* if the gold from a win is still flying in, the chest's gold follows it, still bursting from this button */setTimeout(()=>{ov.style.display='none';ov.querySelectorAll('.streak').forEach(e=>e.remove())},350);result=null;modalOpen=false;releaseNotify()};row.appendChild(b)}
 function goldPend(){return Math.max(0,+SS.getItem('goldPend')||0)}
 // back home after a win (and/or a daily chest): once every popup is done, the gold bursts out and streams into the coin counter
 let goldAnimOn=false;
-function runGoldCollect(from){const amt=goldPend();if(!amt||goldAnimOn)return;goldAnimOn=true;const pill=document.getElementById('coinPill'),pr=pill.getBoundingClientRect(),ci=pill.querySelector('.coin'),cr=ci?ci.getBoundingClientRect():null,tx=cr&&cr.width?cr.left+cr.width/2:pr.left+16,ty=cr&&cr.height?cr.top+cr.height/2:pr.top+pr.height/2;   /* aim at the coin icon itself */
+let goldFrom=null;
+function runGoldCollect(from){const amt=goldPend();if(!amt||goldAnimOn)return;goldAnimOn=true;from=from||goldFrom;goldFrom=null;const pill=document.getElementById('coinPill'),pr=pill.getBoundingClientRect(),ci=pill.querySelector('.coin'),cr=ci?ci.getBoundingClientRect():null,tx=cr&&cr.width?cr.left+cr.width/2:pr.left+16,ty=cr&&cr.height?cr.top+cr.height/2:pr.top+pr.height/2;   /* aim at the coin icon itself */
   /* a compact version that pops up just under the gold counter (not in the middle of the screen) */
   const cx=from?from.x:Math.min(innerWidth-80,Math.max(80,pr.left+pr.width/2)),cy=from?from.y:pr.bottom+40,   /* from: burst out of a button (the daily chest's Collect) instead of under the counter */N=Math.min(12,5+Math.round(amt/35)),base=Math.max(0,COINS-amt);let got=0;
   /* a warm glow with slow rays, a wooden chip that pops in with a spinning coin and the amount counting up (a shine sweeps across it),
