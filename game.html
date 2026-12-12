@@ -2108,7 +2108,10 @@ function heard(wx,wy,pad=0){return inView(wx,wy,pad)||catSees(wx,wy,pad)}
    into a can room wakes the guard next door a moment before that room's fog lifts) */
 function roomSeen(f,c){const o=fogAt(f,c);if(!o||o.disc)return true;
   for(const ct of cats){if(!ct.cell||isOut(ct))continue;const v=vcellOf(ct),R=ct===selCat&&psv(ct)==='sight'?2:1;if(Math.abs(v.f-f)<=R&&Math.abs(v.c-c)<=R)return true}return false}
-const dogInView=d=>{try{if(!roomSeen(d.cell.f,d.cell.c))return false}catch(e){}const s=toScreen(d.x,floorBottom(d.cell.f)-40),pad=Math.max(70,Math.min(SW,SHh)*.18);return s.x>=-pad&&s.x<=SW+pad&&s.y>=-pad&&s.y<=SHh+pad||catSees(d.x,floorBottom(d.cell.f)-40)};   /* dog sounds when the dog's uncovered room is in the camera's view: the whole screen (minimap and cat cards included) plus a margin, since a phone held upright shows only a narrow slice */
+/* for sounds, a room counts as seen once a cat is on its way into a neighbouring room too (stepping onto cans wakes the dog next door before
+   the cat has visibly crossed the doorway, and its yelp should still be heard) */
+function roomHeard(f,c){if(roomSeen(f,c))return true;for(const ct of cats){if(!ct.cell||isOut(ct))continue;const R=ct===selCat&&psv(ct)==='sight'?2:1;if(Math.abs(ct.cell.f-f)<=R&&Math.abs(ct.cell.c-c)<=R)return true}return false}
+const dogInView=d=>{try{if(!roomHeard(d.cell.f,d.cell.c))return false}catch(e){}const s=toScreen(d.x,floorBottom(d.cell.f)-40),pad=Math.max(70,Math.min(SW,SHh)*.18);return s.x>=-pad&&s.x<=SW+pad&&s.y>=-pad&&s.y<=SHh+pad||catSees(d.x,floorBottom(d.cell.f)-40)};   /* dog sounds when the dog's uncovered room is in the camera's view: the whole screen (minimap and cat cards included) plus a margin, since a phone held upright shows only a narrow slice */
 function balconyAt(sx,sy){if(sy>roadTop()-4)return -1;const p=toWorld(sx,sy);
   for(let i=0;i<FLOORS;i++)if(p.x>=-70&&p.x<=BAL+10&&p.y>=floorTop(i)-BEAM&&p.y<=floorBottom(i)+6)return i;return -1}
 function catAt(sx,sy){
