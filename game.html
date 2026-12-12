@@ -5567,7 +5567,10 @@ function glideCard(card,oh,nh,host){host=host||panel;const r=card.getBoundingCli
     card._h=nh;wasLoading=ld}).observe(body,{childList:true,subtree:true,characterData:true});
   const o=openPanel;openPanel=(t,h)=>{o(t,h);wasLoading=isLoading()}}
 function closePanel(){panel._back=null;panel._seq=(panel._seq||0)+1;panel.style.display='none';modalOpen=false}
-panel.addEventListener('pointerdown',e=>{panel._bd=e.target===panel;e.stopPropagation()});panel.addEventListener('click',e=>{if(e.target.closest('.x')||(e.target===panel&&panel._bd)){const bk=panel._back;if(bk){panel._back=null;bk()}else closePanel()}});
+panel.addEventListener('pointerdown',e=>{const ae0=document.activeElement;panel._typ=!!(ae0&&(ae0.tagName==='INPUT'||ae0.tagName==='TEXTAREA'))&&!e.target.closest('input,textarea');panel._bd=e.target===panel;e.stopPropagation()});panel.addEventListener('click',e=>{const ae=document.activeElement,typing=panel._typ;panel._typ=false;   /* was the keyboard up when this tap began (the press itself may already have dropped focus) */
+  /* the keyboard is up: a tap anywhere outside the text box (backdrop and close button included) just puts the keyboard away */
+  if(typing&&!e.target.closest('input,textarea')){if(!e.target.closest('button')||e.target.closest('.x')){try{ae&&ae.blur&&ae.blur()}catch(_){}return}}
+  if(e.target.closest('.x')||(e.target===panel&&panel._bd)){const bk=panel._back;if(bk){panel._back=null;bk()}else closePanel()}});
 
 let PNAME=(store.get('playerName','')||'').slice(0,16);
 function showName(){document.getElementById('pName').textContent=PNAME||'Player'}showName();
