@@ -5922,7 +5922,12 @@ const frNorm=t=>{t=String(t||'').trim();const m=t.match(/[?&#]f=([A-Za-z0-9-]+)/
 const frData=d=>d&&(typeof d.data==='function'?d.data():d.data);
 const frRows=async q=>{const snap=await q.get();return (snap.docs||snap||[]).map(d=>({id:d.id,data:frData(d)})).filter(r=>r.data)};
 const frGet=async p=>{try{const s=await ONLINE.doc(p).get();if(!s||s.exists===false)return null;return frData(s)||null}catch(e){return null}};
-function frBaseHash(b){if(!b)return'';const s=JSON.stringify([b.traps||[],b.vault||{},b.dogs||[]]);let h=7;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return String(h)}
+/* a friend's defense, as a short fingerprint: only what a raider meets (traps, vault, guard posts), in a fixed order, so re-saving the
+   same layout (dogs' exact spots, list order, extra fields) never counts as a 'new defense' */
+const strHash=t=>{let h=7;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return String(h)};
+function frBaseHash(b){if(!b)return'';const c=cleanBase(b);if(!c)return frBaseHashOld(b);const k=o=>o.f*100+o.c;
+  return'v2:'+strHash(JSON.stringify([c.traps.slice().sort((a,b)=>k(a)-k(b)||(a.type<b.type?-1:1)).map(t=>[t.type,t.f,t.c]),[c.vault.f,c.vault.c,c.vault.d],c.dogs.map(d=>[d.f,d.c]).sort((a,b)=>a[0]*100+a[1]-b[0]*100-b[1])]))}
+function frBaseHashOld(b){if(!b)return'';return strHash(JSON.stringify([b.traps||[],b.vault||{},b.dogs||[]]))}
 function frLinkBase(){try{const h=location.hostname;if(/github\.io$/.test(h))return location.origin+location.pathname.replace(/[^/]*$/,'')}catch(e){}return'https://catclawgames.github.io/NekoHeist/'}
 const frLink=()=>frLinkBase()+'?f='+FR.code;
 function frPub(){return{name:PNAME||'Player',rank:RANK|0,best:BEST|0,wins:store.get('heistWins',0)|0,held:store.get('defHeld',0)|0,days:Math.max(1,prog.get('loginDays',1)|0),cats:OWNED.slice(0,20),av:(team&&team[0])||OWNED[0]||'Mochi'}}
@@ -6021,7 +6026,7 @@ function frRenderReqs(body,mySeq){if(!FR.inc.length)return;body.appendChild(frEl
   body.appendChild(frEl('h3',null,'Friends'))}
 function frRenderList(body,mySeq){const s=frSeen(),fresh=new Set(frPlayedNew()),notes=s.notes.slice();
   if(!FR.list.length){body.appendChild(frEl('p','muted','No friends yet. Add your friends below to try each other\'s manors without risking rank.'));return}
-  for(const u of FR.list){const p=FR.pubs[u],b=FR.bases[u],rin=FR.raidIn[u],rout=FR.raidOut[u],note=notes.filter(n=>n.uid===u).pop(),played=fresh.has(u),newDef=b&&s.def[u]!=null&&s.def[u]!==frBaseHash(b);
+  for(const u of FR.list){const p=FR.pubs[u],b=FR.bases[u],rin=FR.raidIn[u],rout=FR.raidOut[u],note=notes.filter(n=>n.uid===u).pop(),played=fresh.has(u),newDef=b&&s.def[u]!=null&&s.def[u]!==frBaseHash(b)&&!(String(s.def[u]).slice(0,3)!=='v2:'&&(s.def[u]=frBaseHash(b),true));   /* a fingerprint from before this format upgrades quietly instead of flagging the defense as new */
     const row=frEl('div','frRow'+(note||played?' hot':''));row.appendChild(frAvatar(u,40));
     const who=frEl('div','who');who.appendChild(frEl('b',null,frName(u)));const rk=p?p.rank:(b?b.rank|0:0);who.appendChild(frEl('small',null,`${leagueTitle(rk)} · Rank ${rk}`));
     // head-to-head: wins on each other's manors
