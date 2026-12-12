@@ -107,6 +107,29 @@ window.NEKO_FIREBASE = null;
   #panel .btn.warn{background:#c8483a;color:#fff}
   #panel .frTabs{display:flex;gap:6px;margin:-4px 0 12px}#panel .frTabs button{flex:1;position:relative;font:800 13px system-ui;padding:8px 6px;border:3px solid #17120e;border-radius:10px;background:#3a2715;color:#f3e2b8}
   #panel .frTabs button.on{background:#ffd45a;color:#2a1c10}#panel .frTabs .dot,#panel .frRow .dot{position:absolute;top:-6px;right:-6px;width:12px;height:12px;border-radius:50%;background:#e3402a;border:2px solid #17120e;display:none}
+  /* friend cards */
+  #panel .frCard{position:relative;padding:10px;border-radius:14px;background:linear-gradient(rgba(0,0,0,.18),rgba(0,0,0,.3));border:2.5px solid #17120e;margin-bottom:10px;box-shadow:inset 0 1px 0 rgba(255,220,160,.12)}
+  #panel .frCard.hot{border-color:#e3402a;box-shadow:0 0 0 2px rgba(227,64,42,.35)}#panel .frCard.hot::after{content:'';position:absolute;top:-6px;right:-6px;width:12px;height:12px;border-radius:50%;background:#e3402a;border:2px solid #17120e}
+  #panel .fcTop{display:flex;align-items:center;gap:10px;cursor:pointer}
+  #panel .fcAv{position:relative;flex:none}#panel .fcAv .frAv{display:block;border-radius:12px;border:2.5px solid #17120e}#panel .fcLg{position:absolute;right:-6px;bottom:-6px;filter:drop-shadow(0 1px 0 #17120e)}
+  #panel .fcWho{flex:1;min-width:0}#panel .fcWho b{display:block;color:#fff;font:900 16px system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#panel .fcWho small{display:block;font:800 11px system-ui;color:#c9ad7a;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #panel .fcScore{flex:none;display:flex;align-items:center;gap:4px;padding:4px 6px;border-radius:10px;background:#17120e;border:2px solid #3a2a1a}
+  #panel .fcScore span{display:flex;flex-direction:column;align-items:center;min-width:26px}#panel .fcScore b{font:900 17px/1 system-ui;color:#fff3c4}#panel .fcScore i{font:900 7.5px system-ui;font-style:normal;letter-spacing:.6px;color:#c9ad7a;margin-top:2px;max-width:46px;overflow:hidden;white-space:nowrap}
+  #panel .fcScore .vs{font:900 9px system-ui;color:#8a7350;min-width:0}#panel .fcScore.up .me b{color:#7fe08a}#panel .fcScore.down .th b{color:#ff8a6a}
+  #panel .fcBub{position:relative;display:flex;align-items:center;gap:7px;margin:10px 0 0;padding:7px 10px;border-radius:12px;background:#f3e2b8;color:#2a1c10;border:2px solid #17120e;font:800 12.5px system-ui;box-shadow:0 2px 0 #17120e}
+  #panel .fcBub::before{content:'';position:absolute;left:22px;top:-9px;border:7px solid transparent;border-bottom:8px solid #17120e;border-top:0}#panel .fcBub::after{content:'';position:absolute;left:24px;top:-5.5px;border:5px solid transparent;border-bottom:6px solid #f3e2b8;border-top:0}
+  #panel .fcBub.hot{background:#ffe1d6}#panel .fcBub.hot::after{border-bottom-color:#ffe1d6}
+  #panel .fcBub .tx{flex:1;min-width:0}#panel .fcBub .ago{flex:none;font:800 10.5px system-ui;color:#7a5a32;background:rgba(0,0,0,.08);border-radius:8px;padding:2px 6px}
+  #panel .fcBub .fIc svg{width:22px;height:22px}
+  #panel .fcSticker{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;margin:-16px -4px -14px 2px;transform:rotate(9deg);animation:stIn .5s cubic-bezier(.2,1.7,.4,1) both,stWig 2.6s ease-in-out .6s infinite}
+  #panel .fcSticker .em{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#fff;border:2.5px solid #17120e;box-shadow:0 3px 0 #17120e,inset 0 -3px 0 rgba(0,0,0,.08);font-size:23px;line-height:1}
+  #panel .fcSticker em{margin-top:-4px;font:900 9px system-ui;font-style:normal;color:#fff;background:#3a7bd5;border:1.5px solid #17120e;border-radius:6px;padding:0 4px;white-space:nowrap}
+  @keyframes stIn{from{transform:rotate(-30deg) scale(0)}to{transform:rotate(9deg) scale(1)}}@keyframes stWig{0%,80%,100%{transform:rotate(9deg)}85%{transform:rotate(-6deg) scale(1.08)}90%{transform:rotate(14deg)}95%{transform:rotate(4deg)}}
+  #panel .fcNew{margin-top:8px;display:inline-flex}#panel .fcNew .fIc{padding:3px 9px 3px 4px;border-radius:10px;background:#2c4a24;border:2px solid #17120e;color:#c9f5a8;font:900 11.5px system-ui}#panel .fcNew svg{width:18px;height:18px}
+  #panel .fcBtns{display:flex;gap:8px;margin-top:10px}#panel .fcBtns .fcB{flex:1}
+  #panel .fcB .fIc{display:inline-flex;align-items:center;justify-content:center;gap:6px}#panel .fcB svg{width:15px;height:15px;flex:none}
+  #panel .fcB.watch{background:#3a2715;color:#f3e2b8}#panel .fcB.watch.hot{background:#e3402a;color:#fff}#panel .fcB.watch:disabled{opacity:.55}
+  #panel .fIc{display:inline-flex;align-items:center;gap:6px}
   #panel .frRow{position:relative;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.22);border:2px solid #17120e;margin-bottom:6px}
   #panel .frRow.hot{border-color:#e3402a;box-shadow:0 0 0 2px rgba(227,64,42,.35)}#panel .frRow.hot::after{content:'';position:absolute;top:-6px;right:-6px;width:12px;height:12px;border-radius:50%;background:#e3402a;border:2px solid #17120e}
   #panel .frAv{flex:none;border-radius:10px;border:2px solid #17120e;background:radial-gradient(#3a4f7a,#141a33)}
@@ -6012,9 +6035,10 @@ async function openFriends(tab){if(tab)frTab=tab;
   openPanel('Friends','<div class="frBody"><p class="muted">Loading…</p></div>');   // one page: requests, your friends, then adding a friend by code
   const mySeq=panel._seq,stale=()=>panel._seq!==mySeq||panel.style.display!=='flex';
   panel.querySelectorAll('.frTabs button').forEach(b=>b.onclick=()=>{frTab=b.dataset.t;frRender(mySeq)});
+  if(FR.loaded)frRender(mySeq);   /* seen this session already (e.g. back from a friend's profile): show it straight away, then freshen it quietly */
   if(!FR.ready)await frInit();else{try{await frSync()}catch(e){}}if(stale())return;
   await frLoadPeople([...new Set([...FR.list,...FR.inc.map(r=>r.uid),...FR.out.map(r=>r.uid)])]);try{const ro=await frRows(ONLINE.collection('fraids').where('attacker','==',MYID).limit(40));FR.raidOut={};for(const r of ro)FR.raidOut[r.data.defender]=r.data}catch(e){}
-  if(stale())return;frRender(mySeq);
+  if(stale())return;{const card=panel.querySelector('.card'),st=card?card.scrollTop:0,inp=panel.querySelector('.frAdd input'),val=inp?inp.value:'';frRender(mySeq);const ni=panel.querySelector('.frAdd input');if(ni&&val)ni.value=val;if(card)card.scrollTop=st}FR.loaded=true;
   const sig=()=>JSON.stringify([FR.inc.map(r=>r.id),FR.out.map(r=>r.id),FR.list]);
   const iv=setInterval(async()=>{if(stale()){clearInterval(iv);return}const a=sig();try{await frSync()}catch(e){}if(stale()){clearInterval(iv);return}
     if(sig()!==a){try{await frLoadPeople([...new Set([...FR.list,...FR.inc.map(r=>r.uid),...FR.out.map(r=>r.uid)])])}catch(e){}if(stale())return;
@@ -6025,28 +6049,50 @@ function frRender(mySeq){if(panel._seq!==mySeq)return;const body=panel.querySele
 function frRenderReqs(body,mySeq){if(!FR.inc.length)return;body.appendChild(frEl('h3',null,'Requests'));for(const r of FR.inc){const row=frEl('div','frRow hot');row.appendChild(frAvatar(r.uid,36));const who=frEl('div','who');who.appendChild(frEl('b',null,frName(r.uid)));who.appendChild(frEl('small',null,'Wants to be friends · '+timeAgo(r.at)));who.onclick=()=>frProfile(r.uid,'req',r);row.appendChild(who);
     const bt=frEl('div','btns');const y=frEl('button','btn sm','Accept');y.onclick=async()=>{y.disabled=true;await frAccept(r);frRender(mySeq)};const n=frEl('button','btn sm warn','✕');n.setAttribute('aria-label','Decline');n.onclick=async()=>{await frDecline(r);frRender(mySeq)};bt.append(y,n);row.appendChild(bt);body.appendChild(row)}
   body.appendChild(frEl('h3',null,'Friends'))}
+/* small line icons for the friends screens (cream on the dark buttons, dark on the yellow ones: they use currentColor) */
+const FI={play:'<svg viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z" fill="currentColor"/></svg>',
+  paw:'<svg viewBox="0 0 20 20" fill="currentColor"><ellipse cx="10" cy="13.4" rx="4.6" ry="3.9"/><circle cx="4.4" cy="8.4" r="1.9"/><circle cx="8" cy="5.2" r="1.9"/><circle cx="12" cy="5.2" r="1.9"/><circle cx="15.6" cy="8.4" r="1.9"/></svg>',
+  mask:'<svg viewBox="0 0 24 24"><path d="M2 10c3-2 6-2.5 10-2.5S19 8 22 10c-.5 3.6-2.6 5.5-5.4 5.5-2 0-3-1.3-4.6-1.3S9.4 15.5 7.4 15.5C4.6 15.5 2.5 13.6 2 10z" fill="#24262c" stroke="#17120e" stroke-width="1.6"/><ellipse cx="7.4" cy="11" rx="2" ry="1.4" fill="#fff3c4"/><ellipse cx="16.6" cy="11" rx="2" ry="1.4" fill="#fff3c4"/></svg>',
+  cage:'<svg viewBox="0 0 24 24" fill="none" stroke="#17120e" stroke-width="2"><path d="M5 20V9a7 6 0 0 1 14 0v11z" fill="#c9a24a"/><path d="M9 9v11M12 8v12M15 9v11M5 14h14"/></svg>',
+  shield:'<svg viewBox="0 0 24 24"><path d="M12 2.5l8 3v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10v-6z" fill="#6fcf5c" stroke="#17120e" stroke-width="2" stroke-linejoin="round"/><path d="M12 7v9M8 11.5h8" stroke="#17120e" stroke-width="2" stroke-linecap="round"/></svg>',
+  hey:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#ffd45a" stroke="#17120e" stroke-width="2"/><path d="M8 13.5c1 2 7 2 8 0" fill="none" stroke="#17120e" stroke-width="2" stroke-linecap="round"/><circle cx="9" cy="9.5" r="1.3" fill="#17120e"/><circle cx="15" cy="9.5" r="1.3" fill="#17120e"/></svg>',
+  copy:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M13 4H5a1 1 0 0 0-1 1v8"/></svg>',
+  send:'<svg viewBox="0 0 20 20"><path d="M2.5 9.5L17.5 3l-5 14.5-2.8-6z" fill="currentColor"/></svg>'};
+const fIcon=(k,txt)=>{const b=document.createElement('span');b.className='fIc';b.innerHTML=FI[k]+(txt?`<span>${txt}</span>`:'');return b};
+/* the friends list: one card per friend. Name and league up top with a little scoreboard of your wins on each other's manors,
+   then a speech bubble with their news (a raid on you, with their emote as a sticker), then two clear buttons */
 function frRenderList(body,mySeq){const s=frSeen(),fresh=new Set(frPlayedNew()),notes=s.notes.slice();
   if(!FR.list.length){body.appendChild(frEl('p','muted','No friends yet. Add your friends below to try each other\'s manors without risking rank.'));return}
   for(const u of FR.list){const p=FR.pubs[u],b=FR.bases[u],rin=FR.raidIn[u],rout=FR.raidOut[u],note=notes.filter(n=>n.uid===u).pop(),played=fresh.has(u),newDef=b&&s.def[u]!=null&&s.def[u]!==frBaseHash(b)&&!(String(s.def[u]).slice(0,3)!=='v2:'&&(s.def[u]=frBaseHash(b),true));   /* a fingerprint from before this format upgrades quietly instead of flagging the defense as new */
-    const row=frEl('div','frRow'+(note||played?' hot':''));row.appendChild(frAvatar(u,40));
-    const who=frEl('div','who');who.appendChild(frEl('b',null,frName(u)));const rk=p?p.rank:(b?b.rank|0:0);who.appendChild(frEl('small',null,`${leagueTitle(rk)} · Rank ${rk}`));
-    // head-to-head: wins on each other's manors
-    const mine=rout?rout.wins|0:0,theirs=rin?rin.wins|0:0;if(rout||rin){const h=frEl('small','h2h');h.innerHTML='';h.append('You ',frEl('b',null,String(mine)),' – ',frEl('b',null,String(theirs)),' '+frName(u).slice(0,10));who.appendChild(h)}
-    const tags=frEl('div','tags');if(note)tags.appendChild(frEl('span','tag new',note.k==='acc'?'Accepted your request':'Added you'));
-    if(rin)tags.appendChild(frEl('span','tag'+(played?' hot':''),(rin.win?'Robbed your manor':'Got caught in your manor')+' · '+timeAgo(rin.at)+(frEmote(rin)?' · '+frEmote(rin):'')));
-    if(newDef)tags.appendChild(frEl('span','tag def','New defense! Try it out'));if(tags.children.length)who.appendChild(tags);
-    who.onclick=()=>frProfile(u,'friend');row.appendChild(who);
-    const bt=frEl('div','btns');if(rin&&rin.seed!=null&&rin.base){const w=frEl('button','btn sm'+(played?' hot':''),played&&!rin.win?'Watch':'Watch');if(rin.gv!==GAME_V||!cleanBase(rin.base)){w.disabled=true;w.textContent='Old';w.title='Recorded in an older version of the game'}else w.onclick=()=>frWatch(u,rin);bt.appendChild(w)}
-    const t=frEl('button','btn sm try'+(newDef||played?' glow':''),played?'Try theirs':'Try');t.onclick=()=>frTry(u);bt.appendChild(t);row.appendChild(bt);body.appendChild(row)}
+    const rk=p?p.rank:(b?b.rank|0:0),L=leagueOf(rk),nm=frName(u);
+    const card=frEl('div','frCard'+(note||played?' hot':''));
+    const top=frEl('div','fcTop');const av=frEl('div','fcAv');av.appendChild(frAvatar(u,50));av.insertAdjacentHTML('beforeend',`<span class="fcLg">${leagueBadge(L,20)}</span>`);top.appendChild(av);
+    const who=frEl('div','fcWho');who.appendChild(frEl('b',null,nm));who.appendChild(frEl('small',null,`${L.name.replace(/ League$/,'')} · Rank ${rk}`));top.appendChild(who);
+    if(rout||rin){const mine=rout?rout.wins|0:0,theirs=rin?rin.wins|0:0,sc=frEl('div','fcScore'+(mine>theirs?' up':mine<theirs?' down':''));
+      sc.innerHTML=`<span class="me"><b>${mine}</b><i>YOU</i></span><span class="vs">VS</span><span class="th"><b>${theirs}</b><i>${escHtml(nm.slice(0,8).toUpperCase())}</i></span>`;top.appendChild(sc)}
+    top.onclick=()=>frProfile(u,'friend');card.appendChild(top);
+    /* their news, as a speech bubble from them */
+    const news=[];if(note)news.push({ic:'hey',t:note.k==='acc'?'Accepted your request!':'Added you as a friend!'});
+    if(rin)news.push({ic:rin.win?'mask':'cage',t:rin.win?'Robbed your manor':'Got caught in your manor',ago:timeAgo(rin.at),hot:played,em:rin});
+    for(const n of news){const bb=frEl('div','fcBub'+(n.hot?' hot':''));bb.appendChild(fIcon(n.ic));bb.appendChild(frEl('span','tx',n.t));if(n.ago)bb.appendChild(frEl('span','ago',n.ago));
+      const e=n.em&&FR_EMOTES.find(q=>q[0]===n.em.emote);if(e){const st=frEl('span','fcSticker');st.title=e[2];st.innerHTML=`<span class="em">${e[1]}</span><em>${escHtml(e[2])}</em>`;bb.appendChild(st)}
+      card.appendChild(bb)}
+    if(newDef){const nd=frEl('div','fcNew');nd.appendChild(fIcon('shield','New defense! Try it out'));card.appendChild(nd)}
+    /* actions */
+    const bt=frEl('div','fcBtns');
+    if(rin&&rin.seed!=null&&rin.base){const w=frEl('button','btn sm fcB watch'+(played?' hot':''));w.appendChild(fIcon('play',rin.win?'Watch the raid':'Watch them get caught'));
+      if(rin.gv!==GAME_V||!cleanBase(rin.base)){w.disabled=true;w.innerHTML='';w.appendChild(fIcon('play','Old replay'));w.title='Recorded in an older version of the game'}else w.onclick=()=>frWatch(u,rin);bt.appendChild(w)}
+    const t=frEl('button','btn sm fcB try'+(newDef||played?' glow':''));t.appendChild(fIcon('paw',played?'Rob them back':'Try their manor'));t.onclick=()=>frTry(u);bt.appendChild(t);card.appendChild(bt);
+    body.appendChild(card)}
   body.appendChild(frEl('p','muted small','Friendly heists give no rewards and don\'t affect rank'));
   // seen: new-friend notes clear once shown here; a friend's attempt clears when watched (its row stays marked until then)
   s.notes=[];frSaveSeen(s);updateFrDot()}
 function frRenderAdd(body,mySeq){body.appendChild(frEl('h3',null,'Add a friend'));
   const me=frEl('div','frCode');me.appendChild(frEl('small',null,'Your friend code'));const code=frEl('b',null,frFmt(FR.code)||'…');me.appendChild(code);
-  const bb=frEl('div','frBtns');const cp=frEl('button','btn sm','Copy code');cp.onclick=()=>{frCopy(frFmt(FR.code),'Code copied');cp.textContent='Copied ✓';cp.classList.add('ok');code.animate([{transform:'scale(1)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:260,easing:'ease-out'});clearTimeout(cp._t);cp._t=setTimeout(()=>{cp.textContent='Copy code';cp.classList.remove('ok')},1500)};bb.appendChild(cp);me.appendChild(bb);body.appendChild(me);
+  const bb=frEl('div','frBtns');const cp=frEl('button','btn sm fcB');cp.appendChild(fIcon('copy','Copy code'));cp.onclick=()=>{frCopy(frFmt(FR.code),'Code copied');cp.innerHTML='';cp.appendChild(fIcon('copy','Copied ✓'));cp.classList.add('ok');code.animate([{transform:'scale(1)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:260,easing:'ease-out'});clearTimeout(cp._t);cp._t=setTimeout(()=>{cp.innerHTML='';cp.appendChild(fIcon('copy','Copy code'));cp.classList.remove('ok')},1500)};bb.appendChild(cp);me.appendChild(bb);body.appendChild(me);
   // add by code (sends a request) or scan a QR code (instant)
   const add=frEl('div','frAdd');const inp=document.createElement('input');inp.placeholder='Friend code';inp.maxLength=12;inp.autocapitalize='characters';inp.spellcheck=false;inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')go.click()});
-  const go=frEl('button','btn sm','Send');go.onclick=async()=>{if(go.disabled)return;if(!inp.value.trim()){inp.focus();inp.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:220});return}go.disabled=true;go.textContent='Sending…';const ok=await frAdd(inp.value,false);go.disabled=false;go.textContent=ok?'Sent ✓':'Send';if(ok){go.classList.add('ok');setTimeout(()=>{inp.value='';frRender(mySeq)},700)}else{sfx('nope');inp.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:220})}};
+  const go=frEl('button','btn sm fcB');go.appendChild(fIcon('send','Send'));go.onclick=async()=>{if(go.disabled)return;if(!inp.value.trim()){inp.focus();inp.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:220});return}go.disabled=true;go.innerHTML='';go.appendChild(fIcon('send','Sending…'));const ok=await frAdd(inp.value,false);go.disabled=false;go.innerHTML='';go.appendChild(fIcon('send',ok?'Sent ✓':'Send'));if(ok){go.classList.add('ok');setTimeout(()=>{inp.value='';frRender(mySeq)},700)}else{sfx('nope');inp.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:220})}};
   add.append(inp,go);body.appendChild(add);body.appendChild(frEl('small','muted small','Enter a friend\'s code to send them a request.'));
   if(FR.out.length){body.appendChild(frEl('h3',null,'Sent'));for(const r of FR.out){const row=frEl('div','frRow');row.appendChild(frAvatar(r.uid,36));const who=frEl('div','who');who.appendChild(frEl('b',null,frName(r.uid)));
     const left=Math.max(1,Math.ceil((r.at+FR_REQ_DAYS*864e5-Date.now())/864e5));who.appendChild(frEl('small',null,`Waiting · expires in ${left} day${left>1?'s':''}`));row.appendChild(who);
