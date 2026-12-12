@@ -610,15 +610,16 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
     treasure(){[784,988,1175,1568,1976].forEach((f,i)=>tone(f,.35,{vol:.1,type:'sine',at:i*.06,rev:.6}))},
     coin(){tone(1568,.12,{type:'square',vol:.05});tone(2093,.2,{type:'square',vol:.05,at:.05})},
     chestShake(){for(let i=0;i<6;i++)noise(.05,{vol:.1,f:600+i*100,q:2,at:i*.07})},
-    chestOpen(){ /* the latch clacks, the lid pops up with a solid wooden thunk, a bright magical swell rushes up out of it, and the treasure
-       sparkles (a quick glassy shimmer) with coins jingling over the top: one satisfying burst, no tune */
-      noise(.035,{vol:.16,f:2600,q:3});tone(880,.05,{type:'square',vol:.035,f2:600});noise(.03,{vol:.1,f:1800,q:4,at:.045});
-      tone(150,.28,{type:'sine',vol:.45,f2:62,at:.07});noise(.16,{vol:.2,f:420,q:.7,at:.07});noise(.09,{vol:.08,f:1100,q:1.2,at:.08});
-      noise(.42,{vol:.07,f:500,f2:4200,q:1.4,at:.1,att:.18,rev:.4});
-      const ting=(f,at,v)=>{tone(f,.55,{type:'sine',vol:v,at,att:.003,rev:.55});tone(f*2.76,.18,{type:'sine',vol:v*.18,at,att:.002})};
-      [[1568,.2],[1976,.235],[2349,.27],[3136,.305]].forEach(([f,at],i)=>ting(f,at,.05-i*.006));ting(2637,.38,.032);
-      for(let i=0;i<9;i++){const at=.24+i*.045+sr()*.03,f=2600+sr()*1900;tone(f,.07,{type:'triangle',vol:.018,at,att:.002});tone(f*1.41,.05,{type:'sine',vol:.008,at:at+.005,att:.002})}
-      tone(784,.9,{type:'sine',vol:.03,at:.2,att:.04,rev:.6});tone(1175,.9,{type:'sine',vol:.022,at:.2,att:.04,rev:.6})},
+    chestOpen(){ /* deep and weighty: a heavy latch, the lid swinging up with a low wooden boom and a rush of air, then a warm,
+       resonant bell chord blooming out of the chest with a soft shimmer and a few muted coin clinks underneath. One gesture, no tune */
+      noise(.05,{vol:.14,f:1300,q:2.2});tone(320,.06,{type:'triangle',vol:.1,f2:180});                                   /* latch */
+      noise(.18,{vol:.06,f:520,f2:300,q:6,at:.05});                                                                          /* a short creak of the hinge */
+      tone(92,.5,{type:'sine',vol:.55,f2:44,at:.12});tone(184,.18,{type:'sine',vol:.12,f2:90,at:.12});noise(.22,{vol:.24,f:260,type:'lowpass',at:.12});noise(.06,{vol:.08,f:900,q:1,at:.12});   /* lid boom */
+      noise(.55,{vol:.09,f:180,f2:1400,q:.9,at:.16,att:.25,rev:.5});                                                          /* air rushing out */
+      const bell=(f,v,at)=>{tone(f,2.2,{type:'sine',vol:v,at,att:.012,rev:.7});tone(f*2.01,1.1,{type:'sine',vol:v*.22,at,att:.01,rev:.7});tone(f*3.98,.5,{type:'sine',vol:v*.06,at,att:.006,rev:.6})};
+      bell(196,.07,.26);bell(294,.055,.27);bell(392,.045,.28);bell(587,.022,.3);                                              /* warm open G chord */
+      for(let i=0;i<6;i++)tone(2200+i*230+sr()*80,.6,{type:'sine',vol:.0045,at:.34+i*.06,att:.02,rev:.6});                   /* faint shimmer */
+      for(let i=0;i<4;i++){const at=.3+i*.07+sr()*.03,f=1500+sr()*700;tone(f,.09,{type:'triangle',vol:.012,at,att:.002});tone(f*1.5,.06,{type:'sine',vol:.006,at,att:.002})}},
     goldPop(){ // the gold pops up on the hub: a soft bell 'ting' with a bright sparkle and a little purse-shake of coins under it
       tone(1568,.7,{type:'sine',vol:.05,att:.004,rev:.5});tone(1568*2.76,.25,{type:'sine',vol:.008,att:.003});tone(2093,.55,{type:'sine',vol:.028,at:.07,att:.004,rev:.5});
       tone(784,.4,{type:'triangle',vol:.03,att:.005,rev:.3});
