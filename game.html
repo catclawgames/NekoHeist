@@ -24,6 +24,10 @@ window.NEKO_FIREBASE = null;
 <script src="firebase-config.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#141a3a">
+<!-- on the iPhone home-screen app, draw under the status bar (the game keeps its buttons clear of it using the safe-area insets) -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Neko Heist</title>
 <style>
   body{position:fixed;inset:0;width:100%;overflow:hidden}   /* pinned: the page itself can never scroll (see unscroll) */
@@ -31,7 +35,8 @@ window.NEKO_FIREBASE = null;
     -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:system-ui,-apple-system,sans-serif;color:#e8ecff}
   #c{position:fixed;inset:0;width:100%;height:100%;display:block}
   /* first arrival in the hub: the buttons pop into place one after another */
-  html.uiPre #hubTop,html.uiPre #hubLeft,html.uiPre #hubUI{opacity:0}
+  html.uiPre #hubTop .tl>:not(#leagueBar):not(#coinPill),html.uiPre #hubTop .tr,html.uiPre #hubLeft,html.uiPre #hubUI{opacity:0}
+  html.uiPre:not(.uiInfo) #leagueBar,html.uiPre:not(.uiInfo) #coinPill{opacity:0}   /* the rank bar and coins stay up while gold or rank is still landing in them */
   html.uiBuild .ub{animation:ubIn .55s cubic-bezier(.25,1.55,.45,1) both;animation-delay:var(--d,0s)}
   @keyframes ubIn{0%{opacity:0;transform:translate(var(--fx,0px),var(--fy,24px)) scale(.55) rotate(var(--fr,0deg))}60%{opacity:1}100%{opacity:1;transform:none}}
   #tc{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:18}  /* the circle transition, above every button */
@@ -230,6 +235,7 @@ window.NEKO_FIREBASE = null;
   #secTray.dragging{background:linear-gradient(rgba(120,40,30,.85),#3a1510)}
   #secTray .hintTxt{color:#d9c08a;font-size:11px;font-weight:600;opacity:.85;text-align:center}
   #secTray .items{display:flex;gap:10px;overflow-x:auto;max-width:100%;padding:12px 10px 6px;touch-action:none;scrollbar-width:none}#secTray .items::-webkit-scrollbar{display:none}
+  #secTray .items::before,#secTray .items::after{content:'';flex:0 0 6px}   /* breathing room at both ends, so reaching the end of the list reads as the end */
   #secTray .ti{position:relative;flex:none;width:86px;border:3px solid #17120e;border-radius:12px;background:linear-gradient(#5a3e20,#3a2715);padding:4px 4px 20px;cursor:grab;box-shadow:0 3px 0 #17120e}
   #secTray .ti canvas{width:100%;aspect-ratio:1;display:block;border-radius:8px;background:radial-gradient(#4a3a28,#2a1d11)}
   #secTray .ti .nm{position:absolute;left:0;right:0;bottom:3px;text-align:center;font:800 10.5px system-ui;color:#f3e2b8}
@@ -263,6 +269,8 @@ window.NEKO_FIREBASE = null;
   #secBtn .tipB::before{left:12px;bottom:-21px;border-width:21px 12px 0 12px;border-color:#17120e transparent transparent transparent}
   #secBtn .tipB::after{left:16.5px;bottom:-15px;border-width:16px 7.5px 0 7.5px;border-color:#fff3c4 transparent transparent transparent}   /* a speech-bubble tail leaning down into Security; the bubble may overlap the Market button a little */
   @keyframes tipIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  /* hint bubbles wait until the buttons have finished building in, then pop up (their entrance animation restarts when shown) */
+  html.uiPre #heistBtn::before,html.uiBuild #heistBtn::before,#heistBtn.finding::before,#heistBtn.found::before,html.uiPre .tipB,html.uiBuild .tipB{display:none!important}
   #heistBtn.go{animation:heistGo .5s cubic-bezier(.3,1.5,.5,1) forwards}
   #heistBtn.go::after{content:'';position:absolute;inset:-6px;border-radius:20px;border:4px solid #ffe48a;pointer-events:none;animation:heistRing .55s ease-out forwards}
   @keyframes heistGo{0%{transform:scale(1)}30%{transform:scale(1.16) rotate(-2deg);filter:brightness(1.35)}60%{transform:scale(.95) rotate(1deg)}100%{transform:scale(1.05);filter:brightness(1.1)}}
@@ -373,13 +381,21 @@ window.NEKO_FIREBASE = null;
   .gSpark{position:fixed;z-index:31;pointer-events:none;width:22px;height:22px;margin:-11px 0 0 -11px;background:radial-gradient(circle,#fff8d0 0 18%,rgba(255,215,110,.8) 30%,rgba(255,215,110,0) 62%);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
   #catInfo .bio{font-size:13.5px;line-height:1.4;margin:10px 0 12px;opacity:.92}
   #catInfo .mood{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.25);font:700 12.5px system-ui,-apple-system,sans-serif;color:#f3e2b8}#catInfo.trapInfo .mood{display:none!important}
+  /* hero of the last heist, and an IN TEAM stamp over the portrait (hub cats only) */
+  #catInfo .hero{display:inline-flex;align-items:center;gap:5px;margin:6px 4px 0;padding:3px 10px 3px 6px;border-radius:999px;background:linear-gradient(#ffe68a,#e8a520);border:2px solid #17120e;color:#2a1c10;font:900 12px system-ui,-apple-system,sans-serif;box-shadow:0 2px 0 #17120e}
+  #catInfo .hero svg{width:16px;height:16px}#catInfo.trapInfo .hero,#catInfo.trapInfo .inTeam{display:none!important}
+  #catInfo .inTeam{position:absolute;top:18px;left:calc(50% + 26px);transform:rotate(12deg);font:900 11px system-ui;letter-spacing:1px;color:#3fbf6a;border:2.5px solid #3fbf6a;border-radius:7px;padding:2px 6px;background:rgba(16,30,18,.85);box-shadow:0 2px 0 #17120e;pointer-events:none}
   #catInfo .skill{background:rgba(0,0,0,.28);border:2px solid #17120e;border-radius:12px;padding:10px 12px;text-align:left}
   #catInfo .sk-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
   #catInfo .sk-head b{font-size:16px;color:#fff}
   #catInfo .badge{width:22px;height:22px;border-radius:50%;border:2px solid #17120e;flex:none}
   #catInfo .tag{margin-left:auto;font-size:10.5px;font-weight:800;padding:3px 7px;border-radius:8px;background:#17120e;color:#d9c08a;text-transform:uppercase;letter-spacing:.4px}
   #catInfo .skill p{margin:0;font-size:13px;line-height:1.4;opacity:.92}
-  .x{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:10px;border:3px solid #17120e;background:#ffd45a;color:#2a1c10;font:900 16px system-ui;box-shadow:0 3px 0 #17120e;padding:0;transition:transform .05s,box-shadow .05s}
+  /* chunky buttons: keep the face colour inside the dark border, so no thin light seam shows where the border meets the drop shadow */
+  button,.topBtn,.sideBtn,.pillBtn{background-clip:padding-box}
+  /* a thin dark outline straddling the border's outer edge hides the faint light seam the browser leaves between a rounded border and its drop shadow */
+  .topBtn,.sideBtn,#heistBtn,.pillBtn,.x{outline:2px solid #17120e;outline-offset:-1.5px}
+  .x{position:absolute;z-index:4;top:8px;right:8px;width:34px;height:34px;border-radius:10px;border:3px solid #17120e;background:#ffd45a;color:#2a1c10;font:900 16px system-ui;box-shadow:0 3px 0 #17120e;padding:0;transition:transform .05s,box-shadow .05s}
   .x:active{transform:translateY(3px);box-shadow:0 0 0 #17120e;filter:brightness(.95)}   /* pressed in while held, like the other buttons */
   #teamPick .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
   #teamPick .tm{position:relative;border:3px solid #17120e;border-radius:12px;background:#2b1d11;padding:4px 4px 22px;opacity:.55}
@@ -904,7 +920,9 @@ function mk(w,h){const c=document.createElement('canvas');c.width=Math.max(1,Mat
 // several scenes' worth can pile up and, on a Mac whose graphics memory is under pressure, the next scene fails to load (stuck blue screen).
 // Shrinking every canvas to nothing as the page goes away gives that memory back immediately.
 addEventListener('pagehide',()=>{try{for(const c of BIG_CANVASES)c.width=c.height=0;BIG_CANVASES.length=0;for(const c of document.querySelectorAll('canvas'))c.width=c.height=0}catch(e){}});
-addEventListener('pageshow',e=>{if(e.persisted)location.reload()});   // brought back from the back/forward cache with its canvases already emptied: rebuild
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+/* coming back to the app: paint a frame straight away (phones can drop a backgrounded canvas), instead of waiting for the next animation frame */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)try{window.draw&&window.draw()}catch(e){}});   // brought back from the back/forward cache with its canvases already emptied: rebuild
 function strokeOut(m,lw){m.lineWidth=lw||3;m.strokeStyle=OUT;m.lineJoin='round';m.stroke()}
 
 function wood(m,x,y,w,h,col,dir){ // dir 'v' or 'h'
@@ -2331,11 +2349,14 @@ function drawTutorialGuide(c){if(tutOn===null)tutOn=!hasWon();if(!tutOn||MODE!==
     let best=null;for(let f=0;f<FLOORS;f++)for(const side of [0,1]){if(shutterAt(f,side).target!==1)continue;const x=side?cellX0(NC-1)+BAL*.58:cellX0(0)+BAL*.42,cost=Math.abs(f-cf)*260+Math.abs(x-p.x);if(!best||cost<best.cost)best={f,x,cost}}
     if(!best)return;const ex=best.x,tf=best.f,fyC=floorBottom(cf)-10,fyT=floorBottom(tf)-10,chev=(x,y,dx,dy,a)=>{c.globalAlpha=a;c.beginPath();c.moveTo(x-dx*6-dy*9,y-dy*6+dx*9);c.lineTo(x+dx*5,y+dy*5);c.lineTo(x-dx*6+dy*9,y-dy*6-dx*9);c.lineWidth=7;c.strokeStyle=OUT;c.stroke();c.lineWidth=4;c.strokeStyle='#ffd45a';c.stroke()};
     c.lineCap='round';c.lineJoin='round';let k=0;const step=(d0)=>{const ph=((T*1.4-k*.18)%1+1)%1;k++;return .3+.7*Math.max(0,Math.sin(ph*Math.PI))};
-    // up/down in the cat's column first if the open exit is on another floor, then along that floor
-    if(tf!==cf){const dy=tf>cf?-1:1,y0=fyC-CAT_WORLD*.5,y1=fyT-CAT_WORLD*.3;for(let y=y0+dy*40;dy<0?y>y1:y<y1;y+=dy*40)chev(p.x+CAT_WORLD*.55,y,0,dy,step())}
-    const dir=ex<p.x?-1:1,dist=Math.abs(p.x-ex);for(let d=tf!==cf?0:46;d<dist-24;d+=40)chev(p.x+dir*d,fyT,dir,0,step());c.globalAlpha=1;
+    /* the route: first along this floor to the room by that side of the manor, and only then the jump up/down to the open
+       balcony's floor (the jump is easier to judge once you're beside the exit), then out */
+    const side=ex<cellX0(NC>>1)?0:1,edgeC=side?NC-2:1,colX=cellX0(edgeC)+ROOM*.5,atCol=vcellOf(car).c===edgeC||tf===cf,vx=atCol?p.x:colX;
+    if(!atCol){const dir=colX<p.x?-1:1,dist=Math.abs(p.x-colX);for(let d=46;d<dist;d+=40)chev(p.x+dir*d,fyC,dir,0,step())}
+    if(tf!==cf){const dy=tf>cf?-1:1,y0=fyC-CAT_WORLD*.5,y1=fyT-CAT_WORLD*.3;for(let y=y0+dy*40;dy<0?y>y1:y<y1;y+=dy*40)chev(vx+CAT_WORLD*.55,y,0,dy,step())}
+    {const dir=ex<vx?-1:1,dist=Math.abs(vx-ex);for(let d=tf!==cf?0:46;d<dist-24;d+=40)chev(vx+dir*d,fyT,dir,0,step())}c.globalAlpha=1;
     const ay=floorTop(tf)+46+bob;tutArrow(c,ex,ay);tutLabel(c,'ESCAPE HERE',ex,ay-30,15);
-    if(best.cost>90)tutLabel(c,tf!==cf?(tf>cf?'Head up to an open balcony!':'Head down to an open balcony!'):'Run to the balcony!',p.x,p.y-CAT_WORLD*1.25,12)}
+    if(best.cost>90)tutLabel(c,!atCol?(side?'Run to the right side!':'Run to the left side!'):tf!==cf?(tf>cf?'Now jump up to the balcony!':'Now drop down to the balcony!'):'Run to the balcony!',p.x,p.y-CAT_WORLD*1.25,12)}
   else if(lootDrop&&lootDrop.state==='ground'&&(fogAt(lootDrop.f,lootDrop.c).disc||fogAt(lootDrop.f,lootDrop.c).vis)){const L=lootDrop,ay=L.gy-44+bob;tutArrow(c,L.gx,ay);tutLabel(c,'Grab the treasure!',L.gx,ay-30,14)}
   // the vault, once found: a pulsing gold frame around its door and an arrow saying what to do
   else if(!lootDrop&&!vault.opening&&!vault.opened&&fogAt(VF,VC).disc){const cx=cellX0(VC)+V_CX,y0=floorTop(VF)+V_TOP-8,y1=floorBottom(VF)-4,w=V_DW+22,pu=.5+.5*Math.sin(T*5);
@@ -2435,6 +2456,20 @@ function drawBone(c,x,y,rot){const L=17,r=3.3,t=1.9;c.save();c.translate(x,y);c.
   c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=1;c.lineCap='round';c.beginPath();c.moveTo(-L/2+2.5,-t+.7);c.lineTo(L/2-2.5,-t+.7);c.stroke();
   for(const s of [-1,1]){c.beginPath();c.arc(s*L/2-.6,-r*.72-.8,1.1,0,7);c.fillStyle='rgba(255,255,255,.9)';c.fill()}
   c.strokeStyle='rgba(120,90,40,.35)';c.beginPath();c.moveTo(-L/2+3,t-.6);c.lineTo(L/2-3,t-.6);c.stroke();c.restore()}
+/* the bomber robot's post: a round steel charging dock (same footprint and height as a dog cushion, so it hops up, circles and
+   settles on it just the same) with hazard stripes and softly pulsing charge lights, and a little rack of spare bombs instead of a bowl */
+function drawBomberDock(c,cx,fy,bx){
+  c.beginPath();c.ellipse(cx,fy-1,52,13,0,0,7);c.fillStyle='#3a3f47';c.fill();c.lineWidth=2.6;c.strokeStyle=OUT;c.stroke();   /* base */
+  c.save();c.beginPath();c.ellipse(cx,fy-1,50,11,0,0,7);c.clip();c.lineWidth=5;for(let k=-60;k<60;k+=12){c.beginPath();c.moveTo(cx+k,fy+12);c.lineTo(cx+k+10,fy-14);c.strokeStyle=(k/12|0)%2?'#e8b434':'#1c1d22';c.stroke()}c.restore();   /* hazard rim */
+  c.beginPath();c.ellipse(cx,fy-5,42,9,0,0,7);c.fillStyle='#646c78';c.fill();c.lineWidth=1.8;c.strokeStyle=OUT;c.stroke();   /* steel deck */
+  const pu=.55+.45*Math.sin(T*2.4);c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(cx,fy-5,1,cx,fy-5,34);g.addColorStop(0,`rgba(110,230,255,${.45*pu})`);g.addColorStop(1,'rgba(60,180,255,0)');c.fillStyle=g;c.beginPath();c.ellipse(cx,fy-5,34,7,0,0,7);c.fill();c.restore();
+  c.beginPath();c.ellipse(cx,fy-5,26,5,0,0,7);c.lineWidth=1.6;c.strokeStyle=`rgba(150,235,255,${.5+.4*pu})`;c.stroke();   /* charge ring */
+  for(const s of [-1,1]){c.beginPath();c.arc(cx+s*46,fy+1,2.4,0,7);c.fillStyle=s<0?'#7dffb0':`rgba(255,90,70,${.4+.6*pu})`;c.fill();c.lineWidth=1.2;c.strokeStyle=OUT;c.stroke()}
+  /* spare-bomb rack: a short steel tray with three unlit bombs */
+  c.beginPath();c.moveTo(bx-16,fy-6);c.lineTo(bx+16,fy-6);c.lineTo(bx+14,fy);c.lineTo(bx-14,fy);c.closePath();c.fillStyle='#585f6b';c.fill();c.lineWidth=2;c.strokeStyle=OUT;c.stroke();
+  for(const [dx,dy,r] of [[-8,-11,5.6],[4,-11,5.6],[-2,-19,5.2]]){c.beginPath();c.arc(bx+dx,fy+dy,r,0,7);c.fillStyle='#24262c';c.fill();c.lineWidth=2;c.strokeStyle=OUT;c.stroke();
+    c.beginPath();c.arc(bx+dx-1.8,fy+dy-1.8,1.5,0,7);c.fillStyle='rgba(255,255,255,.35)';c.fill();
+    c.beginPath();c.moveTo(bx+dx+2,fy+dy-r+1);c.quadraticCurveTo(bx+dx+5,fy+dy-r-4,bx+dx+3,fy+dy-r-6);c.lineWidth=1.6;c.strokeStyle='#c9a46a';c.stroke()}}
 function drawZzz(c,x,y,ph){
   c.font='800 16px system-ui,-apple-system,sans-serif';c.textAlign='center';c.lineJoin='round';
   for(let k=0;k<3;k++){const t=((T*.45+ph*.1+k/3)%1),a=Math.sin(t*Math.PI);
@@ -2444,13 +2479,14 @@ function drawZzz(c,x,y,ph){
 function drawDogRooms(c,z,list=DOGS,all=false){
   for(const d of list){if(!all&&!fogAt(d.f,d.c).disc)continue; // undiscovered rooms keep their contents hidden
     const x0=cellX0(d.c),fy=floorBottom(d.f)-22,cx=x0+ROOM/2+18;
+    if(d.robot){drawBomberDock(c,cx,fy,x0+34)}else{
     // round cushion bed
     c.beginPath();c.ellipse(cx,fy-2,52,13,0,0,7);c.fillStyle='#6a2a2e';c.fill();c.lineWidth=2.6;c.strokeStyle=OUT;c.stroke();
     c.beginPath();c.ellipse(cx,fy-5,40,8,0,0,7);c.fillStyle='#8c3a3e';c.fill();c.lineWidth=1.4;c.stroke();
     // food bowl with a bone
     const bx=x0+34;c.beginPath();c.moveTo(bx-14,fy-10);c.lineTo(bx+14,fy-10);c.lineTo(bx+10,fy);c.lineTo(bx-10,fy);c.closePath();c.fillStyle='#3d6fb8';c.fill();c.lineWidth=2;c.strokeStyle=OUT;c.stroke();
     c.fillStyle='rgba(255,255,255,.3)';c.fillRect(bx-11,fy-8,22,2);
-    drawBone(c,bx+1,fy-14,-.22);
+    drawBone(c,bx+1,fy-14,-.22)}
     // name plate on the wall
     const px=x0+ROOM/2+18,py=floorTop(d.f)+34;rr(c,px-20,py-8,40,16,3);c.fillStyle='#d9c08a';c.fill();c.lineWidth=1.8;c.strokeStyle=OUT;c.stroke();
     c.fillStyle='#3a2414';c.font='700 9px system-ui,sans-serif';c.textAlign='center';c.fillText(d.name,px,py+3);
@@ -2642,7 +2678,7 @@ function drawScuffle(c){for(const ct of cats){const a0=ct.arrested;if(!a0||!ct.c
     if(B.n%2===1&&B.u>.35&&B.u<.85){const q=(B.u-.35)/.5,sx=bx-ct.face*-2,sy=by-14;c.save();c.globalAlpha=Math.sin(q*Math.PI);c.lineCap='round';
       for(let j=0;j<3;j++){c.beginPath();const ox=ct.face*-1*(10+j*5),oy=-8+j*7;c.moveTo(sx+ox-ct.face*-8,sy+oy-10);c.quadraticCurveTo(sx+ox+ct.face*-14,sy+oy,sx+ox-ct.face*-4,sy+oy+12);c.lineWidth=4.2;c.strokeStyle=OUT;c.stroke();c.lineWidth=2;c.strokeStyle='#fff';c.stroke()}c.restore()}
     // a growl and a yowl
-    const gl=B.n%2?'GRR!':'MRAOW!',gq=B.u;c.save();c.globalAlpha=gq<.8?1:(1-gq)/.2;c.translate(a.x+(B.n%2?d.face*-30:ct.face*-6),a.y-82-gq*8);c.rotate((B.n%2?-1:1)*.12);c.font='900 15px system-ui,-apple-system,sans-serif';c.textAlign='center';c.lineJoin='round';c.lineWidth=5;c.strokeStyle=OUT;c.strokeText(gl,0,0);c.fillStyle=B.n%2?'#ffd45a':'#ff8a6a';c.fillText(gl,0,0);c.restore()}
+    const gl=B.n%2?'GRR!':'MRAOW!',gq=B.u;c.save();c.globalAlpha=gq<.8?1:(1-gq)/.2;c.translate(a.x+(B.n%2?d.face*-30:ct.face*-6),a.y-82-gq*8);c.rotate((B.n%2?-1:1)*.12);c.font='900 15px system-ui,-apple-system,sans-serif';c.textAlign='center';c.lineJoin='round';c.restore()}   /* no shouted words over the scuffle */
   // the cloud bursts apart when the dust settles
   if(t>=AR_CLEAR&&t<AR_CLEAR+.35){const q=(t-AR_CLEAR)/.35;for(let i=0;i<12;i++){const an=i/12*Math.PI*2,r=30+q*50,px=cx+Math.cos(an)*r,py=cy+Math.sin(an)*r*.6;c.globalAlpha=(1-q)*.9;c.beginPath();c.arc(px,py,(13+phHash(i,23)*6)*(1-q*.6),0,7);c.fillStyle='#e9dcc2';c.fill();c.lineWidth=2;c.strokeStyle=`rgba(23,18,14,${1-q})`;c.stroke()}c.globalAlpha=1}
   // tufts of fur drifting down, and stars circling the dazed cat's head
@@ -2654,8 +2690,7 @@ function drawScuffle(c){for(const ct of cats){const a0=ct.arrested;if(!a0||!ct.c
     if(q<.7){const k=q/.7,sx=bx+d.face*78*.24,sy=by-78*.3,ext=(1-k)*30+8,px=sx+d.face*ext,py=sy+6-k*4;
       c.save();c.lineCap='round';c.globalAlpha=1-k*.6;for(let j=0;j<3;j++){c.beginPath();c.arc(sx,sy+4,ext+6+j*5,d.face>0?-.9+j*.1:Math.PI-.3-j*.1,d.face>0?.3-j*.1:Math.PI+.9-j*.1);c.lineWidth=2.2;c.strokeStyle=`rgba(255,250,225,${.8-j*.25})`;c.stroke()}c.restore();   // swoosh arcs
       c.save();c.lineCap='round';c.beginPath();c.moveTo(sx,sy);c.lineTo(px,py);c.lineWidth=12;c.strokeStyle=OUT;c.stroke();c.lineWidth=8;c.strokeStyle=d.base;c.stroke();c.beginPath();c.ellipse(px,py,6.5,5.5,0,0,7);c.fillStyle=d.belly;c.fill();c.lineWidth=2;c.strokeStyle=OUT;c.stroke();c.restore()}
-    if(q<.6){const k=q/.6,hx=a.x-ct.face*4,hy=a.y-44;c.save();c.translate(hx,hy);c.scale(.6+k*.7,.6+k*.7);c.globalAlpha=1-k;c.beginPath();for(let j=0;j<16;j++){const r=j%2?9:20,an=j*Math.PI/8;c.lineTo(Math.cos(an)*r,Math.sin(an)*r)}c.closePath();c.fillStyle='#fff6c8';c.fill();c.lineWidth=2.4;c.strokeStyle=OUT;c.stroke();c.restore();
-      c.save();c.globalAlpha=Math.min(1,(1-k)*1.6);c.translate(hx+ct.face*6,hy-30-k*12);c.rotate(-.12*d.face);c.font='900 18px system-ui,-apple-system,sans-serif';c.textAlign='center';c.lineJoin='round';c.lineWidth=6;c.strokeStyle=OUT;c.strokeText('WHAM!',0,0);c.fillStyle='#ff8a5a';c.fillText('WHAM!',0,0);c.restore()}}}}
+    if(q<.6){const k=q/.6,hx=a.x-ct.face*4,hy=a.y-44;c.save();c.translate(hx,hy);c.scale(.6+k*.7,.6+k*.7);c.globalAlpha=1-k;c.beginPath();for(let j=0;j<16;j++){const r=j%2?9:20,an=j*Math.PI/8;c.lineTo(Math.cos(an)*r,Math.sin(an)*r)}c.closePath();c.fillStyle='#fff6c8';c.fill();c.lineWidth=2.4;c.strokeStyle=OUT;c.stroke();c.restore();}}}}
 function drawCage(c,a0){const a={...a0,x:a0.x+(a0.dx||0)};
   const w=78,h=84,t=a.t-AR_CLEAR;if(t<0)return;const sc=t<.1?.5+.65*(t/.1):1+.15*Math.exp(-(t-.1)*12)*Math.cos((t-.1)*32);   // pops out of the dust with a springy wobble
   const x=a.x-w/2,yb=a.y,y=yb-h;
@@ -2749,8 +2784,9 @@ function drawDogs(c,z,front){
       if(pq>=0)d.air={k:pq,up:false};   // airborne legs through the pounce: push off, tuck, reach down onto the cat
       drawDogAwake(c,d.x+(d.lunge||0)*d.face+arDogDx(d),fy+15-(d.hop||0),78,z,d);d.mouth=m0;d.pin=null;if(pq>=0)d.air=null;if(d.robot)drawBombPack(c,d.x-d.face*6,fy-26,true);d.face=f0}
     const hy=fy+15-78*.78;
-    {const al=d.state!=='catch'&&d.state!=='wake'&&d.alertT>0,yl=d.yelpT>0;
-      dogMark(c,d,'!',al,d.x+d.face*10,hy-6,'#c8323c');dogMark(c,d,'!!',yl,d.x-d.face*6,hy-8,'#3a7bd5');dogMark(c,d,'?',!yl&&!al&&d.state==='search',d.x+d.face*10,hy-6,'#3a5ab8')}
+    {const al=d.state!=='catch'&&d.state!=='wake'&&d.alertT>0&&!(d.lure&&(d.lureT||0)<1.45),yl=d.yelpT>0;   /* a fresh firefly lure shows its own green '!', so the red one stays down */
+      dogMark(c,d,'!',al,d.x+d.face*10,hy-6,'#c8323c');dogMark(c,d,'!!',yl,d.x-d.face*6,hy-8,'#3a7bd5');const lsc=d.lastSeen&&!d.lure&&d.state==='chase'&&d.target&&d.target.f===d.lastSeen.f&&d.target.c===d.lastSeen.c;   /* heading for where the glow was last seen: the same '?' carries straight on into the search */
+      dogMark(c,d,'?',!yl&&!al&&(d.state==='search'||lsc),d.x+d.face*10,hy-6,'#3a5ab8')}
   }
 }
 function drawNoise(c){
@@ -4115,12 +4151,13 @@ function drawLastSeen(c,d,ls){const sx=cellX0(ls.c)+ROOM/2,fy=floorBottom(ls.f)-
   c.save();c.setLineDash([6,6]);c.lineDashOffset=-T*14;c.beginPath();c.ellipse(sx,fy,34+4*pu,7+pu,0,0,7);c.lineWidth=2.4;c.strokeStyle=`rgba(210,255,140,${.85*fade})`;c.stroke();c.restore();
   for(let k=0;k<5;k++){const up=arrived?d.t*(30+k*10):0,fx=sx+Math.sin(T*1.3+k*1.9)*22+(arrived?Math.sin(k*2.4)*d.t*30:0),fy2=fy-22-k*7+Math.cos(T*1.7+k)*6-up;drawFirefly(c,fx,fy2,(.45+.55*ffBlink(T,k*.37))*fade,1.1)}
   if(!arrived){const x0=d.x,x1=sx,dir=Math.sign(x1-x0)||1,L=Math.abs(x1-x0),ly=floorBottom(d.cell.f)-12;for(let k=0;k<Math.floor(L/30);k++){const u=((k*30+T*80)%L)/L;drawFirefly(c,x0+dir*u*L,ly-3*Math.sin(u*Math.PI*4+T*3),(.3+.2*Math.sin(T*5+k))*(u<.08?u/.08:1),.7)}
-    const hx=d.x+d.face*6,hy=floorBottom(d.cell.f)-7-78*.82-(d.hop||0)+Math.sin(T*5)*2;c.save();c.translate(hx,hy);c.beginPath();c.arc(0,0,11,0,7);c.fillStyle='#b8d870';c.fill();c.lineWidth=2.4;c.strokeStyle=OUT;c.stroke();
-    c.font='900 15px system-ui,-apple-system,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle=OUT;c.fillText('?',0,1);c.restore()}}
+    /* (the guard's '?' is drawn with its other marks, so it doesn't swap style when it arrives and starts searching) */}}
 // telegraph: a guard following the glow gets a green alert over its head, and a trail of lights runs along the floor from it to the cat
 /* the lure itself: a ribbon of light arcs from the glowing cat over to the guard's nose, light flowing along it toward the guard
    with fireflies riding it, and a few fireflies that have peeled off the swarm circle the guard's head */
-function drawLureRibbon(c,d,p,lt){const grow=easeOut(Math.min(1,lt/.55)),ax=p.x,ay=p.y-CAT_WORLD*.5,nx=d.x+d.face*28,ny=floorBottom(d.cell.f)-7-48-(d.hop||0),
+const LURE_NOSE=new WeakMap();
+function lureNoseX(d){const want=d.x+d.face*28;let v=LURE_NOSE.get(d);if(v==null||Math.abs(v-want)>120)v=want;v+=(want-v)*Math.min(1,(typeof _dt==='number'?_dt:1/60)*9);LURE_NOSE.set(d,v);return v}
+function drawLureRibbon(c,d,p,lt){const grow=easeOut(Math.min(1,lt/.55)),ax=p.x,ay=p.y-CAT_WORLD*.5,nx=lureNoseX(d),ny=floorBottom(d.cell.f)-7-48-(d.hop||0),
     L=Math.abs(nx-ax),hgt=Math.min(95,30+L*.22)+Math.sin(T*1.6)*6,cx=(ax+nx)/2,cy=Math.min(ay,ny)-hgt,
     pt=u=>({x:(1-u)*(1-u)*ax+2*(1-u)*u*cx+u*u*nx,y:(1-u)*(1-u)*ay+2*(1-u)*u*cy+u*u*ny+Math.sin(u*Math.PI*3-T*4)*4*Math.sin(u*Math.PI)});
   const N=Math.max(12,Math.round(L/14)),pts=[];for(let i=0;i<=N;i++){const u=i/N*grow;pts.push(pt(u))}
@@ -4134,17 +4171,19 @@ function drawLureRibbon(c,d,p,lt){const grow=easeOut(Math.min(1,lt/.55)),ax=p.x,
   const n=Math.max(3,Math.round(L/60));for(let k=0;k<n;k++){const u=((k/n)+T*.38)%1;if(u>grow)continue;const q=pt(u),fade=Math.min(1,u/.08,(1-u)/.08);drawFirefly(c,q.x,q.y,(.55+.45*Math.sin(T*9+k*2))*fade,1)}
   // the guard's nose end: a soft glow, and fireflies circling its head
   if(grow>.95){c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(nx,ny,1,nx,ny,26);g.addColorStop(0,`rgba(200,255,130,${.35*pu})`);g.addColorStop(1,'rgba(120,255,60,0)');c.fillStyle=g;c.beginPath();c.arc(nx,ny,26,0,7);c.fill();c.restore();
-    const hx=d.x+d.face*14,hy=ny-6;for(let k=0;k<3;k++){const an=T*3.2+k*2.09;drawFirefly(c,hx+Math.cos(an)*26,hy+Math.sin(an)*9-6,.5+.5*ffBlink(T,k*.33),.9)}}}
+    const hx=nx-d.face*14,hy=ny-6;for(let k=0;k<3;k++){const an=T*3.2+k*2.09;drawFirefly(c,hx+Math.cos(an)*26,hy+Math.sin(an)*9-6,.5+.5*ffBlink(T,k*.33),.9)}}}
 /* one pulse of firefly light off the guard the moment a glowing cat pulls it off its route: a bright flash, two rings racing out
    along the floor and a burst of sparks, so it's clear exactly when (and which) guard went off track */
-function drawLurePulse(c,d,lt){const q=lt/.75,cx=d.x,fy=floorBottom(d.cell.f)-7,cy=fy-34-(d.hop||0);
-  c.save();c.beginPath();c.rect(cellX0(d.cell.c)+8,floorTop(d.cell.f),ROOM-16,FH);c.clip();c.globalCompositeOperation='lighter';   /* stays inside the guard's room */
-  const fl=Math.max(0,1-lt/.28);if(fl>0){const g=c.createRadialGradient(cx,cy,2,cx,cy,70);g.addColorStop(0,`rgba(225,255,160,${.75*fl})`);g.addColorStop(.45,`rgba(150,255,80,${.35*fl})`);g.addColorStop(1,'rgba(120,255,60,0)');c.fillStyle=g;c.beginPath();c.arc(cx,cy,70,0,7);c.fill()}
-  for(const [dl,w] of [[0,4],[.14,2.5]]){const u=(q-dl)/(1-dl);if(u<=0||u>=1)continue;const e=easeOut(u),r=24+e*96,a=(1-u)*(1-u);
+function drawLurePulse(c,d,lt){const q=lt/.75,cx=d.x,fy=floorBottom(d.cell.f)-7,cy=fy-34-(d.hop||0),
+    /* everything is sized to fit inside the guard's room (measured from wherever the guard stands), so nothing gets sliced off at a wall */
+    x0=cellX0(d.cell.c)+8,x1=x0+ROOM-16,room=Math.max(30,Math.min(cx-x0,x1-cx)),rT=Math.min(120,room-4)/120,fR=Math.min(70,room+16);
+  c.save();c.beginPath();c.rect(x0,floorTop(d.cell.f),ROOM-16,FH);c.clip();c.globalCompositeOperation='lighter';   /* stays inside the guard's room */
+  const fl=Math.max(0,1-lt/.28);if(fl>0){const g=c.createRadialGradient(cx,cy,2,cx,cy,fR);g.addColorStop(0,`rgba(225,255,160,${.75*fl})`);g.addColorStop(.45,`rgba(150,255,80,${.35*fl})`);g.addColorStop(1,'rgba(120,255,60,0)');c.fillStyle=g;c.beginPath();c.arc(cx,cy,fR,0,7);c.fill()}
+  for(const [dl,w] of [[0,4],[.14,2.5]]){const u=(q-dl)/(1-dl);if(u<=0||u>=1)continue;const e=easeOut(u),r=(24+e*96)*rT/1.1,a=(1-u)*(1-u);
     c.lineWidth=w+6*(1-u);c.strokeStyle=`rgba(150,255,90,${.35*a})`;c.beginPath();c.ellipse(cx,cy,r,r*.72,0,0,7);c.stroke();
     c.lineWidth=w*.7;c.strokeStyle=`rgba(235,255,180,${.9*a})`;c.beginPath();c.ellipse(cx,cy,r,r*.72,0,0,7);c.stroke();
     c.lineWidth=2;c.strokeStyle=`rgba(190,255,120,${.5*a})`;c.beginPath();c.ellipse(cx,fy,r*1.1,r*.16,0,0,7);c.stroke()}
-  const n=10;for(let k=0;k<n;k++){const an=k/n*6.283+.3,e=easeOut(Math.min(1,q*1.15)),r=20+e*70;drawFirefly(c,cx+Math.cos(an)*r,cy+Math.sin(an)*r*.72,Math.max(0,1-q)*(.6+.4*Math.sin(k*1.7+T*12)),.9)}
+  const n=10;for(let k=0;k<n;k++){const an=k/n*6.283+.3,e=easeOut(Math.min(1,q*1.15)),r=(20+e*70)*rT;drawFirefly(c,cx+Math.cos(an)*r,cy+Math.sin(an)*r*.72,Math.max(0,1-q)*(.6+.4*Math.sin(k*1.7+T*12)),.9)}
   c.restore()}
 function drawFireflyLures(c){for(const d of DOGS){if(d.state==='notice'&&d.t>.1&&d.t<.5&&fogAt(d.cell.f,d.cell.c).disc){const q=(d.t-.1)/.4,hx=d.x+d.face*22,hy=floorBottom(d.cell.f)-7-78*.72-(d.hop||0);   // surprise lines popping off the head
       c.save();c.lineCap='round';c.strokeStyle=OUT;c.lineWidth=3;c.globalAlpha=q<.7?1:(1-q)/.3;for(const a of [-1.9,-1.4,-.9]){const an=d.face>0?a:-Math.PI-a,r0=14+q*6,r1=r0+8;c.beginPath();c.moveTo(hx+Math.cos(an)*r0,hy+Math.sin(an)*r0);c.lineTo(hx+Math.cos(an)*r1,hy+Math.sin(an)*r1);c.stroke()}c.restore()}
@@ -4528,17 +4567,19 @@ function drawHubCats(c,z){
     if(!t.home){const fy=floorBottom(t.f)-8,fx=Math.max(cellX0(t.c)+30,Math.min(cellX0(t.c)+ROOM-30,p.x)),d=Math.max(0,fy-p.y);c.fillStyle=`rgba(0,0,0,${.28*Math.max(.25,1-d/400)})`;c.beginPath();c.ellipse(fx,fy,CAT_WORLD*.3,4,0,0,7);c.fill()}
     // lifted from where it stood up to the finger
     const L=C.lift,e=1-Math.pow(1-L,3),sx=C.fx+.08*CAT_WORLD*h.face+(p.x-C.fx-.08*CAT_WORLD*h.face)*e,sy=(C.fy-CAT_WORLD*.62)+(p.y-(C.fy-CAT_WORLD*.62))*e;C.px=sx;C.py=sy;drawDangle(c,sx,sy,CAT_WORLD,z,h,h.face,C.sw,L)}
-  /* hero of the last heist: a little gold star twinkles over that cat (hidden while its name tag is up) */
+  /* hero of the last heist: a little gold star twinkles over that cat (while its name tag is up, the star sits beside the tag instead) */
   {const hero=store.get('heroCat',null);if(hero)for(const h of hubCats){if(h.k.name!==hero||h.carry||h.drop||h.tagT>0)continue;const TS=Math.max(1,.85/(hubZ()*hubZf)),x=h.x+h.face*CAT_WORLD*.14,y=hubFY(h)-CAT_WORLD*1.08-(h.hop||0)+Math.sin(T*2.6)*3;
-    c.save();c.translate(x,y);c.scale(TS,TS);c.rotate(Math.sin(T*1.7)*.15);const R=9,r=4;c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr2=i%2?r:R;c.lineTo(Math.cos(a)*rr2,Math.sin(a)*rr2)}c.closePath();
-    c.fillStyle='#ffd45a';c.fill();c.lineWidth=2.4;c.strokeStyle='#17120e';c.lineJoin='round';c.stroke();c.globalAlpha=.5+.5*Math.sin(T*4);c.fillStyle='#fff6cf';c.beginPath();c.arc(-2.5,-3,1.4,0,7);c.fill();c.restore()}}
+    c.save();c.translate(x,y);c.scale(TS,TS);heroStar(c);c.restore()}}
   /* name tags: a little wooden tag with the cat's name and mood pops up over a cat you touch (and stays while you pet it) */
-  for(const h of hubCats){if(h.carry||h.drop)h.tagT=Math.max(h.tagT||0,.6);if(h===infoCat&&h.tagT<TAG_T-.2)h.tagT=TAG_T-.2+1/60;if(!(h.tagT>0))continue;h.tagT-=1/60;const t=h.tagT,a=Math.min(1,t/.4,(TAG_T-t)/.15+.0001),pop=t>TAG_T-.2?easeOut((TAG_T-t)/.2):1;if(a<=0)continue;
+  const heroNm=store.get('heroCat',null);
+  for(const h of hubCats){if(h.carry||h.drop)h.tagT=Math.max(h.tagT||0,TAG_T-.2+1/60);   /* held: the tag stays fully up, and runs its normal time once the cat is put down */if(h===infoCat&&h.tagT<TAG_T-.2)h.tagT=TAG_T-.2+1/60;if(!(h.tagT>0))continue;h.tagT-=1/60;const t=h.tagT,a=Math.min(1,t/.4,(TAG_T-t)/.15+.0001),pop=t>TAG_T-.2?easeOut((TAG_T-t)/.2):1;if(a<=0)continue;
     const md=MOODS[moodOf(h.k.name,h)],txt=h.k.name+'  '+md.icon,an=h.carry&&h.carry.px!=null?{x:h.carry.px-.08*CAT_WORLD*h.face,y:h.carry.py-CAT_WORLD*.6}:h.tagAt||{x:h.x,y:hubFY(h)-CAT_WORLD*1.22-(h.hop||0)},x=an.x,y=an.y;h.tagAt=null;   /* held or dropping: the tag rides above the cat, not its old spot */c.save();c.globalAlpha=Math.max(0,Math.min(1,a));const TS=Math.max(1,.85/(hubZ()*hubZf));c.translate(x,y);c.scale(pop*TS,pop*TS);c.translate(0,-16*(TS-1)/TS);   /* readable when zoomed out too */
     c.font='800 13px system-ui,-apple-system,sans-serif';const w=c.measureText(txt).width+18;rr(c,-w/2,-11,w,22,8);c.fillStyle='#3a2715';c.fill();c.lineWidth=2.5;c.strokeStyle='#17120e';c.stroke();
     c.beginPath();c.moveTo(-5,11);c.lineTo(0,16);c.lineTo(5,11);c.fillStyle='#3a2715';c.fill();c.stroke();c.fillStyle='#3a2715';c.fillRect(-5,9,10,3);
-    c.fillStyle='#f3e2b8';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,0,1);c.restore()}
+    c.fillStyle='#f3e2b8';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,0,1);if(h.k.name===heroNm){c.save();c.translate(-w/2-11,0);c.scale(.95,.95);heroStar(c);c.restore()}c.restore()}
 }
+function heroStar(c){c.save();c.rotate(Math.sin(T*1.7)*.15);const R=9,r=4;c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr2=i%2?r:R;c.lineTo(Math.cos(a)*rr2,Math.sin(a)*rr2)}c.closePath();
+  c.fillStyle='#ffd45a';c.fill();c.lineWidth=2.4;c.strokeStyle='#17120e';c.lineJoin='round';c.stroke();c.globalAlpha*=.5+.5*Math.sin(T*4);c.fillStyle='#fff6cf';c.beginPath();c.arc(-2.5,-3,1.4,0,7);c.fill();c.restore()}
 function hubCatAt(sx,sy){const p=toWorld(sx,sy);let best=null,bd=1e9;
   for(const h of hubCats){if(h.carry||h.drop)continue;const y=hubFY(h)-(h.hop||0),d=Math.hypot(p.x-h.x,p.y-(y-CAT_WORLD*.45));if(Math.abs(p.x-h.x)<CAT_WORLD*.75&&p.y<y+10&&p.y>y-CAT_WORLD*1.15&&d<bd){bd=d;best=h}}return best}
 function hubDown(e){if(modalOpen||trans||finding||!BOOT.done)return;hubIntro=null;
@@ -4595,8 +4636,11 @@ function portraitInto(cv2,cat,size,yk=.97,xk=.34,posed){const m=cv2.getContext('
 function openInfo(h){const d=CAT_INFO[h.k.name];if(!d)return;modalOpen=true;infoCat=h;if(!(h.tagT>0))h.tagT=TAG_T;
   infoEl.querySelector('h2').textContent=h.k.name;infoEl.querySelector('.sub').textContent=d.title;infoEl.querySelector('.bio').textContent=d.bio;
   infoEl.querySelector('.sk-head b').textContent=d.skill;infoEl.querySelector('.tag').textContent=d.type;infoEl.querySelector('.skill p').textContent=d.desc;
-  infoEl.classList.remove('trapInfo');infoEl.querySelector('.badge').style.background=PASS_COL[PASSIVE[h.k.name]]||'#888';portraitInto(infoEl.querySelector('canvas'),h,250);
+  infoEl.classList.remove('trapInfo');infoEl.querySelector('.badge').style.background=PASS_COL[PASSIVE[h.k.name]]||'#888';portraitInto(infoEl.querySelector('canvas'),h,250,.97,.34,true);
   {let me=infoEl.querySelector('.mood');if(!me){me=document.createElement('div');me.className='mood';infoEl.querySelector('.sub').after(me)}const md=MOODS[moodOf(h.k.name,h)];me.textContent=`Mood today: ${md.label} ${md.icon}`;me.style.display=h.slot!=null&&hubCats.includes(h)?'':'none'}
+  {const card=infoEl.querySelector('.card');let hr=infoEl.querySelector('.hero');if(!hr){hr=document.createElement('div');hr.className='hero';infoEl.querySelector('.mood').after(hr)}
+    const isHero=store.get('heroCat',null)===h.k.name;hr.innerHTML=`${HERO_STAR.replace('class="hs"','')}Hero of the Heist`;hr.style.display=isHero?'':'none';
+    let it=card.querySelector('.inTeam');if(!it){it=document.createElement('div');it.className='inTeam';it.textContent='IN TEAM';card.appendChild(it)}it.style.display=hubCats.includes(h)&&team.includes(h.k.name)?'':'none'}
   infoEl.style.display='flex';const card=infoEl.querySelector('.card');card.style.animation='none';void card.offsetWidth;card.style.animation=''}
 const TRAP_FLAVOR={cans:'Empty cat-food tins strung on a cord. Brush past them and the whole house hears it.',
   caltrops:'Little iron spikes scattered across the floor. Every step stings.',
@@ -4692,12 +4736,16 @@ let trans=null;
    game loop, saves or syncing, so nothing it does can overwrite what the next scene writes */
 var LEAVING=false;
 function inShell(){try{return window.parent!==window&&typeof window.parent.__nekoGo==='function'}catch(e){return false}}
-function sceneReload(){holdAudioFocus();try{const P=window.parent;if(P!==window&&typeof P.__nekoGo==='function'){try{csPush(false)}catch(e){}LEAVING=true;P.__nekoGo(location.hash);return}}catch(e){}location.reload()}
+function sceneReload(){holdAudioFocus();try{if(MODE==='hub'||MODE==='security')SS.setItem('hubCam',JSON.stringify({x:hubX,y:hubY,zf:hubZf}))}catch(e){}   /* remember where the camera was in the hub / editor, to come back to the same view */
+  try{const P=window.parent;if(P!==window&&typeof P.__nekoGo==='function'){try{csPush(false)}catch(e){}LEAVING=true;P.__nekoGo(location.hash);return}}catch(e){}location.reload()}
 function holdAudioFocus(){try{if(window.parent!==window)window.parent.__nekoHold=Date.now()+4000}catch(e){}}   // keep the shell's audio from muting while the scene reloads (the home riff plays on through it)
 function goHome(){if(trans)return;sfx('whoosh');const ov=document.getElementById('endScreen');ov.classList.remove('show');setTimeout(()=>ov.style.display='none',350);trans={t:0,phase:'close',home:true}}const T_CLOSE=.45,T_HOLD=.55,T_OPEN=.6,HOME_HOLD=.6;  // HOME_HOLD: a beat on the closed screen so the home riff can finish before the reload
 // which riff plays on the way home: none from the editor / test heists, a glum one after a loss, the happy one otherwise
 function homeRiffName(){if(isHub())return null;if(TEST_HEIST||REPLAY||!gameOver)return'backRiff';return gameOver.win?'homeRiff':'lossRiff'}   /* leaving a test, a replay or an unfinished heist gets the neutral riff */
-function updateTrans(dt){if(!trans)return;trans.t+=dt;
+/* inside the app shell, a new scene loads in a hidden frame and is only shown once it has drawn: until then its arrival
+   transition waits, so the HOME / HEIST card always plays out on screen instead of running down while nobody can see it */
+function frameHidden(){try{const fe=window.frameElement;return!!(fe&&fe.style.visibility==='hidden')}catch(e){return false}}
+function updateTrans(dt){if(!trans)return;if(trans.phase==='hold'&&frameHidden())dt=0;trans.t+=dt;
   // the scene is about to reload: fade the music down so the restart isn't a hard cut, and play the "back home" riff
   if(trans.phase==='close'&&(trans.home||trans.retry)&&!trans.faded){trans.faded=true;trans.riff=trans.home?homeRiffName():null;
     /* heading home with the sound engine kept alive by the shell: no fade, the heist music crossfades into the home piece (the
@@ -4713,7 +4761,7 @@ function updateTrans(dt){if(!trans)return;trans.t+=dt;
       if(trans.riff&&!trans.quick)trans.reloadAt=trans.riff==='homeRiff'?1.25:1.1;   /* a longer beat on the closed screen after a win, so the home riff can finish */else sceneReload();return}trans.phase='hold';trans.t=0;trans.pending=2}   // show the fully shut circle first: building the heist stalls a frame or two, and it used to freeze on the last not-quite-closed frame
   else if(trans.pending){trans.t=0;if(--trans.pending===0)startHeist(true)}
   else if(trans.phase==='hold'&&trans.t>=(trans.hold||(trans.short?.18:T_HOLD))){trans.phase='open';trans.t=0}
-  else if(trans.phase==='open'&&trans.t>=(trans.league?LW_OPEN:T_OPEN)){trans=null;lwBits=[];document.documentElement.className='';if(!isHub()&&!REPLAY&&!TEST_HEIST){const n=store.get('tipHeists',0)|0;if(n<3){store.set('tipHeists',n+1);hint.style.display='';hintT=9}}}}
+  else if(trans.phase==='open'&&trans.t>=(trans.league?LW_OPEN:T_OPEN)){trans=null;lwBits=[];document.documentElement.classList.remove('booting','tx-home','tx-heist');if(!isHub()&&!REPLAY&&!TEST_HEIST){const n=store.get('tipHeists',0)|0;if(n<3){store.set('tipHeists',n+1);hint.style.display='';hintT=9}}}}
 /* ---- welcome to a new manor (after moving up or down a league) ----
    a quiet title card in the league's colours: a gold ring draws itself round the league emblem, the number settles in and a
    light glints across it, the name rises in beneath with thin gold rules either side, then the card dissolves outward from
@@ -5543,7 +5591,7 @@ onboardUI();
 {const iv=setInterval(()=>{const H=document.documentElement;if(MODE==='hub'&&BOOT.title&&BOOT.net&&!trans&&!goldAnimOn&&!goldPend())checkDaily();   /* won gold lands in the counter first, then the daily chest */
   if(MODE!=='hub'||(BOOT.title&&((BOOT.net&&!trans&&(!notifyHold||modalOpen))||Date.now()-BOOT.t0>8000))){BOOT.done=true;H.classList.remove('bootlock');H.classList.remove('hubLoading');clearInterval(iv);if(MODE!=='hub'||!dailyStarted){dailyStarted=true;releaseNotify()}}else{H.classList.add('bootlock');if(trans)BOOT.tOpen=Date.now();H.classList.toggle('hubLoading',BOOT.title&&MODE==='hub'&&!trans&&!goldAnimOn&&!goldPend()&&Date.now()-(window.__dailyT||0)>1200&&Date.now()-BOOT.t0>350&&Date.now()-(BOOT.tOpen||0)>150)}},100)}   // only after a moment, so a quick load never flashes it
 document.getElementById('secBtn').addEventListener('click',()=>{store.set('secVisited',true);onboardUI()});
-document.getElementById('heistBtn').addEventListener('click',()=>{if(!trans&&!finding&&document.getElementById('heistBtn').classList.contains('hl2')){store.set('nextRunHintDone',true);onboardUI()}if(trans||finding||store.get('secVisited',false))return;if(document.getElementById('secBtn').classList.contains('hl'))store.set('secHintDone',true);store.set('heistsNoSec',(store.get('heistsNoSec',0)|0)+1)},true);
+document.getElementById('heistBtn').addEventListener('click',()=>{if(!trans&&!finding){const hb=document.getElementById('heistBtn');hb.classList.remove('hl');if(hb.classList.contains('hl2')){store.set('nextRunHintDone',true);onboardUI()}}   /* hints vanish the moment HEIST is pressed */if(trans||finding||store.get('secVisited',false))return;if(document.getElementById('secBtn').classList.contains('hl'))store.set('secHintDone',true);store.set('heistsNoSec',(store.get('heistsNoSec',0)|0)+1)},true);
 
 /* ============ PROGRESSION UI: league bar, coins, market, results ============ */
 const LCOL=L=>L.th.roofA;
@@ -5556,9 +5604,8 @@ function refreshLeagueUI(){try{itchNudge()}catch(e){}try{newsUI()}catch(e){}cons
 const mkEl=document.getElementById('market');
 /* what's new: market goods you could buy but haven't looked at yet (seenGoods), and bought traps not yet seen in the editor (newTraps) */
 let mkNew=new Set(),trayNew=new Set();
-/* only after the first win, and only goods you can afford now or that a promotion just unlocked; a starter-shelf item you can't afford
-   yet stays unseen, so the dot comes back the moment you can buy it */
-function marketFresh(){if(!hasWon())return[];const seen=prog.get('seenGoods',[]),out=[],ok=(price,lg)=>price<=COINS||lg>=2;
+/* everything on your shelves you haven't looked at yet (affordable or not), from your first win on */
+function marketFresh(){if(!hasWon())return[];const seen=prog.get('seenGoods',[]),out=[],ok=()=>true;
   for(const k of COATS){const lg=CAT_LEAGUE[k.name]||1;if(CAT_PRICE[k.name]&&!owns(k.name)&&LEAGUE.n>=lg&&ok(CAT_PRICE[k.name],lg)&&!seen.includes('c:'+k.name))out.push('c:'+k.name)}
   for(const d of TRAP_DEFS){const lg=d.league||1;if(d.price&&!d.unlocked&&LEAGUE.n>=lg&&ok(d.price,lg)&&!seen.includes('t:'+d.id))out.push('t:'+d.id)}return out}
 function newsUI(){const m=document.getElementById('marketBtn'),sb=document.getElementById('secBtn');if(m)m.classList.toggle('nudge',marketFresh().length>0);if(sb)sb.classList.toggle('nudge',prog.get('newTraps',[]).length>0)}
@@ -5573,6 +5620,9 @@ function spendFly(r,amt,before){const bal=mkEl.querySelector('.bal');if(!bal||!r
 /* the first time you open the market after a promotion, the new league's shelf slides in and its goods pop onto it */
 function restockAnim(n){const L=LEAGUES[n-1];if(!L)return;const sec=[...mkEl.querySelectorAll('.shelf')].find(x=>{const b=x.querySelector('.sh-head b');return b&&b.textContent===L.name});if(!sec)return;
   const shop=mkEl.querySelector('.shop'),goods=[...sec.querySelectorAll('.good')];goods.forEach(g=>g.style.opacity='0');sec.style.opacity='0';
+  /* hold the shelf still until the new stock has finished arriving (the scroll below is the only movement) */
+  const lock=e=>{e.preventDefault()};shop.style.overflowY='hidden';shop.addEventListener('wheel',lock,{passive:false});shop.addEventListener('touchmove',lock,{passive:false});
+  setTimeout(()=>{shop.style.overflowY='';shop.removeEventListener('wheel',lock);shop.removeEventListener('touchmove',lock)},150+420+560+goods.length*140+420);
   setTimeout(()=>{shop.scrollTo({top:Math.max(0,sec.offsetTop-80),behavior:'smooth'});
     setTimeout(()=>{sec.style.opacity='';sec.animate([{transform:'translateX(110%) rotate(3deg)'},{transform:'translateX(-4%) rotate(-1deg)',offset:.7},{transform:'none'}],{duration:520,easing:'cubic-bezier(.2,.9,.3,1.1)'});sfx('slide');
       const hd=sec.querySelector('.sh-head');if(hd&&!hd.querySelector('.restock')){hd.insertAdjacentHTML('beforeend','<span class="restock">NEW STOCK!</span>');hd.querySelector('.restock').animate([{transform:'scale(0) rotate(-20deg)'},{transform:'scale(1.2) rotate(4deg)',offset:.7},{transform:'none'}],{duration:420,delay:450,fill:'backwards'})}
@@ -5614,7 +5664,7 @@ function shakeEl(el){el.classList.remove('nope');void el.offsetWidth;el.classLis
 /* ---- on-screen notification queue: cards that take the stage one at a time, only on a calm hub (no popup, no gold
    flying in, no daily chest, no scene change). Each card calls done() when it has left; the next one waits a beat ---- */
 var rankShow=null;const NQ=[];let nqBusy=false,nqTimer=0;
-function nqCalm(){try{return MODE==='hub'&&!notifyHold&&!modalOpen&&!goldAnimOn&&!goldPend()&&!trans&&!finding&&!titleCovers&&!document.getElementById('title')&&getComputedStyle(document.getElementById('endScreen')).display==='none'&&(typeof BOOT==='undefined'||BOOT.done)}catch(e){return false}}
+function nqCalm(){try{const H=document.documentElement;return!H.classList.contains('uiPre')&&!H.classList.contains('uiBuild')&&MODE==='hub'&&!notifyHold&&!modalOpen&&!goldAnimOn&&!goldPend()&&!trans&&!finding&&!titleCovers&&!document.getElementById('title')&&getComputedStyle(document.getElementById('endScreen')).display==='none'&&(typeof BOOT==='undefined'||BOOT.done)}catch(e){return false}}
 function queueCard(show){NQ.push(show);pumpNQ()}
 function pumpNQ(){clearTimeout(nqTimer);if(nqBusy||!NQ.length)return;if(!nqCalm()){nqTimer=setTimeout(pumpNQ,300);return}
   nqBusy=true;const f=NQ.shift();let over=false;const done=()=>{if(over)return;over=true;nqBusy=false;nqTimer=setTimeout(pumpNQ,450)};try{f(done)}catch(e){done()}}
@@ -5683,6 +5733,8 @@ function showClimbTip(done){if(!climbTipDue()){climbQueued=false;done();return}s
   let gone=false;const close=()=>{if(gone)return;gone=true;sfx('tap');el.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'}).onfinish=()=>{el.remove();modalOpen=false;done()}};
   el.querySelector('button').onclick=close;el.addEventListener('click',e=>{if(e.target===el)close()})}
 function hubCatsReact(kind){if(MODE!=='hub')return;hubCats.forEach((h,i)=>{if(!h.drop)h.mood={k:kind,t:-i*.16}})}
+/* a popup's close button stays in its corner while the popup scrolls */
+document.addEventListener('scroll',e=>{const t=e.target;if(!t||!t.querySelector)return;const x=t.querySelector(':scope>.x');if(x)x.style.translate=`0 ${t.scrollTop}px`},true);
 function escHtml(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.remove('show');void el.offsetWidth;el.classList.add('show')}
 // ---- Results: chest reward, rank change, promotion / demotion ----
@@ -5708,7 +5760,7 @@ function dailyDone(){const ov=document.getElementById('endScreen');ov.querySelec
 function goldPend(){return Math.max(0,+SS.getItem('goldPend')||0)}
 // back home after a win (and/or a daily chest): once every popup is done, the gold bursts out and streams into the coin counter
 let goldAnimOn=false;
-function runGoldCollect(){const amt=goldPend();if(!amt||goldAnimOn)return;goldAnimOn=true;const pill=document.getElementById('coinPill'),pr=pill.getBoundingClientRect(),tx=pr.left+16,ty=pr.top+pr.height/2;
+function runGoldCollect(){const amt=goldPend();if(!amt||goldAnimOn)return;goldAnimOn=true;const pill=document.getElementById('coinPill'),pr=pill.getBoundingClientRect(),ci=pill.querySelector('.coin'),cr=ci?ci.getBoundingClientRect():null,tx=cr&&cr.width?cr.left+cr.width/2:pr.left+16,ty=cr&&cr.height?cr.top+cr.height/2:pr.top+pr.height/2;   /* aim at the coin icon itself */
   /* a compact version that pops up just under the gold counter (not in the middle of the screen) */
   const cx=Math.min(innerWidth-80,Math.max(80,pr.left+pr.width/2)),cy=pr.bottom+40,N=Math.min(12,5+Math.round(amt/35)),base=Math.max(0,COINS-amt);let got=0;
   /* a warm glow with slow rays, a wooden chip that pops in with a spinning coin and the amount counting up (a shine sweeps across it),
@@ -5728,7 +5780,7 @@ function runGoldCollect(){const amt=goldPend();if(!amt||goldAnimOn)return;goldAn
     K.push({transform:`translate(${bx}px,${by-5}px) scale(1.15)`,opacity:1,offset:.38});
     for(let j=1;j<=6;j++){const u=Math.pow(j/6,1.5),x=(1-u)*(1-u)*bx+2*(1-u)*u*kx+u*u*tx,y=(1-u)*(1-u)*(by-5)+2*(1-u)*u*ky+u*u*ty;K.push({transform:`translate(${x}px,${y}px) scale(${1.15-.5*u})`,opacity:1,offset:.38+.62*j/6})}
     const an=c.animate(K,{duration:1150,delay:300+i*55,easing:'linear',fill:'both'});
-    an.onfinish=()=>{c.remove();got++;const n=document.getElementById('coinN');if(n)n.textContent=base+Math.round(amt*got/N);if(got%2===0||got===N)sfx('coinAt',0);pill.animate([{transform:'scale(1)',filter:'brightness(1)'},{transform:'scale(1.16)',filter:'brightness(1.35)'},{transform:'scale(1)',filter:'brightness(1)'}],{duration:180});
+    an.onfinish=()=>{c.remove();got++;const n=document.getElementById('coinN');if(n)n.textContent=base+Math.round(amt*got/N);if(got%2===0||got===N)sfx('coinAt',0);pill.style.transformOrigin=`${tx-pr.left}px 50%`;pill.animate([{transform:'scale(1)',filter:'brightness(1)'},{transform:'scale(1.16)',filter:'brightness(1.35)'},{transform:'scale(1)',filter:'brightness(1)'}],{duration:180});
       const st=document.createElement('div');st.className='gSpark';st.style.left=tx+'px';st.style.top=ty+'px';document.body.appendChild(st);st.animate([{transform:'scale(.3) rotate(0deg)',opacity:1},{transform:'scale(1.4) rotate(45deg)',opacity:0}],{duration:320,easing:'ease-out'}).onfinish=()=>st.remove();
       if(got===N){SS.removeItem('goldPend');goldAnimOn=false;try{refreshLeagueUI()}catch(e){}}}}}
 setInterval(()=>{if(goldPend()>0&&!goldAnimOn&&MODE==='hub'&&typeof BOOT!=='undefined'&&BOOT.title&&!titleCovers&&(BOOT.done||Date.now()-BOOT.t0>250)&&!modalOpen&&!trans&&!finding&&getComputedStyle(document.getElementById('endScreen')).display==='none')runGoldCollect()},300);
@@ -5740,7 +5792,7 @@ function heistKind(){return OPP&&OPP.first?'cpu':!ONLINE||(OPP&&OPP.practice)?'o
 const isPractice=()=>!!(OPP&&OPP.practice&&!OPP.first);   /* decided when the manor was picked (offline then), not by whether the new page has reconnected yet */
 function scaledRankDelta(win){const k=heistKind();if(k==='offline')return 0;const d=rankDelta(win,OPP&&!OPP.cpu&&typeof OPP.rank==='number'?OPP.rank:RANK);
   return k==='cpu'?Math.sign(d)*Math.max(1,Math.round(Math.abs(d)*CPU_RANK_MUL)):d}
-function startResults(win,ct){document.querySelectorAll('#endScreen .streak').forEach(e=>e.remove());sfx(win?'win':'lose');const kind=heistKind(),oldR=RANK,oldL=LEAGUE,d=scaledRankDelta(win),newR=Math.max(0,RANK+d),L2=leagueOf(newR),gold0=win?Math.round(oldL.reward[0]+Math.random()*(oldL.reward[1]-oldL.reward[0])):0,gold1=kind==='offline'?Math.round(gold0*OFFLINE_COIN_MUL):gold0,clean=win&&!cats.some(c=>isOut(c)),bonus=clean?Math.max(10,Math.round(gold1*.25)):0,gold=gold1+bonus;
+function startResults(win,ct){document.querySelectorAll('#endScreen .streak').forEach(e=>e.remove());sfx(win?'win':'lose');const kind=heistKind(),oldR=RANK,oldL=LEAGUE,d=scaledRankDelta(win),newR=Math.max(0,RANK+d),L2=leagueOf(newR),gold0=win?Math.round(oldL.reward[0]+Math.random()*(oldL.reward[1]-oldL.reward[0])):0,gold1=kind==='offline'?Math.round(gold0*OFFLINE_COIN_MUL):gold0,clean=win&&!cats.some(c=>isOut(c)),bonus=clean?Math.max(6,Math.round(gold1*.15)):0,gold=gold1+bonus;   /* no cats lost: +15% (at least 6) */
   setEbal(COINS);RANK=newR;BEST=Math.max(BEST,RANK);COINS+=gold;if(gold>0)SS.setItem('goldPend',String(goldPend()+gold));saveProg();prog.set('pendingLeague',L2.n!==oldL.n?{from:oldL.n,to:L2.n}:null);
   let stats=null;try{stats=heistStats();if(win&&kind!=='offline'){const b=+store.get('bestHeistT',0)||0;if(!b||stats.t<b-.05){stats.best=!!b;store.set('bestHeistT',Math.round(stats.t*10)/10)}}}catch(e){}
   const avenge=!!(win&&OPP&&OPP.revenge&&OPP.revenge.length&&!TEST_HEIST&&!REPLAY);if(!TEST_HEIST&&!REPLAY)store.set('heroCat',win&&ct&&ct.k?ct.k.name:null);
@@ -6042,14 +6094,14 @@ function showWelcome(){const el=document.getElementById('welcome'),page=el.query
     if(P.name){const inp=document.createElement('input');inp.maxLength=16;inp.placeholder='Player';inp.value=PNAME;inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')btn.click()});page.appendChild(inp);setTimeout(()=>inp.focus(),50)}
     dots.innerHTML=pages.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('');btn.textContent=i===pages.length-1?"Let's go!":'Next'};
   btn.onclick=()=>{sfx('tap');if(pages[i].name){const inp=page.querySelector('input');PNAME=(inp.value||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,16);store.set('playerName',PNAME);showName();publishBase()}
-    if(i<pages.length-1){i++;render();return}store.set('welcomed',true);el.style.display='none';modalOpen=false;if(document.documentElement.classList.contains('uiPre'))setTimeout(buildHubUI,150)};
+    if(i<pages.length-1){i++;render();return}store.set('welcomed',true);window.__welPend=false;el.style.display='none';modalOpen=false;};
   el.addEventListener('pointerdown',e=>e.stopPropagation());render();el.style.display='flex'}
 // ---- title screen ----
 // the hub "builds itself" the first time you arrive: each button flies in from its own side, staggered
-function buildHubUI(){const H=document.documentElement,list=[['profBtn',-60,0,-6],['leagueBar',-70,0,0],['coinPill',-70,0,0],['lbBtn',0,-50,8],['frBtn',0,-50,0],['raidBtn',0,-50,-8],['setBtn',0,-50,10],
-    ['marketBtn',-70,20,-8],['secBtn',-70,20,6],['teamChips',40,30,0],['teamBtn',0,50,-6],['heistBtn',30,60,4]];
+function buildHubUI(){const H=document.documentElement,info=H.classList.contains('uiInfo'),list=[['profBtn',-60,0,-6],['leagueBar',-70,0,0],['coinPill',-70,0,0],['lbBtn',0,-50,8],['frBtn',0,-50,0],['raidBtn',0,-50,-8],['setBtn',0,-50,10],
+    ['marketBtn',-70,20,-8],['secBtn',-70,20,6],['teamChips',40,30,0],['teamBtn',0,50,-6],['heistBtn',30,60,4]].filter(([id])=>!(info&&(id==='leagueBar'||id==='coinPill')));
   list.forEach(([id,fx,fy,fr],i)=>{const el=document.getElementById(id);if(!el)return;el.classList.add('ub');el.style.setProperty('--d',(.06*i)+'s');el.style.setProperty('--fx',fx+'px');el.style.setProperty('--fy',fy+'px');el.style.setProperty('--fr',fr+'deg')});
-  H.classList.remove('uiPre');H.classList.add('uiBuild');setTimeout(()=>{H.classList.remove('uiBuild');list.forEach(([id])=>{const el=document.getElementById(id);if(el)el.classList.remove('ub')})},1400)}
+  H.classList.remove('uiPre','uiInfo');H.classList.add('uiBuild');try{sfx('whoosh')}catch(e){}setTimeout(()=>{H.classList.remove('uiBuild');list.forEach(([id])=>{const el=document.getElementById(id);if(el)el.classList.remove('ub')})},1400)}
 function showTitle(){BOOT.title=false;document.documentElement.classList.add('uiPre');
   const el=document.getElementById('title'),cv=el.querySelector('canvas');let m=cv.getContext('2d');modalOpen=true;titleCovers=true;
   let W=0,H=0,dpr=1,t=0,last=performance.now(),run=true,gone=false,grain,shoot=null,nextShoot=2.5,fdt=1/60,tCap=+SS.getItem('titleCap')||2,tEma=1/60,tSlow=0,layA=null,layB=null,layO=null,starIn=null,logoC=null,logoU=0;
@@ -6163,11 +6215,16 @@ function showTitle(){BOOT.title=false;document.documentElement.classList.add('ui
     draw();requestAnimationFrame(loop)}
   requestAnimationFrame(loop);
   setTimeout(()=>{try{window.draw()}catch(e){}},400);   // one hidden frame of the hub under the title, so its manor tiles are ready when the title lifts
-  const go=()=>{if(gone||t<.35)return;gone=true;setTimeout(()=>{BOOT.title=true;BOOT.t0=Date.now()},450);titleCovers=false;try{startHubIntro()}catch(e){}try{sfx('tap')}catch(e){}if(store.get('welcomed',false))setTimeout(buildHubUI,250);el.classList.add('out');modalOpen=false;removeEventListener('keydown',key,true);
-    setTimeout(()=>{run=false;el.remove();removeEventListener('resize',resize);for(const c of [layA,layB,layO,logoC,cv])if(c)c.width=c.height=0},500);if(!store.get('welcomed',false))setTimeout(showWelcome,350)};
+  const go=()=>{if(gone||t<.35)return;gone=true;setTimeout(()=>{BOOT.title=true;BOOT.t0=Date.now()},450);titleCovers=false;try{startHubIntro()}catch(e){}try{sfx('tap')}catch(e){}el.classList.add('out');modalOpen=false;removeEventListener('keydown',key,true);
+    setTimeout(()=>{run=false;el.remove();removeEventListener('resize',resize);for(const c of [layA,layB,layO,logoC,cv])if(c)c.width=c.height=0},500);if(!store.get('welcomed',false)){window.__welPend=true;setTimeout(showWelcome,350)}};
   const key=e=>{e.stopPropagation();e.preventDefault();go()};
   el.addEventListener('pointerdown',e=>e.stopPropagation());el.addEventListener('pointerup',e=>{e.stopPropagation();go()});addEventListener('keydown',key,true)}
 if(!location.hash)showTitle();else document.getElementById('title').remove();
+/* the hub's buttons come in only once they can be pressed: after the title, the welcome pages, the daily chest and any gold
+   still flying in. Until then only the rank bar and coin counter show (and only if something is about to land in them) */
+function hubUiReady(){try{return MODE==='hub'&&!window.__welPend&&BOOT.done&&!notifyHold&&!modalOpen&&!goldAnimOn&&!goldPend()&&!trans&&!finding&&!titleCovers&&!document.getElementById('title')&&getComputedStyle(document.getElementById('endScreen')).display==='none'&&getComputedStyle(document.getElementById('welcome')).display==='none'}catch(e){return false}}
+if(!location.hash||location.hash==='#home'){const H=document.documentElement;H.classList.add('uiPre');if(location.hash==='#home'&&goldPend()>0)H.classList.add('uiInfo');
+  const iv=setInterval(()=>{if(!H.classList.contains('uiPre')){clearInterval(iv);return}if(goldPend()>0||rankShow!=null)H.classList.add('uiInfo');if(hubUiReady()){clearInterval(iv);buildHubUI()}},120)}
 function startTestHeist(){if(trans)return;saveBase();sfx('whoosh');trans={t:0,phase:'close',retry:true,test:true}}
 function goRetry(){if(trans)return;sfx('whoosh');const ov=document.getElementById('endScreen');ov.classList.remove('show');setTimeout(()=>ov.style.display='none',350);trans={t:0,phase:'close',retry:true}}
 // reward chest on the results card: idle rattle -> tap -> shake & light leaks -> lid bursts open -> coin fountain
@@ -6877,11 +6934,12 @@ else if(REPLAY){team.splice(0,team.length,...REPLAY.team.filter(n=>COATS.some(k=
 else if(location.hash==='#heist'&&!TEST_HEIST&&prog.get('heistInProgress',null)){location.hash='home';location.reload()}   // refreshed mid-heist: back home (the penalty is applied there), not a free restart
 else if(location.hash==='#heist'||TEST_HEIST){startHeist(true);trans={t:0,phase:'hold',retry:true,short:true,hold:TEST_HEIST?.55:.8}}   // a real heist lingers on "Robbing X's manor" a moment longer
 if(location.hash==='#home'&&SS.getItem('openFriends')){SS.removeItem('openFriends');setTimeout(()=>{try{openFriends('list')}catch(e){}},400)}
-if(location.hash==='#home'&&SS.getItem('openSecurity')){SS.removeItem('openSecurity');setTimeout(()=>enterSecurity(),50)}
+if(location.hash==='#home'){try{const v=JSON.parse(SS.getItem('hubCam')||'null');if(v&&isFinite(v.x)){hubX=v.x;hubY=v.y==null?null:+v.y;hubZf=Math.max(1,Math.min(HUB_ZMAX,+v.zf||1));hubCamApply();if(hubT)Object.assign(cam,hubT)}}catch(e){}}   /* back to the view you left */
+if(location.hash==='#home'&&SS.getItem('openSecurity')){SS.removeItem('openSecurity');setTimeout(()=>{enterSecurity();try{const v=JSON.parse(SS.getItem('hubCam')||'null');if(v&&isFinite(v.x)){hubX=v.x;hubY=v.y==null?null:+v.y;hubZf=Math.max(1,Math.min(HUB_ZMAX,+v.zf||1));hubCamApply();if(hubT)Object.assign(cam,hubT)}}catch(e){}},50)}
 {const qn=SS.getItem('quitNotice');if(qn){SS.removeItem('quitNotice');try{const o=JSON.parse(qn);notify(()=>showQuitNotice(o.opp,o.loss))}catch(e){}}}   // abandoned-heist notice after a demotion scene
 if(location.hash==='#home'){let pl=prog.get('pendingLeague',null);prog.set('pendingLeague',null);
   if(pl&&prog.get('firstRunDone',false)&&(prog.get('dailyDay',-1)|0)<dayOf(Date.now())){const p=pl;notify(()=>playLeagueChange(p.from,p.to));pl=null}   // a daily chest may be due: it shows first, then the league scene
-  if(pl)document.documentElement.className='booting';trans=pl?{t:0,phase:'hold',home:true,league:LEAGUE.name,ln:LEAGUE.n,up:pl.to>pl.from,hold:LW_HOLD+(HOME_TXT?LW_PRE:0),pre:HOME_TXT?LW_PRE:0,homeTxt:HOME_TXT}:{t:0,phase:'hold',home:true,short:true,homeTxt:HOME_TXT,hold:HOME_TXT?.55:null}}
+  if(pl)document.documentElement.classList.add('booting');trans=pl?{t:0,phase:'hold',home:true,league:LEAGUE.name,ln:LEAGUE.n,up:pl.to>pl.from,hold:LW_HOLD+(HOME_TXT?LW_PRE:0),pre:HOME_TXT?LW_PRE:0,homeTxt:HOME_TXT}:{t:0,phase:'hold',home:true,short:true,homeTxt:HOME_TXT,hold:HOME_TXT?.55:null}}
 requestAnimationFrame(frame);
 </script>
 <script>if(window.parent===window){var s=document.createElement("script");s.src="pwa.js";document.body.appendChild(s)}</script>

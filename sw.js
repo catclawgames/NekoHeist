@@ -2,7 +2,7 @@
 // Network-first with a time limit: when online the newest version is used, but if the connection is too slow to answer
 // within a couple of seconds, the saved copy opens instead and the new version keeps downloading in the background
 // for next time. (A weak signal used to leave the app on a black screen until the request finally gave up.)
-const CACHE = 'neko-heist-v4';
+const CACHE = 'neko-heist-v5';
 const CORE = ['./', './index.html', './game.html', './firebase-config.js', './pwa.js', './manifest.json', './icon-192.png', './icon-512.png'];
 const WAIT_MS = 2500;   // how long to wait for the network before falling back to the saved copy
 let slowUntil = 0;     // after one request times out, the connection is treated as slow for a while: saved copies are used straight away
@@ -28,6 +28,9 @@ self.addEventListener('fetch', e => {
   e.waitUntil(net.then(() => {}, () => {}));   // let a slow download finish and refresh the saved copy even after the saved copy was used
   e.respondWith(findCached(req).then(cached => {
     if (!cached) return net.catch(() => Response.error());   // nothing saved yet: all we can do is wait for the network
+    // the app shell itself opens from the saved copy at once (no black screen while the network is asked); it's refreshed in the
+    // background for next time, and the game page inside it still checks the network first, so new versions arrive straight away
+    if (req.mode === 'navigate' && req.destination === 'document') return cached;
     if (Date.now() < slowUntil) return cached;   // the game loads several files in a row; don't make each one wait out the timer
     let timer;
     const fromNet = net.then(res => (res && res.ok ? res : cached), () => cached).finally(() => clearTimeout(timer));
