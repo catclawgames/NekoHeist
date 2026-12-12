@@ -237,7 +237,13 @@ window.NEKO_FIREBASE = null;
   .pillBtn{position:fixed;right:10px;top:10px;z-index:6;display:none;align-items:center;gap:6px;font:900 13px system-ui;color:#f3e2b8;background:linear-gradient(#5a3e20,#3a2715);border:3px solid #17120e;border-radius:12px;padding:7px 11px;box-shadow:0 3px 0 #17120e;cursor:pointer}
   html.booting #replayBar{display:none!important}
   #testEdit{transition:transform .38s cubic-bezier(.2,.9,.3,1.15),opacity .25s}#testEdit.off{transform:translateX(calc(100% + 40px));opacity:0;pointer-events:none}
-  #replayBar button.on{background:#9fe0a8}#replayBar #rpFollow{background:#9fd0ff}
+  #replayBar button.on{background:#9fe0a8}
+  /* the GPS-style recenter button: pops up on its own when you've moved the camera away, and snaps the view back to the burglar */
+  #rpFollow{position:fixed;right:12px;z-index:7;display:none;align-items:center;gap:6px;padding:7px 13px 7px 9px;border-radius:999px;background:#2f8be8;border:2.5px solid #17120e;box-shadow:0 3px 0 #17120e;color:#fff;font:900 13px system-ui;cursor:pointer}
+  #rpFollow svg{width:20px;height:20px;transform:rotate(0deg)}#rpFollow:active{transform:translateY(2px);box-shadow:0 1px 0 #17120e}
+  #rpFollow::after{content:'';position:absolute;inset:-3px;border-radius:999px;border:2.5px solid #2f8be8;animation:rpfP 1.8s ease-out infinite;pointer-events:none}
+  @keyframes rpfP{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(1.3)}}
+  html.booting #rpFollow{display:none!important}
   #replayBar button{margin-left:6px;font:900 12px system-ui;border:2px solid #17120e;border-radius:8px;background:#ffd45a;color:#2a1c10;padding:3px 8px}
   .row.raid .rk{font-weight:900;margin:0 8px}.row.raid.lost .rk{color:#ff7a6a}.row.raid.held .rk{color:#7ae08a}.row.raid .btn{padding:6px 10px}.muted{opacity:.75;text-align:center}
   #secTest{top:calc(var(--st,0px) + 72px)}
@@ -478,7 +484,7 @@ window.NEKO_FIREBASE = null;
   <button id="marketBtn" class="sideBtn"><svg viewBox="0 0 24 24" fill="#f3e2b8" stroke="#17120e" stroke-width="1.5" stroke-linejoin="round"><path d="M3 9l2-5h14l2 5z"/><path d="M4.5 9v11h15V9" /><path d="M9.5 20v-6h5v6" fill="#7a5530"/></svg><span>MARKET</span></button><button id="secBtn" class="sideBtn"><svg viewBox="0 0 24 24" fill="#f3e2b8" stroke="#17120e" stroke-width="1.5" stroke-linejoin="round"><path d="M12 2.5l8 3v6.2c0 5-3.4 8.6-8 9.8-4.6-1.2-8-4.8-8-9.8V5.5z"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="#17120e" stroke-width="2"/></svg><span>SECURITY</span></button></div>
 <div id="secSlots" class="pillBtn" aria-label="Saved layouts"><span>LAYOUT</span><button data-s="0">1</button><button data-s="1">2</button><button data-s="2">3</button></div>
 <button id="secTest" class="pillBtn" aria-label="Test heist"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M7 4l13 8-13 8z" fill="#ffd45a" stroke="#17120e" stroke-width="2" stroke-linejoin="round"/></svg>Test heist</button>
-<div id="replayBar" class="pillBtn" style="cursor:default"><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="8" fill="#e3402a" stroke="#17120e" stroke-width="2"/></svg>REPLAY<button id="rpFollow" style="display:none">Follow</button><button id="rpSpeed">1×</button><button id="replayExit">Exit</button></div>
+<button id="rpFollow" aria-label="Follow the burglar"><svg viewBox="0 0 24 24"><path d="M12 2.8 19.6 20.4 12 16.6 4.4 20.4Z" fill="#fff" stroke="#17120e" stroke-width="2" stroke-linejoin="round"/></svg><span>Follow</span></button><div id="replayBar" class="pillBtn" style="cursor:default"><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="8" fill="#e3402a" stroke="#17120e" stroke-width="2"/></svg>REPLAY<button id="rpSpeed">1×</button><button id="replayExit">Exit</button></div>
 <button id="testEdit" class="pillBtn" aria-label="Edit base"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 20l1-5L15 5l4 4L9 19z" fill="#ffd45a" stroke="#17120e" stroke-width="2" stroke-linejoin="round"/><path d="M13 7l4 4" stroke="#17120e" stroke-width="2"/></svg>Edit base</button>
 <div id="secBar"><div class="ttl">Security</div><div class="bar"><div class="fill"></div><div class="ghost"></div></div><div class="val"></div><button id="secClear" class="clr">Clear all</button><button id="secDone">Done</button></div>
 <div id="secTray"><div class="hintTxt">Drag a trap into a room · drag a placed trap here to remove it · the vault and dogs can be moved</div><div class="items"></div></div>
@@ -2116,7 +2122,7 @@ cv.addEventListener('pointermove',e=>{if(isHub()){hubMove(e);return}const p=ptrs
     else{const sz=c.cell?CAT_WORLD*cam.z:roadCatSize();drag={cat:c,from:c.cell,x:e.clientX,y:e.clientY,sz,hover:-1,id:e.pointerId,vx:0,sw:0,sv:0,lift:0};c.dragging=true;swipe=null;hideHint();return}}
   if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>9)tap=null;
   /* watching a replay: drag to look around freely (stops following the burglar), pinch to zoom; "Follow" brings the view back */
-  if(REPLAY&&!drag&&!trans){if(ptrs.size>=2){const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(rpPan&&rpPan.d){const k=d/rpPan.d;cam.z=Math.max(.35,Math.min(3,cam.z*k))}rpPan={d};rpFreeOn();rpTarget=null;swipe=null;tap=null;clampCam();camTw={from:{...cam},to:{...cam},t:1,dur:1,vel:null};return}
+  if(REPLAY&&!drag&&!trans){if(ptrs.size>=2){const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;if(rpPan&&rpPan.d){cam.x-=(mx-rpPan.mx)/cam.z;cam.y-=(my-rpPan.my)/cam.z;rpZoomAt(d/rpPan.d,mx,my)}rpPan={d,mx,my};rpFreeOn();rpTarget=null;swipe=null;tap=null;clampCam();camTw={from:{...cam},to:{...cam},t:1,dur:1,vel:null};return}
     if(!rpPan&&swipe&&Math.hypot(e.clientX-swipe.x,e.clientY-swipe.y)>10)rpPan={};
     if(rpPan){rpFreeOn();rpTarget=null;cam.x-=dx/cam.z;cam.y-=dy/cam.z;clampCam();camTw={from:{...cam},to:{...cam},t:1,dur:1,vel:null};swipe=null;tap=null;return}}
   if(swipe&&isPOV()&&ptrs.size===1){const sx=e.clientX-swipe.x,sy=e.clientY-swipe.y;
@@ -4644,7 +4650,7 @@ function hubUp(e){hubPtrs.delete(e.pointerId);if(hubPress&&hubPress.pid===e.poin
 let hubTap2=null;
 function hubDoubleTap(sx,sy,p){const now=performance.now(),q=hubTap2;hubTap2={t:now,x:sx,y:sy};if(!q||now-q.t>330||Math.hypot(sx-q.x,sy-q.y)>40)return;hubTap2=null;
   if(hubZf>1.3){hubZf=1;hubY=null}else{hubZf=Math.min(HUB_ZMAX,2.2);hubX=p.x;hubY=p.y}hubVel=hubVelY=0;hubCamApply();sfx('tap')}
-cv.addEventListener('wheel',e=>{if(!isHub()||modalOpen)return;e.preventDefault();hubZoomAt(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
+cv.addEventListener('wheel',e=>{if(REPLAY&&!isHub()&&!trans&&!gameOver&&!modalOpen){e.preventDefault();rpZoomAt(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),e.clientX,e.clientY);return}if(!isHub()||modalOpen)return;e.preventDefault();hubZoomAt(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
 
 /* ---- team: which cats go on the heist (max 3), remembered on this device ---- */
 const TEAM_MAX=3;let team=OWNED.slice(0,TEAM_MAX);
@@ -6165,8 +6171,10 @@ function rpDoubleTap(sx,sy){if(gameOver||trans)return;const now=performance.now(
   if(zoomedIn)to={...wide};else{const p=toWorld(sx,sy);to={x:p.x,y:p.y,z:Math.min(3,Math.max(wide.z*2.4,(isPOV()?povView(selCat).z:0)))}}
   const keep={...cam};Object.assign(cam,to);clampCam();to={x:cam.x,y:cam.y,z:cam.z};Object.assign(cam,keep);   // keep the target inside the camera limits
   rpFreeOn();rpTarget=to;camTw={from:{...cam},to,t:0,dur:.45,vel:null};sfx('tap')}
-function rpFreeOn(){if(rpFree)return;rpFree=true;const b=document.getElementById('rpFollow');b.style.display='';b.animate([{transform:'scale(.6)',opacity:0},{transform:'scale(1.1)',opacity:1},{transform:'scale(1)'}],{duration:260,easing:'ease-out'})}
-document.getElementById('rpFollow').addEventListener('click',e=>{e.stopPropagation();rpFree=false;rpTarget=null;e.currentTarget.style.display='none';sfx('tap')});
+function rpFreeOn(){if(rpFree)return;rpFree=true;const b=document.getElementById('rpFollow');b.style.display='flex';b.animate([{transform:'scale(.6)',opacity:0},{transform:'scale(1.1)',opacity:1},{transform:'scale(1)'}],{duration:260,easing:'ease-out'})}
+document.getElementById('rpFollow').addEventListener('click',e=>{e.stopPropagation();rpFree=false;rpTarget=null;const b=e.currentTarget;b.animate([{transform:'scale(1)'},{transform:'scale(.6)',opacity:0}],{duration:160,easing:'ease-in'}).onfinish=()=>{if(!rpFree)b.style.display='none'};sfx('tap')});document.getElementById('rpFollow').addEventListener('pointerdown',e=>e.stopPropagation());
+/* free zoom in replays, kept on whatever is under the cursor or between your fingers (mouse wheel, trackpad pinch or a two-finger pinch) */
+function rpZoomAt(f,sx,sy){const w=toWorld(sx,sy);cam.z*=f;clampCam();cam.x=w.x-(sx-SW/2)/cam.z;cam.y=w.y-(sy-SHh/2)/cam.z;clampCam();rpFreeOn();rpTarget=null;camTw={from:{...cam},to:{...cam},t:1,dur:1,vel:null}}
 document.getElementById('rpSpeed').addEventListener('click',e=>{e.stopPropagation();rpSpeed=rpSpeed===1?2:1;e.currentTarget.textContent=rpSpeed+'×';e.currentTarget.classList.toggle('on',rpSpeed===2);sfx('tap')});document.getElementById('replayBar').addEventListener('pointerdown',e=>e.stopPropagation());
 // ---- first-time welcome ----
 function showWelcome(){const el=document.getElementById('welcome'),page=el.querySelector('.wpage'),dots=el.querySelector('.wdots'),btn=el.querySelector('.wnext');let i=0;modalOpen=true;
@@ -6518,7 +6526,7 @@ function frameRest(dt){
   if(hintT>0){hintT-=dt;hint.style.opacity=Math.min(1,Math.max(0,hintT))}
   if(MODE==='security'){const b=document.getElementById('secTest');b.style.top=Math.round(secBar.getBoundingClientRect().bottom+8)+'px'}
   if(TEST_HEIST){const b=document.getElementById('testEdit');b.style.display='flex';b.classList.toggle('off',!!(gameOver||trans));b.style.top=Math.round(Math.max(safeTop+10,mmH()*mmE+8))+'px'}
-  if(REPLAY){const b=document.getElementById('replayBar');b.style.display=trans?'none':'flex';b.style.top=Math.round(Math.max(safeTop+10,mmH()*mmE+8))+'px'}
+  if(REPLAY){const b=document.getElementById('replayBar');b.style.display=trans?'none':'flex';const bt=Math.round(Math.max(safeTop+10,mmH()*mmE+8));b.style.top=bt+'px';const fb=document.getElementById('rpFollow');fb.style.top=(bt+b.offsetHeight+10)+'px';if(trans||gameOver)fb.style.display='none';else if(rpFree&&fb.style.display==='none')fb.style.display='flex'}else{const fb=document.getElementById('rpFollow');if(fb.style.display!=='none')fb.style.display='none'}
 }
 function drawSkillGlyph(c,bx,by,ps){
     c.fillStyle='#fff';c.strokeStyle='#fff';c.lineWidth=1.6;c.lineCap='round';
