@@ -542,7 +542,8 @@ window.NEKO_FIREBASE = null;
   /* the first-heist guide: a small wooden card that walks a new player through it (get a cat in, how to move, go find the vault),
      then bows out. It sits over the cat portraits for the first step and under the map after that */
   #tut{position:fixed;left:50%;z-index:6;width:min(330px,calc(100vw - 28px));transform:translateX(-50%);pointer-events:none;display:none;
-    background:linear-gradient(#57391d,#2f2012);border:3px solid #17120e;border-radius:16px;box-shadow:inset 0 2px 0 rgba(255,220,160,.22),0 5px 0 #17120e,0 10px 24px rgba(0,0,0,.35);padding:11px 13px 9px;transition:top .45s cubic-bezier(.3,1.3,.5,1)}
+    background:linear-gradient(#57391d,#2f2012);border:3px solid #17120e;border-radius:16px;box-shadow:inset 0 2px 0 rgba(255,220,160,.22),0 5px 0 #17120e,0 10px 24px rgba(0,0,0,.35);padding:11px 13px 9px;transition:top .45s cubic-bezier(.3,1.3,.5,1),transform .38s cubic-bezier(.3,1.2,.5,1),opacity .3s}
+  #tut.away{transform:translateX(-50%) translateY(calc(100% + 170px));opacity:0}
   #tut.below::after{content:'';position:absolute;left:50%;bottom:-13px;width:18px;height:18px;margin-left:-9px;background:#2f2012;border:3px solid #17120e;border-top:0;border-left:0;transform:rotate(45deg);border-radius:0 0 4px 0;animation:tutNudge 1s ease-in-out infinite}
   @keyframes tutNudge{50%{bottom:-18px}}
   #tut .tw{display:flex;gap:12px;align-items:center}
@@ -921,6 +922,10 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
       noise(.045,{vol:.72,f:7000,type:'lowpass',att:.0002});noise(.08,{vol:.5,f:340,q:.8,att:.0003});tone(240,.07,{type:'sine',vol:.32,f2:85,att:.0003});
       noise(.02,{vol:.22,f:3500,q:1,att:.0002});noise(.3,{vol:.05,f:1400,q:.5,at:.02,att:.01,rev:.55})},
     squeak(s){tone(500+(s||0)*700,.09,{type:'sine',vol:.05,f2:700+(s||0)*900})},
+    shutterOpen(){ /* a wooden storm shutter sliding open in its track: a low rolling rumble with the little wheels clacking over the joins, and a soft knock as it stops */
+      noise(.42,{vol:.13,f:260,f2:420,type:'lowpass',att:.04});noise(.42,{vol:.05,f:900,q:1.2,att:.05});
+      for(let i=0;i<6;i++)noise(.018,{vol:.06,f:1800+sr()*700,q:3,at:.04+i*.065+sr()*.015,att:.001});
+      tone(150,.12,{type:'triangle',vol:.1,f2:110,at:.42,att:.002});noise(.05,{vol:.1,f:600,q:1,at:.42,att:.001})},
     unlock(){tone(1200,.05,{type:'square',vol:.08});tone(700,.12,{type:'triangle',vol:.12,at:.06});tone(1400,.2,{type:'sine',vol:.08,at:.12,rev:.3})},
     alarm(){ /* a deep air-raid siren: three long rising-and-falling wails that echo through the manor, with the alarm bell clanging over the first two */
       for(let p=0;p<3;p++){const a=p*1.0,v=p===2?.7:1;
@@ -2516,8 +2521,8 @@ function sgGo(n){if(!SG||SG.step===n)return;const first=SG.step<0;SG.step=n;SG.t
 function sgPlace(snap){const h=tutEl.offsetHeight||70,tr=secTray.getBoundingClientRect(),top=tr.top-h-14;
   if(snap){tutEl.style.transition='none';tutEl.style.top=Math.round(top)+'px';void tutEl.offsetWidth;tutEl.style.transition=''}else tutEl.style.top=Math.round(top)+'px'}
 function sgEnd(){if(!SG)return;SG=null;tutEl.animate([{opacity:1,transform:'translateX(-50%)'},{opacity:0,transform:'translateX(-50%) translateY(-8px)'}],{duration:450,easing:'ease-in'}).onfinish=()=>{if(!SG&&!TUT){tutEl.style.display='none';tutEl.querySelector('.dots').innerHTML='<i></i><i></i><i></i>'}}}
-function sgTick(dt){if(!SG)return;if(MODE!=='security'){SG=null;tutEl.style.display='none';tutEl.querySelector('.dots').innerHTML='<i></i><i></i><i></i>';return}SG.t+=dt;
-  tutEl.style.visibility=trans||secDrag?'hidden':'';
+function sgTick(dt){if(!SG)return;if(MODE!=='security'){SG=null;tutEl.classList.remove('away');tutEl.style.display='none';tutEl.querySelector('.dots').innerHTML='<i></i><i></i><i></i>';return}SG.t+=dt;
+  tutEl.style.visibility=trans?'hidden':'';tutEl.classList.toggle('away',!!secDrag);
   const placed=myTraps.length>SG.n,moved=sgSnap()!==SG.pos;
   if(SG.step===0&&placed)sgGo(1);
   else if(SG.step===1&&(SG.t>5||placed&&SG.t>1.5))sgGo(2);
@@ -2916,6 +2921,7 @@ function noiseSpan0(n){if(n.kind==='all'){const X0=cellX0(0),X1=cellX0(NC-1)+cel
   if(n.kind==='v'){const X0=cellX0(n.c),X1=X0+cellW(n.c);return{c0:n.c,c1:n.c,X0,X1,cx:(X0+X1)/2,cc:n.c,f0:Math.max(0,n.f-n.vr),f1:Math.min(FLOORS-1,n.f+n.vr)}}
   const R=n.range??1;let c0=Math.max(0,n.c-R),c1=Math.min(NC-1,n.c+R);if(R>=NC){c0=1;c1=NC-2}const X0=cellX0(c0),X1=cellX0(c1)+cellW(c1);return{c0,c1,X0,X1,cx:(X0+X1)/2,cc:(c0+c1)/2,f0:n.f,f1:n.f}}
 // a noise that travels up and down through the floors of one column
+function noiseStyle(st){const n=noises[noises.length-1];if(n&&!n.kind)n.st=st}   /* how the noise looks (drawing only) */
 function emitNoiseV(f,c,vr,src){sfx('noise');noises.push({f,c,t:0,vr,kind:'v'});for(let df=-vr;df<=vr;df++){const ff=f+df;if(ff<0||ff>=FLOORS)continue;emitNoise(ff,c,0,0,0,src,true,true)}}
 function emitNoise(f,c,x,y,range=1,src=null,quiet=false,noDraw=false){if(!quiet)sfx('noise');const sf=src?src.f:f,sc=src?src.c:c;
   if(!noDraw)noises.push({f,c,x,y,t:0,range});
@@ -3216,9 +3222,35 @@ function drawNoise(c){
       if(n.t<.5){const q=n.t/.5;c.lineCap='round';for(let i=0;i<8;i++){const an=i*Math.PI/4,r0=30+q*90,r1=r0+26;c.beginPath();c.moveTo(cx+Math.cos(an)*r0,cy+Math.sin(an)*r0);c.lineTo(cx+Math.cos(an)*r1,cy+Math.sin(an)*r1);c.lineWidth=5;c.strokeStyle=`rgba(255,240,200,${1-q})`;c.stroke()}}
       c.restore();continue}
     if(n.kind==='v'){const sp=noiseSpan(n),X0=sp.X0,w=sp.X1-sp.X0,cx=sp.cx,Y0=floorTop(sp.f1)-BEAM,Y1=floorBottom(sp.f0),sy=floorBottom(n.f)-FH/2,reach=Math.max(sy-Y0,Y1-sy);
-      c.save();c.beginPath();c.rect(X0,Y0,w,Y1-Y0);c.clip();c.fillStyle=`rgba(255,210,140,${.1*a})`;c.fillRect(X0,Y0,w,Y1-Y0);
-      for(let k=0;k<3;k++){const q=(n.t-k*.15)/.9;if(q<=0||q>1)continue;const r=easeOut(q)*reach;const al=Math.max(0,a-.15*k)*.85;
-        for(const d of [-1,1]){const yy=sy+d*r;c.beginPath();c.moveTo(X0+10,yy+d*14);c.quadraticCurveTo(cx,yy-d*10,X0+w-10,yy+d*14);c.lineWidth=4;c.strokeStyle=`rgba(255,240,200,${al})`;c.stroke()}}
+      c.save();c.beginPath();c.rect(X0,Y0,w,Y1-Y0);c.clip();c.fillStyle=`rgba(255,210,140,${.07*a})`;c.fillRect(X0,Y0,w,Y1-Y0);
+      /* each floor flares as a front passes through it */
+      for(let f=sp.f0;f<=sp.f1;f++){const fc=floorBottom(f)-FH/2;let gl=0;for(let k=0;k<3;k++){const q=(n.t-k*.15)/.9;if(q<=0||q>1)continue;const r=easeOut(q)*reach;gl=Math.max(gl,Math.max(0,1-Math.abs(Math.abs(fc-sy)-r)/(FH*.6))*(1-q))}
+        if(gl>0){c.fillStyle=`rgba(255,225,160,${.22*gl})`;c.fillRect(X0,floorTop(f),w,FH)}}
+      c.lineCap='round';c.lineJoin='round';
+      for(let k=0;k<3;k++){const q=(n.t-k*.15)/.9;if(q<=0||q>1)continue;const r=easeOut(q)*reach,al=Math.max(0,a-.15*k)*.9;
+        for(const d of [-1,1]){const yy=sy+d*r,hw=Math.min(w/2-12,46+q*30);
+          for(const [col,lw] of [[`rgba(23,18,14,${al*.35})`,8],[`rgba(255,240,200,${al})`,4]]){c.strokeStyle=col;c.lineWidth=lw;
+            for(const e of [0,13]){c.beginPath();c.moveTo(cx-hw,yy-d*(18-e*.4)+d*e);c.lineTo(cx,yy+d*e);c.lineTo(cx+hw,yy-d*(18-e*.4)+d*e);if(e&&lw>5)continue;c.globalAlpha=e?.55:1;c.stroke();c.globalAlpha=1}}}}
+      if(n.t<.35){const q=n.t/.35;c.beginPath();c.arc(cx,sy,10+q*30,0,7);c.lineWidth=4*(1-q);c.strokeStyle=`rgba(255,245,215,${1-q})`;c.stroke()}
+      c.restore();continue}
+    if(n.st==='cans'||n.st==='banana'){const sp=noiseSpan(n),X0=sp.X0,X1=sp.X1,sx0=cellX0(n.c)+cellW(n.c)/2,half=Math.max(sx0-X0,X1-sx0),fy=floorBottom(n.f)-7,Y0=floorTop(n.f);
+      c.save();c.beginPath();c.rect(X0,Y0,X1-X0,FH);c.clip();c.lineCap='round';c.lineJoin='round';
+      if(n.st==='cans'){   /* a tin clatter: jagged, rattling bars racing out both ways, and a spiky CLANG burst at the source */
+        c.fillStyle=`rgba(255,215,150,${.1*a})`;c.fillRect(X0,Y0,X1-X0,FH);
+        for(let k=0;k<3;k++){const q=(n.t-k*.15)/.9;if(q<=0||q>1)continue;const r=easeOut(q)*half*1.02,al=Math.max(0,a-.15*k)*.9,jit=Math.sin(n.t*60+k)*1.5;
+          for(const d of [-1,1]){const x=sx0+d*r;if(x<X0-10||x>X1+10)continue;const top=fy-FH*.72,N=7;
+            for(const [col,lw] of [[`rgba(23,18,14,${al*.35})`,7],[`rgba(255,240,200,${al})`,3.4]]){c.beginPath();for(let i=0;i<=N;i++){const yy=top+(fy-4-top)*i/N,xx=x+(i%2?7:-7)*d+jit;i?c.lineTo(xx,yy):c.moveTo(xx,yy)}c.strokeStyle=col;c.lineWidth=lw;c.stroke()}}}
+        if(n.t<.4){const q=n.t/.4,cy=fy-FH*.42;for(let i=0;i<8;i++){const an=i/8*Math.PI*2+.2,r0=16+q*22,r1=r0+14+(i%2)*8,mid=(r0+r1)/2,off=.18;
+          c.beginPath();c.moveTo(sx0+Math.cos(an)*r0,cy+Math.sin(an)*r0);c.lineTo(sx0+Math.cos(an+off)*mid,cy+Math.sin(an+off)*mid);c.lineTo(sx0+Math.cos(an)*r1,cy+Math.sin(an)*r1);
+          c.lineWidth=4;c.strokeStyle=`rgba(255,246,210,${1-q})`;c.stroke()}}}
+      else{   /* a banana slip: low swooshes skidding out along the boards with speed lines trailing, and a dizzy swirl where it happened */
+        c.fillStyle=`rgba(255,235,130,${.1*a})`;c.fillRect(X0,Y0,X1-X0,FH);
+        for(let k=0;k<3;k++){const q=(n.t-k*.15)/.9;if(q<=0||q>1)continue;const r=easeOut(q)*half*1.02,al=Math.max(0,a-.15*k)*.9;
+          for(const d of [-1,1]){const x=sx0+d*r;if(x<X0-30||x>X1+30)continue;
+            for(const [col,lw] of [[`rgba(23,18,14,${al*.3})`,7],[`rgba(255,246,190,${al})`,3.6]]){c.beginPath();c.moveTo(x-d*40,fy-2);c.quadraticCurveTo(x-d*4,fy-4,x+d*6,fy-34);c.strokeStyle=col;c.lineWidth=lw;c.stroke()}
+            for(let j=0;j<2;j++){c.beginPath();c.moveTo(x-d*(48+j*14),fy-12-j*10);c.lineTo(x-d*(64+j*14),fy-12-j*10);c.lineWidth=2.6;c.strokeStyle=`rgba(255,246,190,${al*.7})`;c.stroke()}}}
+        if(n.t<.6){const q=n.t/.6,cy=fy-FH*.5;c.beginPath();for(let i=0;i<=40;i++){const an=i/40*Math.PI*3+n.t*9,rr=3+i*.45*(1+q*.6);i?c.lineTo(sx0+Math.cos(an)*rr,cy+Math.sin(an)*rr*.6):c.moveTo(sx0+Math.cos(an)*rr,cy+Math.sin(an)*rr*.6)}
+          c.lineWidth=3;c.strokeStyle=`rgba(255,246,190,${1-q})`;c.stroke()}}
       c.restore();continue}
     const sp=noiseSpan(n),X0=sp.X0,X1=sp.X1,sx0=cellX0(n.c)+cellW(n.c)/2,half=Math.max(sx0-X0,X1-sx0),fy=floorBottom(n.f)-7;  // ripples spread from the source room
     c.save();c.beginPath();c.rect(X0,floorTop(n.f),X1-X0,FH);c.clip();
@@ -3237,7 +3269,7 @@ const CAN_COLS=['#c8323c','#2f7bd5','#e3a21f','#2f9e6a','#8a48d0'];
 // tin-can alarm line: cans hang on a cord strung across the room; brushing it rattles them (every time)
 const CAN_N=5;
 function triggerTrap(f,c,ct){tinkerDisarmHere(ct);const tr=trapAt(f,c);if(!tr)return;if(tryDisarm(ct,TRAPS,tr,'Can alarm'))return;heistEv('trap',ct,'Can alarm');sfx('clank');
-  tr.t=0;tr.hits++;const cx=cellX0(c)+ROOM/2,fy=floorBottom(f)-22;emitNoise(f,c,cx,fy,2);shake=Math.max(shake,.08);
+  tr.t=0;tr.hits++;const cx=cellX0(c)+ROOM/2,fy=floorBottom(f)-22;emitNoise(f,c,cx,fy,2);noiseStyle('cans');shake=Math.max(shake,.08);
 }
 function updateTraps(dt){for(const tr of TRAPS)tr.t+=dt}
 function drawCan(c,x,y,rot,col){
@@ -3437,7 +3469,7 @@ function checkBanana(ct){if(!ct.cell||isOut(ct)||ct.escape)return false;const b=
   b.t=0;b.dir=ct.face;ct.queued=null;sfx('slip');
   ct.act={type:'slip',t:0,dur:SLIP_DUR,fire:SLIP_HIT,fn:()=>{const p=catWorldPos(ct),fb=Math.max(0,b.f-1);sfx('bigLand');shake=Math.max(shake,.26);landFx(p.x,p.y);landFx(p.x-ct.face*20,p.y);landFx(p.x+ct.face*20,p.y);
     for(let k=0;k<8;k++)puff(p.x+(Math.random()-.5)*50,p.y-4,(Math.random()-.5)*160,-10-Math.random()*20,3+Math.random()*3,.35);
-    emitNoise(fb,b.c,cellX0(b.c)+ROOM/2,floorTop(fb)+20,NC,{f:b.f,c:b.c})}};return true}
+    emitNoise(fb,b.c,cellX0(b.c)+ROOM/2,floorTop(fb)+20,NC,{f:b.f,c:b.c});noiseStyle('banana')}};return true}
 function slipHop(ct){if(!(ct.act&&ct.act.type==='slip'))return 0;const t=ct.act.t;
   if(t<SLIP_HIT){const q=t/SLIP_HIT;return q<.45?Math.sin(q/.45*Math.PI*.5)*52:52*(1-Math.pow((q-.45)/.55,2.2))}   // feet fly out, launched high, then slammed down (accelerating into the floor)
   if(t<SLIP_HIT+.05)return 0;if(t<SLIP_HIT+.22){const q=(t-SLIP_HIT-.05)/.17;return Math.sin(q*Math.PI)*12}   // flat on the floor for a beat, then a little rebound
@@ -3683,7 +3715,7 @@ const NET_TAPS=5,NET_DROP=.22,BOX_W=84,BOX_H=62,BOX_FLY=1.05,BOX_RESET=1.2,BOX_T
 function checkNet(ct){if(!ct.cell||isOut(ct)||ct.escape)return false;const n=netAt(ct.cell.f,ct.cell.c);if(!n||(n.state!=='set'&&n.state!=='reset'))return false;if(tryDisarm(ct,NETS,n,'Cat trap'))return false;heistEv('trap',ct,'Cat trap');
   if(n.state==='reset'){n.dropFrom={dx:n.dx*(1-Math.min(1,n.t/BOX_RESET))}}else n.dropFrom=null;  // caught mid-reset: the box snaps straight down
   n.state='drop';n.t=0;n.cat=ct;n.dx=0;ct.netted={t:0,taps:0,net:n};ct.queued=null;ct.mv=null;sfx('whoosh');
-  emitNoise(n.f,n.c,cellX0(n.c)+ROOM/2,floorBottom(n.f)-22,2);return true}
+  emitNoise(n.f,n.c,cellX0(n.c)+ROOM/2,floorBottom(n.f)-22,2);noiseStyle('cans');return true}
 function netTap(ct){const N=ct.netted;if(!N||(N.net.state==='drop'&&N.net.t<NET_DROP))return;N.taps++;N.net.wob=.35;sfx('boxBump');const p=catWorldPos(ct);
   for(let k=0;k<3;k++)puff(p.x+(Math.random()<.5?-1:1)*(BOX_W/2+4),p.y-4,(Math.random()-.5)*80,-10-Math.random()*20,2+Math.random()*2,.3);
   if(N.taps>=NET_TAPS){const n=N.net;ct.netted=null;n.state='burst';n.t=0;n.hits=0;n.dx=(Math.random()<.5?-1:1)*28;sfx('boxPop');shake=Math.max(shake,.1);hideHint();
@@ -3767,7 +3799,12 @@ function drawDisarmParts(c,f){const t=f.t,gx=f.x,gy=f.y+40,cx=f.x,cy=f.y+24;c.sa
     else{c.beginPath();c.moveTo(-6,0);for(let j=0;j<5;j++)c.lineTo(-4.5+j*2.6,j%2?-3.5:3.5);c.lineTo(7,0);c.lineWidth=3.6;c.strokeStyle=OUT;c.stroke();c.lineWidth=1.8;c.strokeStyle='#d6dde4';c.stroke()}   // spring
     c.restore()}
   c.restore()}
-function drawDisarmFx(c){for(const f of disarmFx){if(f.t>1.6||f.oops)continue;if(!f.txt)drawDisarmParts(c,f);const q=f.t/1.6;c.save();c.translate(f.x,f.y-q*30);c.globalAlpha=Math.min(1,(1-q)*2.5);const s=.8+Math.min(1,f.t/.15)*.3;c.scale(s,s);
+function drawUnlockBurst(c,f){const u=f.unlock,q=Math.min(1,f.t/.75);if(q>=1)return;c.save();c.translate(u.x,u.y);c.globalCompositeOperation='lighter';
+  const R=18+easeOut(q)*90,g=c.createRadialGradient(0,0,2,0,0,R);g.addColorStop(0,`rgba(255,240,170,${.75*(1-q)})`);g.addColorStop(.45,`rgba(255,200,80,${.35*(1-q)})`);g.addColorStop(1,'rgba(255,170,40,0)');c.fillStyle=g;c.beginPath();c.arc(0,0,R,0,7);c.fill();
+  c.lineCap='round';for(let i=0;i<10;i++){const a=i/10*Math.PI*2+q*.6,r0=10+easeOut(q)*26,r1=r0+16+(i%2?10:22)*(1-q*.4);c.beginPath();c.moveTo(Math.cos(a)*r0,Math.sin(a)*r0);c.lineTo(Math.cos(a)*r1,Math.sin(a)*r1);c.lineWidth=(i%2?2.2:3.4)*(1-q*.5);c.strokeStyle=`rgba(255,230,140,${.9*(1-q)})`;c.stroke()}
+  const ks=1+easeOut(q)*1.4;c.globalCompositeOperation='source-over';c.globalAlpha=Math.max(0,1-q*1.25);c.scale(ks,ks);c.beginPath();c.arc(0,-3,4.2,0,7);c.moveTo(-2.6,-1);c.lineTo(-4,7);c.lineTo(4,7);c.lineTo(2.6,-1);c.closePath();c.fillStyle='#fff8dc';c.fill();c.lineWidth=1.2/ks*1.6;c.strokeStyle=OUT;c.stroke();
+  c.restore()}
+function drawDisarmFx(c){for(const f of disarmFx){if(f.t>1.6||f.oops)continue;if(f.unlock)drawUnlockBurst(c,f);if(!f.txt)drawDisarmParts(c,f);const q=f.t/1.6;c.save();c.translate(f.x,f.y-q*30);c.globalAlpha=Math.min(1,(1-q)*2.5);const s=.8+Math.min(1,f.t/.15)*.3;c.scale(s,s);
   c.font='900 19px system-ui,-apple-system,sans-serif';c.textAlign='center';c.lineJoin='round';c.lineWidth=6;c.strokeStyle=OUT;const TX=f.txt||'DISARMED!';c.strokeText(TX,0,0);c.fillStyle=f.col||'#7ff0c8';c.fillText(TX,0,0);
   c.font='800 11px system-ui,-apple-system,sans-serif';c.lineWidth=4;c.strokeText(f.label,0,15);c.fillStyle='#e8fff6';c.fillText(f.label,0,15);c.restore()}
   for(let i=disarmFx.length-1;i>=0;i--)if(disarmFx[i].t>1.6)disarmFx.splice(i,1)}
@@ -3977,7 +4014,7 @@ const isExitCol=c=>c===0||c===NC-1;
 /* --- Lockpick's skill: walking into a locked shutter picks it open (west or the sealed east side). Move again to go through --- */
 function startPick(ct,sh,dir){ct.face=dir||ct.face;ct.queued=null;sfx('click');const rp=catRestPos(ct),wx=sh.side?W-BAL+12:BAL-12-SH_W/2,lockX=wx,lockY=floorBottom(sh.i)-58,off=Math.max(0,Math.abs(wx-rp.x)-38);
   ct.act={type:'pick',t:0,dur:PICK_DUR,fire:PICK_POP,sh,lockX,lockY,off,fn:()=>{sfx('unlock');const lx=lockX,ly=lockY;
-    disarmFx.push({x:lx,y:ly-26,t:0,label:'',txt:'UNLOCKED!',col:'#ffd45a'});for(let k=0;k<8;k++)sparks.push({x:lx,y:ly,vx:(Math.random()-.5)*140,vy:-50-Math.random()*70,life:.35,max:.7,r:2.4,col:'#ffe28a'});
+    disarmFx.push({x:lx,y:ly-26,t:0,label:'',txt:'UNLOCKED!',col:'#ffd45a',unlock:{x:lx,y:ly}});for(let k=0;k<8;k++)sparks.push({x:lx,y:ly,vx:(Math.random()-.5)*140,vy:-50-Math.random()*70,life:.35,max:.7,r:2.4,col:'#ffe28a'});
     ct.act.lock={x:lx,y:ly,vx:-ct.face*60,vy:-160,r:0};sh.target=1}};
   PICK_PINS.forEach(d=>setTimeout(()=>sfx('click'),d*1000))}
 const PICK_DUR=1.7,PICK_POP=1.15,PICK_STEP=.32,PICK_PINS=[.52,.74,.96];   // the three lock pins Kagi sets, one by one
@@ -4237,7 +4274,7 @@ const lanternOn=l=>((T+l.ph)%LAN_P)<LAN_ON;
 function lanternWarm(l){const q=(T+l.ph)%LAN_P;if(q<LAN_ON)return q<.25?q/.25:q>LAN_ON-.2?(LAN_ON-q)/.2:1;const w=LAN_P-q;return w<.6?.25*Math.max(0,Math.sin((.6-w)*40)):0}  // flickers before lighting
 function triggerLantern(ct){}
 function spotByLantern(l,ct){if(tryDisarm(ct,LANTERNS,l,'Watchful lantern'))return;heistEv('trap',ct,'Watchful lantern');
-  l.flash=0;l.spot=ct;sfx('spotted');{const p=catWorldPos(ct);for(let k=0;k<7;k++)sparks.push({x:p.x+(Math.random()-.5)*30,y:p.y-CAT_WORLD*.5,vx:(Math.random()-.5)*150,vy:-50-Math.random()*80,life:.45,max:.8,r:2.2,col:k%2?'#ffd27a':'#ff9a3a'})}shake=Math.max(shake,.12);emitNoise(l.f,l.c,cellX0(l.c)+ROOM/2,floorBottom(l.f)-22,2);
+  l.flash=0;l.spot=ct;sfx('spotted');{const p=catWorldPos(ct);for(let k=0;k<7;k++)sparks.push({x:p.x+(Math.random()-.5)*30,y:p.y-CAT_WORLD*.5,vx:(Math.random()-.5)*150,vy:-50-Math.random()*80,life:.45,max:.8,r:2.2,col:k%2?'#ffd27a':'#ff9a3a'})}shake=Math.max(shake,.12);emitNoise(l.f,l.c,cellX0(l.c)+ROOM/2,floorBottom(l.f)-22,2);noiseStyle('cans');
   ct.hp=Math.max(0,(ct.hp==null?1:ct.hp)-LAN_DMG*dmgMul(ct));ct.flashT=.2;ct.flashCol='255,170,60';if(dmgMul(ct)<1){ct.shieldT=.35;ct.flashCol='255,200,150'}if(ct.hp<=0)faint(ct)}
 function updateLanterns(dt){for(let i=LANTERNS.length-1;i>=0;i--){const l=LANTERNS[i];l.flash+=dt;if(!lanternOn(l)||lanternWarm(l)<.6)continue;const cyc=Math.floor((T+l.ph)/LAN_P);
   for(const ct of cats){if(!ct.cell||isOut(ct)||ct.escape||ct.dragging)continue;const v=vcellOf(ct);if(v.f!==l.f||v.c!==l.c)continue;if(ct.mv&&ct.mv.type==='jump'&&!ct.mv.crossed&&ct.mv.t>=J_WIND)continue;   /* already leaping out of the room */if(ct['lanSeen'+i]===cyc)continue;ct['lanSeen'+i]=cyc;spotByLantern(l,ct);break}}}
@@ -7073,10 +7110,11 @@ function talkTick(dt){if(!REPLAY)return;if(!TALK.el){TALK.on=store.get('rpTalk',
   if((!TALK.cur||TALK.t>=hold)&&TALK.q.length){const was=el.classList.contains('out');TALK.cur=TALK.q.shift();TALK.t=0;el.classList.toggle('hot',TALK.cur.pri>=3);const sp=el.querySelector('span');sp.textContent=TALK.cur.txt;
     if(TALK.on){if(was)sp.animate([{transform:'translateX(-12px)',opacity:0},{transform:'none',opacity:1}],{duration:220,easing:'ease-out'});el.querySelector('.mic svg').animate([{transform:'scale(1)'},{transform:'scale(1.22)'},{transform:'scale(1)'}],{duration:260,easing:'ease-out'})}talkShow()}
   else if(TALK.cur&&!TALK.q.length&&TALK.t>(TALK.cur.pri>=4?99:3.2)){TALK.cur=null;talkShow()}}
+const REPLAY_SILENT=()=>false;
 function simStep(dt){
   for(const s of shutters){if(s.rt!=null)s.rt+=dt;
     if(s.pendClose){if(s.target!==1)s.pendClose=false;else if(!cats.some(c=>c.cell&&!isOut(c)&&(()=>{const v=vcellOf(c);return v.f===s.i&&(s.side?v.c===NC-1:v.c===0)})())){s.target=0;s.pendClose=false}}   // a cat still on the balcony keeps its shutter up
-    if(s.target===1){s.vel=0;s.v+=(1-s.v)*Math.min(1,dt*3.2);if(s.v>.995)s.v=1}
+    if(s.target===1){if(s.v<=.001&&!HUB&&!REPLAY_SILENT())sfx('shutterOpen');s.vel=0;s.v+=(1-s.v)*Math.min(1,dt*3.2);if(s.v>.995)s.v=1}
     else if(s.v>0){s.vel=(s.vel||.4)+dt*11;s.v-=s.vel*dt;if(s.v<=0){s.v=0;s.vel=0;s.bt=0;slamFx(s)}}
     if(s.bt!==undefined&&s.bt<1)s.bt+=dt}
   for(const p of puffs){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.exp(-dt*3);p.vy=p.vy*Math.exp(-dt*2)-6*dt;p.r+=p.gr*dt}
