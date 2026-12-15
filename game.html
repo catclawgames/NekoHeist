@@ -2264,7 +2264,7 @@ const GROUND_Y=26;
 const CT={x0:-1000,x1:W+1000,y0:BY0-180};
 let selCat=null,camFollow=false,povZ=null,mmE=0,camVel={x:0,y:0,lz:0};
 function headingOut(k){const m=k.mv;return !!(k.loot&&k.cell&&m&&m.type==='walk'&&!isOut(k)&&isExitCol(k.cell.c))}
-let povOff=false,rpFree=false,rpPan=null,rpSpeed=1,rpTarget=null,rpTap2=null;   /* replays: rpFree = the viewer has dragged the camera away from the burglar's view; rpSpeed = 1x or 2x */
+let rpGlide=0,povOff=false,rpFree=false,rpPan=null,rpSpeed=1,rpTarget=null,rpTap2=null;   /* replays: rpFree = the viewer has dragged the camera away from the burglar's view; rpSpeed = 1x or 2x */
 const isPOV=()=>!!(selCat&&selCat.cell&&!povOff&&!selCat.escape&&!gameOver);
 let gameOver=null;
 function BOT(){return bandCur||RHv+UB}
@@ -6702,7 +6702,7 @@ function rpDoubleTap(sx,sy){if(gameOver||trans)return;const now=performance.now(
   const keep={...cam};Object.assign(cam,to);clampCam();to={x:cam.x,y:cam.y,z:cam.z};Object.assign(cam,keep);   // keep the target inside the camera limits
   rpFreeOn();rpTarget=to;camTw={from:{...cam},to,t:0,dur:.45,vel:null};sfx('tap')}
 function rpFreeOn(){if(rpFree)return;rpFree=true;const b=document.getElementById('rpFollow');b.style.display='flex';b.animate([{transform:'scale(.6)',opacity:0},{transform:'scale(1.1)',opacity:1},{transform:'scale(1)'}],{duration:260,easing:'ease-out'})}
-document.getElementById('rpFollow').addEventListener('click',e=>{e.stopPropagation();rpFree=false;rpTarget=null;const b=e.currentTarget;b.animate([{transform:'scale(1)'},{transform:'scale(.6)',opacity:0}],{duration:160,easing:'ease-in'}).onfinish=()=>{if(!rpFree)b.style.display='none'};sfx('tap')});document.getElementById('rpFollow').addEventListener('pointerdown',e=>e.stopPropagation());
+document.getElementById('rpFollow').addEventListener('click',e=>{e.stopPropagation();rpFree=false;rpTarget=null;rpGlide=T||1e-6;const b=e.currentTarget;b.animate([{transform:'scale(1)'},{transform:'scale(.6)',opacity:0}],{duration:160,easing:'ease-in'}).onfinish=()=>{if(!rpFree)b.style.display='none'};sfx('tap')});document.getElementById('rpFollow').addEventListener('pointerdown',e=>e.stopPropagation());
 /* free zoom in replays, kept on whatever is under the cursor or between your fingers (mouse wheel, trackpad pinch or a two-finger pinch) */
 function rpZoomAt(f,sx,sy){const w=toWorld(sx,sy);cam.z*=f;clampCam();cam.x=w.x-(sx-SW/2)/cam.z;cam.y=w.y-(sy-SHh/2)/cam.z;clampCam();rpFreeOn();rpTarget=null;camTw={from:{...cam},to:{...cam},t:1,dur:1,vel:null}}
 document.getElementById('rpSpeed').addEventListener('click',e=>{e.stopPropagation();rpSpeed=rpSpeed===1?2:1;e.currentTarget.textContent=rpSpeed+'×';e.currentTarget.classList.toggle('on',rpSpeed===2);sfx('tap')});document.getElementById('replayBar').addEventListener('pointerdown',e=>e.stopPropagation());
@@ -7166,7 +7166,7 @@ let last=performance.now(),T=0,_dt=0,camTw=null;
 let firstFrameChecked=false;
 let lastFrameAt=0;
 function frame(now){if(LEAVING)return;   /* handed over to the next scene: freeze on the last frame */
-  if(now-lastFrameAt<1000/90&&!AISIM){requestAnimationFrame(frame);return}lastFrameAt=now;   /* fast screens: draw every other refresh (~60 fps) */
+  if(now-lastFrameAt<1000/90&&!(typeof AISIM!=='undefined'&&AISIM)){requestAnimationFrame(frame);return}lastFrameAt=now;   /* fast screens: draw every other refresh (~60 fps) */
   const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;_dt=dt;simAcc+=dt*(REPLAY&&!gameOver?rpSpeed:1);let n=0;perfWatch(raw);{const bt=bandTarget();bandCur=!bandCur||Math.abs(bt-bandCur)<.5?bt:bandCur+(bt-bandCur)*Math.min(1,dt*10)}
   requestAnimationFrame(frame);   // scheduled first, so one bad frame can never stop the game loop for good
   while(simAcc>=SIM_DT&&n<12){simAcc-=SIM_DT;n++;runSimStep()}if(n>=12)simAcc=0;
@@ -7232,13 +7232,18 @@ function frameRest(dt){
   else { // automatic camera: ease-in-out tween toward the current target
     const wiped=!drag&&camTw&&cats.length&&cats.every(k=>k.arrested||k.fainted);   /* every cat caught or knocked out: the camera stays where the run ended (no pan back to the west side) until the results come up */
     const v=REPLAY&&rpFree&&!gameOver?(rpTarget||{x:cam.x,y:cam.y,z:cam.z}):wiped?camTw.to:drag||cats.some(k=>k.escape||headingOut(k))?selView():isPOV()?povView(selCat):selView();   // walking out onto a balcony with the treasure: one smooth move straight to the wide shot, instead of a pan to the balcony and then another
+    if(rpGlide&&REPLAY&&!rpFree&&!gameOver&&!drag){   /* Follow pressed: glide back on a damped spring that eases in, so a long, zoomed-out trip stays smooth while the burglar keeps moving */
+      const g=Math.min(1,(T-rpGlide)/.35),ak=1-Math.exp(-dt*(1.2+3.6*g*g)),px=cam.x,py=cam.y,pz=cam.z,lz=Math.log(cam.z),tz=Math.log(v.z);
+      cam.z=Math.exp(lz+(tz-lz)*ak);cam.x+=(v.x-cam.x)*ak;cam.y+=(v.y-cam.y)*ak;clampCam();if(dt>0)camVel={x:(cam.x-px)/dt,y:(cam.y-py)/dt,lz:(Math.log(cam.z)-Math.log(pz))/dt};
+      if(Math.abs(v.x-cam.x)*cam.z<1.5&&Math.abs(v.y-cam.y)*cam.z<1.5&&Math.abs(tz-Math.log(cam.z))<.004){rpGlide=0;camTw={from:{...cam},to:v,t:1,dur:.3,vel:null}}}
+    else{if(rpGlide)rpGlide=0;
     if(!camTw||Math.abs(camTw.to.x-v.x)>.5||Math.abs(camTw.to.y-v.y)>.5||Math.abs(camTw.to.z-v.z)>.0005){const rel=Math.abs(v.z-cam.z)/Math.max(.01,cam.z)+Math.hypot(v.x-cam.x,v.y-cam.y)*cam.z/Math.max(1,SW),moving=camTw&&camTw.t<1;
       const out=!drag&&cats.some(k=>k.escape||headingOut(k));camTw={from:{...cam},to:v,t:0,dur:out?1.15:isPOV()&&!drag?.3:.42+.33*Math.min(1,rel/.6),vel:moving?{...camVel}:null}}   // the pull back to the wide shot for a getaway is slow and smooth   // a short hop (e.g. zooming out from the balcony, no sideways slide) takes less time than a long pan, so it doesn't feel sluggish
     camTw.t=Math.min(1,camTw.t+dt/camTw.dur);const A=camTw.from,B=camTw.to,px=cam.x,py=cam.y,pz=cam.z;
     if(camTw.vel){const t=camTw.t,h10=(t*t*t-2*t*t+t)*camTw.dur,h01=-2*t*t*t+3*t*t,h00=1-h01,V=camTw.vel;   /* retargeted mid-move: carry on from the current speed instead of stopping dead and starting again */
       cam.z=Math.exp(h00*Math.log(A.z)+h10*V.lz+h01*Math.log(B.z));cam.x=h00*A.x+h10*V.x+h01*B.x;cam.y=h00*A.y+h10*V.y+h01*B.y}
     else{const k=easeIO(camTw.t);cam.z=Math.exp(Math.log(A.z)+(Math.log(B.z)-Math.log(A.z))*k);cam.x=A.x+(B.x-A.x)*k;cam.y=A.y+(B.y-A.y)*k}
-    clampCam();if(dt>0)camVel={x:(cam.x-px)/dt,y:(cam.y-py)/dt,lz:(Math.log(cam.z)-Math.log(pz))/dt}}
+    clampCam();if(dt>0)camVel={x:(cam.x-px)/dt,y:(cam.y-py)/dt,lz:(Math.log(cam.z)-Math.log(pz))/dt}}}
   if(drag){const target=drag.y<roadTop()-4?CAT_WORLD*cam.z:roadCatSize();drag.sz+=(target-drag.sz)*Math.min(1,dt*14);drag.lift=Math.min(1,(drag.lift||0)+dt/.16);hubDangleSwing(drag,dt)}
   if(hintT>0){hintT-=dt;hint.style.opacity=Math.min(1,Math.max(0,hintT))}
   tutTick(dt);sgTick(dt);
@@ -7494,7 +7499,7 @@ function drawCard(c,ct){
   const sz=iw*1.4,PP=ct.pose||{},hcx=ix+iw/2,hcy=iy+iw*.6;c.globalAlpha=ghost&&!active?.22:1;
   {const ppx=Math.ceil(iw*dpr),key=k.name+'|'+(ct.phantom?1:0)+'|'+(ct.fainted?1:0)+'|'+ppx+'|'+Math.floor(T*12);let pc=ct._cardPC;   /* the portrait, redrawn 12 times a second into its own canvas */
     if(!pc||pc.key!==key){if(!pc)pc=ct._cardPC={cv:document.createElement('canvas'),key:''};if(pc.cv.width!==ppx){pc.cv.width=pc.cv.height=ppx}const g=pc.cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,ppx,ppx);g.setTransform(dpr,0,0,dpr,-ix*dpr,-iy*dpr);
-      ct.pose={};drawCat(g,hcx-.19*sz,hcy+.62*sz,sz,dpr,ct,1,false);ct.pose=PP;pc.key=key}
+      ct.pose={};drawCat(g,hcx-.19*sz,hcy+.62*sz,sz,1,ct,1,false);ct.pose=PP;pc.key=key}
     c.drawImage(pc.cv,ix,iy,iw,iw)}c.globalAlpha=1;
 
   c.restore();rr(c,ix,iy,iw,iw,9);c.lineWidth=2;c.strokeStyle=OUT;c.stroke();
