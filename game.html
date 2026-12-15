@@ -75,17 +75,29 @@ window.NEKO_FIREBASE = null;
   #panel{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(8,10,24,.55);z-index:9;padding:20px}
  #title{position:fixed;inset:0;z-index:40;background:#0b0d24;transition:opacity .55s ease,transform .7s cubic-bezier(.45,0,.2,1);cursor:pointer;touch-action:none}#title canvas{width:100%;height:100%;display:block}#title.out{opacity:0;transform:scale(1.12);pointer-events:none}   /* the title pushes in and fades while the camera cranes down onto the manor */
  #welcome{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:radial-gradient(rgba(20,16,40,.7),rgba(6,8,22,.92));z-index:30;padding:16px}
-  #welcome .wcard{width:min(360px,100%);text-align:center;background:linear-gradient(#4e341b,#2b1d11);border:4px solid #17120e;border-radius:20px;box-shadow:inset 0 3px 0 rgba(255,220,160,.25),0 8px 0 #17120e;padding:18px 18px 16px;color:#f3e2b8;font-family:system-ui,-apple-system,sans-serif;animation:pop .35s cubic-bezier(.3,1.4,.5,1)}
-  #welcome .wlogo{display:flex;flex-direction:column;align-items:center;line-height:.9;margin:2px 0 8px;transform:rotate(-3deg)}
-  #welcome .wlc{display:block}#welcome .w1{font:italic 900 22px NHTap,system-ui,sans-serif;letter-spacing:6px;color:#f3e2b8;text-shadow:0 2px 0 #17120e}
-  #welcome .w2{font:italic 900 46px NHTap,system-ui,sans-serif;letter-spacing:2px;color:#ffd45a;text-shadow:2px 0 0 #17120e,-2px 0 0 #17120e,0 2px 0 #17120e,0 -2px 0 #17120e,1.5px 1.5px 0 #17120e,-1.5px 1.5px 0 #17120e,1.5px -1.5px 0 #17120e,-1.5px -1.5px 0 #17120e,0 5px 0 #17120e,2px 5px 0 #17120e,-2px 5px 0 #17120e}
-  #welcome .wpage{min-height:220px;display:flex;flex-direction:column;align-items:center;gap:8px}
-  #welcome .wpage h3{margin:4px 0 0;font:900 19px system-ui;color:#fff}#welcome .wpage p{margin:0;font:600 13.5px/1.4 system-ui;opacity:.9}
-  #welcome .wart{display:flex;gap:6px;justify-content:center;align-items:flex-end;height:110px}#welcome .wart canvas{width:84px;height:84px;border-radius:12px;border:3px solid #17120e;background:radial-gradient(#3a4f7a,#141a33)}
-  #welcome .wart canvas.big{width:104px;height:104px}#welcome .wart canvas.trap{background:radial-gradient(#4a3a28,#2a1d11)}
-  #welcome input{width:200px;font:800 16px system-ui;padding:9px 12px;border:3px solid #17120e;border-radius:12px;background:#f6ead0;color:#2a1c10;text-align:center}
-  #welcome .wdots{display:flex;gap:6px;justify-content:center;margin:10px 0 12px}#welcome .wdots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.25)}#welcome .wdots i.on{background:#ffd45a}
-  #welcome .wnext{font:900 18px system-ui;padding:11px 34px;border:3px solid #17120e;border-radius:14px;background:linear-gradient(#ffe38a,#e8a83a);color:#2a1c10;box-shadow:0 4px 0 #17120e}
+  /* ==== welcome: a moonlit invitation to join the crew - a night-sky header with the logo, then the pages on warm washi paper ==== */
+  #welcome .wcard{position:relative;width:min(360px,100%);text-align:center;overflow:hidden;padding:0;border:4px solid #17120e;border-radius:20px;box-shadow:0 8px 0 #17120e,0 18px 44px rgba(0,0,0,.5);font-family:system-ui,-apple-system,sans-serif;color:#3a2410;
+    background:radial-gradient(ellipse 20px 1.5px at 30% 40%,rgba(140,96,48,.16),transparent) 0 0/57px 33px,radial-gradient(circle at 60% 60%,rgba(120,78,36,.12) .8px,transparent 1.6px) 0 0/19px 17px,linear-gradient(#f4e3bf,#e8cf9f)}
+  #welcome .wlogo{position:relative;margin:0;padding:12px 0 6px;border-bottom:3px solid #17120e;
+    background:radial-gradient(circle at 84% 34%,#fff6d8 0 13px,rgba(255,240,190,.35) 14px,rgba(255,230,160,0) 34px),
+      radial-gradient(circle at 12% 28%,#fff 0 1.2px,transparent 1.8px),radial-gradient(circle at 28% 64%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 63% 20%,#fff 0 1.1px,transparent 1.7px),radial-gradient(circle at 70% 72%,#fff 0 .9px,transparent 1.5px),radial-gradient(circle at 44% 12%,#fff 0 .8px,transparent 1.4px),radial-gradient(circle at 92% 70%,#fff 0 1px,transparent 1.6px),
+      linear-gradient(#141a3a,#2a2d5c 70%,#46365e)}
+  #welcome .wlogo::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 20% 45%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 55% 50%,#fff 0 .9px,transparent 1.5px),radial-gradient(circle at 36% 30%,#fff 0 1px,transparent 1.6px);animation:wTwinkle 2.6s ease-in-out infinite;pointer-events:none}
+  @keyframes wTwinkle{0%,100%{opacity:.2}50%{opacity:1}}
+  #welcome .wlc{display:block;margin:0 auto;transform:rotate(-3deg)}
+  #welcome .wpage{min-height:246px;display:flex;flex-direction:column;align-items:center;gap:7px;padding:14px 18px 0}
+  #welcome .wpage h3{margin:2px 0 0;font:900 21px system-ui;color:#b8321f;letter-spacing:.2px}#welcome .wpage p{margin:0;font:600 14px/1.45 system-ui;color:#4a3420}
+  #welcome .wart{display:flex;gap:10px;justify-content:center;align-items:flex-end;height:112px;margin-bottom:4px}
+  #welcome .wart canvas{width:78px;height:78px;border-radius:3px;border:2px solid #17120e;background:radial-gradient(#3a4f7a,#141a33);box-shadow:0 0 0 5px #fbf4e2,0 0 0 7px #17120e,0 7px 8px rgba(60,30,5,.3);transform:rotate(-5deg)}
+  #welcome .wart canvas:nth-child(2){transform:rotate(3deg) translateY(-6px)}#welcome .wart canvas:nth-child(3){transform:rotate(-2deg)}
+  #welcome .wart canvas.big{width:94px;height:94px}#welcome .wart canvas.trap{background:radial-gradient(#4a3a28,#2a1d11)}
+  #welcome .sign{display:flex;align-items:center;gap:12px;margin-top:10px}
+  #welcome input{width:190px;font:italic 800 21px Georgia,'Times New Roman',serif;padding:4px 4px 3px;border:0;border-bottom:2.5px dashed #6b4a26;border-radius:0;background:transparent;color:#2a1a0c;text-align:center;outline:none}
+  #welcome input::placeholder{color:rgba(74,52,32,.38)}
+  #welcome .seal{flex:none;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#c23a26;color:#fff3e0;font:900 22px Georgia,serif;box-shadow:inset 0 0 0 3px #c23a26,inset 0 0 0 5px rgba(255,240,220,.85);transform:rotate(-10deg);opacity:.92}
+  #welcome .seal.pop{animation:sealPop .35s cubic-bezier(.2,1.8,.4,1)}@keyframes sealPop{from{transform:rotate(-10deg) scale(1.35)}}
+  #welcome .wdots{display:flex;gap:6px;justify-content:center;margin:12px 0 12px}#welcome .wdots i{width:8px;height:8px;border-radius:50%;background:rgba(74,52,32,.25);transition:transform .25s,background .25s}#welcome .wdots i.on{background:#b8321f;transform:scale(1.25)}
+  #welcome .wnext{font:900 18px system-ui;padding:11px 34px;margin-bottom:16px;border:3px solid #17120e;border-radius:14px;background:linear-gradient(#ffe38a,#e8a83a);color:#2a1c10;box-shadow:0 4px 0 #17120e;cursor:pointer}
   #welcome .wnext:active{transform:translateY(3px);box-shadow:0 1px 0 #17120e}
   #panel .card{position:relative;width:min(340px,100%);max-height:74vh;overflow:auto;background:linear-gradient(#4e341b,#2b1d11);border:4px solid #17120e;border-radius:18px;box-shadow:inset 0 3px 0 rgba(255,220,160,.25),0 8px 0 #17120e;
     padding:16px 18px 18px;color:#f3e2b8;font-family:system-ui,-apple-system,sans-serif;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
@@ -6703,14 +6715,16 @@ function wlogoDraw(){const cv=document.querySelector('#welcome .wlc');if(!cv)ret
   word('NEKO',22,32,6,'#f3e2b8',4,2);word('HEIST',46,80,2,g,7,4)}
 function showWelcome(){try{wlogoDraw();document.fonts&&document.fonts.load('italic 900 46px NHTap').then(wlogoDraw).catch(()=>{})}catch(e){}const el=document.getElementById('welcome'),page=el.querySelector('.wpage'),dots=el.querySelector('.wdots'),btn=el.querySelector('.wnext');let i=0;modalOpen=true;
   const pages=[
-    {art:()=>[['cat',0,true],['cat',1],['cat',2]],h:'Welcome, thief!',p:'Your crew of cat burglars sneaks into rival manors at night to steal their treasure.'},
-    {art:()=>[['trap','cans'],['trap','banana'],['trap','caltrops']],h:'Sneak, don\'t get caught',p:(TOUCH_UI?'Drag a cat onto a balcony, then swipe to move room to room.':'Drag a cat onto a balcony, then use WASD to move room to room.')+' Watch out for traps and sleeping guard dogs. Crack the vault and escape with the loot!'},
-    {art:()=>[['trap','light'],['trap','apple'],['trap','net']],h:'Guard your own manor',p:'Other players will try to rob you too. Use Security to place traps and move your vault and dogs. Check your Defense log to see who raided you and watch the replay.'},
-    {art:()=>[],h:'What should we call you?',p:'Other players see this name when they raid your manor.',name:true}];
+    {art:()=>[['cat',1],['cat',0,true],['cat',2]],h:'Psst… welcome, boss!',p:'Meet your crew: cat burglars who slip into rival manors by moonlight and make off with the treasure.'},
+    {art:()=>[['trap','cans'],['trap','banana'],['trap','caltrops']],h:'In, out, and away',p:'Sneak room to room past rattling traps and dozing guard dogs, crack the vault, then leap out with the loot. We\'ll walk you through your first heist.'},
+    {art:()=>[['trap','light'],['trap','apple'],['trap','net']],h:'Your manor, your rules',p:'Rivals will try to rob you too. Set your own traps, hide your vault, and watch the replay of every break-in.'},
+    {art:()=>[],h:'Sign the guest book',p:'Every crew needs a boss. This is the name rivals see when they raid your manor.',name:true}];
   const render=()=>{const P=pages[i];clearEl(page);const art=document.createElement('div');art.className='wart';
     for(const [kind,v,big] of P.art()){const cv=document.createElement('canvas');if(kind==='cat'){cv.width=cv.height=big?220:170;if(big)cv.className='big';portraitInto(cv,{k:COATS[v],slot:v},big?230:180,.97,.34,true)}else{cv.width=cv.height=160;cv.className='trap';trapIcon(cv,v)}art.appendChild(cv)}
-    if(P.art().length)page.appendChild(art);const h=document.createElement('h3');h.textContent=P.h;page.appendChild(h);const p=document.createElement('p');p.textContent=P.p;page.appendChild(p);
-    if(P.name){const inp=document.createElement('input');inp.maxLength=16;inp.placeholder='Player';inp.value=PNAME;inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')btn.click()});page.appendChild(inp);setTimeout(()=>inp.focus(),50)}
+    if(P.art().length)page.appendChild(art);const h=document.createElement('h3');h.textContent=P.h;page.appendChild(h);const p=document.createElement('p');p.textContent=P.p;page.appendChild(p);page.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'});
+    if(P.name){const row=document.createElement('div');row.className='sign';const inp=document.createElement('input');inp.maxLength=16;inp.placeholder='Your name';inp.value=PNAME;
+      const seal=document.createElement('span');seal.className='seal';const stamp=()=>{const ch=[...(inp.value||'').trim()][0];const t=ch?ch.toUpperCase():'猫';if(seal.textContent!==t){seal.textContent=t;seal.classList.remove('pop');void seal.offsetWidth;seal.classList.add('pop')}};stamp();   /* a red hanko seal: your initial, or 猫 until you sign */
+      inp.addEventListener('input',stamp);inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')btn.click()});row.appendChild(inp);row.appendChild(seal);page.appendChild(row);setTimeout(()=>inp.focus(),50)}
     dots.innerHTML=pages.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('');btn.textContent=i===pages.length-1?"Let's go!":'Next'};
   btn.onclick=()=>{sfx('tap');if(pages[i].name){const inp=page.querySelector('input');PNAME=(inp.value||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,16);store.set('playerName',PNAME);showName();publishBase()}
     if(i<pages.length-1){i++;render();return}store.set('welcomed',true);window.__welPend=false;el.style.display='none';modalOpen=false;};
