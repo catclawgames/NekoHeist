@@ -4640,8 +4640,10 @@ function drawLurePulse(c,d,lt){const q=lt/.75,cx=d.x,fy=floorBottom(d.cell.f)-7,
 function drawFireflyLures(c){for(const d of DOGS){if(d.state==='notice'&&d.t>.1&&d.t<.5&&fogAt(d.cell.f,d.cell.c).disc){const q=(d.t-.1)/.4,hx=d.x+d.face*22,hy=floorBottom(d.cell.f)-7-78*.72-(d.hop||0);   // surprise lines popping off the head
       c.save();c.lineCap='round';c.strokeStyle=OUT;c.lineWidth=3;c.globalAlpha=q<.7?1:(1-q)/.3;for(const a of [-1.9,-1.4,-.9]){const an=d.face>0?a:-Math.PI-a,r0=14+q*6,r1=r0+8;c.beginPath();c.moveTo(hx+Math.cos(an)*r0,hy+Math.sin(an)*r0);c.lineTo(hx+Math.cos(an)*r1,hy+Math.sin(an)*r1);c.stroke()}c.restore()}
   {const ls=d.lastSeen;if(ls&&!d.lure&&!d.gone&&fogAt(d.cell.f,d.cell.c).disc&&((d.state==='chase'&&d.target&&d.target.f===ls.f&&d.target.c===ls.c)||(d.state==='search'&&d.cell.f===ls.f&&d.cell.c===ls.c&&d.t<1.2))&&fogAt(ls.f,ls.c).disc)drawLastSeen(c,d,ls)}
-  const ct=d.lure;if(!ct||d.gone||!ct.cell||isOut(ct)||d.state==='sleep')continue;if(!fogAt(d.cell.f,d.cell.c).disc)continue;   /* a guard still hidden in an undiscovered room isn't given away */
-  const p=catWorldPos(ct),fy=floorBottom(d.cell.f)-12,x0=d.x,x1=p.x,dir=Math.sign(x1-x0)||1,L=Math.abs(x1-x0),lt=d.lureT||0,grow=Math.min(1,lt/.5);
+  let ct=d.lure,held=false;
+  if(!ct&&d.noiseGoal&&d.state==='chase'&&d.target&&d.target.f===d.cell.f){ct=cats.find(k=>{if(!k.fireflies||k.ffFree||!k.cell||isOut(k)||k.escape)return false;const v=vcellOf(k);return v.f===d.target.f&&v.c===d.target.c})||null;held=!!ct}   /* heading for the noise the glowing cat itself made: keep the lock drawn on it */
+  if(!ct||d.gone||!ct.cell||isOut(ct)||d.state==='sleep')continue;if(!fogAt(d.cell.f,d.cell.c).disc)continue;   /* a guard still hidden in an undiscovered room isn't given away */
+  const p=catWorldPos(ct),fy=floorBottom(d.cell.f)-12,x0=d.x,x1=p.x,dir=Math.sign(x1-x0)||1,L=Math.abs(x1-x0),lt=held?9:d.lureT||0,grow=Math.min(1,lt/.5);
   if(d.lureFresh&&lt<.75)drawLurePulse(c,d,lt);
   drawLureRibbon(c,d,p,lt);
   const hx=d.x+d.face*6,hy=floorBottom(d.cell.f)-7-78*.82-(d.hop||0),pop=lt<.2?easeOut(lt/.2)*1.25:lt<.32?1.25-.25*(lt-.2)/.12:lt<1.2?1:Math.max(0,1-(lt-1.2)/.25),bob=Math.sin(T*6)*2;
@@ -6446,8 +6448,8 @@ const FR={doc:null,list:[],code:'',inc:[],out:[],raidIn:{},raidOut:{},pubs:{},ba
 const FR_KEYS=['list','code','inc','out','raidIn','raidOut','pubs','bases','notes'];
 function frCacheSave(){if(!FR.loaded)return;try{const o={me:MYID};for(const k of FR_KEYS)o[k]=FR[k];SS.setItem('frCache',JSON.stringify(o))}catch(e){}}
 try{const o=JSON.parse(SS.getItem('frCache')||'null');if(o&&Array.isArray(o.list)){for(const k of FR_KEYS)if(o[k]!==undefined)FR[k]=o[k];FR.cacheMe=o.me;FR.loaded=true}}catch(e){}
-const frSeenKey=()=>'frSeen_'+(MYID||'x');
-const frSeen=()=>{const s=store.get(frSeenKey(),null)||{};s.raid=s.raid||{};s.def=s.def||{};s.tried=s.tried||{};s.notes=Array.isArray(s.notes)?s.notes:[];return s};
+const frSeenKey=()=>{if(MYID){if(store.get('frLastId','')!==MYID)store.set('frLastId',MYID);return'frSeen_'+MYID}return'frSeen_'+(store.get('frLastId','')||'x')};
+const frSeen=()=>{const s=store.get(frSeenKey(),null)||{};s.raid=s.raid||{};try{const w=JSON.parse(SS.getItem('frWatched')||'{}');for(const u in w)s.raid[u]=Math.max(s.raid[u]||0,w[u]||0)}catch(e){}s.def=s.def||{};s.tried=s.tried||{};s.notes=Array.isArray(s.notes)?s.notes:[];return s};
 const frSaveSeen=s=>store.set(frSeenKey(),s);
 const frIsFriend=id=>FR.list.includes(id);
 const frFmt=c=>c?c.slice(0,4)+'-'+c.slice(4):'';
@@ -6518,7 +6520,7 @@ async function frTry(uid){if(trans||finding)return;SS.setItem('listFocus','fr:'+
   if(Array.isArray(b.traps)&&b.traps.some(o=>o&&typeof o.type==='string'&&!TRAP_IDS.has(o.type))){toast('Please refresh to get the latest version');return}
   const s=frSeen();s.def[uid]=frBaseHash(b);s.tried[uid]=frBaseHash(b);frSaveSeen(s);   /* you've now played this layout of theirs */
   OPP={id:uid,name:frName(uid).slice(0,16),rank:b.rank|0,base:cleanBase(b),friendly:true};try{SS.setItem('opp',JSON.stringify(OPP))}catch(e){}closePanel();startHeist()}
-function frWatch(uid,r){if(!r||r.seed==null||!r.base)return;SS.setItem('listFocus','fr:'+uid);const s=frSeen();s.raid[uid]=Math.max(s.raid[uid]||0,r.at||0);frSaveSeen(s);
+function frWatch(uid,r){if(!r||r.seed==null||!r.base)return;SS.setItem('listFocus','fr:'+uid);const s=frSeen();s.raid[uid]=Math.max(s.raid[uid]||0,r.at||0);frSaveSeen(s);try{const w=JSON.parse(SS.getItem('frWatched')||'{}');w[uid]=Math.max(w[uid]||0,r.at||0);SS.setItem('frWatched',JSON.stringify(w))}catch(e){}
   SS.setItem('replayFrom','friends');try{SS.setItem('replay',JSON.stringify({dt:r.dt||1/60,seed:r.seed,ev:raidEvents(r),team:r.team||[],base:cleanBase(r.base),name:(FR.pubs[uid]&&FR.pubs[uid].name)||r.attackerName||frName(uid),win:r.win,drank:typeof r.drank==='number'?r.drank:RANK}))}catch(e){}panelHold();sfx('whoosh');trans={t:0,phase:'close',retry:true,replay:true,keepPanel:true}}
 // end of a friendly heist: their copy of the attempt (replay + running score) replaces our last one on their manor
 /* after a friendly heist you can send your friend one emote; it's saved with that attempt and shows next to it on their friends list */
