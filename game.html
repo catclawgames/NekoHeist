@@ -740,12 +740,13 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
     heistGo(){tone(523,.1,{vol:.13,type:'triangle'});tone(784,.22,{vol:.14,type:'triangle',at:.08,rev:.4});tone(1047,.18,{vol:.06,type:'sine',at:.08});noise(.18,{vol:.08,f:1800,f2:600,q:.8,at:.04})},
     tap(){tone(880,.06,{vol:.12,type:'sine'});tone(1320,.05,{vol:.06,type:'sine',at:.02})},
     deploy(){noise(.25,{vol:.12,f:900,f2:300,q:.7})},
-    land(){ /* dropped onto the balcony: two light, crisp paw taps on the wood */
-      for(const [a,v] of [[0,.8],[.05,.6]]){noise(.02,{vol:.45*v,f:3300,q:1.3,at:a,att:.0005});tone(560,.045,{type:'triangle',vol:.12*v,f2:400,at:a,att:.0008});noise(.04,{vol:.14*v,f:950,q:1.6,at:a,att:.0008});tone(130,.06,{type:'sine',vol:.1*v,f2:80,at:a,att:.002})}},
-    bigLand(){ /* landing a jump: two crisp taps on the floorboards, front paws then back, like heels clicking on wood - a sharp click on top,
-       a short hollow knock of the board under it and only a little weight below */
-      for(const [a,v] of [[0,1],[.055,.8]]){noise(.022,{vol:.62*v,f:3200,q:1.3,at:a,att:.0005});tone(1650,.025,{type:'sine',vol:.1*v,f2:1150,at:a,att:.0005});
-        tone(520,.05,{type:'triangle',vol:.14*v,f2:380,at:a,att:.0008});noise(.045,{vol:.18*v,f:900,q:1.6,at:a,att:.0008});tone(120,.07,{type:'sine',vol:.14*v,f2:70,at:a,att:.002})}},
+    land(){ /* dropped onto the balcony: the original soft thump, lighter, with a little tap on top */
+      tone(138,.18,{type:'sine',vol:.34,f2:60,att:.002});noise(.12,{vol:.18,f:500,q:.8,att:.001});noise(.025,{vol:.08,f:2700,q:1.8,att:.0006})},
+    bigLand(){ /* landing a jump, in the spirit of the original: a round, weighty thump on the floor, the back feet following a hair later,
+       with a small crisp tap on the front of it and a soft brush of dust */
+      tone(108,.26,{type:'sine',vol:.48,f2:46,att:.002});noise(.18,{vol:.26,f:380,q:.6,att:.001});
+      noise(.03,{vol:.13,f:2600,q:1.8,att:.0006});tone(92,.18,{type:'sine',vol:.22,f2:44,at:.04,att:.002});noise(.1,{vol:.1,f:420,q:.7,at:.04,att:.001});
+      noise(.16,{vol:.05,f:1800,q:1.2,at:.03,att:.02})},
     jump(){ /* springing up: the back paws push off the boards (a soft scuff and a little claw scratch) and the body rushes through the air */
       noise(.06,{vol:.2,f:650,type:'lowpass',att:.002});tone(110,.08,{type:'sine',vol:.14,f2:70,att:.002});
       for(let i=0;i<2;i++)noise(.025,{vol:.06,f:3800+sr()*2000,q:3.5,at:.012+i*.022,att:.001});
