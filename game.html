@@ -482,6 +482,28 @@ window.NEKO_FIREBASE = null;
   /* a solid base colour under the gradient and a pre-made layer: while the browser is still painting the popping card, it shows this dark colour instead of a white flash */
   #endScreen .card,.card{background-color:#3a2715}#endScreen .card{will-change:transform,opacity;backface-visibility:hidden}
   #endScreen h2{margin:6px 0 6px;font:900 26px system-ui,-apple-system,sans-serif;color:#ffd45a;text-shadow:0 3px 0 #17120e}
+  /* ==== result window, restyled: lacquered dark wood with a fine gold inlay just inside the edge and a soft glow behind the title ==== */
+  #endScreen .card{background:radial-gradient(ellipse at 50% 0,rgba(255,200,110,.22),transparent 55%),linear-gradient(#55381d,#2a1b0f)!important;
+    box-shadow:inset 0 0 0 3px #17120e,inset 0 0 0 5px rgba(214,165,70,.55),inset 0 0 0 7px rgba(23,18,14,.6),inset 0 3px 0 8px rgba(255,220,160,.12),0 8px 0 #17120e,0 16px 40px rgba(0,0,0,.45)!important;padding-top:42px}
+  #endScreen.lose .card{background:radial-gradient(ellipse at 50% 0,rgba(255,110,90,.16),transparent 55%),linear-gradient(#45302a,#231713)!important}
+  #endScreen.fly .card,#endScreen .card.measure{opacity:0!important}#endScreen.fly .card{transform:scale(.35)!important}#endScreen .card.measure{transform:none!important}
+  /* titles: chunky letters with a thick dark outline (a copy behind each letter), popping in one by one */
+  #endScreen h2{font-size:28px;letter-spacing:.5px;text-shadow:none;line-height:1.1;margin:4px 0 8px}
+  #endScreen h2 .wd{display:inline-block;white-space:nowrap;margin:0 .12em}
+  #endScreen h2 .lt{position:relative;display:inline-block}
+  #endScreen h2 .lt .lg{position:relative;color:transparent;background:linear-gradient(#fff6c8 10%,#ffd45a 45%,#f0a02a 80%);-webkit-background-clip:text;background-clip:text}
+  #endScreen h2 .lt::before{content:attr(data-c);position:absolute;left:0;top:0;color:#17120e;-webkit-text-stroke:7px #17120e;text-shadow:0 4px 0 #17120e}
+  #endScreen h2{position:relative;z-index:0}
+  #endScreen.lose h2 .lt .lg{background:linear-gradient(#ffd2c8 10%,#ff8a7a 45%,#d9443a 85%);-webkit-background-clip:text;background-clip:text}
+  #endScreen h2.go .lt{animation:ltPop .5s cubic-bezier(.2,1.7,.4,1) both;animation-delay:calc(.12s + var(--i)*38ms)}
+  #endScreen.fly h2 .lt{animation:none;opacity:0}
+  @keyframes ltPop{from{opacity:0;transform:translateY(-14px) scale(.4) rotate(-12deg)}}
+  #endScreen.lose h2.go .lt{animation:ltDrop .55s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(.12s + var(--i)*45ms)}
+  @keyframes ltDrop{from{opacity:0;transform:translateY(-22px) rotate(8deg)}60%{transform:translateY(3px) rotate(-3deg)}}
+  #endScreen .card.win h2::after,#endScreen .card.win h2::before{content:'';position:absolute;top:50%;width:16px;height:16px;margin-top:-8px;background:#ffe9a0;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:spark 1.6s ease-in-out infinite}
+  #endScreen .card.win h2::before{left:-20px}#endScreen .card.win h2::after{right:-20px;animation-delay:-.8s}
+  @keyframes spark{0%,100%{transform:scale(.6) rotate(0);opacity:.6}50%{transform:scale(1.1) rotate(45deg);opacity:1}}
+  #endScreen .sub2{font-weight:700}#endScreen h2.go~.sub2{animation:subIn .4s .45s both}@keyframes subIn{from{opacity:0;transform:translateY(6px)}}
   #endScreen.lose h2{color:#ff8a7a}
   #endScreen p{margin:0 0 16px;font:600 14px system-ui,-apple-system,sans-serif;opacity:.9}
   #endScreen .emblem{width:62px;height:62px;margin:0 auto;border-radius:50%;border:4px solid #17120e;background:radial-gradient(circle at 35% 35%,#fff2a8,#c88a1e)}
@@ -731,6 +753,10 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
       tink(2240+sr()*60,0,.075);tink(2690+sr()*60,.085,.06)},
     chestShake(){ /* the locked chest rattling as it strains: wooden knocks getting quicker and the iron latch jiggling, building to the pop */
       const ts=[0,.1,.18,.25,.31,.36,.4];ts.forEach((at,i)=>{const v=.12+i*.025;noise(.035,{vol:v,f:520+i*30,q:1.6,at,att:.001});tone(170+i*6,.06,{type:'sine',vol:v*.9,f2:120,at,att:.001});if(i%2)noise(.018,{vol:v*.7,f:3200,q:4,at:at+.012,att:.001})})},
+    chute(){ /* the bag bursting open into a parachute: a quick fabric snap and the whump of it catching the air */
+      noise(.06,{vol:.22,f:2200,q:1.2,att:.002});noise(.35,{vol:.2,f:500,f2:260,q:.7,at:.04,att:.03});tone(120,.3,{type:'sine',vol:.18,f2:80,at:.05,att:.01});noise(.5,{vol:.05,f:900,q:.5,at:.1,att:.1,rev:.3})},
+    chestLand(){ /* the flying chest settling into place on the result screen: a soft, heavy wooden set-down with a coin jingle */
+      tone(130,.2,{type:'sine',vol:.35,f2:70,att:.002});noise(.1,{vol:.22,f:500,type:'lowpass',att:.001});for(let i=0;i<4;i++){const at=.03+i*.05,f=3200+sr()*1800;tone(f,.08,{type:'sine',vol:.02,at,att:.001})}},
     chestOpen(){ /* plays the instant the lid pops (end of the shake): the latch snaps, the lid bursts open with a solid wooden thump and
        knocks against its hinges a beat later as it springs, and the coins spray out and land with a bright metallic shimmer */
       noise(.025,{vol:.5,f:3400,q:3.5,att:.001});noise(.02,{vol:.3,f:1200,q:1.4,att:.001});tone(1850,.08,{type:'sine',vol:.06,att:.001});
@@ -1678,7 +1704,7 @@ function drawCat(c,x,y,sz,ppu,cat,face,mov){
   c.fillStyle='rgba(255,255,255,.16)';c.beginPath();c.ellipse(-.05,-.13,.17,.04,0,0,7);c.fill();
   c.restore();body();S();
   // loot bundle
-  const LOOT=!!cat.loot,sackCol=LOOT?'#e2a93e':k.sack;
+  const LOOT=!!cat.loot,sackCol=LOOT?'#e2a93e':k.sack;if(cat.hideSack){c.save();c.globalAlpha=0}
   c.save();c.translate(-.09,LOOT?-.24:-.19);c.rotate(-.15);if(LOOT)c.scale(1.35,1.35);
   if(LOOT){for(const [qx,qy] of [[-.07,-.15],[.02,-.17],[.09,-.13]]){c.beginPath();c.ellipse(qx,qy,.045,.03,0,0,7);c.fillStyle='#ffd75a';c.fill();c.lineWidth=lw*.6;c.strokeStyle=OUT;c.stroke()}}
   c.beginPath();c.ellipse(0,0,.16,.13,0,0,7);c.fillStyle=sackCol;c.fill();
@@ -1686,6 +1712,7 @@ function drawCat(c,x,y,sz,ppu,cat,face,mov){
   for(const [qx,qy] of [[-.07,-.03],[.06,.04],[-.01,.08],[.08,-.06]]){c.beginPath();c.arc(qx,qy,.032,0,4.4);c.stroke()}
   c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.ellipse(.02,.07,.16,.06,0,0,7);c.fill();c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=lw*.5;c.beginPath();c.moveTo(-.12,.02);c.quadraticCurveTo(0,.06,.12,.0);c.stroke();catShade(c,-.16,-.13,.32,.26,sz,ppu,.8);c.restore();
   c.beginPath();c.ellipse(0,0,.16,.13,0,0,7);S();
+  if(cat.hideSack)c.restore();
   c.beginPath();c.moveTo(-.03,-.11);c.quadraticCurveTo(-.12,-.23,-.02,-.21);c.quadraticCurveTo(.02,-.17,.03,-.11);c.moveTo(.03,-.11);c.quadraticCurveTo(.13,-.21,.1,-.12);c.closePath();c.fillStyle=sackCol;c.fill();S();
   if(LOOT){const tw=.5+.5*Math.sin(tt*3);c.fillStyle=`rgba(255,250,210,${tw})`;c.beginPath();c.arc(.06,-.05,.018,0,7);c.fill()}
   c.restore();
@@ -2342,7 +2369,7 @@ function tutPlace(snap){if(!TUT)return;const h=tutEl.offsetHeight||70;let top;
   if(TUT.step===0){const r=cardRect(0);top=r.y-h-22}else top=mmH()*mmE+12;
   if(snap){tutEl.style.transition='none';tutEl.style.top=Math.round(top)+'px';void tutEl.offsetWidth;tutEl.style.transition=''}else tutEl.style.top=Math.round(top)+'px'}
 function tutEnd(){if(!TUT)return;TUT=null;tutEl.animate([{opacity:1,transform:'translateX(-50%)'},{opacity:0,transform:'translateX(-50%) translateY(-8px)'}],{duration:450,easing:'ease-in'}).onfinish=()=>{if(!TUT)tutEl.style.display='none'}}
-function tutTick(dt){if(!TUT)return;if(gameOver||isHub()){TUT=null;tutEl.style.display='none';return}TUT.t+=dt;
+function tutTick(dt){if(!TUT)return;if(gameOver||isHub()||winRun()){TUT=null;tutEl.style.display='none';return}TUT.t+=dt;
   tutEl.style.visibility=trans||drag?'hidden':'';
   if(TUT.step===0&&cats.some(c=>c.cell))tutGo(1);
   else if(TUT.step===1&&!cats.some(c=>c.mv)&&(TUT.moves>=2||TUT.moves>=1&&TUT.t-TUT.lastMv>1.4))tutGo(2);   /* they've got it once a move or two has gone through */
@@ -5468,7 +5495,7 @@ function rlDraw(LIST,ps,keep){const body=panel.querySelector('.body');if(!body)r
     let w=document.createElement('button');w.className='btn';w.textContent='Watch';w.onclick=()=>{rlWatching=true;prog.set('newRaids',(prog.get('newRaids',[])||[]).filter(x=>x!==r.id));SS.setItem('replayFrom','log');try{SS.setItem('replay',JSON.stringify({dt:r.dt||1/60,seed:r.seed,ev:raidEvents(r),team:r.team||[],base:cleanBase(r.base),name:who.textContent,win:r.win,drank:typeof r.drank==='number'?r.drank:RANK}))}catch(e){}
       closePanel();sfx('whoosh');trans={t:0,phase:'close',retry:true,replay:true}};if(r.seed==null||!r.base){w=null}else if(!cleanBase(r.base))w.disabled=true;else if(r.gv!==GAME_V){w.disabled=true;w.textContent='Old';w.title='Recorded in an older version of the game'}if(w)row.appendChild(w);else{const sp=document.createElement('span');sp.style.width='64px';row.appendChild(sp)}body.appendChild(row)}if(keep&&card)card.scrollTop=st}
 function replayEnd(win,ct){sfx(win?'lose':'win');const ov=document.getElementById('endScreen');ov.classList.toggle('lose',!!win);ov.querySelector('.card').classList.toggle('win',!win);ov.style.display='flex';requestAnimationFrame(()=>ov.classList.add('show'));
-  ov.querySelector('h2').textContent=win?'They got away':'Your base held!';ov.querySelector('p.sub2').textContent=win?`${REPLAY.name} escaped with your treasure.`:`${REPLAY.name}\'s cats were all caught or knocked out.`;
+  ov.querySelector('h2').textContent=win?'They got away':'Your base held!';setTimeout(()=>endTitle(ov),0);ov.querySelector('p.sub2').textContent=win?`${REPLAY.name} escaped with your treasure.`:`${REPLAY.name}\'s cats were all caught or knocked out.`;
   ov.querySelector('.chestBox').style.display='none';ov.querySelector('.tapHint').style.display='none';ov.querySelector('.reveal').innerHTML='<div class="testNote">Replay</div>';
   const row=ov.querySelector('.row');row.innerHTML='';const a=document.createElement('button');a.className='retry';a.textContent='Watch again';a.onclick=()=>{if(trans)return;sfx('whoosh');ov.classList.remove('show');setTimeout(()=>ov.style.display='none',350);trans={t:0,phase:'close',retry:true,replay:true}};row.appendChild(a);
   const h=document.createElement('button');h.textContent='Home';h.onclick=goHome;row.appendChild(h)}
@@ -6038,7 +6065,7 @@ function showDaily(day){const last=prog.get('dailyDay',-1)|0,st=last===day-1?((p
   result={win:true,daily:true,gold,t:0,opened:false};modalOpen=true;const ov=document.getElementById('endScreen');ov.classList.remove('lose');ov.querySelector('.card').classList.add('win');ov.style.display='flex';requestAnimationFrame(()=>ov.classList.add('show'));
   {ov.querySelectorAll('.streak').forEach(e=>e.remove());const ch=g=>`<svg viewBox="0 0 24 22"><rect x="2" y="9" width="20" height="11" rx="2" fill="${g?'#e8a520':'#a8672e'}" stroke="#17120e" stroke-width="2"/><path d="M2 11a10 7 0 0 1 20 0z" fill="${g?'#ffd45a':'#c9843d'}" stroke="#17120e" stroke-width="2" stroke-linejoin="round"/><rect x="10" y="9.5" width="4" height="5" rx="1" fill="${g?'#fff3c4':'#ffd45a'}" stroke="#17120e" stroke-width="1.5"/></svg>`;
     let h='<div class="streak">';for(let i=1;i<=7;i++)h+=`<div class="d ${i<st?'done':i===st?'today':'later'}${i===7?' big':''}">${ch(i===7)}<span>${i===7?'DAY 7':i}</span></div>`;ov.querySelector('p.sub2').insertAdjacentHTML('afterend',h+'</div>')}
-  ov.querySelector('h2').textContent=st>1?`Daily reward · Day ${st}`:'Daily reward';ov.querySelector('p.sub2').textContent=`A gift for ${leagueTitle(RANK)} thieves. Tap the chest!`;ov.querySelector('.reveal').innerHTML='';ov.querySelector('.row').innerHTML='';
+  ov.querySelector('h2').textContent=st>1?`Daily reward · Day ${st}`:'Daily reward';setTimeout(()=>endTitle(ov),0);ov.querySelector('p.sub2').textContent=`A gift for ${leagueTitle(RANK)} thieves. Tap the chest!`;ov.querySelector('.reveal').innerHTML='';ov.querySelector('.row').innerHTML='';
   ov.querySelector('.chestBox').style.display='';ov.querySelector('.tapHint').style.display='';sfx('heistGo')}
 function dailyDone(){const ov=document.getElementById('endScreen');ov.querySelector('.reveal').insertAdjacentHTML('beforeend',`<div class="testNote">${(prog.get('dailyStreak',1)|0)>=7?'7-day streak! A new streak starts tomorrow.':`Day ${prog.get('dailyStreak',1)|0} streak! Come back tomorrow for day ${(prog.get('dailyStreak',1)|0)+1}.`}</div>`);
   const row=ov.querySelector('.row');row.innerHTML='';const b=document.createElement('button');b.textContent='Collect';
@@ -6090,7 +6117,28 @@ function startResults(win,ct){document.querySelectorAll('#endScreen .streak').fo
   const ov=document.getElementById('endScreen');ov.classList.toggle('lose',!win);ov.querySelector('.card').classList.toggle('win',win);ov.style.display='flex';requestAnimationFrame(()=>ov.classList.add('show'));
   ov.querySelector('h2').textContent=win?'Heist complete!':'No cats left';ov.querySelector('p.sub2').textContent=win?`${ct.k.name} escaped with ${OPP?OPP.name+'\'s':'the'} treasure.`:OPP?`${OPP.name}\'s base held. Every cat was caught or knocked out.`:'Every cat was caught or knocked out.';
   const rv=ov.querySelector('.reveal');rv.innerHTML='';ov.querySelector('.row').innerHTML='';ov.querySelector('.chestBox').style.display=win?'':'none';ov.querySelector('.tapHint').style.display=win?'':'none';
-  if(!win)showRank()}
+  if(!win)showRank();
+  {const e=win&&ct&&ct.escape;if(e&&e.ch&&!e.ch.gone)chestFly(e.ch);else{ov.classList.remove('fly');ov.querySelector('.card').style.transformOrigin=''}}
+  endTitle(ov)}
+/* the getaway chest flies from the street up into the middle of the screen and becomes the result screen's chest: the card then
+   grows out around it (scaling from the chest's spot), with the title letters popping in one by one */
+let flyCv=null;
+function chestFly(ch){const ov=document.getElementById('endScreen'),card=ov.querySelector('.card'),cvE=ov.querySelector('.chestBox canvas');ch.gone=true;ov.classList.add('fly');
+  if(!flyCv){flyCv=document.createElement('canvas');flyCv.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:11;pointer-events:none';document.body.appendChild(flyCv)}
+  const k=Math.min(3,devicePixelRatio||1);flyCv.width=innerWidth*k;flyCv.height=innerHeight*k;flyCv.style.display='block';const m=flyCv.getContext('2d');
+  const tr=card.style.transition;card.style.transition='none';card.classList.add('measure');void card.offsetWidth;const cr=card.getBoundingClientRect(),r=cvE.getBoundingClientRect();card.classList.remove('measure');void card.offsetWidth;card.style.transition=tr;
+  const tx=r.left+r.width/2,ty=r.top+r.height*(254.8/360),ts=r.width/300*2.7;card.style.transformOrigin=`${tx-cr.left}px ${ty-cr.top}px`;
+  const s0=toScreen(ch.cx||0,ch.cy||0),x0=s0.x,y0=s0.y,sc0=.8*cam.z,r0=ch.rot||0,cx1=(x0+tx)/2+(tx-x0)*.15,cy1=Math.min(y0,ty)-140,DUR=.9,t0=performance.now(),trail=[];
+  const fr=now=>{const q=Math.min(1,(now-t0)/1000/DUR),e=q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2,u=1-e,x=u*u*x0+2*u*e*cx1+e*e*tx,y=u*u*y0+2*u*e*cy1+e*e*ty,sc=sc0+(ts-sc0)*e+Math.sin(q*Math.PI)*ts*.25;
+    m.setTransform(k,0,0,k,0,0);m.clearRect(0,0,innerWidth,innerHeight);
+    if(q<1){trail.push({x,y:y-sc*12,l:1});if(trail.length>14)trail.shift()}for(const t of trail){t.l-=.07;if(t.l<=0)continue;m.globalAlpha=t.l*.8;m.fillStyle='#ffe9a0';m.beginPath();m.arc(t.x+(Math.random()-.5)*6,t.y+(Math.random()-.5)*6,2.4*t.l,0,7);m.fill()}m.globalAlpha=1;
+    m.save();m.translate(x,y);m.rotate(r0*(1-e)+Math.sin(q*Math.PI*2)*.12*(1-q));m.scale(sc,sc);try{chestDraw(m,0,TH.chest)}catch(er){}m.restore();
+    if(q<1)requestAnimationFrame(fr);else{flyCv.style.display='none';ov.classList.remove('fly');sfx('chestLand');shake=Math.max(shake,.05)}};
+  requestAnimationFrame(fr);sfx('whoosh')}
+/* result titles: each letter is its own piece (a thick outline copy behind it) so they can pop in one after another */
+function endTitle(ov){const h=ov.querySelector('h2');if(!h)return;const t=h.textContent;h.innerHTML='';h.setAttribute('aria-label',t);let i=0;
+  for(const w of t.split(' ')){const ws=document.createElement('span');ws.className='wd';for(const ch of w){const sp=document.createElement('span');sp.className='lt';sp.dataset.c=ch;const lg=document.createElement('span');lg.className='lg';lg.textContent=ch;sp.appendChild(lg);sp.style.setProperty('--i',i++);ws.appendChild(sp)}h.appendChild(ws);h.appendChild(document.createTextNode(' '));i++}
+  h.classList.remove('go');void h.offsetWidth;h.classList.add('go')}
 /* the music dips while the result screen is up (heists only) and comes back as it closes, on the way home or into another try */
 {const es=document.getElementById('endScreen');let dk=false;new MutationObserver(()=>{const on=es.classList.contains('show')&&!isHub();if(on!==dk){dk=on;try{SFX.duck&&SFX.duck(on)}catch(e){}}}).observe(es,{attributes:true,attributeFilter:['class']})}
 /* the result card grows the same way as the online panels when the treasure opens and the gold and rank come in */
@@ -6271,7 +6319,7 @@ async function frSendRaid(win){if(!ONLINE||!MYID||!OPP||!REC)return;const id=MYI
   const doc={attacker:MYID,attackerName:(PNAME||'Player').slice(0,16),defender:OPP.id,win:!!win,at:Date.now(),seed:REC.seed,dt:SIM_DT,ev:JSON.stringify(REC.ev),team:cats.map(c=>c.k.name),base:OPP.base,drank:typeof OPP.rank==='number'?OPP.rank:0,gv:GAME_V,wins:wins+(firstWin?1:0),tries:tries+1,wonBase:win?bh:wonBase,emote:null};
   frLastRaid={id,doc};try{await ONLINE.doc('fraids/'+id).set(doc)}catch(e){}}
 function frResults(win,ct){sfx(win?'win':'lose');result=null;const ov=document.getElementById('endScreen');ov.classList.toggle('lose',!win);ov.querySelector('.card').classList.toggle('win',win);ov.style.display='flex';requestAnimationFrame(()=>ov.classList.add('show'));
-  ov.querySelector('h2').textContent=win?'Heist complete!':'Caught!';ov.querySelector('p.sub2').textContent=win?`${ct.k.name} got away with ${OPP.name}'s treasure.`:`${OPP.name}'s manor held this time.`;
+  ov.querySelector('h2').textContent=win?'Heist complete!':'Caught!';setTimeout(()=>endTitle(ov),0);ov.querySelector('p.sub2').textContent=win?`${ct.k.name} got away with ${OPP.name}'s treasure.`:`${OPP.name}'s manor held this time.`;
   ov.querySelector('.chestBox').style.display='none';ov.querySelector('.tapHint').style.display='none';ov.querySelector('.reveal').innerHTML='<div class="testNote">Friendly heist · no rewards or rank</div>';
   const row=ov.querySelector('.row');row.innerHTML='';const a=document.createElement('button');a.className='retry';a.textContent='Try again';a.onclick=()=>{if(trans)return;sfx('whoosh');ov.classList.remove('show');setTimeout(()=>ov.style.display='none',350);trans={t:0,phase:'close',retry:true}};row.appendChild(a);
   const h=document.createElement('button');h.textContent='Home';h.onclick=()=>{SS.setItem('openFriends','1');goHome()};row.appendChild(h);
@@ -6701,9 +6749,12 @@ function updateEscape(dt){
   // holding the treasure on a balcony (e.g. it landed in the sack after the cat walked out): run for it
   for(const ct of cats)if(ct.loot&&ct.cell&&isExitCol(ct.cell.c)&&(!ct.mv||(ct.mv.type==='walk'&&ct.mv.crossed))&&!ct.escape&&!isOut(ct)&&!gameOver){ct.land=null;ct.act=null;ct.queued=null;startEscape(ct)}   /* with the treasure on a balcony it's straight out: right away if standing there, or as soon as a step onto the balcony has passed the doorway (starting earlier ran the exit from inside the room, behind the walls, so the cat vanished). A hop between floors finishes first */
   for(const ct of cats){const e=ct.escape;if(!e)continue;e.t+=dt;e.pt+=dt;
-    const D=e.dir||-1;if(e.phase==='run'){e.x+=e.vx*dt;ct.walk+=dt*22;ct.moving=true;if(D<0?e.x<=16:e.x>=W-16){sfx('jump');e.phase='air';e.pt=0;if(ct.fireflies&&!ct.ffFree)ct.ffFree={x:e.x,y:e.y,T0:T,dir:D};e.vx=D*190;e.vy=-300;ct.moving=false}}
+    const D=e.dir||-1;if(e.phase==='run'){e.x+=D*H_SPEED*.85*dt;ct.moving=false;if(D<0?e.x<=16:e.x>=W-16){sfx('jump');e.phase='air';e.pt=0;if(ct.fireflies&&!ct.ffFree)ct.ffFree={x:e.x,y:e.y,T0:T,dir:D};e.vx=D*170;e.vy=-330;ct.moving=false}}   /* skipping out along the balcony */
     else if(e.phase==='air'){e.vy+=ESC_G*dt;e.x+=e.vx*dt;e.y+=e.vy*dt;
-      if(e.vy>0&&e.y>=GROUND_CAT_Y){e.y=GROUND_CAT_Y;e.phase='land';e.pt=0;landFx(e.x,e.y);landFx(e.x,e.y);shake=Math.max(shake,.12)}}
+      if(e.vy>40&&e.pt>.18){e.phase='chute';e.pt=0;sfx('chute')}   /* just past the top of the leap the bag bursts open into a parachute */
+      else if(e.vy>0&&e.y>=GROUND_CAT_Y){e.y=GROUND_CAT_Y;e.phase='land';e.pt=0;landFx(e.x,e.y);landFx(e.x,e.y);shake=Math.max(shake,.12)}}
+    else if(e.phase==='chute'){e.vy+=(48-e.vy)*Math.min(1,dt*5);e.vx+=(D*125-e.vx)*Math.min(1,dt*3);e.x+=e.vx*dt;e.y=Math.min(GROUND_CAT_Y-30,e.y+e.vy*dt);
+      if(!gameOver&&e.pt>.62)endGame(true,ct)}   /* the chest has dropped out and is on its way to the result screen */
     else if(e.phase==='land'){e.x+=e.vx*.35*dt;if(e.pt>=.2){e.phase='dash';e.pt=0;e.vx=D*120}}
     else if(e.phase==='dash'){e.vx=D*Math.min(360,Math.abs(e.vx)+700*dt);e.x+=e.vx*dt;ct.walk+=dt*(14+Math.abs(e.vx)*.04);ct.moving=true;
       if(!gameOver&&e.pt>.35)endGame(true,ct)}}
@@ -6743,10 +6794,28 @@ function drawEscBits(c){const dt=_dt||.016;if(!escBits.length)return;c.save();
       c.globalAlpha=a;c.fillStyle='#ffe9a0';c.beginPath();for(let k=0;k<8;k++){const rr2=k%2?r*.3:r,an=k*Math.PI/4;c.lineTo(b.x+Math.cos(an)*rr2,b.y+Math.sin(an)*rr2)}c.closePath();c.fill();
       c.globalCompositeOperation='lighter';c.globalAlpha=a*.35;c.drawImage(glowW,b.x-9,b.y-9,18,18);c.globalCompositeOperation='source-over'}}
   c.restore();for(let i=escBits.length-1;i>=0;i--)if(escBits[i].l<=0)escBits.splice(i,1)}
-function drawEscaper(c,ct,z){const p=escPos(ct),ps=escPose(ct);ct.pose=ps;drawPhantomAura(c,ct,p,false);const sh=ct.escape.phase==='run'?p.y:GROUND_CAT_Y;
-  c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(p.x,sh,CAT_WORLD*.36,5,0,0,7);c.fill();
-  const D=ct.escape.dir||-1,py=(ps.pivY||0)*CAT_WORLD;c.save();c.translate(p.x,p.y-py);c.rotate(ps.rot*D);c.translate(0,py);c.scale(ps.sx,ps.sy);drawCat(c,0,0,CAT_WORLD,z,ct,D,ct.moving);c.restore();drawPhantomAura(c,ct,p,true);
-  if(ct.loot)lootIcon(c,p.x-22*D,p.y-CAT_WORLD*1.1+Math.sin(T*3)*2,9)}
+function drawEscaper(c,ct,z){const e=ct.escape,p0=escPos(ct),ps=escPose(ct);ct.pose=ps;const D=e.dir||-1,W0=CAT_WORLD;
+  /* skipping: a light hop every step along the balcony, squashing a little on each landing */
+  let hop=0;if(e.phase==='run'){const q=(e.pt/.3)%1;hop=Math.sin(q*Math.PI)*15;ps.sy=q<.12||q>.9?.9:1.05;ps.sx=2-ps.sy;ps.crouch=q<.12||q>.9?.35:0;ps.sneak=false;ps.tailA=-2.2+Math.sin(q*Math.PI)*.6;ps.tailCurl=.5;ps.earUp=1;ps.tuck=Math.sin(q*Math.PI)*.5}
+  const p={x:p0.x,y:p0.y-hop};drawPhantomAura(c,ct,p,false);
+  const sh=e.phase==='run'?p0.y:GROUND_CAT_Y;c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(p.x,sh,W0*.36*(1-hop/40),5,0,0,7);c.fill();
+  /* the parachute: it bursts out of the bag (the bag itself is gone once it has) and billows open with a bounce, then sways as the cat glides off */
+  let sway=0;if(e.phase==='chute'){const k=Math.min(1,e.pt/.38),o=k<1?1+2.7*Math.pow(k-1,3)+1.7*Math.pow(k-1,2):1;sway=Math.sin(T*2.2)*.09*Math.min(1,e.pt*2);ps.tuck=.4;ps.tailA=-1.6;ps.tailCurl=.2;ps.earUp=1;ps.rot=sway*.6;
+    const bx=p.x-D*W0*.09,by=p.y-W0*.34,ax=p.x-D*W0*.05,ay=p.y-W0*(.38+1.0*o),cw=W0*.62*Math.max(.15,o),chh=W0*.42*Math.max(.15,o);
+    c.save();c.translate(ax,ay);c.rotate(sway);c.translate(-ax,-ay);
+    c.strokeStyle='#3a2a1a';c.lineWidth=1.4;for(const f of [-.9,-.35,.35,.9]){c.beginPath();c.moveTo(ax+cw*f,ay+chh*.08);c.lineTo(bx+f*3,by);c.stroke()}
+    c.beginPath();c.moveTo(ax-cw,ay+chh*.1);c.bezierCurveTo(ax-cw,ay-chh*1.15,ax+cw,ay-chh*1.15,ax+cw,ay+chh*.1);for(let i=3;i>=0;i--){const x1=ax-cw+cw*2*i/4;c.quadraticCurveTo(x1+cw*.25,ay-chh*.12,x1,ay+chh*.1)}c.closePath();
+    const g=c.createLinearGradient(0,ay-chh,0,ay+chh*.2);g.addColorStop(0,'#ffe08a');g.addColorStop(1,'#d9962a');c.fillStyle=g;c.fill();c.lineWidth=2.6;c.strokeStyle=OUT;c.stroke();
+    c.save();c.clip();c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=1.6;for(const [qx,qy] of [[-.55,-.45],[.1,-.6],[.6,-.3],[-.2,-.15]]){c.beginPath();c.arc(ax+qx*cw,ay+qy*chh,chh*.16,0,4.4);c.stroke()}
+      c.strokeStyle='rgba(120,70,10,.35)';c.lineWidth=1.4;for(const f of [-.5,0,.5]){c.beginPath();c.moveTo(ax+cw*f,ay+chh*.1);c.quadraticCurveTo(ax+cw*f*.8,ay-chh*.6,ax,ay-chh*.86);c.stroke()}c.restore();
+    c.restore()}
+  const hid=ct.hideSack;ct.hideSack=e.phase==='chute';
+  const py=(ps.pivY||0)*W0;c.save();c.translate(p.x,p.y-py);c.rotate(ps.rot*D);c.translate(0,py);c.scale(ps.sx,ps.sy);drawCat(c,0,0,W0,z,ct,D,ct.moving&&e.phase!=='run');c.restore();ct.hideSack=hid;drawPhantomAura(c,ct,p,true);
+  /* the treasure chest drops out of the bag as the chute opens; once the result screen is coming it flies up to it (see chestFly) */
+  if(e.phase==='chute'&&e.pt>.1&&!e.ch)e.ch={x:p.x-D*W0*.1,y:p.y-W0*.34,T0:T,D};
+  if(e.ch&&!e.ch.gone){const t=T-e.ch.T0,cx2=e.ch.x-e.ch.D*45*t,cy2=e.ch.y-150*t+330*t*t;e.ch.cx=cx2;e.ch.cy=cy2;e.ch.rot=-e.ch.D*t*2.2;
+    c.save();c.translate(cx2,cy2);c.rotate(e.ch.rot);c.scale(.8,.8);try{chestDraw(c,0,TH.chest)}catch(er){}c.restore()}
+  else if(ct.loot&&e.phase!=='chute')lootIcon(c,p.x-22*D,p.y-W0*1.1+Math.sin(T*3)*2,9)}
 function endGame(win,ct){gameOver={win,t:0};clearHeistMark();if(REPLAY){replayEnd(win,ct);selCat=null;hintT=0;hint.style.opacity=0;return}
   if(OPP&&OPP.friendly&&!TEST_HEIST){frLastRaid=null;frSendP=frSendRaid(win);frResults(win,ct);selCat=null;hintT=0;hint.style.opacity=0;return}   /* friendly heist: no rewards, no rank, just the replay for them */
   if(OPP&&!OPP.cpu&&REC&&!TEST_HEIST)sendRaid(win);if(!TEST_HEIST)prog.set('firstRunDone',true);if(TEST_HEIST){testResults(win,ct);selCat=null;hintT=0;hint.style.opacity=0;return}if(win&&!REPLAY)try{for(const n of team)catMood(n,'proud')}catch(e){}   // the cats who pulled it off are proud for a while
