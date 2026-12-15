@@ -3220,6 +3220,9 @@ function drawDogs(c,z,front){
       dogMark(c,d,'?',!yl&&!al&&(d.state==='search'||lsc),d.x+d.face*10,hy-6,'#3a5ab8')}
   }
 }
+function noiseArc(c,cx,cy,rx,ry,a0,a1,al,col,lw,wob,wf,ph){if(al<=.01||rx<1)return;const N=wob?Math.max(64,Math.ceil(wf*14)):56;c.beginPath();
+  for(let i=0;i<=N;i++){const a=a0+(a1-a0)*i/N,w=wob?Math.sin(i/N*wf*Math.PI*2+ph)*wob:0,x=cx+Math.cos(a)*(rx+w),y=cy+Math.sin(a)*(ry+w*.6);i?c.lineTo(x,y):c.moveTo(x,y)}
+  c.lineCap='round';c.lineJoin='round';c.lineWidth=lw+4;c.strokeStyle=`rgba(23,18,14,${al*.28})`;c.stroke();c.lineWidth=lw;c.strokeStyle=`rgba(${col},${al})`;c.stroke()}
 function drawNoise(c){
   for(const n of noises){const a=1-n.t/1.2;
     // firework noise: the room flares with coloured light, shock rings bounce off its walls and glitter hangs in the air
@@ -3237,35 +3240,32 @@ function drawNoise(c){
       if(n.t<.5){const q=n.t/.5;c.lineCap='round';for(let i=0;i<8;i++){const an=i*Math.PI/4,r0=30+q*90,r1=r0+26;c.beginPath();c.moveTo(cx+Math.cos(an)*r0,cy+Math.sin(an)*r0);c.lineTo(cx+Math.cos(an)*r1,cy+Math.sin(an)*r1);c.lineWidth=5;c.strokeStyle=`rgba(255,240,200,${1-q})`;c.stroke()}}
       c.restore();continue}
     if(n.kind==='v'){const sp=noiseSpan(n),X0=sp.X0,w=sp.X1-sp.X0,cx=sp.cx,Y0=floorTop(sp.f1)-BEAM,Y1=floorBottom(sp.f0),sy=floorBottom(n.f)-FH/2,reach=Math.max(sy-Y0,Y1-sy);
-      c.save();c.beginPath();c.rect(X0,Y0,w,Y1-Y0);c.clip();c.fillStyle=`rgba(255,210,140,${.07*a})`;c.fillRect(X0,Y0,w,Y1-Y0);
-      /* each floor flares as a front passes through it */
-      for(let f=sp.f0;f<=sp.f1;f++){const fc=floorBottom(f)-FH/2;let gl=0;for(let k=0;k<3;k++){const q=(n.t-k*.15)/.9;if(q<=0||q>1)continue;const r=easeOut(q)*reach;gl=Math.max(gl,Math.max(0,1-Math.abs(Math.abs(fc-sy)-r)/(FH*.6))*(1-q))}
-        if(gl>0){c.fillStyle=`rgba(255,225,160,${.22*gl})`;c.fillRect(X0,floorTop(f),w,FH)}}
-      c.lineCap='round';c.lineJoin='round';
-      for(let k=0;k<3;k++){const q=(n.t-k*.15)/.9;if(q<=0||q>1)continue;const r=easeOut(q)*reach,al=Math.max(0,a-.15*k)*.9;
-        for(const d of [-1,1]){const yy=sy+d*r,hw=Math.min(w/2-12,46+q*30);
-          for(const [col,lw] of [[`rgba(23,18,14,${al*.35})`,8],[`rgba(255,240,200,${al})`,4]]){c.strokeStyle=col;c.lineWidth=lw;
-            for(const e of [0,13]){c.beginPath();c.moveTo(cx-hw,yy-d*(18-e*.4)+d*e);c.lineTo(cx,yy+d*e);c.lineTo(cx+hw,yy-d*(18-e*.4)+d*e);if(e&&lw>5)continue;c.globalAlpha=e?.55:1;c.stroke();c.globalAlpha=1}}}}
-      if(n.t<.35){const q=n.t/.35;c.beginPath();c.arc(cx,sy,10+q*30,0,7);c.lineWidth=4*(1-q);c.strokeStyle=`rgba(255,245,215,${1-q})`;c.stroke()}
+      c.save();c.beginPath();c.rect(X0,Y0,w,Y1-Y0);c.clip();c.fillStyle=`rgba(255,215,150,${.08*a})`;c.fillRect(X0,Y0,w,Y1-Y0);
+      for(let f=sp.f0;f<=sp.f1;f++){const fc=floorBottom(f)-FH/2;let gl=0;for(let k=0;k<3;k++){const q=(n.t-k*.14)/.9;if(q<=0||q>1)continue;const r=easeOut(q)*reach;gl=Math.max(gl,Math.max(0,1-Math.abs(Math.abs(fc-sy)-r)/(FH*.55))*(1-q*.8))}
+        if(gl>0){c.fillStyle=`rgba(255,230,170,${.16*gl})`;c.fillRect(X0,floorTop(f),w,FH)}}
+      const rx=Math.min(w*.46,110),ry=rx*.34;
+      for(let k=0;k<3;k++){const q=(n.t-k*.14)/.9;if(q<=0||q>1)continue;const r=easeOut(q)*reach,al=Math.max(0,a-.15*k)*.9;
+        noiseArc(c,cx,sy-r+ry,rx,ry,Math.PI*1.08,Math.PI*1.92,al,'255,243,214',4,0,0,0);   /* wavefront rising */
+        noiseArc(c,cx,sy+r-ry,rx,ry,Math.PI*.08,Math.PI*.92,al,'255,243,214',4,0,0,0)}   /* and falling */
+      if(n.t<.4){const q=n.t/.4;noiseArc(c,cx,sy,10+easeOut(q)*34,10+easeOut(q)*34,0,Math.PI*2,1-q,'255,248,225',3.5,0,0,0)}
       c.restore();continue}
     if(n.st==='cans'||n.st==='banana'){const sp=noiseSpan(n),X0=sp.X0,X1=sp.X1,sx0=cellX0(n.c)+cellW(n.c)/2,half=Math.max(sx0-X0,X1-sx0),fy=floorBottom(n.f)-7,Y0=floorTop(n.f);
-      c.save();c.beginPath();c.rect(X0,Y0,X1-X0,FH);c.clip();c.lineCap='round';c.lineJoin='round';
-      if(n.st==='cans'){   /* a tin clatter: jagged, rattling bars racing out both ways, and a spiky CLANG burst at the source */
-        c.fillStyle=`rgba(255,215,150,${.1*a})`;c.fillRect(X0,Y0,X1-X0,FH);
-        for(let k=0;k<3;k++){const q=(n.t-k*.15)/.9;if(q<=0||q>1)continue;const r=easeOut(q)*half*1.02,al=Math.max(0,a-.15*k)*.9,jit=Math.sin(n.t*60+k)*1.5;
-          for(const d of [-1,1]){const x=sx0+d*r;if(x<X0-10||x>X1+10)continue;const top=fy-FH*.72,N=7;
-            for(const [col,lw] of [[`rgba(23,18,14,${al*.35})`,7],[`rgba(255,240,200,${al})`,3.4]]){c.beginPath();for(let i=0;i<=N;i++){const yy=top+(fy-4-top)*i/N,xx=x+(i%2?7:-7)*d+jit;i?c.lineTo(xx,yy):c.moveTo(xx,yy)}c.strokeStyle=col;c.lineWidth=lw;c.stroke()}}}
-        if(n.t<.4){const q=n.t/.4,cy=fy-FH*.42;for(let i=0;i<8;i++){const an=i/8*Math.PI*2+.2,r0=16+q*22,r1=r0+14+(i%2)*8,mid=(r0+r1)/2,off=.18;
-          c.beginPath();c.moveTo(sx0+Math.cos(an)*r0,cy+Math.sin(an)*r0);c.lineTo(sx0+Math.cos(an+off)*mid,cy+Math.sin(an+off)*mid);c.lineTo(sx0+Math.cos(an)*r1,cy+Math.sin(an)*r1);
-          c.lineWidth=4;c.strokeStyle=`rgba(255,246,210,${1-q})`;c.stroke()}}}
-      else{   /* a banana slip: low swooshes skidding out along the boards with speed lines trailing, and a dizzy swirl where it happened */
-        c.fillStyle=`rgba(255,235,130,${.1*a})`;c.fillRect(X0,Y0,X1-X0,FH);
-        for(let k=0;k<3;k++){const q=(n.t-k*.15)/.9;if(q<=0||q>1)continue;const r=easeOut(q)*half*1.02,al=Math.max(0,a-.15*k)*.9;
-          for(const d of [-1,1]){const x=sx0+d*r;if(x<X0-30||x>X1+30)continue;
-            for(const [col,lw] of [[`rgba(23,18,14,${al*.3})`,7],[`rgba(255,246,190,${al})`,3.6]]){c.beginPath();c.moveTo(x-d*40,fy-2);c.quadraticCurveTo(x-d*4,fy-4,x+d*6,fy-34);c.strokeStyle=col;c.lineWidth=lw;c.stroke()}
-            for(let j=0;j<2;j++){c.beginPath();c.moveTo(x-d*(48+j*14),fy-12-j*10);c.lineTo(x-d*(64+j*14),fy-12-j*10);c.lineWidth=2.6;c.strokeStyle=`rgba(255,246,190,${al*.7})`;c.stroke()}}}
-        if(n.t<.6){const q=n.t/.6,cy=fy-FH*.5;c.beginPath();for(let i=0;i<=40;i++){const an=i/40*Math.PI*3+n.t*9,rr=3+i*.45*(1+q*.6);i?c.lineTo(sx0+Math.cos(an)*rr,cy+Math.sin(an)*rr*.6):c.moveTo(sx0+Math.cos(an)*rr,cy+Math.sin(an)*rr*.6)}
-          c.lineWidth=3;c.strokeStyle=`rgba(255,246,190,${1-q})`;c.stroke()}}
+      c.save();c.beginPath();c.rect(X0,Y0,X1-X0,FH);c.clip();
+      if(n.st==='cans'){   /* a tin clatter: the usual sweeping ripples, but their edge rattles (it settles as they spread), and a bright clink fans up off the source */
+        c.fillStyle=`rgba(255,226,170,${.12*a})`;c.fillRect(X0,Y0,X1-X0,FH);
+        for(let k=0;k<3;k++){const q=(n.t-k*.13)/.9;if(q<=0||q>1)continue;const r=easeOut(q)*half*1.05,al=Math.max(0,a-.15*k)*.9;
+          {const ry=Math.min(r*.45,FH*.9),len=Math.PI*(r+ry)/2;noiseArc(c,sx0,fy,r,ry,Math.PI,2*Math.PI,al,'255,243,214',4,((1-q)*4+1)*Math.min(1,r/90),Math.max(2,len/30),n.t*40+k)}}   /* bumps spaced along the arc, gentle while it's small */
+        if(n.t<.38){const q=n.t/.38,e=easeOut(q),cy=fy-FH*.38;c.lineCap='round';
+          for(let i=0;i<5;i++){const an=-Math.PI/2+(i-2)*.42,r0=14+e*16,r1=r0+12+e*10*(i%2?.6:1);c.beginPath();c.moveTo(sx0+Math.cos(an)*r0,cy+Math.sin(an)*r0);c.lineTo(sx0+Math.cos(an)*r1,cy+Math.sin(an)*r1);
+            c.lineWidth=7;c.strokeStyle=`rgba(23,18,14,${.25*(1-q)})`;c.stroke();c.lineWidth=3.4;c.strokeStyle=`rgba(255,250,232,${1-q})`;c.stroke()}
+          for(const [dx,dy,z] of [[-30,-26,6],[28,-30,5],[4,-48,4.5]]){const zz=z*(q<.3?q/.3:1-(q-.3)/.7)*1.2;if(zz<=.2)continue;c.beginPath();for(let j=0;j<8;j++){const rr=j%2?zz*.32:zz,aa=j*Math.PI/4;c.lineTo(sx0+dx+Math.cos(aa)*rr,cy+dy+Math.sin(aa)*rr)}c.closePath();c.fillStyle=`rgba(255,252,240,${1-q})`;c.fill()}}}
+      else{   /* a banana slip: flat ripples skimming low along the boards with speed streaks trailing them, and a spiral where the cat went over */
+        c.fillStyle=`rgba(255,236,150,${.11*a})`;c.fillRect(X0,Y0,X1-X0,FH);
+        for(let k=0;k<3;k++){const q=(n.t-k*.12)/.85;if(q<=0||q>1)continue;const r=easeOut(q)*half*1.05,al=Math.max(0,a-.15*k)*.95,ry=Math.min(r*.22,FH*.36);
+          noiseArc(c,sx0,fy,r,ry,Math.PI,2*Math.PI,al,'255,244,190',4,0,0,0);
+          for(const d of [-1,1]){const x=sx0+d*r;for(let j=0;j<3;j++){const yy=fy-8-j*11,l=(44-j*10)*(1-q*.35),x1=x-d*(10+j*6),x2=x1-d*l;c.beginPath();c.moveTo(x1,yy);c.lineTo(x2,yy);c.lineCap='round';c.lineWidth=7.5;c.strokeStyle=`rgba(23,18,14,${al*.26})`;c.stroke();c.lineWidth=3.4;c.strokeStyle=`rgba(255,244,190,${al*(1-j*.2)})`;c.stroke()}}}
+        if(n.t<.55){const q=n.t/.55,cy=fy-FH*.42,rot=n.t*7;c.beginPath();for(let i=0;i<=46;i++){const u=i/46,an=u*Math.PI*3.2+rot,rr=2.5+u*24*(.7+.3*easeOut(q));const x=sx0+Math.cos(an)*rr,y=cy+Math.sin(an)*rr*.7;i?c.lineTo(x,y):c.moveTo(x,y)}
+          c.lineCap='round';c.lineWidth=8;c.strokeStyle=`rgba(23,18,14,${.28*(1-q)})`;c.stroke();c.lineWidth=3.8;c.strokeStyle=`rgba(255,246,200,${1-q})`;c.stroke()}}
       c.restore();continue}
     const sp=noiseSpan(n),X0=sp.X0,X1=sp.X1,sx0=cellX0(n.c)+cellW(n.c)/2,half=Math.max(sx0-X0,X1-sx0),fy=floorBottom(n.f)-7;  // ripples spread from the source room
     c.save();c.beginPath();c.rect(X0,floorTop(n.f),X1-X0,FH);c.clip();
