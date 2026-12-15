@@ -7396,6 +7396,21 @@ function drawFogMark(c,x,y,ph){const br=.75+.25*Math.sin(T*1.6+ph),r=22;c.save()
   c.globalAlpha*=1;c.strokeStyle=`rgba(175,190,240,${.22*br})`;c.lineWidth=2;c.beginPath();c.arc(x,y,r,0,7);c.stroke();
   c.setLineDash([3,6]);c.lineDashOffset=-T*6;c.strokeStyle=`rgba(175,190,240,${.14*br})`;c.beginPath();c.arc(x,y,r+7,0,7);c.stroke();c.setLineDash([]);
   c.font='800 26px system-ui,-apple-system,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle=`rgba(190,205,250,${.42*br})`;c.fillText('?',x,y+1);c.restore()}
+/* a cat on the minimap: a little thief's head - one smooth outline with pointed ears (pink inside), wide cheeks, its bandit mask with
+   eyes in its own eye colour, a pale muzzle with a pink nose, and a soft shadow so it stands off the map */
+function mmCatIcon(c,k,x,y,r){const K=k.k,lw=Math.max(1.3,r*.16);c.save();c.translate(x,y);c.lineJoin='round';
+  const head=()=>{c.beginPath();c.moveTo(-r*1.02,r*.1);c.quadraticCurveTo(-r*1.08,-r*.55,-r*.78,-r*.72);c.lineTo(-r*.86,-r*1.38);c.lineTo(-r*.28,-r*.92);
+    c.quadraticCurveTo(0,-r*1.02,r*.28,-r*.92);c.lineTo(r*.86,-r*1.38);c.lineTo(r*.78,-r*.72);c.quadraticCurveTo(r*1.08,-r*.55,r*1.02,r*.1);
+    c.quadraticCurveTo(r*.95,r*.86,0,r*.9);c.quadraticCurveTo(-r*.95,r*.86,-r*1.02,r*.1);c.closePath()};
+  c.save();c.translate(0,r*.16);head();c.fillStyle='rgba(0,0,0,.35)';c.fill();c.restore();
+  head();c.fillStyle=K.base;c.fill();c.lineWidth=lw;c.strokeStyle=OUT;c.stroke();
+  c.fillStyle='#f2a0b0';for(const sd of [-1,1]){c.beginPath();c.moveTo(sd*r*.74,-r*.82);c.lineTo(sd*r*.78,-r*1.14);c.lineTo(sd*r*.44,-r*.88);c.closePath();c.fill()}
+  c.beginPath();c.ellipse(0,r*.48,r*.52,r*.34,0,0,7);c.fillStyle=K.belly;c.fill();
+  c.beginPath();c.moveTo(-r*1.0,-r*.42);c.quadraticCurveTo(0,-r*.56,r*1.0,-r*.42);c.lineTo(r*.98,r*.02);c.quadraticCurveTo(0,-r*.1,-r*.98,r*.02);c.closePath();c.fillStyle=K.mask;c.fill();
+  for(const sd of [-1,1]){c.beginPath();c.ellipse(sd*r*.42,-r*.22,r*.21,r*.17,0,0,7);c.fillStyle=K.eye;c.fill();c.beginPath();c.ellipse(sd*r*.42,-r*.21,r*.07,r*.13,0,0,7);c.fillStyle='#14101c';c.fill();
+    c.beginPath();c.arc(sd*r*.42+r*.07,-r*.28,r*.05,0,7);c.fillStyle='#fff';c.fill()}
+  c.beginPath();c.moveTo(-r*.13,r*.28);c.lineTo(r*.13,r*.28);c.lineTo(0,r*.42);c.closePath();c.fillStyle='#e86a86';c.fill();
+  head();c.lineWidth=lw;c.strokeStyle=OUT;c.stroke();c.restore()}
 function drawMinimap(c){
   const H=mmH(),e=1-Math.pow(1-mmE,3),y0=-(1-e)*(H+8);
   c.save();c.translate(0,y0);
@@ -7459,9 +7474,7 @@ function drawMinimap(c){
   for(const k of [...cats].sort((a,b)=>isOut(b)-isOut(a))){if(!k.cell||k.escape)continue;const vc=vcellOf(k),outs=cats.filter(o=>o.cell&&isOut(o)&&o.cell.f===k.cell.f&&o.cell.c===k.cell.c),list=[...outs,...catsInCell(k.cell.f,k.cell.c)],i=Math.max(0,list.indexOf(k)),n=list.length;  // jailed/KO'd cats: drawn first (underneath), smaller and lower, still given a spot
     const x=ox+vc.c*cw+cw/2+(i-(n-1)/2)*cw*(outs.length?.46:.34),y=oy+(FLOORS-1-vc.f)*chh+chh/2+(isOut(k)?chh*.12:0),r=S*(isOut(k)?.25:.3);
     if(k===selCat){c.beginPath();c.arc(x,y,r+3+Math.sin(T*5)*1.2,0,7);c.strokeStyle='#ffd45a';c.lineWidth=2;c.stroke()}
-    for(const sd of [-1,1]){c.beginPath();c.moveTo(x+sd*r*.35,y-r*.75);c.lineTo(x+sd*r*.85,y-r*1.25);c.lineTo(x+sd*r*.9,y-r*.4);c.closePath();c.fillStyle=k.k.base;c.fill();c.lineWidth=1.2;c.strokeStyle=OUT;c.stroke()}
-    c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=k.k.base;c.fill();c.lineWidth=1.6;c.strokeStyle=OUT;c.stroke();
-    c.fillStyle=k.k.mask;c.fillRect(x-r*.85,y-r*.28,r*1.7,r*.42);c.fillStyle='#fff';c.fillRect(x-r*.45,y-r*.16,r*.2,r*.18);c.fillRect(x+r*.25,y-r*.16,r*.2,r*.18);
+    mmCatIcon(c,k,x,y,r);
     if(k.arrested){c.strokeStyle=OUT;c.lineWidth=1.6;for(const o of [-.5,0,.5]){c.beginPath();c.moveTo(x+o*r*1.5,y-r*1.25);c.lineTo(x+o*r*1.5,y+r*1.15);c.stroke()}}
     if(k.fainted){c.fillStyle='rgba(30,10,50,.5)';c.beginPath();c.arc(x,y,r,0,7);c.fill();c.fillStyle='#ffe28a';c.font=`900 ${Math.round(r*1.1)}px system-ui`;c.textAlign='center';c.fillText('✕',x,y+r*.4)}
     if(k.loot){c.beginPath();c.arc(x+r*.9,y-r*.9,r*.45,0,7);c.fillStyle='#ffd45a';c.fill();c.lineWidth=1.2;c.strokeStyle=OUT;c.stroke()}}
@@ -7470,9 +7483,7 @@ function drawMinimap(c){
     rr(c,ox+c0*cw+1,yT+1,(c1-c0+1)*cw-2,hT-2,cr+1);c.lineWidth=3.5;c.strokeStyle=`rgba(255,170,60,${a})`;c.stroke();
     const sx=ox+(n.kind?sp.cc:n.c)*cw+cw/2,sy=y+chh/2;c.fillStyle=`rgba(255,170,60,${a*.22})`;rr(c,ox+c0*cw+1,yT+1,(c1-c0+1)*cw-2,hT-2,cr+1);c.fill();c.save();c.beginPath();c.rect(ox+c0*cw,yT,(c1-c0+1)*cw,hT);c.clip();
     for(let k=0;k<3;k++){const q=((n.t*1.6+k/3)%1);c.beginPath();if(n.kind==='v'){const r=q*(n.vr+.5)*chh;c.ellipse(sx,sy,r*.55,r,0,0,7)}else if(n.kind==='sq'){const r=q*1.7*Math.max(cw,chh);c.arc(sx,sy,r,0,7)}else if(n.kind==='all'){const r=q*NC*cw*.9;c.arc(sx,sy,r,0,7)}else{const r=q*(Math.max(n.c-c0,c1-n.c)+.5)*cw;c.ellipse(sx,sy,r,r*.45,0,0,7)}c.lineWidth=2;c.strokeStyle=`rgba(255,220,140,${a*(1-q)})`;c.stroke()}c.restore();
-    c.save();c.globalAlpha=a;c.translate(sx+cw*.32,y+chh*.05-Math.sin(n.t*8)*1.5);const u=S*.2;c.beginPath();c.arc(0,0,u*1.7,0,7);c.fillStyle='#e8762a';c.fill();c.lineWidth=1.6;c.strokeStyle=OUT;c.stroke();c.fillStyle='#fff3d6';c.strokeStyle=OUT;c.fillStyle='#fff3d6';c.strokeStyle=OUT;c.lineWidth=1.4;
-    c.beginPath();c.moveTo(-u*1.2,-u*.5);c.lineTo(-u*.5,-u*.5);c.lineTo(u*.2,-u*1.1);c.lineTo(u*.2,u*1.1);c.lineTo(-u*.5,u*.5);c.lineTo(-u*1.2,u*.5);c.closePath();c.fill();c.stroke();
-    c.strokeStyle='#fff3d6';c.lineWidth=1.8;for(const rr2 of [.7,1.2]){c.beginPath();c.arc(u*.2,0,u*rr2,-.8,.8);c.stroke()}c.restore()}
+    }
   // laser firecracker: drawn as one ordinary noise (same look as every other noise) whose area grows sideways as the fireworks travel
   for(const l of LASERS){const R=l.rk||[];if(!R.length)continue;if(R.every(r=>r.done)){if(l._mmDone==null)l._mmDone=T}else l._mmDone=null;const a=l._mmDone==null?1:Math.max(0,1-(T-l._mmDone)/1.2);if(a<=0)continue;
     let c0=l.c,c1=l.c;for(const r of R){const rc=Math.max(1,Math.min(NC-2,r.c));c0=Math.min(c0,rc);c1=Math.max(c1,rc)}const nt=T-(l._mmT0??(l._mmT0=T)),y=oy+(FLOORS-1-l.f)*chh,yT=y,hT=chh,gap=1.5,cr=Math.min(5,chh*.18);
@@ -7480,9 +7491,7 @@ function drawMinimap(c){
     rr(c,ox+c0*cw+1,yT+1,(c1-c0+1)*cw-2,hT-2,cr+1);c.lineWidth=3.5;c.strokeStyle=`rgba(255,170,60,${a})`;c.stroke();
     const sx=ox+l.c*cw+cw/2,sy=y+chh/2;c.fillStyle=`rgba(255,170,60,${a*.22})`;rr(c,ox+c0*cw+1,yT+1,(c1-c0+1)*cw-2,hT-2,cr+1);c.fill();c.save();c.beginPath();c.rect(ox+c0*cw,yT,(c1-c0+1)*cw,hT);c.clip();
     for(let k=0;k<3;k++){const q=((nt*1.6+k/3)%1),r=q*(Math.max(l.c-c0,c1-l.c)+.5)*cw;c.beginPath();c.ellipse(sx,sy,r,r*.45,0,0,7);c.lineWidth=2;c.strokeStyle=`rgba(255,220,140,${a*(1-q)})`;c.stroke()}c.restore();
-    c.save();c.globalAlpha=a;c.translate(sx+cw*.32,y+chh*.05-Math.sin(nt*8)*1.5);const u=S*.2;c.beginPath();c.arc(0,0,u*1.7,0,7);c.fillStyle='#e8762a';c.fill();c.lineWidth=1.6;c.strokeStyle=OUT;c.stroke();c.fillStyle='#fff3d6';c.lineWidth=1.4;
-    c.beginPath();c.moveTo(-u*1.2,-u*.5);c.lineTo(-u*.5,-u*.5);c.lineTo(u*.2,-u*1.1);c.lineTo(u*.2,u*1.1);c.lineTo(-u*.5,u*.5);c.lineTo(-u*1.2,u*.5);c.closePath();c.fill();c.stroke();
-    c.strokeStyle='#fff3d6';c.lineWidth=1.8;for(const rr2 of [.7,1.2]){c.beginPath();c.arc(u*.2,0,u*rr2,-.8,.8);c.stroke()}c.restore()}
+    }
   // dropped treasure: chest icon with a pulsing ring, drawn on top so nothing covers it
   if(lootDrop){const L=lootDrop,x=ox+L.c*cw+cw/2+cw*.22,y=oy+(FLOORS-1-L.f)*chh+chh*.5,pu=Math.sin(T*5);
     c.beginPath();c.arc(x,y,S*.42+pu*1.5,0,7);c.lineWidth=2.4;c.strokeStyle=`rgba(255,212,90,${.65+.35*pu})`;c.stroke();mmVaultIcon(c,x,y,S*.6,true)}
