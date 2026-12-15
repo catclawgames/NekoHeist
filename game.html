@@ -4524,16 +4524,14 @@ function drawPhantomFx(c){
 /* a cat whose one-use ability (Mochi's hiss, Tinker's disarm) is still unspent glows softly in its ability colour, with a few motes
    drifting up around it; the effect goes once the ability has been used */
 function abilityReady(ct){const k=psv(ct);return k==='hiss'?!ct.hissUsed:k==='disarm'?!ct.disarmUsed:false}
-function drawReadyAura(c,ct,p,front){if(!ct.cell||isOut(ct)||!abilityReady(ct)||REPLAY&&!ct.cell)return;const col=PASS_COL[psv(ct)]||'#fff',ph=(ct.slot||0)*2.1,pu=.5+.5*Math.sin(T*2+ph),W=CAT_WORLD,cx=p.x,cy=p.y-W*.4;
-  /* a quiet "charged" look: a faint glow in the ability's colour, and three little sparks circling the cat on a tilted orbit
-     (passing behind it, then in front), each with a short fading tail */
+function drawReadyAura(c,ct,p,front){if(!ct.cell||isOut(ct)||!abilityReady(ct)||REPLAY&&!ct.cell)return;if(front)return;const col=PASS_COL[psv(ct)]||'#fff',ph=(ct.slot||0)*2.1,pu=.5+.5*Math.sin(T*2+ph),W=CAT_WORLD,cx=p.x,cy=p.y-W*.38;
+  /* an aura: a soft glow in the ability's colour hugging the cat, with gentle wisps of it curling up off the body like heat, all
+     drawn behind the cat so it shows around the outline */
   c.save();c.globalCompositeOperation='lighter';
-  if(!front){const g=c.createRadialGradient(cx,cy,4,cx,cy,W*.55);g.addColorStop(0,hexA(col,.2+.1*pu));g.addColorStop(1,hexA(col,0));c.fillStyle=g;c.beginPath();c.ellipse(cx,cy,W*.55,W*.48,0,0,7);c.fill()}
-  for(let i=0;i<3;i++){const base=T*1.7+ph+i*Math.PI*2/3;
-    for(let j=4;j>=0;j--){const a=base-j*.13,z=Math.sin(a);if((z>=0)!==front)continue;
-      const x=cx+Math.cos(a)*W*.46,y=cy+Math.sin(a)*W*.15-Math.cos(a)*W*.08,k=1-j/5,r=(j?1.5:2.6)*(.75+.25*(z+1)/2);
-      const al=(j?.5*k:1)*(.55+.45*(z+1)/2);c.globalAlpha=al;c.fillStyle=hexA(col,1);c.beginPath();c.arc(x,y,j?r:r+2.2,0,7);c.fill();
-      if(!j){c.fillStyle='#fff';c.beginPath();c.arc(x,y,r*.7,0,7);c.fill()}}}
+  const g=c.createRadialGradient(cx,cy,W*.12,cx,cy,W*.62);g.addColorStop(0,hexA(col,.42+.12*pu));g.addColorStop(.6,hexA(col,.2+.07*pu));g.addColorStop(1,hexA(col,0));c.fillStyle=g;c.beginPath();c.ellipse(cx,cy,W*.62,W*.55,0,0,7);c.fill();
+  for(let i=0;i<9;i++){const L=1.6,q=((T+ph*.37+i*L/9)%L)/L,a=i*2.399+ph,ex=Math.cos(a)*W*.36,
+      x=cx+ex*(1-q*.35)+Math.sin(T*2.2+i)*W*.04,y=p.y-W*.12-Math.abs(Math.sin(a))*W*.28-q*W*.42,r=W*(.19-q*.1),al=Math.sin(q*Math.PI)*.55;
+    const gw=c.createRadialGradient(x,y,0,x,y,r);gw.addColorStop(0,hexA(col,al));gw.addColorStop(1,hexA(col,0));c.fillStyle=gw;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
   c.restore()}
 function hexA(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}
 function drawPhantomAura(c,ct,p,front){if(!ct.phantom)return;const cx=p.x,cy=p.y-CAT_WORLD*.42,ph=(ct.slot||0)*1.7;
