@@ -2306,6 +2306,7 @@ function resize(){
   dpr=Math.min(window.devicePixelRatio||1,2.5,dprCap);SW=innerWidth;SHh=innerHeight;
   // keep the backing canvas under ~8 megapixels: Safari caps total canvas memory, and a full-res canvas on a big Retina window blows past it (the scene goes blank)
   while(dpr>1&&SW*SHh*dpr*dpr>6e6)dpr=Math.max(1,dpr-.25);
+  dpr=Math.min(dpr,2,Math.max(1,Math.sqrt(2.8e6/(SW*SHh))));   /* pixel budget: painting cost scales with canvas pixels, so keep it to ~2.8 MP (phones stay at 2x) */
   cv.width=SW*dpr;cv.height=SHh*dpr;tcv.width=1;tcv.height=1;tcDirty=true;
   const PHONE=matchMedia('(pointer:coarse)').matches&&SHh>SW&&SW<700;
   safeTop=parseFloat(getComputedStyle(document.getElementById('safe')).paddingTop)||0;   // the real safe-area inset only (the web app / shell already reports the notch and status bar)
@@ -6793,7 +6794,7 @@ function showTitle(){BOOT.title=false;document.documentElement.classList.add('ui
   const petals=Array.from({length:22},()=>({x:R(),y:R(),s:R()*.5+.7,p:R()*6.3,v:R()*.4+.6}));
   const gc=document.createElement('canvas');gc.width=gc.height=160;{const gm=gc.getContext('2d'),id=gm.createImageData(160,160);for(let i=0;i<id.data.length;i+=4){const v=R()*255;id.data[i]=id.data[i+1]=id.data[i+2]=v;id.data[i+3]=16}gm.putImageData(id,0,0)}
   const town=Array.from({length:14},(_,i)=>({w:.07+R()*.06,h:.04+R()*.05,win:R()<.6,wx:R()}));
-  const resize=()=>{dpr=Math.min(2,tCap,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);grain=m.createPattern(gc,'repeat');layA=null;logoC=null};
+  const resize=()=>{W=innerWidth;H=innerHeight;dpr=Math.min(2,tCap,devicePixelRatio||1,Math.max(1,Math.sqrt(2.8e6/(W*H))));cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);grain=m.createPattern(gc,'repeat');layA=null;logoC=null};
   resize();addEventListener('resize',resize);
   const OL='#17120e',U=()=>Math.min(W,H);
   function ink(x,y,w,h,seed){// brushy ink banner behind the logo
@@ -6978,7 +6979,8 @@ function showTitle(){BOOT.title=false;document.documentElement.classList.add('ui
     m.setTransform(1,0,0,1,0,0);m.drawImage(layO,0,0);m.setTransform(dpr,0,0,dpr,0,0);
     drawBars();camShake();
     if(t<.45){m.fillStyle=`rgba(5,6,16,${1-t/.45})`;m.fillRect(0,0,W,H)}}
-  function loop(now){if(!run)return;const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;t+=dt;fdt=dt;
+  let lastAt=0;
+  function loop(now){if(!run)return;if(now-lastAt<1000/90){requestAnimationFrame(loop);return}lastAt=now;const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;t+=dt;fdt=dt;
     // still struggling even with the cached layers: lower the title's pixel density a step (kept for this session)
     nextShoot-=dt;if(nextShoot<0){shoot={t:0,x:W*(.1+R()*.5),y:H*R()*.25,dx:W*.35,dy:H*.12};nextShoot=4+R()*5}if(shoot){shoot.t+=dt;if(shoot.t>.9)shoot=null}
     if(t>1&&raw<.25){tEma+=(raw-tEma)*.1;if(tEma>1/32){tSlow+=raw;if(tSlow>2&&dpr>1.01){tCap=Math.max(1,dpr-.25);SS.setItem('titleCap',String(tCap));tSlow=0;tEma=1/60;resize()}}else tSlow=0}
@@ -7162,7 +7164,9 @@ let last=performance.now(),T=0,_dt=0,camTw=null;
 // a struggling Mac graphics process shows up as a very slow start (and then blank images). If the first frame on a desktop took over 10 s,
 // switch this tab to software canvases and reload once; ?cpu=0 in the address turns it back off
 let firstFrameChecked=false;
+let lastFrameAt=0;
 function frame(now){if(LEAVING)return;   /* handed over to the next scene: freeze on the last frame */
+  if(now-lastFrameAt<1000/90&&!AISIM){requestAnimationFrame(frame);return}lastFrameAt=now;   /* fast screens: draw every other refresh (~60 fps) */
   const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;_dt=dt;simAcc+=dt*(REPLAY&&!gameOver?rpSpeed:1);let n=0;perfWatch(raw);{const bt=bandTarget();bandCur=!bandCur||Math.abs(bt-bandCur)<.5?bt:bandCur+(bt-bandCur)*Math.min(1,dt*10)}
   requestAnimationFrame(frame);   // scheduled first, so one bad frame can never stop the game loop for good
   while(simAcc>=SIM_DT&&n<12){simAcc-=SIM_DT;n++;runSimStep()}if(n>=12)simAcc=0;
@@ -7350,7 +7354,7 @@ function hubTod(){if(!isHub())return null;const ov=+SS.getItem('todH');const d=n
   const P=k=>k==='N'?{sky:TH.sky,n:1,w:0}:TOD_PAL[k],A=P(k0),B=P(k1);
   return{sky:A.sky.map((c,j)=>hexMix(c,B.sky[j],e)),n:A.n+(B.n-A.n)*e,w:A.w+(B.w-A.w)*e,sun:h>5.8&&h<20.2?Math.sin(Math.PI*(h-5.8)/14.4):0,hp:Math.max(0,Math.min(1,(h-5.8)/14.4))}}
 function draw(){
-  const c=ctx,z=cam.z,TOD=hubTod(),NIGHT=TOD?TOD.n:1;c.setTransform(dpr,0,0,dpr,0,0);c.imageSmoothingQuality='high';
+  const c=ctx,z=cam.z,TOD=hubTod(),NIGHT=TOD?TOD.n:1;c.setTransform(dpr,0,0,dpr,0,0);c.imageSmoothingQuality='medium';
   const gY=(0-cam.y)*z+SHh/2,off=gY-(SHh-RHv);
   const SKY=TOD?TOD.sky:TH.sky,sky=c.createLinearGradient(0,0,0,SHh);sky.addColorStop(0,SKY[0]);sky.addColorStop(.55,SKY[1]);sky.addColorStop(1,SKY[2]);
   c.fillStyle=sky;c.fillRect(0,0,SW,SHh);
@@ -7480,7 +7484,7 @@ function drawCard(c,ct){
   const r=cardRect(ct.slot),k=ct.k,active=!!ct.cell&&!isOut(ct),sel=ct===selCat,P=r.w,ghost=ct.dragging||!!ct.ret;
   const x=r.x,y=r.y+(sel?-4:0);
   rr(c,x+3,y+6,P,P,14);c.fillStyle='rgba(0,0,0,.45)';c.fill();
-  if(active){c.save();c.shadowColor='rgba(110,255,150,.9)';c.shadowBlur=12+6*Math.sin(T*4);rr(c,x,y,P,P,14);c.fillStyle='#000';c.fill();c.restore()}
+  if(active){const pu=.5+.5*Math.sin(T*4);c.save();for(const [w,a] of [[14,.12],[9,.2],[5,.35]]){rr(c,x,y,P,P,14);c.lineWidth=w+pu*5;c.strokeStyle=`rgba(110,255,150,${a})`;c.stroke()}c.restore()}   /* a pulsing glow from layered strokes (a canvas blur every frame is costly) */
   rr(c,x,y,P,P,14);const g=c.createLinearGradient(x,y,x,y+P);g.addColorStop(0,sel?'#ffe08a':'#8a6237');g.addColorStop(1,sel?'#c4902a':'#4e341b');c.fillStyle=g;c.fill();c.lineWidth=3;c.strokeStyle=OUT;c.stroke();
   c.fillStyle='rgba(255,235,190,.25)';c.fillRect(x+10,y+2.5,P-20,2);
   const ix=x+6,iy=y+6,iw=P-12;
@@ -7488,7 +7492,10 @@ function drawCard(c,ct){
   c.save();rr(c,ix,iy,iw,iw,9);c.clip();
   c.globalAlpha=.12;c.fillStyle='#fff';for(let a=0;a<8;a++){c.beginPath();c.moveTo(ix+iw/2,iy+iw*.55);c.arc(ix+iw/2,iy+iw*.55,iw,a*.785+T*.1,a*.785+.3+T*.1);c.closePath();c.fill()}c.globalAlpha=1;
   const sz=iw*1.4,PP=ct.pose||{},hcx=ix+iw/2,hcy=iy+iw*.6;c.globalAlpha=ghost&&!active?.22:1;
-  ct.pose={};drawCat(c,hcx-.19*sz,hcy+.62*sz,sz,1,ct,1,false);ct.pose=PP;c.globalAlpha=1;
+  {const ppx=Math.ceil(iw*dpr),key=k.name+'|'+(ct.phantom?1:0)+'|'+(ct.fainted?1:0)+'|'+ppx+'|'+Math.floor(T*12);let pc=ct._cardPC;   /* the portrait, redrawn 12 times a second into its own canvas */
+    if(!pc||pc.key!==key){if(!pc)pc=ct._cardPC={cv:document.createElement('canvas'),key:''};if(pc.cv.width!==ppx){pc.cv.width=pc.cv.height=ppx}const g=pc.cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,ppx,ppx);g.setTransform(dpr,0,0,dpr,-ix*dpr,-iy*dpr);
+      ct.pose={};drawCat(g,hcx-.19*sz,hcy+.62*sz,sz,dpr,ct,1,false);ct.pose=PP;pc.key=key}
+    c.drawImage(pc.cv,ix,iy,iw,iw)}c.globalAlpha=1;
 
   c.restore();rr(c,ix,iy,iw,iw,9);c.lineWidth=2;c.strokeStyle=OUT;c.stroke();
   c.font='800 12px system-ui,-apple-system,sans-serif';c.textAlign='center';const tw=c.measureText(k.name).width+16;
