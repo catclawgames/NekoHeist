@@ -5201,7 +5201,7 @@ function txtPop(c,t,col,w){const q=t/.55;if(q<=0||q>=1)return;c.save();c.lineCap
 function drawTrans(c){if(!trans)return;if(trans.league){drawLeagueWelcome(c);return}const R=Math.hypot(SW,SHh)*.6;let r;
   if(trans.phase==='close')r=R*(1-easeIO(Math.min(1,trans.t/T_CLOSE)));else if(trans.phase==='hold'||trans.phase==='wait')r=0;else r=R*easeIO(Math.min(1,trans.t/T_OPEN));
   const cx=SW/2,cy=SHh*.48;c.save();c.setTransform(dpr,0,0,dpr,0,0);c.beginPath();c.rect(0,0,SW,SHh);if(r>0)c.arc(cx,cy,r,0,Math.PI*2,true);c.fillStyle='#0b0e1e';c.fill('evenodd');
-  if(trans.keepPanel){panel.style.clipPath=`circle(${Math.max(0,r-3)}px at ${cx}px ${cy}px)`;panel.style.opacity=trans.phase==='close'?Math.max(0,Math.min(1,1-(trans.t/T_CLOSE-.5)/.12)):0}   /* gone before the title comes up */
+  if(trans.keepPanel)panel.style.clipPath=`circle(${Math.max(0,r-3)}px at ${cx}px ${cy}px)`;   /* the window stays as it is; the closing circle takes it away with the scene */
   if(r>0){c.beginPath();c.arc(cx,cy,r,0,7);c.lineWidth=6;c.strokeStyle='#d9a848';c.stroke();c.lineWidth=2;c.strokeStyle=OUT;c.stroke()}
   if(trans.phase==='wait'||((trans.home||trans.retry)&&trans.phase==='close'&&trans.t>T_CLOSE*.7)){document.documentElement.classList.add(trans.retry?'tx-heist':'tx-home');document.documentElement.classList.add('booting')}
   if(trans.homeTxt){const ta=trans.phase==='wait'||trans.phase==='hold'?1:trans.phase==='close'?Math.max(0,(trans.t/T_CLOSE-.55)/.45):Math.max(0,1-trans.t/.25);   // HOME, drawn like HEIST!
@@ -5562,7 +5562,13 @@ const DEF_WIN=12,DEF_LOSS=10; // your rank when someone raids you, at equal rank
 // scaled by the raider's rank vs yours at the time: holding off a stronger thief pays more, being robbed by a weaker one costs more
 function defDelta(r){const a=typeof r.arank==='number'?r.arank:0,dr=typeof r.drank==='number'?r.drank:a,exp=1/(1+Math.pow(10,(a-dr)/400));return r.win?Math.min(-1,-Math.round(DEF_LOSS*2*exp)):Math.max(1,Math.round(DEF_WIN*2*(1-exp)))}
 let RAIDS=[];
-async function loadRaids(){if(!ONLINE||!MYID)return;try{flushRaids()}catch(e){}try{const snap=await ONLINE.collection('raids').where('defender','==',MYID).limit(200).get();const docs=snap.docs||snap||[];
+let RAID_P=null,RAID_AT=0;
+/* reuse: the log asks for this and is happy with a load that's running or finished in the last 20s. A load made before the save was ready only
+   lists the break-ins (no rank changes), so it never stands in for one made after */
+function loadRaids(reuse){if(!ONLINE||!MYID)return Promise.resolve();const cr=!!CLOUD_READY;
+  if(RAID_P&&(RAID_P.cr||!cr))return RAID_P;if(reuse&&cr&&RAID_AT&&Date.now()-RAID_AT<20000)return Promise.resolve();
+  const p=loadRaids0().finally(()=>{if(RAID_P===p)RAID_P=null;if(cr)RAID_AT=Date.now()});p.cr=cr;RAID_P=p;return p}
+async function loadRaids0(){if(!ONLINE||!MYID)return;try{flushRaids()}catch(e){}try{const snap=await ONLINE.collection('raids').where('defender','==',MYID).limit(200).get();const docs=snap.docs||snap||[];
   RAIDS=docs.map(d=>({id:d.id,...(typeof d.data==='function'?d.data():d.data)})).filter(r=>r&&r.at).sort((a,b)=>b.at-a.at);
   // tidy up: raids older than RAID_KEEP_DAYS are deleted unread; the rest count toward rank, then only the newest RAID_KEEP_MAX are kept
   const cut=Date.now()-RAID_KEEP_DAYS*864e5,expired=RAIDS.filter(r=>r.at<cut||r.dormant);RAIDS=RAIDS.filter(r=>r.at>=cut&&!r.dormant);   // dormant: made while you were away 10+ raids, never counted
@@ -5581,9 +5587,11 @@ function updateRaidDot(){const un=(prog.get('unreadRaids',0)|0)>0,d=document.que
 function timeAgo(t){const s=(Date.now()-t)/1000;return s<60?'just now':s<3600?Math.floor(s/60)+'m ago':s<86400?Math.floor(s/3600)+'h ago':Math.floor(s/86400)+'d ago'}
 async function openRaidLog(){if(RLC&&RLC.me&&MYID&&RLC.me!==MYID)RLC=null;store.set('logsSeen',true);prog.set('unreadRaids',0);updateRaidDot();
   if(!ONLINE){openPanel('Defense log',RLC?'':SKEL(3,'Connecting…'));const q=panel._seq;if(RLC)rlDraw(RLC.list,RLC.ps);ensureOnline().then(ok=>{if(panel._seq!==q||panel.style.display!=='flex')return;if(ok)openRaidLog();else if(!RLC)panel.querySelector('.body').innerHTML='<p class="muted">Can\'t reach the server right now. Raids on your base show up here once you\'re online.</p>'});return}
-  openPanel('Defense log',RLC?'':SKEL(3));const mySeq=panel._seq;if(RLC)rlDraw(RLC.list,RLC.ps);await loadRaids();prog.set('unreadRaids',0);updateRaidDot();if(panel._seq!==mySeq||panel.style.display!=='flex')return;   // closed or replaced by another panel while loading   /* raids that arrived while it loaded are being looked at right now */
+  openPanel('Defense log',RLC?'':SKEL(3));const mySeq=panel._seq;if(RLC)rlDraw(RLC.list,RLC.ps);await loadRaids(true);prog.set('unreadRaids',0);updateRaidDot();if(panel._seq!==mySeq||panel.style.display!=='flex')return;   // closed or replaced by another panel while loading   /* raids that arrived while it loaded are being looked at right now */
   const LIST=raidList(),ids=[...new Set(LIST.map(r=>r.attacker))];let ps={};try{ps=await USERS.profiles(ids)}catch(e){}if(panel._seq!==mySeq||panel.style.display!=='flex')return;
-  const sig=JSON.stringify([LIST.map(r=>[r.attacker,r.at,r.win,r.gv,r.attackerName,timeAgo(r.at)]),ps,GAME_V]);if(RLC&&RLC.sig===sig)return;const keep=!!RLC;RLC={list:LIST,ps,sig};rlDraw(LIST,ps,keep)}
+  const sig=JSON.stringify([LIST.map(r=>[r.attacker,r.at,r.win,r.gv,r.attackerName,timeAgo(r.at)]),ps,GAME_V]);if(RLC&&RLC.sig===sig)return;const keep=!!RLC;RLC={list:LIST,ps,sig};
+  {const b=panel.querySelector('.body');if(b&&b.classList.contains('enter'))await new Promise(r=>setTimeout(r,Math.max(50,1000-(performance.now()-(b._eAt||0)))));if(panel._seq!==mySeq||panel.style.display!=='flex')return}
+  rlDraw(LIST,ps,keep)}
 function rlDraw(LIST,ps,keep){const body=panel.querySelector('.body');if(!body)return;const card=panel.querySelector('.card'),st=card?card.scrollTop:0;body.innerHTML='';body.classList.remove('enter');if(!keep)setTimeout(()=>panelEnter(body),0);
   if(!LIST.length){body.innerHTML='<p class="muted">Nobody has tried to rob your manor yet.</p>';return}
   const NEW=new Set(prog.get('newRaids',[])||[]);
