@@ -237,7 +237,6 @@ window.NEKO_FIREBASE = null;
     background:linear-gradient(#4e341b,#2b1d11);border:3px solid #17120e;border-radius:14px;padding:8px 10px;box-shadow:0 4px 0 #17120e;color:#f3e2b8;font-family:system-ui,-apple-system,sans-serif;width:min(440px,calc(100% - 24px));box-sizing:border-box}
   #endScreen .testNote{margin:10px auto 2px;font:800 12px system-ui;color:#d9c08a;background:rgba(0,0,0,.3);border:2px solid #17120e;border-radius:10px;padding:6px 10px;display:inline-block}
   .pillBtn{position:fixed;right:10px;top:10px;z-index:6;display:none;align-items:center;gap:6px;font:900 13px system-ui;color:#f3e2b8;background:linear-gradient(#5a3e20,#3a2715);border:3px solid #17120e;border-radius:12px;padding:7px 11px;box-shadow:0 3px 0 #17120e;cursor:pointer}
-  html.booting #replayBar{display:none!important}
   #testEdit,#replayBar{transition:transform .38s cubic-bezier(.2,.9,.3,1.15),opacity .25s}#testEdit.off,#replayBar.off{transform:translateX(calc(100% + 40px));opacity:0;pointer-events:none}
   #replayBar button.on{background:#9fe0a8}
   /* the GPS-style recenter button: pops up on its own when you've moved the camera away, and snaps the view back to the burglar */
@@ -249,7 +248,7 @@ window.NEKO_FIREBASE = null;
   #replayBar button{margin-left:6px;font:900 12px system-ui;border:2px solid #17120e;border-radius:8px;background:#ffd45a;color:#2a1c10;padding:3px 8px}
   .row.raid .rk{font-weight:900;margin:0 8px}.row.raid.lost .rk{color:#ff7a6a}.row.raid.held .rk{color:#7ae08a}.row.raid .btn{padding:6px 10px}.muted{opacity:.75;text-align:center}
   #secTest{top:calc(var(--st,0px) + 72px)}
-  #secSlots{left:10px;right:auto;top:calc(var(--st,0px) + 72px);gap:5px;cursor:default;padding:5px 7px 5px 10px;font-size:11px;letter-spacing:.5px}
+  #secSlots{left:10px;right:auto;top:calc(var(--st,0px) + 76px);gap:5px;cursor:default;padding:5px 7px 5px 10px;font-size:11px;letter-spacing:.5px}
   #secSlots button{width:30px;height:28px;border-radius:8px;border:2px solid #17120e;background:#2a1c10;color:#d9c08a;font:900 14px system-ui;padding:0;cursor:pointer}#secSlots button.on{background:#ffd45a;color:#2a1c10;box-shadow:0 2px 0 #17120e}
   #secBar .ttl{font-weight:900;font-size:14px;color:#ffd45a}
   #secBar .bar{flex:1;height:14px;border:2px solid #17120e;border-radius:8px;background:#120c06;overflow:hidden}
@@ -570,14 +569,14 @@ window.NEKO_FIREBASE = null;
   #heistBtn.hl,#heistBtn.hl2{animation:hlPulse 1.2s ease-in-out infinite,glintH 6s ease-in-out infinite}
   /* ==== the three record windows each get a look of their own ==== */
   /* Leaderboard: a red ribbon title, parchment rows and gold / silver / bronze medallions for the top three */
-  #panel[data-k=lb] .lbRow{background:linear-gradient(#f7ebcd,#e8d3a2);border:2px solid #17120e;box-shadow:0 2px 0 #17120e;color:#2a1c10}
+  #panel[data-k=lb] .lbRow{background:linear-gradient(#e8d5ab,#d6bb86);border:2px solid #17120e;box-shadow:0 2px 0 #17120e;color:#2a1c10}
   #panel[data-k=lb] .lbRow .who b{color:#2a1c10}#panel[data-k=lb] .lbRow .who small{color:#7a5a2e;opacity:1}
   #panel[data-k=lb] .lbRow .pos{width:30px;height:30px;line-height:26px;border-radius:50%;border:2px solid #17120e;background:#3b2a18;color:#f3e2b8;font-size:13px;flex:none}
   #panel[data-k=lb] .lbRow .pos.g1{background:radial-gradient(circle at 35% 30%,#fff4bf,#ffd45a 45%,#c98b1a);color:#5a3a00}
   #panel[data-k=lb] .lbRow .pos.g2{background:radial-gradient(circle at 35% 30%,#ffffff,#cfd6df 45%,#8d97a5);color:#333b46}
   #panel[data-k=lb] .lbRow .pos.g3{background:radial-gradient(circle at 35% 30%,#ffe0c0,#e09a5a 45%,#9a5a28);color:#4a2408}
   #panel[data-k=lb] .lbRow .rk{background:#2a1c10;color:#ffd45a;padding:2px 9px;border-radius:999px;font-size:14px;border:2px solid #17120e}
-  #panel[data-k=lb] .lbRow.me{background:linear-gradient(#fff6d8,#ffe7a0);box-shadow:0 0 0 3px #ffd45a,0 2px 0 #17120e}
+  #panel[data-k=lb] .lbRow.me{background:linear-gradient(#f0dba4,#e3c170);box-shadow:0 0 0 3px #ffd45a,0 2px 0 #17120e}
   #panel[data-k=lb] .lbGap{color:#d9c08a;opacity:.7;letter-spacing:4px}
   /* Defense log: the guard's logbook. Lined paper with a red margin, entries in ink, each result inked on as a rubber stamp, new ones highlighted */
   #panel[data-k=log] h2{display:table;margin:10px auto 12px;position:relative;padding:5px 20px;background:#2e3446;color:#e9eefc;border:3px solid #17120e;border-radius:8px;box-shadow:0 3px 0 #17120e;font-size:19px;text-shadow:none}
@@ -2407,7 +2406,7 @@ function up(e){if(isHub()){hubUp(e);return}ptrs.delete(e.pointerId);
     if(press.cat===selCat&&!press.card&&(vaultAction(press.cat)||vaultSoon(press.cat))){doInteract();press=null;tap=null;swipe=null;return}
     selectCat(press.cat===selCat&&!press.cat.cell?null:press.cat);if(press.cat.cell){camFollow=true;anim=null}press=null;tap=null;swipe=null;vel={x:0,y:0};hideHint();return}
   swipe=null;
-  if(tap&&ptrs.size===0&&performance.now()-tap.t<400){if(REPLAY)rpDoubleTap(tap.x,tap.y);else tapBalcony(tap.x,tap.y);vel={x:0,y:0}}
+  if(tap&&ptrs.size===0&&performance.now()-tap.t<400){if(!REPLAY)tapBalcony(tap.x,tap.y);vel={x:0,y:0}}   /* replays: no double-tap zoom */
   if(performance.now()-lastMove>80)vel={x:0,y:0};
   if(ptrs.size<2)pinch=null;if(ptrs.size===1)tap=null}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('pointerup',()=>setTimeout(()=>{if(ptrs.size<2&&rpPan&&rpPan.d)rpPan=null;if(!ptrs.size)rpPan=null}),true);cv.addEventListener('pointercancel',()=>{rpPan=null},true);
@@ -6126,7 +6125,7 @@ function showRaidCard(o,done){const held=o.delta>=0,list=o.list||[],nm=r=>escHtm
   /* step aside at once if anything else takes over the hub (a popup, a heist starting, the editor) */
   watch=setInterval(()=>{if(MODE!=='hub'||modalOpen||trans||finding)leave()},150)}
 /* once, in the quiet stretch of the first climb: how far you are to the Thief League, and a peek at what unlocks there */
-function climbTipDue(){try{return MODE==='hub'&&LEAGUE.n===1&&RANK>=100&&!store.get('climbTipDone',false)&&!document.querySelector('#hubLeft .hl,#heistBtn.hl,#heistBtn.hl2')}catch(e){return false}}
+function climbTipDue(){try{return MODE==='hub'&&LEAGUE.n===1&&RANK>=100&&leagueOf(Math.max(BEST||0,prog.get('bestRank',0)|0)).n<2&&!store.get('climbTipDone',false)&&!document.querySelector('#hubLeft .hl,#heistBtn.hl,#heistBtn.hl2')}catch(e){return false}}
 let climbQueued=false;setInterval(()=>{if(!climbQueued&&climbTipDue()&&nqCalm()){climbQueued=true;queueCard(showClimbTip)}},1000);
 function showClimbTip(done){if(!climbTipDue()){climbQueued=false;done();return}store.set('climbTipDone',true);
   const L=LEAGUE,N=nextLeague(L),p=leagueProgress(RANK),left=N.min-RANK,ncats=COATS.filter(k=>CAT_LEAGUE[k.name]===N.n),ntr=TRAP_DEFS.filter(d=>d.league===N.n);
@@ -7029,7 +7028,7 @@ function frameRest(dt){
   tutTick(dt);
   if(MODE==='security'){const b=document.getElementById('secTest');b.style.top=Math.round(secBar.getBoundingClientRect().bottom+8)+'px'}
   if(TEST_HEIST){const b=document.getElementById('testEdit');b.style.display='flex';b.classList.toggle('off',!!(gameOver||trans));b.style.top=Math.round(Math.max(safeTop+10,mmH()*mmE+8))+'px'}
-  if(REPLAY){const b=document.getElementById('replayBar');b.style.display='flex';b.classList.toggle('off',!!trans);const bt=Math.round(Math.max(safeTop+10,mmH()*mmE+8));b.style.top=bt+'px';const fb=document.getElementById('rpFollow');fb.style.top=(bt+b.offsetHeight+10)+'px';if(trans||gameOver)fb.style.display='none';else if(rpFree&&fb.style.display==='none')fb.style.display='flex'}else{const fb=document.getElementById('rpFollow');if(fb.style.display!=='none')fb.style.display='none'}
+  if(REPLAY){const b=document.getElementById('replayBar');b.style.display='flex';b.classList.toggle('off',!!trans||document.documentElement.classList.contains('booting'));const bt=Math.round(Math.max(safeTop+10,mmH()*mmE+8));b.style.top=bt+'px';const fb=document.getElementById('rpFollow');fb.style.top=(bt+b.offsetHeight+10)+'px';if(trans||gameOver)fb.style.display='none';else if(rpFree&&fb.style.display==='none')fb.style.display='flex'}else{const fb=document.getElementById('rpFollow');if(fb.style.display!=='none')fb.style.display='none'}
 }
 function drawSkillGlyph(c,bx,by,ps){
     c.fillStyle='#fff';c.strokeStyle='#fff';c.lineWidth=1.6;c.lineCap='round';
