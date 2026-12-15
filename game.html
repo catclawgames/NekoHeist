@@ -107,6 +107,7 @@ window.NEKO_FIREBASE = null;
   #panel .frTabs{display:flex;gap:6px;margin:-4px 0 12px}#panel .frTabs button{flex:1;position:relative;font:800 13px system-ui;padding:8px 6px;border:3px solid #17120e;border-radius:10px;background:#3a2715;color:#f3e2b8}
   #panel .frTabs button.on{background:#ffd45a;color:#2a1c10}#panel .frTabs .dot,#panel .frRow .dot{position:absolute;top:-6px;right:-6px;width:12px;height:12px;border-radius:50%;background:#e3402a;border:2px solid #17120e;display:none}
   /* friend cards */
+  #panel .row.raid.new{box-shadow:inset 4px 0 0 #ffd45a;background:rgba(255,212,90,.1)}#panel .row.raid .newTag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:#ffd45a;color:#2a1c10;font:900 9.5px/1.4 system-ui;font-style:normal;letter-spacing:.4px;vertical-align:2px}
   #panel .frExp{display:flex;align-items:center;gap:8px;width:100%;margin:6px 0 4px;padding:10px 12px;border-radius:12px;background:#3a2715;border:2.5px solid #17120e;box-shadow:0 3px 0 #17120e;color:#ffd45a;font:900 14px system-ui;text-align:left;cursor:pointer}
   #panel .frExp .pl{display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#ffd45a;color:#2a1c10;font:900 17px/1 system-ui;border:2px solid #17120e}
   #panel .frExp .t{flex:1}#panel .frExp .ct{font:800 10.5px system-ui;color:#f3e2b8;background:rgba(0,0,0,.3);border-radius:8px;padding:2px 7px}
@@ -208,6 +209,7 @@ window.NEKO_FIREBASE = null;
   #market .x{top:32px}
   #market .mk-head{display:flex;align-items:center;justify-content:space-between;margin-top:16px}#market h2{margin:0;font:900 24px system-ui;color:#ffd45a;text-shadow:0 3px 0 #17120e}
   #market .bal{margin-right:44px}
+  #market .balPin{position:absolute;left:12px;top:2px;background:#21170e;margin:0;opacity:0;transform:translateY(-8px);transition:opacity .18s,transform .18s;pointer-events:none;box-shadow:0 3px 0 #17120e}#market .balPin.on{opacity:1;transform:none}   /* your gold stays in sight (top left) once the header scrolls away */
   #market .mk-sub{font-size:12px;opacity:.8;margin:2px 0 10px}
   #market .shelf{background:rgba(20,12,6,.45);border:2px solid #17120e;border-radius:14px;padding:8px;margin-bottom:10px;box-shadow:inset 0 -8px 0 #3a2715}
   #market .nextNote{text-align:center;font:800 12px system-ui;color:#d9c08a;opacity:.8;padding:8px 0 4px}
@@ -449,6 +451,25 @@ window.NEKO_FIREBASE = null;
   .acctRow .acctBtns{display:flex;gap:6px;flex-shrink:0}.acctRow .btn{padding:7px 10px;font-size:13px}.acctRow .btn.ghost{background:#3a2715;color:#f3e2b8;box-shadow:0 3px 0 #17120e}
   .nameRow input{width:140px;font:800 14px system-ui;padding:7px 10px;border:2px solid #17120e;border-radius:10px;background:#f6ead0;color:#2a1c10}
   #teamPick canvas.sk{position:absolute;right:-6px;top:-6px;width:24px;height:24px;aspect-ratio:auto;background:none;border-radius:50%}
+  /* the team picker is the crew board in the hideout: polaroids on a corkboard in a wooden frame; the chosen cats get a red pin,
+     a number and red string joining them in order */
+  #teamPick .card{background:linear-gradient(#5e3f20,#3b2713);padding-top:14px}
+  #teamPick .tpLabel{display:inline-block;position:relative;margin:4px auto 0;padding:4px 18px 6px;background:#f3ead8;border:2px solid #17120e;border-radius:4px;transform:rotate(-2deg);box-shadow:0 3px 0 #17120e}
+  #teamPick .tpLabel::before,#teamPick .tpLabel::after{content:'';position:absolute;top:-8px;width:34px;height:14px;background:rgba(240,225,170,.75);border:1px solid rgba(0,0,0,.12)}#teamPick .tpLabel::before{left:-10px;transform:rotate(-24deg)}#teamPick .tpLabel::after{right:-10px;transform:rotate(22deg)}
+  #teamPick .tpLabel h2{margin:0;color:#2a1c10;text-shadow:none;font-size:22px;letter-spacing:.5px}
+  #teamPick .sub{margin-top:8px}#teamPick .count{display:inline-block;padding:0 7px;border-radius:6px;background:#c8372d;color:#fff3c4;font-weight:900;transform:rotate(-3deg)}
+  #teamPick .board{position:relative;margin:12px 0 14px;padding:12px 10px 10px;border-radius:10px;border:5px solid #2a1a0c;box-shadow:inset 0 0 0 2px #7a5430,inset 0 4px 14px rgba(0,0,0,.45);
+    background:radial-gradient(circle at 20% 30%,rgba(80,45,15,.35) 1px,transparent 2px) 0 0/9px 9px,radial-gradient(circle at 70% 60%,rgba(255,230,180,.18) 1px,transparent 2px) 0 0/11px 11px,#b07b4a}
+  #teamPick .board .grid{margin:0;position:relative;z-index:1}
+  #teamPick svg.string{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:visible}
+  #teamPick .tm{background:#f3ead8!important;border:2px solid #17120e;border-radius:3px;padding:5px 5px 22px;opacity:1;filter:grayscale(.75) brightness(.82);transform:rotate(var(--r,0deg));box-shadow:0 3px 6px rgba(0,0,0,.35);transition:transform .25s cubic-bezier(.3,1.5,.5,1),filter .25s}
+  #teamPick .tm.on{filter:none;transform:rotate(calc(var(--r,0deg)*.3)) translateY(-3px) scale(1.04);box-shadow:0 6px 10px rgba(0,0,0,.4)}
+  #teamPick .tm:active{transform:rotate(var(--r,0deg)) scale(.96)}
+  #teamPick .tm canvas{border-radius:2px}
+  #teamPick .tm .nm{color:#2a1c10;text-shadow:none;font:900 12.5px system-ui;bottom:3px}
+  #teamPick .tm::before{content:'';position:absolute;left:50%;top:-7px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8a7a,#c8372d 55%,#7a1a14);border:1.5px solid #17120e;box-shadow:0 2px 2px rgba(0,0,0,.4);transform:scale(0);transition:transform .2s cubic-bezier(.3,1.8,.5,1);z-index:3}
+  #teamPick .tm.on::before{transform:scale(1)}
+  #teamPick .num{top:auto;bottom:-9px;left:auto;right:-8px;background:#c8372d;color:#fff3c4;border-color:#17120e;transform:rotate(8deg)}
   #teamPick .done{font:800 16px system-ui;padding:10px 30px;border:3px solid #17120e;border-radius:12px;background:#ffd45a;color:#2a1c10;box-shadow:0 4px 0 #17120e}
   #endScreen .row{display:flex;gap:10px;justify-content:center}
   #endScreen button.home{background:#8a6237;color:#f3e2b8}
@@ -513,7 +534,7 @@ window.NEKO_FIREBASE = null;
 <div id="catInfo"><div class="card"><button class="x" aria-label="Close">✕</button><canvas width="240" height="240"></canvas>
   <h2></h2><div class="sub"></div><p class="bio"></p><div class="skill"><div class="sk-head"><span class="badge"></span><b></b><span class="tag"></span></div><p></p></div></div></div>
 <div id="vaultUp"><div class="card"><button class="x" aria-label="Close">✕</button><h2>Your Vault</h2><div class="sub">Upgrades are only visual · raiders see your design</div><div class="vprev"><button class="prev" aria-label="Previous design">◀</button><canvas width="440" height="320"></canvas><button class="next" aria-label="Next design">▶</button></div><div class="vname"></div><div class="vnum"></div><div class="dots"></div><button class="vbuy"></button><div class="vstate"></div></div></div>
-<div id="teamPick"><div class="card"><button class="x" aria-label="Close">✕</button><h2>Your team</h2><div class="sub">Pick up to 3 cats · <span class="count"></span></div><div class="grid"></div><button class="done">Done</button></div></div>
+<div id="teamPick"><div class="card"><button class="x" aria-label="Close">✕</button><div class="tpLabel"><h2>The crew</h2></div><div class="sub">Pin up to 3 cats for the next job · <span class="count"></span></div><div class="board"><svg class="string"></svg><div class="grid"></div></div><button class="done">Lock in the crew</button></div></div>
 <div id="endScreen"><div class="card"><div class="ebal"></div><h2></h2><p class="sub2"></p><div class="chestBox"><canvas width="300" height="360"></canvas><div class="tapHint">Tap to open</div></div><div class="reveal"></div><div class="row"></div></div></div>
 <div id="leagueUp"></div>
 <div id="market"><div class="shop"><div class="awning"></div><button class="x" aria-label="Close">✕</button><div class="lanterns"><i></i><i></i><i></i></div>
@@ -625,20 +646,28 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
     hiss(){noise(.7,{vol:.3,f:4500,q:1.2,att:.03})},
     faint(){[523,440,349,262].forEach((f,i)=>tone(f,.25,{vol:.12,type:'triangle',at:i*.12,f2:f*.85}))},
     click(){tone(2400,.03,{type:'square',vol:.1});noise(.03,{vol:.12,f:5000,q:5})},
+    robbed(){ /* your vault after a break-in: the heavy door's bolt clunks, the hinges groan as it swings, it echoes hollow inside (empty),
+       and a soft, sinking two-note sigh underneath */
+      tone(105,.34,{type:'sine',vol:.5,f2:58});noise(.14,{vol:.3,f:420,type:'lowpass'});tone(610,.45,{type:'triangle',vol:.045,rev:.3});tone(915,.3,{type:'triangle',vol:.025});
+      noise(.75,{vol:.13,f:380,f2:210,q:14,at:.1,att:.06});noise(.5,{vol:.06,f:540,f2:300,q:12,at:.18,att:.05});
+      noise(.6,{vol:.12,f:170,type:'lowpass',at:.38,att:.02,rev:.65});
+      tone(392,.55,{type:'sine',vol:.06,f2:380,at:.55,att:.03,rev:.5});tone(311,.9,{type:'sine',vol:.06,f2:294,at:.85,att:.04,rev:.6});tone(155.5,1,{type:'sine',vol:.05,at:.85,att:.05,rev:.4})},
     vaultOpen(){noise(.6,{vol:.15,f:200,q:.5});[523,659,784,1047].forEach((f,i)=>tone(f,.5,{vol:.12,at:.1+i*.08,rev:.5}))},
     treasure(){[784,988,1175,1568,1976].forEach((f,i)=>tone(f,.35,{vol:.1,type:'sine',at:i*.06,rev:.6}))},
-    coin(){tone(1568,.12,{type:'square',vol:.05});tone(2093,.2,{type:'square',vol:.05,at:.05})},
-    chestShake(){for(let i=0;i<6;i++)noise(.05,{vol:.1,f:600+i*100,q:2,at:i*.07})},
-    chestOpen(){ /* a real chest, close-miked: the iron latch snaps open (clack-clack), the hinge gives a short creak, the heavy lid
-       slams back with a solid wooden knock, and the coins inside shift and spill with a bright metallic shimmer. Loud and punchy, no chimes */
-      for(const [at,v] of [[0,.55],[.032,.38]]){noise(.028,{vol:v,f:3400,q:3.5,at,att:.001});noise(.02,{vol:v*.6,f:1200,q:1.4,at,att:.001})}
-      tone(1850,.09,{type:'sine',vol:.07,at:.002,att:.001});tone(2710,.06,{type:'sine',vol:.035,at:.034,att:.001});
-      noise(.13,{vol:.16,f:760,f2:430,q:11,at:.06,att:.02});
-      tone(140,.26,{type:'sine',vol:.68,f2:52,at:.17,att:.002});tone(260,.09,{type:'triangle',vol:.18,f2:120,at:.17,att:.001});
-      noise(.16,{vol:.48,f:650,type:'lowpass',at:.17,att:.001,rev:.22});noise(.05,{vol:.32,f:1900,q:1.3,at:.17,att:.001});
-      noise(.55,{vol:.07,f:5200,q:.8,at:.2,att:.06,rev:.25});
-      for(let i=0;i<16;i++){const k=i/16,at=.19+k*k*.62+sr()*.04,v=.17*(1-k*.7),f=3600+sr()*2600;
-        noise(.022,{vol:v,f:6000+sr()*3000,q:6,at,att:.001});tone(f,.05+sr()*.07,{type:'sine',vol:v*.22,at,att:.001});tone(f*1.52,.04,{type:'sine',vol:v*.1,at,att:.001})}},
+    coin(){ /* two real coins touching: each 'tink' is a quick metallic click and a few bright, slightly out-of-tune partials that ring off */
+      const tink=(f,at,v)=>{noise(.012,{vol:v*1.4,f:7500,q:2.5,at,att:.001});for(const [m,d,w] of [[1,.38,1],[2.71,.22,.5],[5.13,.12,.28],[8.6,.07,.14]])tone(f*m,d,{type:'sine',vol:v*w,at,att:.001,rev:.18})};
+      tink(2240+sr()*60,0,.075);tink(2690+sr()*60,.085,.06)},
+    chestShake(){ /* the locked chest rattling as it strains: wooden knocks getting quicker and the iron latch jiggling, building to the pop */
+      const ts=[0,.1,.18,.25,.31,.36,.4];ts.forEach((at,i)=>{const v=.12+i*.025;noise(.035,{vol:v,f:520+i*30,q:1.6,at,att:.001});tone(170+i*6,.06,{type:'sine',vol:v*.9,f2:120,at,att:.001});if(i%2)noise(.018,{vol:v*.7,f:3200,q:4,at:at+.012,att:.001})})},
+    chestOpen(){ /* plays the instant the lid pops (end of the shake): the latch snaps, the lid bursts open with a solid wooden thump and
+       knocks against its hinges a beat later as it springs, and the coins spray out and land with a bright metallic shimmer */
+      noise(.025,{vol:.5,f:3400,q:3.5,att:.001});noise(.02,{vol:.3,f:1200,q:1.4,att:.001});tone(1850,.08,{type:'sine',vol:.06,att:.001});
+      tone(150,.24,{type:'sine',vol:.66,f2:55,at:.01,att:.002});tone(270,.08,{type:'triangle',vol:.17,f2:120,at:.01,att:.001});noise(.15,{vol:.45,f:650,type:'lowpass',at:.01,att:.001,rev:.22});noise(.05,{vol:.3,f:1900,q:1.3,at:.01,att:.001});
+      noise(.12,{vol:.16,f:600,type:'lowpass',at:.13,att:.002});tone(210,.08,{type:'sine',vol:.16,f2:150,at:.13,att:.001});
+      noise(.45,{vol:.08,f:900,f2:3800,q:.9,at:.02,att:.05,rev:.3});
+      noise(.6,{vol:.065,f:5200,q:.8,at:.06,att:.05,rev:.25});
+      for(let i=0;i<18;i++){const k=i/18,at=.04+k*k*.75+sr()*.04,v=.16*(1-k*.7),f=3600+sr()*2600;
+        noise(.02,{vol:v,f:6000+sr()*3000,q:6,at,att:.001});tone(f,.05+sr()*.08,{type:'sine',vol:v*.22,at,att:.001});tone(f*1.52,.04,{type:'sine',vol:v*.1,at,att:.001})}},
     goldPop(){ // the gold pops up on the hub: a soft bell 'ting' with a bright sparkle and a little purse-shake of coins under it
       tone(1568,.7,{type:'sine',vol:.05,att:.004,rev:.5});tone(1568*2.76,.25,{type:'sine',vol:.008,att:.003});tone(2093,.55,{type:'sine',vol:.028,at:.07,att:.004,rev:.5});
       tone(784,.4,{type:'triangle',vol:.03,att:.005,rev:.3});
@@ -2561,13 +2590,13 @@ function drawBone(c,x,y,rot){const L=17,r=3.3,t=1.9;c.save();c.translate(x,y);c.
   c.strokeStyle='rgba(120,90,40,.35)';c.beginPath();c.moveTo(-L/2+3,t-.6);c.lineTo(L/2-3,t-.6);c.stroke();c.restore()}
 /* the bomber robot's post: a round steel charging dock (same footprint and height as a dog cushion, so it hops up, circles and
    settles on it just the same) with hazard stripes and softly pulsing charge lights, and a little rack of spare bombs instead of a bowl */
-function drawBomberDock(c,cx,fy,bx){
+function drawBomberDock(c,cx,fy,bx,pw=1){
   c.beginPath();c.ellipse(cx,fy-1,52,13,0,0,7);c.fillStyle='#3a3f47';c.fill();c.lineWidth=2.6;c.strokeStyle=OUT;c.stroke();   /* base */
   c.save();c.beginPath();c.ellipse(cx,fy-1,50,11,0,0,7);c.clip();c.lineWidth=5;for(let k=-60;k<60;k+=12){c.beginPath();c.moveTo(cx+k,fy+12);c.lineTo(cx+k+10,fy-14);c.strokeStyle=(k/12|0)%2?'#e8b434':'#1c1d22';c.stroke()}c.restore();   /* hazard rim */
   c.beginPath();c.ellipse(cx,fy-5,42,9,0,0,7);c.fillStyle='#646c78';c.fill();c.lineWidth=1.8;c.strokeStyle=OUT;c.stroke();   /* steel deck */
-  const pu=.55+.45*Math.sin(T*2.4);c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(cx,fy-5,1,cx,fy-5,34);g.addColorStop(0,`rgba(110,230,255,${.45*pu})`);g.addColorStop(1,'rgba(60,180,255,0)');c.fillStyle=g;c.beginPath();c.ellipse(cx,fy-5,34,7,0,0,7);c.fill();c.restore();
+  const pu=(.55+.45*Math.sin(T*2.4))*pw;c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(cx,fy-5,1,cx,fy-5,34);g.addColorStop(0,`rgba(110,230,255,${.45*pu})`);g.addColorStop(1,'rgba(60,180,255,0)');c.fillStyle=g;c.beginPath();c.ellipse(cx,fy-5,34,7,0,0,7);c.fill();c.restore();
   c.beginPath();c.ellipse(cx,fy-5,26,5,0,0,7);c.lineWidth=1.6;c.strokeStyle=`rgba(150,235,255,${.5+.4*pu})`;c.stroke();   /* charge ring */
-  for(const s of [-1,1]){c.beginPath();c.arc(cx+s*46,fy+1,2.4,0,7);c.fillStyle=s<0?'#7dffb0':`rgba(255,90,70,${.4+.6*pu})`;c.fill();c.lineWidth=1.2;c.strokeStyle=OUT;c.stroke()}
+  for(const s of [-1,1]){c.beginPath();c.arc(cx+s*46,fy+1,2.4,0,7);c.fillStyle=pw<.5?'#3a3f47':s<0?'#7dffb0':`rgba(255,90,70,${.4+.6*pu})`;c.fill();c.lineWidth=1.2;c.strokeStyle=OUT;c.stroke()}
   /* spare-bomb rack: a short steel tray with three unlit bombs */
   c.beginPath();c.moveTo(bx-16,fy-6);c.lineTo(bx+16,fy-6);c.lineTo(bx+14,fy);c.lineTo(bx-14,fy);c.closePath();c.fillStyle='#585f6b';c.fill();c.lineWidth=2;c.strokeStyle=OUT;c.stroke();
   for(const [dx,dy,r] of [[-8,-11,5.6],[4,-11,5.6],[-2,-19,5.2]]){c.beginPath();c.arc(bx+dx,fy+dy,r,0,7);c.fillStyle='#24262c';c.fill();c.lineWidth=2;c.strokeStyle=OUT;c.stroke();
@@ -2579,10 +2608,21 @@ function drawZzz(c,x,y,ph){
     const zx=x+t*18+Math.sin(t*6+k)*3,zy=y-t*34,s=.6+t*.7;c.save();c.translate(zx,zy);c.scale(s,s);c.globalAlpha=a;
     c.lineWidth=3;c.strokeStyle=OUT;c.strokeText('z',0,0);c.fillStyle='#e9eeff';c.fillText('z',0,0);c.restore()}
   c.globalAlpha=1}
-function drawDogRooms(c,z,list=DOGS,all=false){
+/* a bomb dog's dock after its robot has blown up: the lights stutter and die, then it folds down into the floor in a burst of sparks
+   and a puff of smoke (the robot itself is gone from DOGS by then, so the dock is remembered here) */
+const deadDocks=[];
+function drawDeadDocks(c){for(let i=deadDocks.length-1;i>=0;i--){const d=deadDocks[i],x0=cellX0(d.c),fy=floorBottom(d.f)-22,cx=x0+ROOM/2+18,a=T-d.t,k=(a-.55)/.85;
+  if(k>=1){deadDocks.splice(i,1);continue}if(!fogAt(d.f,d.c).disc)continue;
+  if(k<=0){drawBomberDock(c,cx,fy,x0+34,Math.sin(a*61)>.1?Math.max(0,1-a*1.6):0);continue}
+  const e=k*k*(3-2*k);c.save();c.globalAlpha=1-Math.max(0,(k-.55)/.45);c.translate(cx,fy);c.rotate(Math.sin(k*9)*.03*(1-k));c.scale(1-.3*e,1-.9*e);c.translate(-cx,-fy);drawBomberDock(c,cx,fy,x0+34,0);c.restore();
+  c.save();c.lineCap='round';for(let j=0;j<7;j++){const q=Math.max(0,Math.min(1,k*1.6-j*.06));if(q<=0||q>=1)continue;const an=-Math.PI/2+(j-3)*.42+Math.sin(j*7.3)*.2,r=10+q*(34+j*4);c.globalAlpha=1-q;c.strokeStyle=j%2?'#ffe27a':'#ffb347';c.lineWidth=2.4;
+    c.beginPath();c.moveTo(cx+Math.cos(an)*r*.6,fy-4+Math.sin(an)*r*.6+q*q*14);c.lineTo(cx+Math.cos(an)*r,fy-4+Math.sin(an)*r+q*q*18);c.stroke()}
+  for(let j=0;j<4;j++){const q=Math.max(0,Math.min(1,k*1.3-j*.08));if(q<=0||q>=1)continue;c.globalAlpha=(1-q)*.55;c.fillStyle='#8a8f98';c.beginPath();c.arc(cx+(j-1.5)*16+Math.sin(j*3.1)*6,fy-8-q*38,7+q*12,0,7);c.fill()}
+  c.restore()}}
+function drawDogRooms(c,z,list=DOGS,all=false){if(list===DOGS)drawDeadDocks(c);
   for(const d of list){if(!all&&!fogAt(d.f,d.c).disc)continue; // undiscovered rooms keep their contents hidden
     const x0=cellX0(d.c),fy=floorBottom(d.f)-22,cx=x0+ROOM/2+18;
-    if(d.robot){drawBomberDock(c,cx,fy,x0+34)}else{
+    if(d.robot){drawBomberDock(c,cx,fy,x0+34);continue}else{
     // round cushion bed
     c.beginPath();c.ellipse(cx,fy-2,52,13,0,0,7);c.fillStyle='#6a2a2e';c.fill();c.lineWidth=2.6;c.strokeStyle=OUT;c.stroke();
     c.beginPath();c.ellipse(cx,fy-5,40,8,0,0,7);c.fillStyle='#8c3a3e';c.fill();c.lineWidth=1.4;c.stroke();
@@ -3520,7 +3560,7 @@ const BOMBERS=(L4ON?[[2,3]]:[]).map(([f,c],i)=>({name:'Unit-'+(7+i),f,c,base:'#4
 const booms=[];const BOMBERS_ICON={name:'Unit',base:'#4b5245',dark:'#2a2f29',belly:'#5f675a',collar:'#d9a52a',robot:true,ph:0,cell:{f:0,c:0}};
 // where a guard is drawn right now: on its floor, or partway along a hop between floors (same curve as the dog drawing)
 function dogVisY(d){const st=d.step;if(!(st&&st.v))return floorBottom(d.cell.f)-22;const q=Math.min(1,st.t/st.dur),w=DV_WIND/st.dur;if(q<w)return floorBottom(st.f0)-22;const k=(q-w)/(1-w),e=k*k*(3-2*k),y0=floorBottom(st.f0)-22,y1=floorBottom(st.f1)-22;return y0+(y1-y0)*e-Math.sin(k*Math.PI)*(st.f1>st.f0?40:24)}
-function explodeBomber(d,ct){d.gone=true;const vy=dogVisY(d),p={x:d.x,y:vy-10};
+function explodeBomber(d,ct){d.gone=true;deadDocks.push({f:d.f,c:d.c,t:T});const vy=dogVisY(d),p={x:d.x,y:vy-10};
   // the robot doesn't just vanish: a copy of it carries on along its path (mid-hop it keeps falling toward its target), swelling, flashing and coming apart as it fades
   const w={...d,gone:false,step:d.step?{...d.step}:null,cell:{...d.cell},walk:d.walk||0};booms.push({x:p.x,y:p.y,t:0,w});sfx('botBoom');shake=Math.max(shake,.5);
   for(let k=0;k<16;k++){const a=Math.random()*6.28,s=80+Math.random()*180;puff(p.x,p.y,Math.cos(a)*s,Math.sin(a)*s*.6-30,5+Math.random()*6,.6)}
@@ -4774,12 +4814,17 @@ function openTrapInfo(d){modalOpen=true;const L=LEAGUES[d.league-1];
   infoEl.style.display='flex';const card=infoEl.querySelector('.card');card.style.animation='none';void card.offsetWidth;card.style.animation=''}
 function openTeam(){modalOpen=true;const grid=teamEl.querySelector('.grid');clearEl(grid);
   COATS.map((k,i)=>[k,i]).sort((a,b)=>(CAT_LEAGUE[a[0].name]||9)-(CAT_LEAGUE[b[0].name]||9)||a[1]-b[1]).forEach(([k,i])=>{if(!owns(k.name))return;const b=document.createElement('button');b.className='tm';   /* ordered by the league each cat comes from */b.dataset.n=k.name;const cv2=document.createElement('canvas');cv2.width=160;cv2.height=160;b.appendChild(cv2);
-    const nm=document.createElement('span');nm.className='nm';nm.textContent=k.name;b.appendChild(nm);const num=document.createElement('span');num.className='num';b.appendChild(num);
+    b.style.setProperty('--r',(((i*37)%7)-3)*.9+'deg');const nm=document.createElement('span');nm.className='nm';nm.textContent=k.name;b.appendChild(nm);const num=document.createElement('span');num.className='num';b.appendChild(num);
     const sb=document.createElement('canvas');sb.width=sb.height=48;sb.className='sk';skillBadge(sb,PASSIVE[k.name]);b.appendChild(sb);
     portraitInto(cv2,{k,slot:i},170,.97,.34,true);b.onclick=()=>{const j=team.indexOf(k.name),n0=team.join();if(j>=0){if(team.length>1)team.splice(j,1)}else if(team.length<TEAM_MAX)team.push(k.name);if(team.join()!==n0&&!prog.get('teamChanged',false)){prog.set('teamChanged',true);prog.set('teamNudge',false);saveProg();teamNudgeUI()}refreshTeam()};grid.appendChild(b)});
-  refreshTeam();teamEl.style.display='flex'}
+  teamEl.style.display='flex';refreshTeam();setTimeout(teamString,260)}
 function refreshTeam(){teamEl.querySelectorAll('.tm').forEach(b=>{const j=team.indexOf(b.dataset.n);b.classList.toggle('on',j>=0);b.querySelector('.num').textContent=j>=0?j+1:''});
-  teamEl.querySelector('.count').textContent=`${team.length} / ${TEAM_MAX}`;saveTeam();drawTeamChips()}
+  teamEl.querySelector('.count').textContent=`${team.length} / ${TEAM_MAX}`;saveTeam();drawTeamChips();requestAnimationFrame(teamString);setTimeout(teamString,290)}
+/* red string from pin to pin, in crew order */
+function teamString(){const sv=teamEl.querySelector('svg.string'),bd=teamEl.querySelector('.board');if(!sv||!bd||teamEl.style.display==='none')return;const R=bd.getBoundingClientRect();
+  const P=team.map(n=>teamEl.querySelector(`.tm[data-n="${n}"]`)).filter(Boolean).map(e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2-R.left,r.top-R.top+1]});
+  let d='';for(let i=1;i<P.length;i++){const [a,b]=[P[i-1],P[i]],mx=(a[0]+b[0])/2,my=Math.max(a[1],b[1])+18+Math.abs(a[0]-b[0])*.06;d+=`M${a[0]},${a[1]} Q${mx},${my} ${b[0]},${b[1]} `}
+  sv.innerHTML=d?`<path d="${d}" fill="none" stroke="#17120e" stroke-width="3.6" stroke-linecap="round" opacity=".55"/><path d="${d}" fill="none" stroke="#d23a2e" stroke-width="2" stroke-linecap="round"/>`:''}
 function closeModals(){if(infoCat){infoCat.tagT=Math.max(infoCat.tagT||0,TAG_T-.2);infoCat=null}modalOpen=mkEl&&mkEl.style.display==='flex';infoEl.style.display='none';teamEl.style.display='none';vaultEl.style.display='none'}
 /* ---- vault upgrades (tap the vault on the hub) ---- */
 const vaultEl=document.getElementById('vaultUp');let vuIdx=0,vuRaf=0;
@@ -4845,7 +4890,7 @@ function hubCamSave(){try{if((MODE==='hub'||MODE==='security')&&!hubIntro&&isFin
 function sceneReload(){holdAudioFocus();hubCamSave();try{frCacheSave()}catch(e){}   /* remember where the camera was in the hub / editor, to come back to the same view */
   try{const P=window.parent;if(P!==window&&typeof P.__nekoGo==='function'){try{csPush(false)}catch(e){}LEAVING=true;P.__nekoGo(location.hash);return}}catch(e){}location.reload()}
 function holdAudioFocus(){try{if(window.parent!==window)window.parent.__nekoHold=Date.now()+4000}catch(e){}}   // keep the shell's audio from muting while the scene reloads (the home riff plays on through it)
-function goHome(){if(trans)return;if(REPLAY&&SS.getItem('replayFrom')==='friends')SS.setItem('openFriends','1');SS.removeItem('replayFrom');   /* a friend's replay goes back to the Friends window */
+function goHome(){if(trans)return;if(REPLAY&&SS.getItem('replayFrom')==='friends')SS.setItem('openFriends','1');if(REPLAY&&SS.getItem('replayFrom')==='log')SS.setItem('openRaidLog','1');SS.removeItem('replayFrom');   /* a friend's replay goes back to the Friends window */
   sfx('whoosh');const ov=document.getElementById('endScreen');ov.classList.remove('show');setTimeout(()=>ov.style.display='none',350);trans={t:0,phase:'close',home:true}}const T_CLOSE=.45,T_HOLD=.55,T_OPEN=.6,HOME_HOLD=.6;  // HOME_HOLD: a beat on the closed screen so the home riff can finish before the reload
 // which riff plays on the way home: none from the editor / test heists, a glum one after a loss, the happy one otherwise
 function homeRiffName(){if(isHub())return null;if(TEST_HEIST||REPLAY||!gameOver)return'backRiff';return gameOver.win?'homeRiff':'lossRiff'}   /* leaving a test, a replay or an unfinished heist gets the neutral riff */
@@ -4857,7 +4902,7 @@ function updateTrans(dt){if(!trans)return;if(trans.phase==='hold'&&frameHidden()
   if(trans.phase==='close'&&(trans.home||trans.retry)&&!trans.faded){trans.faded=true;trans.riff=trans.home?homeRiffName():null;
     /* heading home with the sound engine kept alive by the shell: no fade, the heist music crossfades into the home piece (the
        reverse of starting a heist) and the riff plays on over the new scene, so there's no long wait on the closed screen */
-    if(trans.home&&MODE==='heist'&&!REPLAY&&!TEST_HEIST){trans.homeTxt=true;try{SS.setItem('homeFrom','1')}catch(e){}}
+    if(trans.home&&MODE==='heist'&&!TEST_HEIST){trans.homeTxt=true;try{SS.setItem('homeFrom','1')}catch(e){}}
     else if(trans.home&&TEST_HEIST&&(()=>{try{return SS.getItem('openSecurity')}catch(e){}})()){trans.homeTxt='edit';try{SS.setItem('homeFrom','edit')}catch(e){}}   // test heist → back to editing the base
     if(inShell()){if(trans.home)trans.quick=true;try{SFX.musicTo(trans.home?'home':'raid')}catch(e){}}   // setting off too: the music crossfades into the heist piece, no dip in volume
     else try{SFX.fadeMusic(T_CLOSE+(trans.home?HOME_HOLD:0))}catch(e){}
@@ -5296,7 +5341,7 @@ async function loadRaids(){if(!ONLINE||!MYID)return;try{flushRaids()}catch(e){}t
   const cut=Date.now()-RAID_KEEP_DAYS*864e5,expired=RAIDS.filter(r=>r.at<cut||r.dormant);RAIDS=RAIDS.filter(r=>r.at>=cut&&!r.dormant);   // dormant: made while you were away 10+ raids, never counted
   if(!CLOUD_READY){updateRaidDot();return}   // save not settled yet (just signed in): list only, rank changes are applied once it is
   const seen=new Set(prog.get('seenRaids',[]));let delta=0,fresh=0,held=0;const fl=[];for(const r of RAIDS){if(seen.has(r.id))continue;seen.add(r.id);fresh++;fl.push(r);delta+=defDelta(r);if(!r.win)held++}if(held)store.set('defHeld',(store.get('defHeld',0)|0)+held);
-  if(fresh){prog.set('seenRaids',[...seen].slice(-300));prog.set('unreadRaids',(prog.get('unreadRaids',0)|0)+fresh);
+  if(fresh){prog.set('seenRaids',[...seen].slice(-300));prog.set('unreadRaids',(prog.get('unreadRaids',0)|0)+fresh);prog.set('newRaids',[...new Set([...(prog.get('newRaids',[])||[]),...fl.map(r=>r.id)])].slice(-60));
     const oldL=LEAGUE,r0=RANK;RANK=Math.max(0,RANK+delta);BEST=Math.max(BEST,RANK);saveProg();const L2=leagueOf(RANK),r1=RANK;
     if(L2.n!==oldL.n)prog.set('pendingLeague',{from:oldL.n,to:L2.n});   /* kept even if the card never gets to play */
     if(MODE==='hub')rankShow=r0;refreshLeagueUI();notify(()=>queueCard(done=>showRaidCard({list:fl,delta,r0,r1},()=>{done();if(L2.n!==oldL.n)playLeagueChange(oldL.n,L2.n)})))}
@@ -5314,11 +5359,12 @@ async function openRaidLog(){store.set('logsSeen',true);prog.set('unreadRaids',0
   const sig=JSON.stringify([LIST.map(r=>[r.attacker,r.at,r.win,r.gv,r.attackerName,timeAgo(r.at)]),ps,GAME_V]);if(RLC&&RLC.sig===sig)return;const keep=!!RLC;RLC={list:LIST,ps,sig};rlDraw(LIST,ps,keep)}
 function rlDraw(LIST,ps,keep){const body=panel.querySelector('.body');if(!body)return;const card=panel.querySelector('.card'),st=card?card.scrollTop:0;body.innerHTML='';
   if(!LIST.length){body.innerHTML='<p class="muted">Nobody has tried to rob your manor yet.</p>';return}
-  for(const r of LIST){const row=document.createElement('div');row.className='row raid'+(r.win?' lost':' held');
-    const left=document.createElement('span');const who=document.createElement('b');who.textContent=(typeof r.attackerName==='string'&&r.attackerName.trim()?r.attackerName.slice(0,16):'')||(ps[r.attacker]&&ps[r.attacker].name)||'Someone';left.appendChild(who);
+  const NEW=new Set(prog.get('newRaids',[])||[]);
+  for(const r of LIST){const isNew=NEW.has(r.id),row=document.createElement('div');row.className='row raid'+(r.win?' lost':' held')+(isNew?' new':'');
+    const left=document.createElement('span');const who=document.createElement('b');who.textContent=(typeof r.attackerName==='string'&&r.attackerName.trim()?r.attackerName.slice(0,16):'')||(ps[r.attacker]&&ps[r.attacker].name)||'Someone';left.appendChild(who);if(isNew){const nb=document.createElement('i');nb.className='newTag';nb.textContent='NEW';left.appendChild(nb)}
     const sm=document.createElement('small');sm.textContent=(r.win?'Robbed you':'Got caught')+' · '+timeAgo(r.at);left.appendChild(sm);row.appendChild(left);
     const tag=document.createElement('span');tag.className='rk';{const dd=defDelta(r);tag.textContent=(dd>=0?'+':'')+dd}row.appendChild(tag);
-    let w=document.createElement('button');w.className='btn';w.textContent='Watch';w.onclick=()=>{SS.removeItem('replayFrom');try{SS.setItem('replay',JSON.stringify({dt:r.dt||1/60,seed:r.seed,ev:raidEvents(r),team:r.team||[],base:cleanBase(r.base),name:who.textContent,win:r.win,drank:typeof r.drank==='number'?r.drank:RANK}))}catch(e){}
+    let w=document.createElement('button');w.className='btn';w.textContent='Watch';w.onclick=()=>{rlWatching=true;prog.set('newRaids',(prog.get('newRaids',[])||[]).filter(x=>x!==r.id));SS.setItem('replayFrom','log');try{SS.setItem('replay',JSON.stringify({dt:r.dt||1/60,seed:r.seed,ev:raidEvents(r),team:r.team||[],base:cleanBase(r.base),name:who.textContent,win:r.win,drank:typeof r.drank==='number'?r.drank:RANK}))}catch(e){}
       closePanel();sfx('whoosh');trans={t:0,phase:'close',retry:true,replay:true}};if(r.seed==null||!r.base){w=null}else if(!cleanBase(r.base))w.disabled=true;else if(r.gv!==GAME_V){w.disabled=true;w.textContent='Old';w.title='Recorded in an older version of the game'}if(w)row.appendChild(w);else{const sp=document.createElement('span');sp.style.width='64px';row.appendChild(sp)}body.appendChild(row)}if(keep&&card)card.scrollTop=st}
 function replayEnd(win,ct){sfx(win?'lose':'win');const ov=document.getElementById('endScreen');ov.classList.toggle('lose',!!win);ov.querySelector('.card').classList.toggle('win',!win);ov.style.display='flex';requestAnimationFrame(()=>ov.classList.add('show'));
   ov.querySelector('h2').textContent=win?'They got away':'Your base held!';ov.querySelector('p.sub2').textContent=win?`${REPLAY.name} escaped with your treasure.`:`${REPLAY.name}\'s cats were all caught or knocked out.`;
@@ -5676,7 +5722,9 @@ function glideCard(card,oh,nh,host){host=host||panel;if(card.getAnimations().som
     if(wasLoading&&!ld)body.animate([{opacity:0},{opacity:1}],{duration:200,easing:'ease-out'});
     card._h=nh;wasLoading=ld}).observe(body,{childList:true,subtree:true,characterData:true});
   const o=openPanel;openPanel=(t,h)=>{o(t,h);wasLoading=isLoading()}}
-function closePanel(){panel._back=null;panel._seq=(panel._seq||0)+1;panel.style.display='none';modalOpen=false}
+/* new break-ins stay marked until you leave the Defense log, except that watching one only clears that one, so you can work through the rest */
+let rlWatching=false;
+function closePanel(){if(panel.style.display==='flex'&&panel.querySelector('h2').textContent==='Defense log'){if(!rlWatching)prog.set('newRaids',[]);rlWatching=false}panel._back=null;panel._seq=(panel._seq||0)+1;panel.style.display='none';modalOpen=false}
 panel.addEventListener('pointerdown',e=>{const ae0=document.activeElement;panel._typ=!!(ae0&&(ae0.tagName==='INPUT'||ae0.tagName==='TEXTAREA'))&&!e.target.closest('input,textarea');panel._bd=e.target===panel;e.stopPropagation()});panel.addEventListener('click',e=>{const ae=document.activeElement,typing=panel._typ;panel._typ=false;   /* was the keyboard up when this tap began (the press itself may already have dropped focus) */
   /* the keyboard is up: a tap anywhere outside the text box (backdrop and close button included) just puts the keyboard away */
   if(typing&&!e.target.closest('input,textarea')){if(!e.target.closest('button')||e.target.closest('.x')){try{ae&&ae.blur&&ae.blur()}catch(_){}return}}
@@ -5729,7 +5777,7 @@ function marketFresh(){if(!hasWon())return[];const seen=prog.get('seenGoods',[])
   for(const d of TRAP_DEFS){const lg=d.league||1;if(d.price&&!d.unlocked&&LEAGUE.n>=lg&&ok(d.price,lg)&&!seen.includes('t:'+d.id))out.push('t:'+d.id)}return out}
 function newsUI(){const m=document.getElementById('marketBtn'),sb=document.getElementById('secBtn');if(m)m.classList.toggle('nudge',marketFresh().length>0);if(sb)sb.classList.toggle('nudge',prog.get('newTraps',[]).length>0)}
 /* buying: a few coins hop from the market balance into what you bought, and the balance counts down */
-function spendFly(r,amt,before){const bal=mkEl.querySelector('.bal');if(!bal||!r)return;const br=bal.getBoundingClientRect(),sx=br.left+15,sy=br.top+br.height/2,tx=r.left+r.width/2,ty=r.top+r.height/2,N=Math.min(8,3+Math.round(amt/300));
+function spendFly(r,amt,before){const bal=mkEl.querySelector('.balPin.on')||mkEl.querySelector('.mk-head .bal');if(!bal||!r)return;const br=bal.getBoundingClientRect(),sx=br.left+15,sy=br.top+br.height/2,tx=r.left+r.width/2,ty=r.top+r.height/2,N=Math.min(8,3+Math.round(amt/300));
   bal.innerHTML=`<i class="coin"></i><span id="mkBalN">${before}</span>`;countTo('mkBalN',COINS,520,before);bal.animate([{transform:'scale(1)'},{transform:'scale(.88)'},{transform:'scale(1)'}],{duration:240,easing:'ease-out'});
   for(let i=0;i<N;i++){const c=document.createElement('i');c.className='flyCoin';c.innerHTML='<b></b>';c.firstChild.style.animationDelay=(-Math.random()*.42)+'s';document.body.appendChild(c);
     const kx=(sx+tx)/2+(Math.random()-.5)*70,ky=Math.min(sy,ty)-30-Math.random()*40,K=[];
@@ -5746,10 +5794,10 @@ function restockAnim(n){const L=LEAGUES[n-1];if(!L)return;const sec=[...mkEl.que
     setTimeout(()=>{sec.style.opacity='';sec.animate([{transform:'translateX(110%) rotate(3deg)'},{transform:'translateX(-4%) rotate(-1deg)',offset:.7},{transform:'none'}],{duration:520,easing:'cubic-bezier(.2,.9,.3,1.1)'});sfx('slide');
       const hd=sec.querySelector('.sh-head');if(hd&&!hd.querySelector('.restock')){hd.insertAdjacentHTML('beforeend','<span class="restock">NEW STOCK!</span>');hd.querySelector('.restock').animate([{transform:'scale(0) rotate(-20deg)'},{transform:'scale(1.2) rotate(4deg)',offset:.7},{transform:'none'}],{duration:420,delay:450,fill:'backwards'})}
       goods.forEach((g,i)=>setTimeout(()=>{g.style.opacity='';g.animate([{transform:'translateY(-30px) scale(.4)',opacity:0},{transform:'translateY(4px) scale(1.08)',opacity:1,offset:.7},{transform:'none'}],{duration:380,easing:'ease-out'});if(i%2===0)sfx('pop')},560+i*140))},420)},150)}
-function openMarket(){mkNew=new Set(marketFresh());if(mkNew.size){prog.set('seenGoods',[...prog.get('seenGoods',[]),...mkNew]);saveProg()}newsUI();modalOpen=true;renderMarket();mkEl.style.display='flex';{const rs=prog.get('shelfSeen',1)|0;if(hasWon()&&LEAGUE.n>rs){prog.set('shelfSeen',LEAGUE.n);restockAnim(LEAGUE.n)}}const card=mkEl.querySelector('.shop');card.style.animation='none';void card.offsetWidth;card.style.animation=''}
+function openMarket(){mkNew=new Set(marketFresh());if(mkNew.size){prog.set('seenGoods',[...prog.get('seenGoods',[]),...mkNew]);saveProg()}newsUI();modalOpen=true;renderMarket();mkEl.style.display='flex';{const rs=prog.get('shelfSeen',1)|0;if(hasWon()&&LEAGUE.n>rs){prog.set('shelfSeen',LEAGUE.n);const sh=[...mkEl.querySelectorAll('.shelf')].find(x=>{const b=x.querySelector('.sh-head b');return b&&LEAGUES[LEAGUE.n-1]&&b.textContent===LEAGUES[LEAGUE.n-1].name});if(sh&&sh.querySelector('.good.new'))restockAnim(LEAGUE.n)}}   /* only when that shelf really has stock you haven't been shown before */{}const card=mkEl.querySelector('.shop');card.style.animation='none';void card.offsetWidth;card.style.animation=''}
 function closeMarket(){mkEl.style.display='none';modalOpen=false}
 mkEl.addEventListener('pointerdown',e=>{mkEl._bd=e.target===mkEl;e.stopPropagation()});mkEl.addEventListener('click',e=>{if(e.target.closest('.x')||(e.target===mkEl&&mkEl._bd))closeMarket()});
-function renderMarket(){mkEl.querySelector('.bal').innerHTML=`<i class="coin"></i>${COINS}`;const box=mkEl.querySelector('.shelves');clearEl(box);
+function renderMarket(){mkEl.querySelectorAll('.bal').forEach(b=>b.innerHTML=`<i class="coin"></i>${COINS}`);const box=mkEl.querySelector('.shelves');clearEl(box);
   for(const L of LEAGUES){const unlocked=LEAGUE.n>=L.n;if(!unlocked){if(L.n===LEAGUE.n+1){const nt=document.createElement('div');nt.className='nextNote';nt.textContent=`Reach ${L.min} rank to unlock the ${L.name} shelf`;box.appendChild(nt)}continue}const sec=document.createElement('div');sec.className='shelf'+(unlocked?'':' locked');
     sec.innerHTML=`<div class="sh-head">${leagueBadge(L,26)}<b>${L.name}</b>${unlocked?'':`<span class="req">Reach ${L.min} rank</span>`}</div><div class="goods"></div>`;
     const goods=sec.querySelector('.goods');
@@ -5824,7 +5872,7 @@ function showRaidCard(o,done){const held=o.delta>=0,list=o.list||[],nm=r=>escHtm
   else{const wh=el.querySelector('.wh');if(wh){wh.style.transformBox='fill-box';wh.style.transformOrigin='center'}
     A('.wh',[{transform:'rotate(0deg)'},{transform:'rotate(-560deg)'}],{duration:520,delay:260,easing:'cubic-bezier(.4,0,.2,1)',fill:'both'});
     A('.dr',[{transform:'rotateY(0deg)'},{transform:'rotateY(0deg) translateX(.6px)',offset:.38},{transform:'rotateY(-4deg)',offset:.44},{transform:'rotateY(-2deg)',offset:.48},{transform:'rotateY(-128deg)',offset:.85},{transform:'rotateY(-112deg)',offset:.93},{transform:'rotateY(-118deg)'}],{duration:1150,delay:260,easing:'ease-out',fill:'both'});
-    A('.vin',[{opacity:0},{opacity:0,offset:.45},{opacity:1}],{duration:900,delay:260,fill:'both'});A('.vgold',[{opacity:0},{opacity:0,offset:.5},{opacity:1}],{duration:900,delay:260,fill:'both'});setTimeout(()=>{if(!gone)sfx('vaultOpen')},480);
+    A('.vin',[{opacity:0},{opacity:0,offset:.45},{opacity:1}],{duration:900,delay:260,fill:'both'});A('.vgold',[{opacity:0},{opacity:0,offset:.5},{opacity:1}],{duration:900,delay:260,fill:'both'});setTimeout(()=>{if(!gone)sfx('robbed')},480);
     setTimeout(()=>{try{hubCatsReact('nervous')}catch(e){}},1000);el.querySelectorAll('.paw').forEach((pw,i)=>pw.animate([{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.75},{opacity:.0}],{duration:1900,delay:900+i*260,fill:'both'}))}
   /* the number counts up, then a copy hops into the league bar and the bar slides to the new rank */
   setTimeout(()=>{if(gone)return;const t0=performance.now(),C=520;const tick=()=>{if(gone)return;const q=Math.min(1,(performance.now()-t0)/C);num.textContent=(held?'+':'−')+Math.round(D*(1-Math.pow(1-q,3)));if(q<1)requestAnimationFrame(tick);else fly()};tick()},900);
@@ -5863,6 +5911,8 @@ function hubCatsReact(kind){if(MODE!=='hub')return;hubCats.forEach((h,i)=>{if(!h
 /* a popup's close button stays in its corner while the popup scrolls */
 /* the ✕ on scrolling popups stays put with CSS position:sticky (handled by the browser, in step with the scroll, so it never lags,
    jumps or slides away when you pull past the top). Each ✕ sits in a zero-height sticky holder at the top of its scroll box */
+setTimeout(()=>{try{const sh=mkEl.querySelector('.shop'),pin=sh&&sh.querySelector('.xPin');if(!pin)return;const b=document.createElement('div');b.className='bal balPin';pin.appendChild(b);
+  const hd=sh.querySelector('.mk-head');sh.addEventListener('scroll',()=>{const on=sh.scrollTop>hd.offsetTop+hd.offsetHeight-24;if(on!==b.classList.contains('on'))b.classList.toggle('on',on)},{passive:true})}catch(e){}},0);
 (function pinCloseBtns(){document.querySelectorAll('.x').forEach(x=>{const box=x.parentElement;if(!box||box.classList.contains('xPin'))return;const cs=getComputedStyle(box);if(!/(auto|scroll)/.test(cs.overflowY))return;
   const pt=parseFloat(cs.paddingTop)||0,pr=parseFloat(cs.paddingRight)||0,pl=parseFloat(cs.paddingLeft)||0,top=parseFloat(getComputedStyle(x).top)||8,w=document.createElement('div');
   w.className='xPin';w.style.top='0px';w.style.marginRight=(-pr)+'px';w.style.marginLeft=(-pl)+'px';box.insertBefore(w,box.firstChild);w.appendChild(x);x.style.top=(top-pt)+'px'})})();
@@ -5943,7 +5993,7 @@ function startResults(win,ct){document.querySelectorAll('#endScreen .streak').fo
   const mo=new MutationObserver(()=>{if(!es.classList.contains('show')){h=0;return}const nh=card.offsetHeight;if(h&&Math.abs(nh-h)>2)glideCard(card,h,nh,es);h=nh});
   mo.observe(card,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']});
   new MutationObserver(()=>{h=es.classList.contains('show')?card.offsetHeight:0}).observe(es,{attributes:true,attributeFilter:['class']})}
-document.querySelector('#endScreen .chestBox').addEventListener('pointerdown',()=>{if(!result||result.opened)return;result.opened=true;result.t=0;sfx('chestShake');setTimeout(()=>sfx('chestOpen'),450);document.querySelector('#endScreen .tapHint').style.display='none';
+document.querySelector('#endScreen .chestBox').addEventListener('pointerdown',()=>{if(!result||result.opened)return;result.opened=true;result.t=0;sfx('chestShake');document.querySelector('#endScreen .tapHint').style.display='none';
   setTimeout(()=>{const rv=document.querySelector('#endScreen .reveal');rv.innerHTML=`<div class="gold"><i class="coin big"></i><b>+<span id="goldN">0</span></b></div>`;const bn=result.bonus|0,base=result.gold-bn;countTo('goldN',base,700);countTo('ebalN',COINS-bn,700,COINS-result.gold);
     if(bn>0)setTimeout(()=>{if(!result)return;rv.insertAdjacentHTML('beforeend',`<div class="perfect"><svg viewBox="0 0 24 24"><g fill="#fff3c4" stroke="#17120e" stroke-width="1.6"><ellipse cx="12" cy="15.5" rx="5" ry="4.2"/><circle cx="6.3" cy="9.6" r="2.1"/><circle cx="10" cy="6.6" r="2.1"/><circle cx="14" cy="6.6" r="2.1"/><circle cx="17.7" cy="9.6" r="2.1"/></g></svg>No cats lost! <b>+${bn}</b></div>`);sfx('treasure');countTo('goldN',result.gold,600,base);countTo('ebalN',COINS,600,COINS-bn)},850);
     if(result.avenge)setTimeout(()=>{if(!result)return;rv.insertAdjacentHTML('beforeend',`<div class="perfect rev"><svg viewBox="0 0 24 24"><path d="M4 20L15 9M9 4l11 11M20 20L9 9M15 4L4 15" stroke="#17120e" stroke-width="3.4" stroke-linecap="round"/><path d="M4 20L15 9M20 20L9 9" stroke="#fff3c4" stroke-width="1.6" stroke-linecap="round"/></svg>Revenge served!</div>`);sfx('taiko')},bn>0?1450:850);
@@ -6512,7 +6562,8 @@ function chestFrame(dt){const cv2=chestCv,m=chestCtx;
       if(Math.random()<.04)chestSparks.push({x:W2/2+(Math.random()-.5)*90,y:H2*.62+(Math.random()-.5)*40,l:.5})}
     else if(t<SH){const q=t/SH;rot=Math.sin(t*55)*.07*q;sy=1-.12*q;sx=1+.08*q;bob=0}
     else{const k=t-SH;o=Math.min(1.15,1-Math.exp(-k*9)*Math.cos(k*16)*1);sy=1+.18*Math.exp(-k*8)*Math.cos(k*20);sx=2-sy;
-      if(!result.burst){result.burst=true;for(let i=0;i<26;i++){const a=-Math.PI/2+(Math.random()-.5)*1.6,v=260+Math.random()*260;chestCoins.push({x:W2/2,y:H2*.6,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:Math.random()*6,vr:(Math.random()-.5)*14,l:1.6})}
+      if(!result.burst){result.burst=true;sfx('chestOpen');   /* the pop sound fires on the very frame the lid flies open */
+        for(let i=0;i<26;i++){const a=-Math.PI/2+(Math.random()-.5)*1.6,v=260+Math.random()*260;chestCoins.push({x:W2/2,y:H2*.6,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:Math.random()*6,vr:(Math.random()-.5)*14,l:1.6})}
         for(let i=0;i<20;i++)chestSparks.push({x:W2/2+(Math.random()-.5)*60,y:H2*.55+(Math.random()-.5)*30,l:.7})}}
     // rays + glow behind
     const glowA=result.opened?(t<SH?.6*(t/SH):1):0;
@@ -6996,11 +7047,15 @@ function mmDogIcon(c,x,y,s,d){c.save();c.translate(x,y);c.lineJoin='round';
   c.restore();
   const bx=x+s*.42,by=y-s*.38;rr(c,bx-s*.17,by-s*.17,s*.34,s*.34,s*.17);c.fillStyle=awake?'#c8323c':'#3a4a80';c.fill();c.lineWidth=1.2;c.strokeStyle=OUT;c.stroke();
   c.fillStyle='#fff';c.font=`900 ${Math.round(s*.28)}px system-ui,sans-serif`;c.textAlign='center';c.fillText(awake?'!':'z',bx,by+s*.1)}
-function mmVaultIcon(c,x,y,s,bright){c.save();c.translate(x,y);c.lineJoin='round';const dim=vault.looted&&!bright;
-  rr(c,-s*.42,-s*.12,s*.84,s*.46,s*.06);c.fillStyle=dim?'#6a5a40':'#8a4f22';c.fill();c.lineWidth=1.6;c.strokeStyle=OUT;c.stroke();
-  rr(c,-s*.42,-s*.36,s*.84,s*.26,s*.12);c.fillStyle=dim?'#7a6a4a':'#a2602a';c.fill();c.stroke();
-  c.fillStyle=dim?'#9a8a60':'#ffd45a';for(const bx of [-.26,.2])c.fillRect(bx*s,-s*.36,s*.08,s*.7);
-  rr(c,-s*.08,-s*.18,s*.16,s*.18,s*.03);c.fill();c.lineWidth=1.1;c.stroke();
+function mmVaultIcon(c,x,y,s,bright){c.save();c.translate(x,y);c.lineJoin='round';const dim=vault.looted&&!bright;   /* the vault's round steel door: rim, bolts, hinge and spoked wheel */
+  const R=s*.42,cy=-s*.02;
+  c.fillStyle=dim?'#5a5f66':'#3f4650';rr(c,-R-s*.1,cy-R*.32,s*.12,R*.64,s*.03);c.fill();c.lineWidth=1.4;c.strokeStyle=OUT;c.stroke();   /* hinge */
+  c.beginPath();c.arc(0,cy,R,0,7);c.fillStyle=dim?'#5d636b':'#566270';c.fill();c.lineWidth=1.8;c.stroke();
+  c.beginPath();c.arc(0,cy,R*.78,0,7);c.fillStyle=dim?'#757b83':'#7f8c9c';c.fill();c.lineWidth=1.1;c.stroke();
+  c.fillStyle=dim?'#4a4f56':'#2f3640';for(let i=0;i<8;i++){const a=i*Math.PI/4;c.beginPath();c.arc(Math.cos(a)*R*.89,cy+Math.sin(a)*R*.89,s*.035,0,7);c.fill()}
+  c.save();c.translate(0,cy);c.rotate(dim?0:Math.sin(T*1.2)*.15);c.strokeStyle=OUT;c.lineCap='round';
+  for(let i=0;i<3;i++){const a=i*Math.PI*2/3-Math.PI/2;c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(a)*R*.62,Math.sin(a)*R*.62);c.lineWidth=s*.11;c.stroke();c.lineWidth=s*.055;c.strokeStyle=dim?'#9a8a60':'#ffd45a';c.stroke();c.strokeStyle=OUT}
+  c.beginPath();c.arc(0,0,s*.1,0,7);c.fillStyle=dim?'#9a8a60':'#ffd45a';c.fill();c.lineWidth=1.2;c.stroke();c.restore();
   if(!dim){c.globalCompositeOperation='lighter';c.globalAlpha=.35+.2*Math.sin(T*3);c.drawImage(glowW,-s,-s,s*2,s*2);c.globalAlpha=1;c.globalCompositeOperation='source-over'}
   c.restore()}
 // cat-select view (west side, no cat being controlled): whose manor this is, with their rank. Fades out as the minimap comes in
@@ -7189,6 +7244,7 @@ if(location.hash==='#replay'&&!REPLAY){location.hash='home';location.reload()}  
 else if(REPLAY){team.splice(0,team.length,...REPLAY.team.filter(n=>COATS.some(k=>k.name===n)));startHeist(true);trans={t:0,phase:'hold',retry:true,short:true,hold:.55}}
 else if(location.hash==='#heist'&&!TEST_HEIST&&prog.get('heistInProgress',null)){location.hash='home';location.reload()}   // refreshed mid-heist: back home (the penalty is applied there), not a free restart
 else if(location.hash==='#heist'||TEST_HEIST){startHeist(true);trans={t:0,phase:'hold',retry:true,short:true,hold:TEST_HEIST?.55:.8}}   // a real heist lingers on "Robbing X's manor" a moment longer
+if(location.hash==='#home'&&SS.getItem('openRaidLog')){SS.removeItem('openRaidLog');setTimeout(()=>{try{openRaidLog()}catch(e){}},400)}
 if(location.hash==='#home'&&SS.getItem('openFriends')){SS.removeItem('openFriends');setTimeout(()=>{try{openFriends('list')}catch(e){}},400)}
 if(location.hash==='#home'||location.hash===''||location.hash==='#')hubCamRestore('hub');   /* back to the view you left */
 if(location.hash==='#home'&&SS.getItem('openSecurity')){SS.removeItem('openSecurity');setTimeout(()=>{enterSecurity();hubCamRestore('security');},50)}
