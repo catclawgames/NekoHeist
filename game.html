@@ -109,7 +109,7 @@ window.NEKO_FIREBASE = null;
   /* friend cards */
   #panel .row.raid.new{box-shadow:inset 4px 0 0 #ffd45a;background:rgba(255,212,90,.1)}#panel .row.raid .newTag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:#ffd45a;color:#2a1c10;font:900 9.5px/1.4 system-ui;font-style:normal;letter-spacing:.4px;vertical-align:2px}
   #panel .frExp{display:flex;align-items:center;gap:8px;width:100%;margin:6px 0 4px;padding:10px 12px;border-radius:12px;background:#3a2715;border:2.5px solid #17120e;box-shadow:0 3px 0 #17120e;color:#ffd45a;font:900 14px system-ui;text-align:left;cursor:pointer}
-  #panel .frExp .pl{display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#ffd45a;color:#2a1c10;font:900 17px/1 system-ui;border:2px solid #17120e}
+  #panel .frExp .pl{display:flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;width:22px;height:22px;border-radius:50%;background:#ffd45a;color:#2a1c10;font:900 17px/1 system-ui;border:2px solid #17120e}
   #panel .frExp .t{flex:1}#panel .frExp .ct{font:800 10.5px system-ui;color:#f3e2b8;background:rgba(0,0,0,.3);border-radius:8px;padding:2px 7px}
   #panel .frExp .ch{width:18px;height:18px;color:#f3e2b8;transition:transform .2s}#panel .frExp.open .ch{transform:rotate(180deg)}#panel .frExp:active{transform:translateY(2px);box-shadow:0 1px 0 #17120e}
   #panel .frExpBody{padding:6px 2px 2px}
@@ -445,7 +445,7 @@ window.NEKO_FIREBASE = null;
   #teamPick .tm.on{opacity:1;background:linear-gradient(#ffe08a,#c4902a)}
   #teamPick .tm canvas{width:100%;aspect-ratio:1;border-radius:8px;background:radial-gradient(#3a4f7a,#141a33);display:block}
   #teamPick .nm{position:absolute;left:0;right:0;bottom:3px;font:800 12px system-ui;color:#f3e2b8;text-shadow:0 1px 0 #17120e}
-  #teamPick .num{position:absolute;top:-8px;left:-8px;width:22px;height:22px;border-radius:50%;background:#ffd45a;border:2px solid #17120e;font:900 12px system-ui;color:#2a1c10;line-height:18px}
+  #teamPick .num{position:absolute;top:-8px;left:-8px;width:22px;height:22px;border-radius:50%;background:#ffd45a;border:2px solid #17120e;font:900 12px/1 system-ui;color:#2a1c10;display:flex;align-items:center;justify-content:center;box-sizing:border-box;font-variant-numeric:tabular-nums}
   #teamPick .num:empty{display:none}
   .acctDel{text-align:center;margin:-2px 0 10px}.acctDel button{background:none;border:none;color:#e8907a;font:700 12px system-ui;text-decoration:underline;opacity:.85;cursor:pointer;padding:4px}
   .acctRow .acctBtns{display:flex;gap:6px;flex-shrink:0}.acctRow .btn{padding:7px 10px;font-size:13px}.acctRow .btn.ghost{background:#3a2715;color:#f3e2b8;box-shadow:0 3px 0 #17120e}
@@ -1866,6 +1866,17 @@ function catWorldPos(ct){if(ct.fainted){const t=ct.fainted.t;return{x:ct.fainted
   if(ct.bump&&ct.bump.dx){const t=Math.min(1,ct.bump.t/NJ_DUR);p={x:p.x+ct.bump.dx*4*Math.sin(Math.min(1,t*2.5)*Math.PI),y:p.y}}
   return p}
 // pose: rig parameters + outer squash/tilt for the current action
+/* landing from a jump, s = seconds since the paws touched. Level and square on all fours: front paws reach and take the hit, the body sinks deep,
+   then the backswing - it rises a touch past standing as the legs push back, dips once more and settles; head and tail counter-swing, ears flick at the end.
+   Every offset dies away to nothing, so it melts into the idle. The first J_LAND seconds are the jump itself; the rest only plays if the cat is left alone. */
+const LAND_POST=.56;
+function landPose(P,s){const hit=1-Math.exp(-s*55),D=J_LAND+LAND_POST,fade=s<.52?1:Math.max(0,1-(v=>v*v*(3-2*v))(Math.min(1,(s-.52)/(D-.52))));
+  const dip2=s>.46&&s<.82?Math.sin((s-.46)/.36*Math.PI):0;
+  P.crouch=Math.min(1,1.2*Math.exp(-s*6.5)*hit+.1*dip2)*fade;P.stretch=.75*Math.exp(-s*9)*hit;
+  P.sy=1-(.3*Math.exp(-s*4.6)*Math.cos(s*7.6)*hit+.03*dip2)*fade;P.sx=1+(1-P.sy)*.9;P.rot=0;P.piv=0;
+  P.headRot=.3*Math.exp(-s*4.8)*Math.cos(s*8)*fade;
+  P.tailA=-2.25-.75*Math.exp(-s*4)*Math.cos(s*9)*fade;P.tailCurl=.75-.55*Math.exp(-s*4)*fade;
+  P.earsBack=.6*Math.exp(-s*5)+(s>.62&&s<.78?.45*Math.sin((s-.62)/.16*Math.PI):0)}
 function catPose(ct){const P={sx:1,sy:1,rot:0,piv:0,crouch:0,sneak:false,tilt:0,stretch:0,headRot:0,tailA:null,tailCurl:null};
   const m=ct.mv,b=ct.bump;
   if(ct.fainted&&ct.fainted.t<FAINT_DZ){const t=ct.fainted.t,w=Math.min(1,t/.3);P.tilt=Math.sin(t*5.5)*.16*w;P.headRot=Math.sin(t*7)*.22*w;P.crouch=.12+.12*Math.sin(t*3.5);
@@ -1901,16 +1912,11 @@ function catPose(ct){const P={sx:1,sy:1,rot:0,piv:0,crouch:0,sneak:false,tilt:0,
       const q=t/J_WIND,e=easeOut(Math.min(1,q*1.4));P.crouch=e;P.tailA=-2.85;P.tailCurl=.2;
       P.tilt=q>.4?Math.sin(t*70)*.06*(1-q*.5):0;P.headRot=-.22*dir*e;P.sx=1+.06*e}
     else if(t<J_WIND+J_LEAP){ // stretch out on take-off, tuck at the apex, reach for the landing
-      const q=(t-J_WIND)/J_LEAP,sm=v=>v*v*(3-2*v);P.rot=-f*dir*Math.cos(q*Math.PI)*.17;P.pivY=.35;P.headRot=-.15*dir*Math.cos(q*Math.PI*.5);
+      const q=(t-J_WIND)/J_LEAP,sm=v=>v*v*(3-2*v);P.rot=-f*dir*Math.cos(q*Math.PI)*.17*(q<.62?1:1-sm(Math.min(1,(q-.62)/.3)));P.pivY=.35;P.headRot=-.15*dir*Math.cos(q*Math.PI*.5);
       P.stretch=1.2+.8*Math.sin(q*Math.PI);P.tuck=.6*Math.sin(q*Math.PI); // arms & legs flung out, spread widest at the top
       const sq=Math.cos(q*Math.PI);P.sy=1+.08*sq*sq;P.sx=1-.05*sq*sq;
       P.tailA=-2.6+Math.sin(q*Math.PI)*.5;P.tailCurl=.35+.2*Math.sin(q*Math.PI);P.crouch=Math.max(0,.4*(1-q/.15))}
-    else{ // front paws first, then settle
-      // heavy landing: slam flat with legs splayed, head and tail whip down, then spring back with a rebound
-      const kk=(t-J_WIND-J_LEAP)/J_LAND,hit=1-Math.exp(-kk*60),fade=1-kk,e=Math.exp(-kk*4.2);
-      P.crouch=Math.min(1,1.25*e*hit)*fade;P.stretch=.9*Math.exp(-kk*7)*hit;P.sy=1-.4*e*Math.cos(kk*10)*hit*fade;P.sx=1+(1-P.sy)*.95;
-      P.rot=f*.14*Math.exp(-kk*5)*Math.cos(kk*9)*fade;P.piv=f*.22;P.headRot=.32*e*Math.cos(kk*7)*fade;
-      P.tailA=-2.25-.75*e*Math.cos(kk*11);P.tailCurl=.75-.6*e;P.earsBack=.6*e}}
+    else landPose(P,t-J_WIND-J_LEAP)}   /* the impact; if the cat is left alone it carries on into the settle below */
   if(b&&b.type==='nojump'){const t=Math.min(1,b.t/NJ_DUR);
     if(b.dx){   /* blocked sideways: scoots forward, bonks its nose on the shut way, squashes, recoils with a little hop, shakes it off */
       if(t<.22){const q=t/.22;P.sneak=true;P.crouch=.25*q;P.stretch=.35*q;P.reach=.5*q;P.earUp=1}
@@ -1927,6 +1933,7 @@ function catPose(ct){const P={sx:1,sy:1,rot:0,piv:0,crouch:0,sneak:false,tilt:0,
       if(t>.2&&t<.85){const q=(t-.2)/.65;P.headRot=Math.sin(q*Math.PI*4)*.15*Math.sin(q*Math.PI)}}}
   if(b&&b.type==='tip'){const t=Math.min(1,b.t/TIP_DUR),d=b.dx;const a=t<.35?easeOut(t/.35):Math.exp(-(t-.35)*7)*Math.cos((t-.35)*14);P.rot=d*.26*a;P.piv=d*.22}
   if(ct.land){if(!ct.land.hit){P.sy=1.1;P.sx=.93}else{const kk=ct.land.t-.3;P.crouch=.7*Math.exp(-kk*6);P.sy=1-.15*Math.exp(-kk*7)*Math.cos(kk*17);P.sx=1+(1-P.sy)*.8}}
+  if(ct.postLand!=null){const s=J_LAND+T-ct.postLand;if(m||ct.act||b||ct.land||ct.stun||ct.confused||ct.netted||s>=J_LAND+LAND_POST)ct.postLand=null;else landPose(P,s)}
   // dizzy (tatami mat): standing, it sways round in little circles with its head lolling and spirals for eyes
   if(ct.confused&&!m&&!ct.act&&!b&&!ct.land&&!ct.stun){const w=T*3.4,fd=Math.min(1,ct.confused.t/.4);P.dizzy=1;P.rot=Math.sin(w)*.14*fd;P.piv=0;P.pivY=.1;P.tilt=Math.cos(w)*.07*fd;
     P.headRot=Math.sin(w+1.3)*.28*fd;P.crouch=Math.max(P.crouch||0,.12+.07*Math.sin(w*2));P.sx=1+.03*Math.cos(w*2);P.sy=1-.03*Math.cos(w*2);P.tailA=-2.35+Math.sin(w*1.5)*.45;P.tailCurl=.45;P.earsBack=.3}
@@ -2106,7 +2113,7 @@ function updateCat(cat,dt,roam){
       if(m.landed&&m.t>=J_WIND+J_LEAP+LAND_CTRL&&!(cat.loot&&isExitCol(cat.cell.c))&&!tdoorAt(cat.cell.f,cat.cell.c)&&!bananaAt(cat.cell.f,cat.cell.c)){
         const h=cat.cursedBy;if(h&&h.state==='follow'&&h.left&&!isOut(cat)){cat.mv=null;haunterArrive(cat);return}
         if(cat.queued||(cat===selCat&&isPOV()&&heldDir())){cat.mv=null;next();return}}
-      if(m.t>=J_WIND+J_LEAP+J_LAND){cat.mv=null;if(cat.loot&&isExitCol(cat.cell.c))startEscape(cat);else if(!arrive(cat))next()}}
+      if(m.t>=J_WIND+J_LEAP+J_LAND){cat.mv=null;cat.postLand=T;if(cat.loot&&isExitCol(cat.cell.c))startEscape(cat);else if(!arrive(cat))next()}}
     return}
   if(cat.act){const a=cat.act;a.t+=dt;if(!a.fired&&a.t>=a.fire){a.fired=true;a.fn()}
     if(a.type==='slip'&&a.t>=SLIP_CTRL||a.type==='free'&&a.t>=FREE_CTRL)unlockQ(cat);
@@ -6399,7 +6406,7 @@ function frRenderList(body,mySeq){const s=frSeen(),fresh=new Set(frPlayedNew()),
   // seen: new-friend notes clear once shown here; a friend's attempt clears when watched (its row stays marked until then)
   s.notes=[];frSaveSeen(s);updateFrDot()}
 /* adding a friend sits in a fold-out that starts closed: less clutter, and your friend code stays hidden (handy when streaming) */
-function frRenderAdd(outer,mySeq){const hd=frEl('button','frExp'+(FR.addOpen?' open':''));hd.innerHTML=`<span class="pl">+</span><span class="t">Add a friend</span>${FR.out.length?`<span class="ct">${FR.out.length} sent</span>`:''}<svg class="ch" viewBox="0 0 20 20"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function frRenderAdd(outer,mySeq){const hd=frEl('button','frExp'+(FR.addOpen?' open':''));hd.innerHTML=`<span class="pl"><svg viewBox="0 0 12 12" width="12" height="12"><path d="M6 1.5v9M1.5 6h9" stroke="#2a1c10" stroke-width="2.6" stroke-linecap="round"/></svg></span><span class="t">Add a friend</span>${FR.out.length?`<span class="ct">${FR.out.length} sent</span>`:''}<svg class="ch" viewBox="0 0 20 20"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const body=frEl('div','frExpBody');body.style.display=FR.addOpen?'':'none';
   hd.onclick=()=>{FR.addOpen=!FR.addOpen;hd.classList.toggle('open',FR.addOpen);sfx('tick');if(FR.addOpen){body.style.display='';body.animate([{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'});setTimeout(()=>{try{hd.scrollIntoView({block:'nearest',behavior:'smooth'});body.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}},60)}else body.style.display='none'};
   outer.appendChild(hd);outer.appendChild(body);
@@ -6815,7 +6822,7 @@ function drawEscaper(c,ct,z){const e=ct.escape,p0=escPos(ct),ps=escPose(ct);ct.p
       c.strokeStyle='rgba(120,70,10,.35)';c.lineWidth=1.4;for(const f of [-.5,0,.5]){c.beginPath();c.moveTo(ax+cw*f,ay+chh*.1);c.quadraticCurveTo(ax+cw*f*.8,ay-chh*.6,ax,ay-chh*.86);c.stroke()}c.restore();
     c.restore()}
   const hid=ct.hideSack;ct.hideSack=e.phase==='chute'||!!e.chuted;
-  const py=(ps.pivY||0)*W0;c.save();c.translate(p.x,p.y-py);c.rotate(ps.rot*D);c.translate(0,py);c.scale(ps.sx,ps.sy);drawCat(c,0,0,W0,z,ct,D,ct.moving&&e.phase!=='run');c.restore();ct.hideSack=hid;drawPhantomAura(c,ct,p,true);
+  const py=(ps.pivY||0)*W0;c.save();c.translate(p.x,p.y-py);c.rotate(ps.rot*D);c.translate(0,py);c.scale(ps.sx,ps.sy);drawCat(c,0,0,W0,z,ct,D,ct.moving);c.restore();ct.hideSack=hid;drawPhantomAura(c,ct,p,true);
   /* landed under the chute: it drops behind the cat, crumples and fades on the street */
   if(e.chuted){if(!e.cp)e.cp={x:p.x,y:GROUND_CAT_Y,T0:T,D};const k=Math.min(1,(T-e.cp.T0)/.6);if(k<1){c.save();c.globalAlpha=1-k;c.translate(e.cp.x-e.cp.D*14,e.cp.y);c.scale(1+k*.3,Math.max(.08,1-k));
       c.beginPath();c.moveTo(-W0*.6,0);c.bezierCurveTo(-W0*.6,-W0*.55,W0*.6,-W0*.55,W0*.6,0);c.closePath();c.fillStyle='#e8b04a';c.fill();c.lineWidth=2.4;c.strokeStyle=OUT;c.stroke();c.restore()}}
