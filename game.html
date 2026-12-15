@@ -466,6 +466,24 @@ window.NEKO_FIREBASE = null;
   #endScreen.lose .emblem{background:repeating-linear-gradient(90deg,#8c919c 0 6px,#17120e 6px 9px,#3a3f4a 9px 15px)}
   #endScreen button{font:800 16px system-ui,-apple-system,sans-serif;padding:11px 26px;border:3px solid #17120e;border-radius:12px;background:#ffd45a;color:#2a1c10;box-shadow:0 4px 0 #17120e}
   #endScreen button:active{transform:translateY(3px);box-shadow:0 1px 0 #17120e}
+  /* the first-heist guide: a small wooden card that walks a new player through it (get a cat in, how to move, go find the vault),
+     then bows out. It sits over the cat portraits for the first step and under the map after that */
+  #tut{position:fixed;left:50%;z-index:6;width:min(330px,calc(100vw - 28px));transform:translateX(-50%);pointer-events:none;display:none;
+    background:linear-gradient(#57391d,#2f2012);border:3px solid #17120e;border-radius:16px;box-shadow:inset 0 2px 0 rgba(255,220,160,.22),0 5px 0 #17120e,0 10px 24px rgba(0,0,0,.35);padding:11px 13px 9px;transition:top .45s cubic-bezier(.3,1.3,.5,1)}
+  #tut.below::after{content:'';position:absolute;left:50%;bottom:-13px;width:18px;height:18px;margin-left:-9px;background:#2f2012;border:3px solid #17120e;border-top:0;border-left:0;transform:rotate(45deg);border-radius:0 0 4px 0;animation:tutNudge 1s ease-in-out infinite}
+  @keyframes tutNudge{50%{bottom:-18px}}
+  #tut .tw{display:flex;gap:12px;align-items:center}
+  #tut .ic{flex:none;width:54px;height:54px;border-radius:12px;background:#1d1510;border:2px solid #17120e;box-shadow:inset 0 2px 0 rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;overflow:hidden}
+  #tut .ic svg{width:46px;height:46px;overflow:visible}
+  #tut .tx{flex:1;min-width:0}#tut b{display:block;font:900 16.5px/1.15 system-ui;color:#ffd45a;letter-spacing:.2px}#tut span{display:block;margin-top:3px;font:700 12.5px/1.35 system-ui;color:#f3e2b8}
+  #tut .dots{position:absolute;right:11px;top:9px;display:flex;gap:4px}#tut .dots i{width:6px;height:6px;border-radius:50%;background:#5b4329;transition:background .3s,transform .3s}#tut .dots i.on{background:#ffd45a;transform:scale(1.2)}
+  #tut .keys{display:grid;grid-template-columns:repeat(3,13px);gap:2px}#tut .keys i{width:13px;height:13px;border-radius:3px;background:#efe2c2;border:1.5px solid #17120e;box-shadow:0 1.5px 0 #17120e;font:900 7.5px/11px system-ui;font-style:normal;color:#2a1c10;text-align:center}
+  #tut .keys i.e{visibility:hidden}#tut .keys i.p{animation:tutKey 2.4s infinite}#tut .keys i.p2{animation:tutKey 2.4s 1.2s infinite}
+  @keyframes tutKey{0%,8%,100%{transform:none;box-shadow:0 1.5px 0 #17120e;background:#efe2c2}14%,30%{transform:translateY(1.5px);box-shadow:0 0 0 #17120e;background:#ffd45a}}
+  .tutSwipe{animation:tutSwipe 1.8s ease-in-out infinite}@keyframes tutSwipe{0%{transform:translateX(-11px);opacity:0}15%{opacity:1}65%{transform:translateX(11px);opacity:1}85%,100%{transform:translateX(11px);opacity:0}}
+  .tutTrail{animation:tutTrail 1.8s ease-in-out infinite}@keyframes tutTrail{0%,15%{stroke-dashoffset:24}65%{stroke-dashoffset:0}85%,100%{stroke-dashoffset:0;opacity:0}}
+  .tutUp{animation:tutUp 1.4s cubic-bezier(.4,0,.3,1) infinite}@keyframes tutUp{0%{transform:translateY(9px);opacity:0}20%{opacity:1}70%{transform:translateY(-6px);opacity:1}100%{transform:translateY(-8px);opacity:0}}
+  .tutLook{animation:tutLook 2.6s ease-in-out infinite}@keyframes tutLook{0%,100%{transform:translate(-6px,2px) rotate(-8deg)}50%{transform:translate(6px,-2px) rotate(8deg)}}
   #hint{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--st,0px) + 78px);
     background:rgba(16,20,40,.78);border:2px solid #17120e;border-radius:12px;padding:9px 14px;font-size:13px;
     line-height:1.35;text-align:center;max-width:300px;pointer-events:none;transition:opacity .8s}
@@ -501,6 +519,7 @@ window.NEKO_FIREBASE = null;
 <div id="market"><div class="shop"><div class="awning"></div><button class="x" aria-label="Close">✕</button><div class="lanterns"><i></i><i></i><i></i></div>
   <div class="mk-head"><h2>Neko Market</h2><div class="bal"></div></div><div class="mk-sub">Fresh cats & cunning traps. New stock each league.</div><div class="shelves"></div></div></div>
 <div id="hint"></div>
+<div id="tut"><div class="tw"><div class="ic"></div><div class="tx"><b></b><span></span></div></div><div class="dots"><i></i><i></i><i></i></div></div>
 <script>
 "use strict";
 /* ============ CONFIG ============ */
@@ -610,16 +629,16 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
     treasure(){[784,988,1175,1568,1976].forEach((f,i)=>tone(f,.35,{vol:.1,type:'sine',at:i*.06,rev:.6}))},
     coin(){tone(1568,.12,{type:'square',vol:.05});tone(2093,.2,{type:'square',vol:.05,at:.05})},
     chestShake(){for(let i=0;i<6;i++)noise(.05,{vol:.1,f:600+i*100,q:2,at:i*.07})},
-    chestOpen(){ /* deep and weighty: a heavy latch, the lid swinging up with a low wooden boom and a rush of air, then a warm,
-       resonant bell chord blooming out of the chest with a soft shimmer and a few muted coin clinks underneath. One gesture, no tune */
-      noise(.05,{vol:.14,f:1300,q:2.2});tone(320,.06,{type:'triangle',vol:.1,f2:180});                                   /* latch */
-      noise(.18,{vol:.06,f:520,f2:300,q:6,at:.05});                                                                          /* a short creak of the hinge */
-      tone(92,.5,{type:'sine',vol:.55,f2:44,at:.12});tone(184,.18,{type:'sine',vol:.12,f2:90,at:.12});noise(.22,{vol:.24,f:260,type:'lowpass',at:.12});noise(.06,{vol:.08,f:900,q:1,at:.12});   /* lid boom */
-      noise(.55,{vol:.09,f:180,f2:1400,q:.9,at:.16,att:.25,rev:.5});                                                          /* air rushing out */
-      const bell=(f,v,at)=>{tone(f,2.2,{type:'sine',vol:v,at,att:.012,rev:.7});tone(f*2.01,1.1,{type:'sine',vol:v*.22,at,att:.01,rev:.7});tone(f*3.98,.5,{type:'sine',vol:v*.06,at,att:.006,rev:.6})};
-      bell(196,.07,.26);bell(294,.055,.27);bell(392,.045,.28);bell(587,.022,.3);                                              /* warm open G chord */
-      for(let i=0;i<6;i++)tone(2200+i*230+sr()*80,.6,{type:'sine',vol:.0045,at:.34+i*.06,att:.02,rev:.6});                   /* faint shimmer */
-      for(let i=0;i<4;i++){const at=.3+i*.07+sr()*.03,f=1500+sr()*700;tone(f,.09,{type:'triangle',vol:.012,at,att:.002});tone(f*1.5,.06,{type:'sine',vol:.006,at,att:.002})}},
+    chestOpen(){ /* a real chest, close-miked: the iron latch snaps open (clack-clack), the hinge gives a short creak, the heavy lid
+       slams back with a solid wooden knock, and the coins inside shift and spill with a bright metallic shimmer. Loud and punchy, no chimes */
+      for(const [at,v] of [[0,.55],[.032,.38]]){noise(.028,{vol:v,f:3400,q:3.5,at,att:.001});noise(.02,{vol:v*.6,f:1200,q:1.4,at,att:.001})}
+      tone(1850,.09,{type:'sine',vol:.07,at:.002,att:.001});tone(2710,.06,{type:'sine',vol:.035,at:.034,att:.001});
+      noise(.13,{vol:.16,f:760,f2:430,q:11,at:.06,att:.02});
+      tone(140,.26,{type:'sine',vol:.68,f2:52,at:.17,att:.002});tone(260,.09,{type:'triangle',vol:.18,f2:120,at:.17,att:.001});
+      noise(.16,{vol:.48,f:650,type:'lowpass',at:.17,att:.001,rev:.22});noise(.05,{vol:.32,f:1900,q:1.3,at:.17,att:.001});
+      noise(.55,{vol:.07,f:5200,q:.8,at:.2,att:.06,rev:.25});
+      for(let i=0;i<16;i++){const k=i/16,at=.19+k*k*.62+sr()*.04,v=.17*(1-k*.7),f=3600+sr()*2600;
+        noise(.022,{vol:v,f:6000+sr()*3000,q:6,at,att:.001});tone(f,.05+sr()*.07,{type:'sine',vol:v*.22,at,att:.001});tone(f*1.52,.04,{type:'sine',vol:v*.1,at,att:.001})}},
     goldPop(){ // the gold pops up on the hub: a soft bell 'ting' with a bright sparkle and a little purse-shake of coins under it
       tone(1568,.7,{type:'sine',vol:.05,att:.004,rev:.5});tone(1568*2.76,.25,{type:'sine',vol:.008,att:.003});tone(2093,.55,{type:'sine',vol:.028,at:.07,att:.004,rev:.5});
       tone(784,.4,{type:'triangle',vol:.03,att:.005,rev:.3});
@@ -1799,7 +1818,7 @@ function moveCat(ct,dc,df,src){src=src==='k'?'k':'s';const Q=lock=>[dc,df,T,src,
   if(blocked){ct.bump={type:'nojump',dx:dc,dy:df,t:0};hideHint();sfx('nope');if(shBlk)shBlk.rt=0;return}   // a locked shutter rattles
   const from=catWorldPos(ct),fromCell={...ct.cell};ct.cell={f:nf,c:nc};const to=catRestPos(ct);
   const bx=dc>0?cellX0(c+1):cellX0(c);
-  ct.mv={type:df?'jump':'walk',from,to,fromCell,t:0,dc,df,bx,crossed:false,dizzy:wasDizzy};hideHint();if(df)setTimeout(()=>sfx('jump'),J_WIND*1000/catSpeed(ct));
+  ct.mv={type:df?'jump':'walk',from,to,fromCell,t:0,dc,df,bx,crossed:false,dizzy:wasDizzy};hideHint();if(TUT){TUT.moves++;TUT.lastMv=TUT.t}if(df)setTimeout(()=>sfx('jump'),J_WIND*1000/catSpeed(ct));
 }
 function hurtPose(ct,P){const W=1-(ct.hp==null?1:ct.hp);if(W>.5){if(P.tailA==null)P.tailA=-2.25-.5*(W-.5)*2;if(P.tailCurl==null)P.tailCurl=.75-.4*(W-.5)*2}
   if(W>.75){P.crouch=Math.max(P.crouch||0,.2);P.headRot=(P.headRot||0)+.1+Math.sin(T*2.5)*.05}return P}
@@ -2192,6 +2211,32 @@ function tapBalcony(sx,sy){if(winRun())return;if(sy<roadTop()&&isPOV()&&(vaultAc
   const c=selCat;if(!c||c.cell||c.ret)return;const i=balconyAt(sx,sy);if(i<0)return;
   deployCat(c,i);hideHint()}
 function hideHint(){if(hintT>0.8)hintT=0.8}
+/* ---- first-heist guide (until the player's first win) ---- */
+const tutEl=document.getElementById('tut');let TUT=null;
+const TUT_IC={
+  deploy:'<svg viewBox="0 0 46 46"><rect x="12" y="25" width="22" height="18" rx="4" fill="#3a2a1a" stroke="#ffd45a" stroke-width="2.2"/><circle cx="23" cy="34" r="4.5" fill="#f6a83a"/><g class="tutUp"><path d="M23 4l7 8h-4.5v8h-5v-8H16z" fill="#ffd45a" stroke="#17120e" stroke-width="1.6" stroke-linejoin="round"/></g></svg>',
+  swipe:'<svg viewBox="0 0 46 46"><path class="tutTrail" d="M11 25H35" stroke="#ffd45a" stroke-width="3" stroke-linecap="round" stroke-dasharray="24" fill="none" opacity=".7"/><g class="tutSwipe"><circle cx="23" cy="25" r="7" fill="#f3e2b8" stroke="#17120e" stroke-width="2"/><circle cx="23" cy="25" r="11" fill="none" stroke="#f3e2b8" stroke-width="1.5" opacity=".45"/></g></svg>',
+  keys:'<div class="keys"><i class="e"></i><i>W</i><i class="e"></i><i>A</i><i class="p2">S</i><i class="p">D</i></div>',
+  vault:'<svg viewBox="0 0 46 46"><rect x="9" y="11" width="28" height="26" rx="4" fill="#5a6372" stroke="#17120e" stroke-width="2"/><circle cx="23" cy="24" r="6.5" fill="#cfd6df" stroke="#17120e" stroke-width="1.8"/><path d="M23 19.5v9M18.5 24h9" stroke="#17120e" stroke-width="1.6"/><g class="tutLook"><circle cx="31" cy="31" r="7" fill="rgba(255,240,200,.25)" stroke="#ffd45a" stroke-width="2.6"/><path d="M36 36l5 5" stroke="#ffd45a" stroke-width="3.2" stroke-linecap="round"/></g></svg>'};
+function tutWanted(){return !hasWon()&&!REPLAY&&!TEST_HEIST&&!(OPP&&OPP.friendly)&&!isHub()}
+function tutStart(){if(!tutWanted())return;TUT={step:-1,t:0,moves:0,out:0};tutGo(0)}
+function tutGo(n){if(!TUT||TUT.step===n)return;const first=TUT.step<0;TUT.step=n;TUT.t=0;
+  const S=[{ic:'deploy',b:'Get a cat into the manor',s:TOUCH_UI?'Drag a cat\'s portrait up onto a balcony':'Drag a cat\'s portrait onto a balcony, or click it and then a balcony'},
+           {ic:TOUCH_UI?'swipe':'keys',b:'Now sneak around',s:TOUCH_UI?'Swipe anywhere to move your cat, one room at a time':'Move with W A S D or the arrow keys, one room at a time'},
+           {ic:'vault',b:'Let\'s hunt for the vault.',s:TOUCH_UI?'When you find it, tap it to crack it open':'When you find it, click it or press E to crack it open'}][n];
+  const fill=()=>{tutEl.querySelector('.ic').innerHTML=TUT_IC[S.ic];tutEl.querySelector('b').textContent=S.b;tutEl.querySelector('span').textContent=S.s;tutEl.querySelectorAll('.dots i').forEach((d,i)=>d.classList.toggle('on',i===n));tutEl.classList.toggle('below',n===0)};
+  if(first){fill();tutPlace(true);tutEl.style.display='block';tutEl.animate([{opacity:0,transform:'translateX(-50%) translateY(10px) scale(.94)'},{opacity:1,transform:'translateX(-50%)'}],{duration:380,easing:'cubic-bezier(.3,1.4,.5,1)'})}
+  else{const tw=tutEl.querySelector('.tw');tw.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-6px)'}],{duration:160,easing:'ease-in'}).onfinish=()=>{fill();tutPlace();tw.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'})};sfx('tick')}}
+function tutPlace(snap){if(!TUT)return;const h=tutEl.offsetHeight||70;let top;
+  if(TUT.step===0){const r=cardRect(0);top=r.y-h-22}else top=mmH()*mmE+12;
+  if(snap){tutEl.style.transition='none';tutEl.style.top=Math.round(top)+'px';void tutEl.offsetWidth;tutEl.style.transition=''}else tutEl.style.top=Math.round(top)+'px'}
+function tutEnd(){if(!TUT)return;TUT=null;tutEl.animate([{opacity:1,transform:'translateX(-50%)'},{opacity:0,transform:'translateX(-50%) translateY(-8px)'}],{duration:450,easing:'ease-in'}).onfinish=()=>{if(!TUT)tutEl.style.display='none'}}
+function tutTick(dt){if(!TUT)return;if(gameOver||isHub()){TUT=null;tutEl.style.display='none';return}TUT.t+=dt;
+  tutEl.style.visibility=trans||drag?'hidden':'';
+  if(TUT.step===0&&cats.some(c=>c.cell))tutGo(1);
+  else if(TUT.step===1&&!cats.some(c=>c.mv)&&(TUT.moves>=2||TUT.moves>=1&&TUT.t-TUT.lastMv>1.4))tutGo(2);   /* they've got it once a move or two has gone through */
+  else if(TUT.step===2&&TUT.t>4.5)return tutEnd();
+  tutPlace()}
 
 /* ============ VAULT + TREASURE ============ */
 let VF=2, VC=NC-2;                     // vault: middle floor, last room before the sealed east balcony
@@ -4797,10 +4842,11 @@ let trans=null;
 var LEAVING=false;
 function inShell(){try{return window.parent!==window&&typeof window.parent.__nekoGo==='function'}catch(e){return false}}
 function hubCamSave(){try{if((MODE==='hub'||MODE==='security')&&!hubIntro&&isFinite(hubX)){let o={};try{o=JSON.parse(localStorage.getItem('hubCam')||'{}')||{}}catch(e){}if(o.x!=null)o={};o[MODE]={x:hubX,y:hubY,z:hubZ()*hubZf};localStorage.setItem('hubCam',JSON.stringify(o))}}catch(e){}}
-function sceneReload(){holdAudioFocus();hubCamSave();   /* remember where the camera was in the hub / editor, to come back to the same view */
+function sceneReload(){holdAudioFocus();hubCamSave();try{frCacheSave()}catch(e){}   /* remember where the camera was in the hub / editor, to come back to the same view */
   try{const P=window.parent;if(P!==window&&typeof P.__nekoGo==='function'){try{csPush(false)}catch(e){}LEAVING=true;P.__nekoGo(location.hash);return}}catch(e){}location.reload()}
 function holdAudioFocus(){try{if(window.parent!==window)window.parent.__nekoHold=Date.now()+4000}catch(e){}}   // keep the shell's audio from muting while the scene reloads (the home riff plays on through it)
-function goHome(){if(trans)return;sfx('whoosh');const ov=document.getElementById('endScreen');ov.classList.remove('show');setTimeout(()=>ov.style.display='none',350);trans={t:0,phase:'close',home:true}}const T_CLOSE=.45,T_HOLD=.55,T_OPEN=.6,HOME_HOLD=.6;  // HOME_HOLD: a beat on the closed screen so the home riff can finish before the reload
+function goHome(){if(trans)return;if(REPLAY&&SS.getItem('replayFrom')==='friends')SS.setItem('openFriends','1');SS.removeItem('replayFrom');   /* a friend's replay goes back to the Friends window */
+  sfx('whoosh');const ov=document.getElementById('endScreen');ov.classList.remove('show');setTimeout(()=>ov.style.display='none',350);trans={t:0,phase:'close',home:true}}const T_CLOSE=.45,T_HOLD=.55,T_OPEN=.6,HOME_HOLD=.6;  // HOME_HOLD: a beat on the closed screen so the home riff can finish before the reload
 // which riff plays on the way home: none from the editor / test heists, a glum one after a loss, the happy one otherwise
 function homeRiffName(){if(isHub())return null;if(TEST_HEIST||REPLAY||!gameOver)return'backRiff';return gameOver.win?'homeRiff':'lossRiff'}   /* leaving a test, a replay or an unfinished heist gets the neutral riff */
 /* inside the app shell, a new scene loads in a hidden frame and is only shown once it has drawn: until then its arrival
@@ -4822,7 +4868,7 @@ function updateTrans(dt){if(!trans)return;if(trans.phase==='hold'&&frameHidden()
       if(trans.riff&&!trans.quick)trans.reloadAt=trans.riff==='homeRiff'?1.25:1.1;   /* a longer beat on the closed screen after a win, so the home riff can finish */else sceneReload();return}trans.phase='hold';trans.t=0;trans.pending=2}   // show the fully shut circle first: building the heist stalls a frame or two, and it used to freeze on the last not-quite-closed frame
   else if(trans.pending){trans.t=0;if(--trans.pending===0)startHeist(true)}
   else if(trans.phase==='hold'&&trans.t>=(trans.hold||(trans.short?.18:T_HOLD))){trans.phase='open';trans.t=0}
-  else if(trans.phase==='open'&&trans.t>=(trans.league?LW_OPEN:T_OPEN)){trans=null;lwBits=[];document.documentElement.classList.remove('booting','tx-home','tx-heist');if(!isHub()&&!REPLAY&&!TEST_HEIST){const n=store.get('tipHeists',0)|0;if(n<3){store.set('tipHeists',n+1);hint.style.display='';hintT=9}}}}
+  else if(trans.phase==='open'&&trans.t>=(trans.league?LW_OPEN:T_OPEN)){trans=null;lwBits=[];document.documentElement.classList.remove('booting','tx-home','tx-heist');if(!isHub()&&!REPLAY&&!TEST_HEIST)tutStart()}}
 /* ---- welcome to a new manor (after moving up or down a league) ----
    a quiet title card in the league's colours: a gold ring draws itself round the league emblem, the number settles in and a
    light glints across it, the name rises in beneath with thin gold rules either side, then the card dissolves outward from
@@ -5005,14 +5051,21 @@ function showQuitNotice(opp,loss){
   const show=()=>{if(document.getElementById('title')||modalOpen||trans){setTimeout(show,400);return}
     openPanel('Heist abandoned',`<p>You left your last heist${opp?` on <b>${opp}'s</b> manor`:''} before it finished.</p><p class="muted">Leaving a heist early costs 1.5× the rank a loss would have, because the defender doesn't get the replay or their points.</p><p style="font:900 22px system-ui;color:#ff8a7a;text-align:center;margin:10px 0 0">${loss} rank</p>`)};
   show()}
-(async()=>{try{let db=null;
+/* going online runs at start-up, and again whenever an online window is opened while it isn't (yet) connected: each scene loads a
+   fresh page, so the connection takes a moment to come back, and a slow or failed first try shouldn't need the app restarted */
+let NETP=null;
+function ensureOnline(){if(ONLINE&&MYID)return Promise.resolve(true);if(!NETP)NETP=connectOnline().finally(()=>{NETP=null});return NETP.then(()=>!!(ONLINE&&MYID))}
+let netTries=0;
+async function connectOnline(){netTries++;try{let db=null;
   /* Claude preview: the page may run inside the artifact's small shell page (which keeps the sound going between scenes); the
      platform's claude object then lives on the shell, so use that one first */
   const CL=(()=>{try{if(window.parent!==window&&window.parent.NEKO_SHELL&&window.parent.claude&&window.parent.claude.use)return window.parent.claude}catch(e){}return window.claude&&window.claude.use?window.claude:null})();
   if(CL){db=await CL.use('db');if(db){USERS=await CL.use('user');BACKEND='claude'}}
   if(!db&&CL!==window.claude&&window.claude&&window.claude.use){db=await window.claude.use('db');if(db){USERS=await window.claude.use('user');BACKEND='claude'}}   // the shell's didn't answer: try this page's own
   if(!db){const f=await withTimeout(initFirebase(),15000).catch(()=>null);if(f){db=f.db;FB.db=f.db;USERS=f.users;BACKEND='firebase'}}
-  if(!db){applyQuitPenalty();return}MYID=USERS?await USERS.id():null;if(!MYID){applyQuitPenalty();return}ONLINE=db;cloudInit(db);publishBase();setTimeout(()=>{try{frInit()}catch(e){}},1500)}catch(e){ONLINE=null;applyQuitPenalty()}})();   // the defense log loads once the save is settled (end of cloudInit)
+  if(!db){if(netTries===1)applyQuitPenalty();return}MYID=USERS?await USERS.id():null;if(!MYID){if(netTries===1)applyQuitPenalty();return}ONLINE=db;cloudInit(db);publishBase();setTimeout(()=>{try{frInit()}catch(e){}},1500)}catch(e){ONLINE=null;if(netTries===1)applyQuitPenalty()}}
+ensureOnline();
+addEventListener('online',()=>{if(!ONLINE)ensureOnline()});   // the defense log loads once the save is settled (end of cloudInit)
 // ---- account linking (Firebase builds): guests can attach Google or Apple so progress follows them to other devices ----
 const isNativeApp=()=>!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
 const nativeAuth=()=>isNativeApp()&&window.Capacitor.Plugins&&Capacitor.Plugins.FirebaseAuthentication||null;
@@ -5255,7 +5308,7 @@ async function loadRaids(){if(!ONLINE||!MYID)return;try{flushRaids()}catch(e){}t
 function updateRaidDot(){const un=(prog.get('unreadRaids',0)|0)>0,d=document.querySelector('#raidBtn .dot');if(d)d.style.display=un?'':'none';const b=document.getElementById('raidBtn');if(b)b.classList.toggle('hl',un&&!store.get('logsSeen',false))}   // the first break-in also rings the button, until the log has been opened once
 function timeAgo(t){const s=(Date.now()-t)/1000;return s<60?'just now':s<3600?Math.floor(s/60)+'m ago':s<86400?Math.floor(s/3600)+'h ago':Math.floor(s/86400)+'d ago'}
 async function openRaidLog(){store.set('logsSeen',true);prog.set('unreadRaids',0);updateRaidDot();
-  if(!ONLINE){openPanel('Defense log','<p class="muted">Raids on your base show up here once you are online.</p>');return}
+  if(!ONLINE){openPanel('Defense log',RLC?'':'<p class="muted">Connecting…</p>');const q=panel._seq;if(RLC)rlDraw(RLC.list,RLC.ps);ensureOnline().then(ok=>{if(panel._seq!==q||panel.style.display!=='flex')return;if(ok)openRaidLog();else if(!RLC)panel.querySelector('.body').innerHTML='<p class="muted">Can\'t reach the server right now. Raids on your base show up here once you\'re online.</p>'});return}
   openPanel('Defense log',RLC?'':'<p class="muted">Loading…</p>');const mySeq=panel._seq;if(RLC)rlDraw(RLC.list,RLC.ps);await loadRaids();prog.set('unreadRaids',0);updateRaidDot();if(panel._seq!==mySeq||panel.style.display!=='flex')return;   // closed or replaced by another panel while loading   /* raids that arrived while it loaded are being looked at right now */
   const LIST=raidList(),ids=[...new Set(LIST.map(r=>r.attacker))];let ps={};try{ps=await USERS.profiles(ids)}catch(e){}if(panel._seq!==mySeq||panel.style.display!=='flex')return;
   const sig=JSON.stringify([LIST.map(r=>[r.attacker,r.at,r.win,r.gv,r.attackerName,timeAgo(r.at)]),ps,GAME_V]);if(RLC&&RLC.sig===sig)return;const keep=!!RLC;RLC={list:LIST,ps,sig};rlDraw(LIST,ps,keep)}
@@ -5265,7 +5318,7 @@ function rlDraw(LIST,ps,keep){const body=panel.querySelector('.body');if(!body)r
     const left=document.createElement('span');const who=document.createElement('b');who.textContent=(typeof r.attackerName==='string'&&r.attackerName.trim()?r.attackerName.slice(0,16):'')||(ps[r.attacker]&&ps[r.attacker].name)||'Someone';left.appendChild(who);
     const sm=document.createElement('small');sm.textContent=(r.win?'Robbed you':'Got caught')+' · '+timeAgo(r.at);left.appendChild(sm);row.appendChild(left);
     const tag=document.createElement('span');tag.className='rk';{const dd=defDelta(r);tag.textContent=(dd>=0?'+':'')+dd}row.appendChild(tag);
-    let w=document.createElement('button');w.className='btn';w.textContent='Watch';w.onclick=()=>{try{SS.setItem('replay',JSON.stringify({dt:r.dt||1/60,seed:r.seed,ev:raidEvents(r),team:r.team||[],base:cleanBase(r.base),name:who.textContent,win:r.win,drank:typeof r.drank==='number'?r.drank:RANK}))}catch(e){}
+    let w=document.createElement('button');w.className='btn';w.textContent='Watch';w.onclick=()=>{SS.removeItem('replayFrom');try{SS.setItem('replay',JSON.stringify({dt:r.dt||1/60,seed:r.seed,ev:raidEvents(r),team:r.team||[],base:cleanBase(r.base),name:who.textContent,win:r.win,drank:typeof r.drank==='number'?r.drank:RANK}))}catch(e){}
       closePanel();sfx('whoosh');trans={t:0,phase:'close',retry:true,replay:true}};if(r.seed==null||!r.base){w=null}else if(!cleanBase(r.base))w.disabled=true;else if(r.gv!==GAME_V){w.disabled=true;w.textContent='Old';w.title='Recorded in an older version of the game'}if(w)row.appendChild(w);else{const sp=document.createElement('span');sp.style.width='64px';row.appendChild(sp)}body.appendChild(row)}if(keep&&card)card.scrollTop=st}
 function replayEnd(win,ct){sfx(win?'lose':'win');const ov=document.getElementById('endScreen');ov.classList.toggle('lose',!!win);ov.querySelector('.card').classList.toggle('win',!win);ov.style.display='flex';requestAnimationFrame(()=>ov.classList.add('show'));
   ov.querySelector('h2').textContent=win?'They got away':'Your base held!';ov.querySelector('p.sub2').textContent=win?`${REPLAY.name} escaped with your treasure.`:`${REPLAY.name}\'s cats were all caught or knocked out.`;
@@ -5601,7 +5654,7 @@ function haptic(kind){try{if(!settings.hap||document.hidden)return;const now=per
       const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;l.appendChild(i);document.body.appendChild(l);hapSw=l}
     hapSw.click();if(kind==='heavy'||kind==='win'||kind==='lose')setTimeout(()=>hapSw.click(),90)}catch(e){}}
 const panel=document.getElementById('panel');
-function openPanel(title,html){panel._back=null;panel._seq=(panel._seq||0)+1;modalOpen=true;panel.querySelector('h2').textContent=title;panel.querySelector('.body').innerHTML=html;panel.style.display='flex';const card=panel.querySelector('.card');card.style.animation='none';void card.offsetWidth;card.style.animation='';card._h=card.offsetHeight}
+function openPanel(title,html){const same=panel.style.display==='flex'&&panel.querySelector('h2').textContent===title;panel._back=null;panel._seq=(panel._seq||0)+1;modalOpen=true;panel.querySelector('h2').textContent=title;panel.querySelector('.body').innerHTML=html;panel.style.display='flex';const card=panel.querySelector('.card');if(!same){card.style.animation='none';void card.offsetWidth;card.style.animation=''}card._h=card.offsetHeight}
 /* the size change is done without re-laying-out the card every frame (that was choppy with a tall list): the card takes its new size
    at once, and a clip reveals it from the old size while it slides into place; a copy of the card's bottom edge rides along the
    clipped edge so the card always looks whole. Only transform and clip animate */
@@ -5975,8 +6028,13 @@ const QR=(()=>{
    Friends never come up as opponents in normal heists. */
 const FR_MAX=5,FR_REQ_DAYS=14,FR_OUT_MAX=5,FR_INC_SHOW=10,FR_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const FR={doc:null,list:[],code:'',inc:[],out:[],raidIn:{},raidOut:{},pubs:{},bases:{},ready:false,busy:false};
+/* the Friends window's data is kept for the session (each scene is a fresh page), so after a friend heist it opens straight to the
+   last copy and refreshes it, instead of starting blank while the connection comes back */
+const FR_KEYS=['list','code','inc','out','raidIn','raidOut','pubs','bases','notes'];
+function frCacheSave(){if(!FR.loaded)return;try{const o={me:MYID};for(const k of FR_KEYS)o[k]=FR[k];SS.setItem('frCache',JSON.stringify(o))}catch(e){}}
+try{const o=JSON.parse(SS.getItem('frCache')||'null');if(o&&Array.isArray(o.list)){for(const k of FR_KEYS)if(o[k]!==undefined)FR[k]=o[k];FR.cacheMe=o.me;FR.loaded=true}}catch(e){}
 const frSeenKey=()=>'frSeen_'+(MYID||'x');
-const frSeen=()=>{const s=store.get(frSeenKey(),null)||{};s.raid=s.raid||{};s.def=s.def||{};s.notes=Array.isArray(s.notes)?s.notes:[];return s};
+const frSeen=()=>{const s=store.get(frSeenKey(),null)||{};s.raid=s.raid||{};s.def=s.def||{};s.tried=s.tried||{};s.notes=Array.isArray(s.notes)?s.notes:[];return s};
 const frSaveSeen=s=>store.set(frSeenKey(),s);
 const frIsFriend=id=>FR.list.includes(id);
 const frFmt=c=>c?c.slice(0,4)+'-'+c.slice(4):'';
@@ -6000,7 +6058,7 @@ async function frSend(to,kind,status){const id=MYID+'_'+to;try{await ONLINE.doc(
 // first time: make a friend code nobody else has
 async function frMakeCode(){for(let n=0;n<6;n++){let c='';for(let i=0;i<8;i++)c+=FR_ABC[Math.floor(Math.random()*FR_ABC.length)];
     if(await frGet('codes/'+c))continue;try{await ONLINE.doc('codes/'+c).set({uid:MYID});return c}catch(e){}}return''}
-async function frInit(){if(!ONLINE||!MYID||FR.busy)return;FR.busy=true;try{
+async function frInit(){if(!ONLINE||!MYID||FR.busy)return;if(FR.cacheMe&&FR.cacheMe!==MYID){FR.loaded=false;FR.list=[];FR.inc=[];FR.out=[];FR.raidIn={};FR.raidOut={};FR.cacheMe=null}FR.busy=true;try{
   const d=await frGet('friends/'+MYID);FR.doc=d;FR.list=d&&Array.isArray(d.list)?d.list.filter(x=>typeof x==='string'&&x!==MYID).slice(0,FR_MAX):[];FR.code=d&&typeof d.code==='string'?d.code:'';
   if(!FR.code)FR.code=await frMakeCode();
   const pubChanged=!d||JSON.stringify(d.pub||{})!==JSON.stringify(frPub())||d.code!==FR.code;if(pubChanged&&FR.code)await frSaveDoc();
@@ -6045,16 +6103,17 @@ async function frRemove(uid){FR.list=FR.list.filter(x=>x!==uid);await frSaveDoc(
 // a friendly heist on a friend's manor: no rewards and no rank either way
 async function frTry(uid){if(trans||finding)return;if(!FR.pubs[uid]||!FR.bases[uid])await frLoadPeople([uid]);const b=FR.bases[uid];if(!b||!cleanBase(b)){toast("Couldn't load their manor");return}
   if(Array.isArray(b.traps)&&b.traps.some(o=>o&&typeof o.type==='string'&&!TRAP_IDS.has(o.type))){toast('Please refresh to get the latest version');return}
-  const s=frSeen();s.def[uid]=frBaseHash(b);frSaveSeen(s);
+  const s=frSeen();s.def[uid]=frBaseHash(b);s.tried[uid]=frBaseHash(b);frSaveSeen(s);   /* you've now played this layout of theirs */
   OPP={id:uid,name:frName(uid).slice(0,16),rank:b.rank|0,base:cleanBase(b),friendly:true};try{SS.setItem('opp',JSON.stringify(OPP))}catch(e){}closePanel();startHeist()}
 function frWatch(uid,r){if(!r||r.seed==null||!r.base)return;const s=frSeen();s.raid[uid]=Math.max(s.raid[uid]||0,r.at||0);frSaveSeen(s);
-  try{SS.setItem('replay',JSON.stringify({dt:r.dt||1/60,seed:r.seed,ev:raidEvents(r),team:r.team||[],base:cleanBase(r.base),name:(FR.pubs[uid]&&FR.pubs[uid].name)||r.attackerName||frName(uid),win:r.win,drank:typeof r.drank==='number'?r.drank:RANK}))}catch(e){}closePanel();sfx('whoosh');trans={t:0,phase:'close',retry:true,replay:true}}
+  SS.setItem('replayFrom','friends');try{SS.setItem('replay',JSON.stringify({dt:r.dt||1/60,seed:r.seed,ev:raidEvents(r),team:r.team||[],base:cleanBase(r.base),name:(FR.pubs[uid]&&FR.pubs[uid].name)||r.attackerName||frName(uid),win:r.win,drank:typeof r.drank==='number'?r.drank:RANK}))}catch(e){}closePanel();sfx('whoosh');trans={t:0,phase:'close',retry:true,replay:true}}
 // end of a friendly heist: their copy of the attempt (replay + running score) replaces our last one on their manor
 /* after a friendly heist you can send your friend one emote; it's saved with that attempt and shows next to it on their friends list */
-const FR_EMOTES=[['wave','👋','Paw wave'],['smug','😼','Smug'],['gg','🤝','GG'],['thanks','🙏','Thanks!']];let frSendP=null,frLastRaid=null;
+const FR_EMOTE_OLD=[['gg','🤝','GG']];   /* still shown if a friend sent one before it was swapped out */
+const FR_EMOTES=[['wave','👋','Paw wave'],['smug','😼','Smug'],['lol','🤣','LOL'],['thanks','🙏','Thanks!']];let frSendP=null,frLastRaid=null;
 async function frSendEmote(k){try{await frSendP;if(!frLastRaid)return;frLastRaid.emote=k;await ONLINE.doc('fraids/'+frLastRaid.id).set(Object.assign({},frLastRaid.doc,{emote:k}))}catch(e){}}
-async function frSendRaid(win){if(!ONLINE||!MYID||!OPP||!REC)return;const id=MYID+'_'+OPP.id;let wins=0,tries=0;try{const o=await frGet('fraids/'+id);if(o){wins=o.wins|0;tries=o.tries|0}}catch(e){}
-  const doc={attacker:MYID,attackerName:(PNAME||'Player').slice(0,16),defender:OPP.id,win:!!win,at:Date.now(),seed:REC.seed,dt:SIM_DT,ev:JSON.stringify(REC.ev),team:cats.map(c=>c.k.name),base:OPP.base,drank:typeof OPP.rank==='number'?OPP.rank:0,gv:GAME_V,wins:wins+(win?1:0),tries:tries+1,emote:null};
+async function frSendRaid(win){if(!ONLINE||!MYID||!OPP||!REC)return;const id=MYID+'_'+OPP.id;let wins=0,tries=0,wonBase=null;try{const o=await frGet('fraids/'+id);if(o){wins=o.wins|0;tries=o.tries|0;wonBase=o.wonBase||null}}catch(e){}const bh=frBaseHash(OPP.base),firstWin=win&&wonBase!==bh;   /* only your first win on each layout of theirs scores a point */
+  const doc={attacker:MYID,attackerName:(PNAME||'Player').slice(0,16),defender:OPP.id,win:!!win,at:Date.now(),seed:REC.seed,dt:SIM_DT,ev:JSON.stringify(REC.ev),team:cats.map(c=>c.k.name),base:OPP.base,drank:typeof OPP.rank==='number'?OPP.rank:0,gv:GAME_V,wins:wins+(firstWin?1:0),tries:tries+1,wonBase:win?bh:wonBase,emote:null};
   frLastRaid={id,doc};try{await ONLINE.doc('fraids/'+id).set(doc)}catch(e){}}
 function frResults(win,ct){sfx(win?'win':'lose');result=null;const ov=document.getElementById('endScreen');ov.classList.toggle('lose',!win);ov.querySelector('.card').classList.toggle('win',win);ov.style.display='flex';requestAnimationFrame(()=>ov.classList.add('show'));
   ov.querySelector('h2').textContent=win?'Heist complete!':'Caught!';ov.querySelector('p.sub2').textContent=win?`${ct.k.name} got away with ${OPP.name}'s treasure.`:`${OPP.name}'s manor held this time.`;
@@ -6070,8 +6129,12 @@ let frTab='list';
 function frAvatar(u,size){const cv=document.createElement('canvas');cv.width=cv.height=size*2;cv.className='frAv';cv.style.width=cv.style.height=size+'px';const p=FR.pubs[u],k=COATS.find(k=>k.name===(p&&p.av))||COATS[0];try{portraitInto(cv,{k,slot:COATS.indexOf(k)},size*2,.97,.34,true)}catch(e){}return cv}   /* their chosen cat, in its signature pose */
 function frEl(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 async function openFriends(tab){if(tab)frTab=tab;
-  if(!ONLINE||!MYID){openPanel('Friends',`<p class="muted">${ONLINE?'Win your first heist to unlock friends.':'Friends show up once you are online.'}</p>`);return}
-  openPanel('Friends','<div class="frBody"><p class="muted">Loading…</p></div>');   // one page: requests, your friends, then adding a friend by code
+  if(!ONLINE||!MYID){
+    if(!hasWon()){openPanel('Friends','<p class="muted">Win your first heist to unlock friends.</p>');return}
+    openPanel('Friends','<div class="frBody"><p class="muted">Connecting…</p></div>');const sq=panel._seq;if(FR.loaded)frRender(sq);   /* show the last copy while the connection comes back */
+    const ok=await ensureOnline();if(panel._seq!==sq||panel.style.display!=='flex')return;
+    if(!ok){if(FR.loaded)toast("Can't reach the server right now");else{const bd=panel.querySelector('.body');if(bd)bd.innerHTML='<p class="muted">Can\'t reach the server right now. Friends show up once you\'re online.</p>'}return}}
+  if(!(FR.loaded&&panel.style.display==='flex'&&panel.querySelector('h2').textContent==='Friends'))openPanel('Friends','<div class="frBody"><p class="muted">Loading…</p></div>');else{panel._seq++;FR._stSeq=panel._seq}   // one page: requests, your friends, then adding a friend by code
   const mySeq=panel._seq,stale=()=>panel._seq!==mySeq||panel.style.display!=='flex';
   panel.querySelectorAll('.frTabs button').forEach(b=>b.onclick=()=>{frTab=b.dataset.t;frRender(mySeq)});
   if(FR.loaded)frRender(mySeq);   /* seen this session already (e.g. back from a friend's profile): show it straight away, then freshen it quietly */
@@ -6114,14 +6177,14 @@ function frRenderList(body,mySeq){const s=frSeen(),fresh=new Set(frPlayedNew()),
     const news=[];if(note)news.push({ic:'hey',t:note.k==='acc'?'Accepted your request!':'Added you as a friend!'});
     if(rin)news.push({ic:rin.win?'mask':'cage',t:rin.win?'Robbed your manor':'Got caught in your manor',ago:timeAgo(rin.at),hot:played,em:rin});
     for(const n of news){const bb=frEl('div','fcBub'+(n.hot?' hot':''));bb.appendChild(fIcon(n.ic));bb.appendChild(frEl('span','tx',n.t));if(n.ago)bb.appendChild(frEl('span','ago',n.ago));
-      const e=n.em&&FR_EMOTES.find(q=>q[0]===n.em.emote);if(e){const st=frEl('span','fcSticker'+(FR._stSeq===mySeq?' still':''));FR._stNext=mySeq;st.title=e[2];st.innerHTML=`<span class="em">${e[1]}</span><em>${escHtml(e[2])}</em>`;bb.appendChild(st)}
+      const e=n.em&&[...FR_EMOTES,...FR_EMOTE_OLD].find(q=>q[0]===n.em.emote);if(e){const st=frEl('span','fcSticker'+(FR._stSeq===mySeq?' still':''));FR._stNext=mySeq;st.title=e[2];st.innerHTML=`<span class="em">${e[1]}</span><em>${escHtml(e[2])}</em>`;bb.appendChild(st)}
       card.appendChild(bb)}
     if(newDef){const nd=frEl('div','fcNew');nd.appendChild(fIcon('shield','New defense! Try it out'));card.appendChild(nd)}
     /* actions */
     const bt=frEl('div','fcBtns');
     if(rin&&rin.seed!=null&&rin.base){const w=frEl('button','btn sm fcB watch'+(played?' hot':''));w.appendChild(fIcon('play',rin.win?'Watch the raid':'Watch them get caught'));
       if(rin.gv!==GAME_V||!cleanBase(rin.base)){w.disabled=true;w.innerHTML='';w.appendChild(fIcon('play','Old replay'));w.title='Recorded in an older version of the game'}else w.onclick=()=>frWatch(u,rin);bt.appendChild(w)}
-    const t=frEl('button','btn sm fcB try'+(newDef||played?' glow':''));t.appendChild(fIcon('paw',played?'Rob them back':'Try their manor'));t.onclick=()=>frTry(u);bt.appendChild(t);card.appendChild(bt);
+    const tried=!!b&&s.tried[u]===frBaseHash(b),t=frEl('button','btn sm fcB try'+(tried?'':' glow'));t.appendChild(fIcon('paw',tried?'Play again':played?'Rob them back':'Try their manor'));   /* highlighted until you've played their current layout; a new layout makes it fresh again */t.onclick=()=>frTry(u);bt.appendChild(t);card.appendChild(bt);
     body.appendChild(card)}
   body.appendChild(frEl('p','muted small','Friendly heists give no rewards and don\'t affect rank'));
   // seen: new-friend notes clear once shown here; a friend's attempt clears when watched (its row stays marked until then)
@@ -6143,7 +6206,7 @@ function frRenderAdd(outer,mySeq){const hd=frEl('button','frExp'+(FR.addOpen?' o
   outer.appendChild(frEl('p','muted small',`${FR.list.length}/${FR_MAX} friends`))}
 function frCopy(t,msg){const done=()=>{toast(msg);sfx('tick')};try{navigator.clipboard.writeText(t).then(done,()=>{fb()})}catch(e){fb()}function fb(){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){}ta.remove()}}
 // a player's profile: from the friends list (try / watch / remove) or from a request (accept / decline)
-const frEmote=r=>{const e=r&&FR_EMOTES.find(q=>q[0]===r.emote);return e?e[1]+' '+e[2]:''};
+const frEmote=r=>{const e=r&&[...FR_EMOTES,...FR_EMOTE_OLD].find(q=>q[0]===r.emote);return e?e[1]+' '+e[2]:''};
 function frProfile(u,mode,req){const p=FR.pubs[u]||{},b=FR.bases[u],rk=p.rank!=null?p.rank:(b?b.rank|0:0),L=leagueOf(rk),rin=FR.raidIn[u],rout=FR.raidOut[u];
   openPanel(frName(u),`<div class="frProf"></div><div class="row" style="justify-content:flex-start;gap:12px">${leagueBadge(L,40)}<span style="flex:1">${leagueTitle(rk)}<small>Rank ${rk}</small></span></div>
   <div class="stats"><div><b>${p.best|0}</b><span>Best rank</span></div><div><b>${p.wins|0}</b><span>Heists won</span></div><div><b>${p.held|0}</b><span>Defended</span></div></div><div class="frCats"></div><div class="frBtns col"></div>`);
@@ -6151,7 +6214,7 @@ function frProfile(u,mode,req){const p=FR.pubs[u]||{},b=FR.bases[u],rk=p.rank!=n
   if(mode==='friend'&&(rin||rout)){const h=frEl('div','h2hBig');h.append(frEl('span',null,'You'),frEl('b',null,`${rout?rout.wins|0:0} – ${rin?rin.wins|0:0}`),frEl('span',null,frName(u).slice(0,12)));head.appendChild(h);head.appendChild(frEl('small','muted','Heists won on each other\'s manors'))}
   const cats=panel.querySelector('.frCats');if(Array.isArray(p.cats)&&p.cats.length){const r=frEl('div','row');const sp=frEl('span',null,'Cats');sp.appendChild(frEl('small',null,p.cats.slice(0,20).join(', ')));r.append(sp,frEl('b',null,String(p.cats.length)));cats.appendChild(r)}
   const bt=panel.querySelector('.frBtns'),back=()=>openFriends(mode==='req'?'add':'list');panel._back=back;   /* the close button (or a tap outside) goes back to the friends list too */
-  if(mode==='friend'){const t=frEl('button','btn','Try their manor');t.onclick=()=>frTry(u);bt.appendChild(t);
+  if(mode==='friend'){const fb=FR.bases[u],tr=!!fb&&frSeen().tried[u]===frBaseHash(fb),t=frEl('button','btn','Try their manor');if(tr)t.textContent='Play again';t.onclick=()=>frTry(u);bt.appendChild(t);
     if(rin&&rin.seed!=null&&rin.base&&rin.gv===GAME_V&&cleanBase(rin.base)){const w=frEl('button','btn',`Watch their last attempt (${rin.win?'robbed you':'caught'})`);w.onclick=()=>frWatch(u,rin);bt.appendChild(w)}
     const rm=frEl('button','btn warn','Remove friend');rm.onclick=()=>{if(rm.dataset.sure){frRemove(u).then(back);return}rm.dataset.sure='1';rm.textContent='Tap again to remove '+frName(u).slice(0,12)};bt.appendChild(rm)}
   else if(mode==='req'){const y=frEl('button','btn','Accept');y.onclick=async()=>{await frAccept(req);back()};const n=frEl('button','btn warn','Decline');n.onclick=async()=>{await frDecline(req);back()};bt.append(y,n)}
@@ -6177,7 +6240,7 @@ setInterval(()=>{try{if(FR.ready&&!FR.busy&&MODE==='hub'&&!trans&&!finding&&!doc
 document.getElementById('frBtn').addEventListener('click',()=>{const d=updateFrDot();openFriends(d.inc&&!d.lst?'add':'list')});
 // ---- leaderboard: the highest-ranked real players' bases ----
 async function openLeaderboard(){
-  if(!ONLINE){openPanel('Leaderboard','<p class="muted">The leaderboard shows up once you are online.</p>');return}
+  if(!ONLINE){openPanel('Leaderboard',LBC?'':'<p class="muted">Connecting…</p>');const q=panel._seq;if(LBC)lbDraw(LBC.list,LBC.ps);ensureOnline().then(ok=>{if(panel._seq!==q||panel.style.display!=='flex')return;if(ok)openLeaderboard();else if(!LBC)panel.querySelector('.body').innerHTML='<p class="muted">Can\'t reach the server right now. The leaderboard shows up once you\'re online.</p>'});return}
   openPanel('Leaderboard',LBC?'':'<p class="muted">Loading…</p>');const mySeq=panel._seq,stale=()=>panel._seq!==mySeq||panel.style.display!=='flex';if(LBC)lbDraw(LBC.list,LBC.ps);   /* opened before this session: show that straight away, then refresh it in place */
   const rows=async q=>{const snap=await q.get();return (snap.docs||snap||[]).map(d=>({id:d.id,data:typeof d.data==='function'?d.data():d.data})).filter(r=>r.data&&typeof r.data.rank==='number')};
   let list=[];try{list=await withTimeout(rows(ONLINE.collection('bases').orderBy('rank','desc').limit(50)),8000)}catch(e){try{list=await withTimeout(rows(ONLINE.collection('bases').limit(200)),8000)}catch(_){}}
@@ -6618,6 +6681,7 @@ function frameRest(dt){
     clampCam();if(dt>0)camVel={x:(cam.x-px)/dt,y:(cam.y-py)/dt,lz:(Math.log(cam.z)-Math.log(pz))/dt}}
   if(drag){const target=drag.y<roadTop()-4?CAT_WORLD*cam.z:roadCatSize();drag.sz+=(target-drag.sz)*Math.min(1,dt*14);drag.lift=Math.min(1,(drag.lift||0)+dt/.16);hubDangleSwing(drag,dt)}
   if(hintT>0){hintT-=dt;hint.style.opacity=Math.min(1,Math.max(0,hintT))}
+  tutTick(dt);
   if(MODE==='security'){const b=document.getElementById('secTest');b.style.top=Math.round(secBar.getBoundingClientRect().bottom+8)+'px'}
   if(TEST_HEIST){const b=document.getElementById('testEdit');b.style.display='flex';b.classList.toggle('off',!!(gameOver||trans));b.style.top=Math.round(Math.max(safeTop+10,mmH()*mmE+8))+'px'}
   if(REPLAY){const b=document.getElementById('replayBar');b.style.display=trans?'none':'flex';const bt=Math.round(Math.max(safeTop+10,mmH()*mmE+8));b.style.top=bt+'px';const fb=document.getElementById('rpFollow');fb.style.top=(bt+b.offsetHeight+10)+'px';if(trans||gameOver)fb.style.display='none';else if(rpFree&&fb.style.display==='none')fb.style.display='flex'}else{const fb=document.getElementById('rpFollow');if(fb.style.display!=='none')fb.style.display='none'}
