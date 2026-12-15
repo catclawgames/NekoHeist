@@ -509,7 +509,8 @@ window.NEKO_FIREBASE = null;
   #teamPick .tm canvas{border-radius:2px}
   #teamPick .tm .nm{color:#2a1c10;text-shadow:none;font:900 12.5px system-ui;bottom:3px}
   #teamPick .tm::before{content:'';position:absolute;left:50%;top:-7px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8a7a,#c8372d 55%,#7a1a14);border:1.5px solid #17120e;box-shadow:0 2px 2px rgba(0,0,0,.4);transform:scale(0);transition:transform .2s cubic-bezier(.3,1.8,.5,1);z-index:3}
-  #teamPick .tm.on::before{transform:scale(1)}
+  #teamPick .tm.on::before{transform:scale(1);opacity:1}
+  #teamPick .tm:not(.on)::before{opacity:0;transition:transform .16s cubic-bezier(.5,0,.9,.4),opacity .16s ease-in}   /* unpinning: the pin shrinks and fades straight away (the springy pop curve, run backwards, held it big and then snapped it off) */
   #teamPick .num{top:auto;bottom:-9px;left:auto;right:-8px;background:#c8372d;color:#fff3c4;border-color:#17120e;transform:rotate(8deg)}
   #teamPick .done{font:800 16px system-ui;padding:10px 30px;border:3px solid #17120e;border-radius:12px;background:#ffd45a;color:#2a1c10;box-shadow:0 4px 0 #17120e}
   #endScreen .row{display:flex;gap:10px;justify-content:center}
