@@ -471,7 +471,10 @@ window.NEKO_FIREBASE = null;
     background:radial-gradient(circle at 20% 30%,rgba(80,45,15,.35) 1px,transparent 2px) 0 0/9px 9px,radial-gradient(circle at 70% 60%,rgba(255,230,180,.18) 1px,transparent 2px) 0 0/11px 11px,#b07b4a}
   #teamPick .board .grid{margin:0;position:relative;z-index:1}
   #teamPick svg.string{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:visible}
-  #teamPick .tm{background:#d9d0bd!important;border:2px solid #17120e;border-radius:3px;padding:5px 5px 22px;opacity:.78;filter:grayscale(1) brightness(.68);transform:rotate(var(--r,0deg)) scale(.92);box-shadow:0 3px 6px rgba(0,0,0,.35);transition:transform .25s cubic-bezier(.3,1.5,.5,1),filter .25s}
+  #teamPick .tm{background:#a59c8b!important;border:2px solid #17120e;border-radius:3px;padding:5px 5px 22px;opacity:.85;transform:rotate(var(--r,0deg)) scale(.92);box-shadow:0 3px 6px rgba(0,0,0,.35);-webkit-tap-highlight-color:transparent;
+    transition:transform .25s cubic-bezier(.3,1.5,.5,1),opacity .25s,box-shadow .25s,background-color .25s}
+  /* the grey-out is on the photo and name, not the whole tilted polaroid: Safari on phones redraws a rotated element that's fading its filter badly */
+  #teamPick .tm canvas,#teamPick .tm .nm{transition:filter .25s}#teamPick .tm:not(.on) canvas,#teamPick .tm:not(.on) .nm{filter:grayscale(1) brightness(.7)}
   #teamPick .tm.on{background:#fff6dc!important;opacity:1;filter:none;transform:rotate(calc(var(--r,0deg)*.3)) translateY(-3px) scale(1.04);box-shadow:0 0 0 3px #ffd45a,0 0 14px 2px rgba(255,212,90,.6),0 6px 10px rgba(0,0,0,.4)}
   #teamPick .tm:active{transform:rotate(var(--r,0deg)) scale(.9)}
   #teamPick .tm .tag{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%) rotate(-4deg);padding:1px 6px;border-radius:5px;background:#3b2a18;color:#d9c08a;font:900 8.5px/1.5 system-ui;letter-spacing:.5px;border:1.5px solid #17120e;white-space:nowrap;opacity:0}#teamPick .tm:not(.on) .tag{opacity:1}
@@ -604,7 +607,7 @@ window.NEKO_FIREBASE = null;
   /* Leaderboard ribbon: a red banner whose two folded tails tuck in behind it, a little lower down */
   #panel[data-k=lb] .card{isolation:isolate}
   #panel[data-k=lb] h2{display:table;margin:4px auto 22px;position:relative;z-index:auto;box-sizing:border-box;height:44px;line-height:38px;padding:0 24px;margin-bottom:26px;background:linear-gradient(#e44a3c,#bd332b);color:#fff3c4;border:3px solid #17120e;border-radius:5px;box-shadow:inset 0 2px 0 rgba(255,190,170,.45),inset 0 -3px 0 rgba(110,18,12,.35);font-size:20px;letter-spacing:.6px;text-shadow:0 2px 0 #7a1c16}
-  #panel[data-k=lb] h2::before,#panel[data-k=lb] h2::after{content:'';position:absolute;top:9px;width:40px;height:50px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='50'%3E%3Cpath d='M1.5 1.5H38.5V48.5H1.5L12.5 25Z' fill='%23962620' stroke='%2317120e' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M4 4.5H36' stroke='%23b8392f' stroke-width='2'/%3E%3Cpath d='M23 32H38.5V48.5Z' fill='%235c1410' stroke='%2317120e' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat;z-index:-1}   /* tails tucked behind the front piece, each joined to it by a dark fold; full outline all round */
+  #panel[data-k=lb] h2::before,#panel[data-k=lb] h2::after{content:'';position:absolute;top:9px;width:40px;height:50px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='50'%3E%3Cpath d='M1.5 1.5H38.5V48.5H1.5L12.5 25Z' fill='%23962620' stroke='%2317120e' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M4 4.5H36' stroke='%23b8392f' stroke-width='2'/%3E%3Cpath d='M31 33H38.5V48.5Z' fill='%235c1410' stroke='%2317120e' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat;z-index:-1}   /* tails tucked behind the front piece, each joined to it by a dark fold; full outline all round */
   #panel[data-k=lb] h2::before{left:-26px}
   #panel[data-k=lb] h2::after{right:-26px;transform:scaleX(-1)}
   /* Friends: an indigo noren curtain hanging from a wooden rod, with its two slits drawn in, and a paper lantern each side */
