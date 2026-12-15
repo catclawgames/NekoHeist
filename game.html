@@ -2917,7 +2917,7 @@ function drawDogRooms(c,z,list=DOGS,all=false){if(list===DOGS)drawDeadDocks(c);
 
 /* ============ NOISE + DOG AI ============ */
 const noises=[];
-const DOG_NOD=.55,DV_WIND=.18, DV_DUR=.92, DV_LOOK=.36, DOG_RUN=.8, DOG_WALK=1.15, DOG_WAKE=.75, DOG_SEARCH=2.2, DOG_LIE=1.9;
+const DOG_NOD=.55,DV_WIND=.18, DV_DUR=.92, DV_LOOK=.36, DOG_RUN=.8, DOG_WALK=1.15, DOG_WAKE=.75, DOG_SEARCH=2.2, DOG_LIE=1.9, DOG_LANDP=.2;
 DOGS.forEach(d=>{d.cell={f:d.f,c:d.c};d.state='sleep';d.t=0;d.x=dogHomeX(d);d.face=-1;d.walk=0;d.step=null;d.target=null;d.alertT=0});
 function dogHomeX(d){return cellX0(d.c)+ROOM/2+12}
 const LIE_HOP=.3,LIE_TURN=.3,LIE_DOWN=.58;   // getting into bed: hop up, lower straight down (then the settle, until DOG_LIE)
@@ -2987,10 +2987,11 @@ function updateDogs(dt){
     // finish a step between rooms
     if(d.step){const st=d.step;st.t+=dt;const q=Math.min(1,st.t/st.dur);
       if(st.v){if(q>=DV_WIND/st.dur&&!st.sfx){st.sfx=true;if(dogInView(d))sfx(d.robot?'botJump':'jump')}}
-      else{d.x=st.x0+(st.x1-st.x0)*q;d.walk+=dt*(st.dur<1?20:13)}
+      else if(st.t>0){d.x=st.x0+(st.x1-st.x0)*Math.max(0,q);d.walk+=dt*(st.dur<1?20:13)}   /* st.t<0: still coming out of a landing (see stepTo) */
       if(q>=.5&&!st.moved){st.moved=true;const prev={...d.cell};d.cell=st.v?{f:st.f1,c:d.cell.c}:{f:d.cell.f,c:st.c1};if(st.log&&d.trail&&(prev.f!==d.cell.f||prev.c!==d.cell.c)){const k=d.lureEver?d.trail.findIndex(q=>q.f===d.cell.f&&q.c===d.cell.c):-1;if(k>=0)d.trail.length=k;else d.trail.push(prev)}}   // a guard that followed the glow back and forth forgets the loops, so the way home is direct
-      if(q>=1){d.step=null;if(st.v){d.landT=0;if(dogInView(d))sfx(d.robot?'botLand':'land');landFx(d.x,floorBottom(d.cell.f)-7)}}continue}
-    const stepTo=(c,dur,log)=>{const c1=d.cell.c+Math.sign(c-d.cell.c);d.face=c1>d.cell.c?1:-1;d.step={x0:d.x,x1:dogCellX(c1,d),c1,t:0,dur,log}};
+      if(q>=1){d.step=null;if(st.v){d.landT=0;d.justLanded=true;if(dogInView(d))sfx(d.robot?'botLand':'land');landFx(d.x,floorBottom(d.cell.f)-7)}}continue}
+    const jl=d.justLanded;d.justLanded=false;   /* landed from a hop last frame: walking straight off starts with a short landing (not when it stops there or heads to its bed) */
+    const stepTo=(c,dur,log)=>{const c1=d.cell.c+Math.sign(c-d.cell.c);d.face=c1>d.cell.c?1:-1;d.step={x0:d.x,x1:dogCellX(c1,d),c1,t:jl?-DOG_LANDP:0,dur,log,land:jl}};
     const climb=(f,log)=>{const f1=d.cell.f+Math.sign(f-d.cell.f),x=d.x;  // hop straight up/down from where it stands (no sideways snap)
      d.step={v:true,f0:d.cell.f,f1,x0:x,x1:x,c1:d.cell.c,t:-DV_LOOK,dur:DV_DUR*(d.robot?.7:1),log}};
     // one move toward a cell: horizontal-first or vertical-first, as decided when the dog set off
@@ -3195,7 +3196,7 @@ function drawDogs(c,z,front){
       if(!fogAt(st.f0,d.cell.c).disc&&!fogAt(st.f1,d.cell.c).disc)continue;
       c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(d.x,floorBottom(f)-7,24,4,0,0,7);c.fill();drawDogAwake(c,d.x,fy+15,78,z,d);d.air=null;if(d.robot)drawBombPack(c,d.x-d.face*6,fy-26,true);continue}
     if(d.state==='sleep'){drawDog(c,d.x,fy-6,78,z,d);if(d.robot)drawBombPack(c,d.x-6,fy-30,false);drawZzz(c,d.x+24,fy-44,d.ph);continue}
-    d.crouch=d.landT!=null&&d.landT<.24&&!d.step?.65*(1-easeOut(d.landT/.24)):0;   // rises out of the landing crouch instead of snapping upright
+    d.crouch=st&&st.land&&st.t<0?.7*(1-easeOut(Math.min(1,(st.t+DOG_LANDP)/DOG_LANDP))):d.landT!=null&&d.landT<.24&&!d.step?.65*(1-easeOut(d.landT/.24)):0;   /* landing straight into a walk: sinks in, then pushes off */   // rises out of the landing crouch instead of snapping upright
     if(d.state==='catch'){if(d.t<AR_POUNCE)d.crouch=.7*Math.min(1,d.t/.08);d.pin=d.t>=AR_LAND&&d.t<AR_CLEAR?d.t-AR_LAND:null}   // pinning the cat and biting
     if(d.state==='wake'){if(drawDogWake(c,z,d,fy))continue}
     if(d.state==='lie'){const t=d.t,BED=14;   // back at its post: hops up onto the cushion, turns round in a circle, lowers itself and flops down, then settles
@@ -3259,13 +3260,12 @@ function drawNoise(c){
           for(let i=0;i<5;i++){const an=-Math.PI/2+(i-2)*.42,r0=14+e*16,r1=r0+12+e*10*(i%2?.6:1);c.beginPath();c.moveTo(sx0+Math.cos(an)*r0,cy+Math.sin(an)*r0);c.lineTo(sx0+Math.cos(an)*r1,cy+Math.sin(an)*r1);
             c.lineWidth=7;c.strokeStyle=`rgba(23,18,14,${.25*(1-q)})`;c.stroke();c.lineWidth=3.4;c.strokeStyle=`rgba(255,250,232,${1-q})`;c.stroke()}
           for(const [dx,dy,z] of [[-30,-26,6],[28,-30,5],[4,-48,4.5]]){const zz=z*(q<.3?q/.3:1-(q-.3)/.7)*1.2;if(zz<=.2)continue;c.beginPath();for(let j=0;j<8;j++){const rr=j%2?zz*.32:zz,aa=j*Math.PI/4;c.lineTo(sx0+dx+Math.cos(aa)*rr,cy+dy+Math.sin(aa)*rr)}c.closePath();c.fillStyle=`rgba(255,252,240,${1-q})`;c.fill()}}}
-      else{   /* a banana slip: flat ripples skimming along the ceiling with speed streaks trailing them, and a spiral where the cat went over. Drawn out 3 rooms either way */
+      else{   /* a banana slip: flat ripples skimming along the ceiling with speed streaks trailing them, reaching down to the floor. Drawn out 3 rooms either way */
         const hb=Math.min(half,ROOM*3.3),cy0=Y0+7;c.fillStyle=`rgba(255,236,150,${.11*a})`;c.fillRect(Math.max(X0,sx0-hb-ROOM*.2),Y0,Math.min(X1,sx0+hb+ROOM*.2)-Math.max(X0,sx0-hb-ROOM*.2),FH);
-        for(let k=0;k<3;k++){const q=(n.t-k*.12)/.85;if(q<=0||q>1)continue;const r=easeOut(q)*hb,al=Math.max(0,a-.15*k)*.95*Math.min(1,(1-q)*4),ry=Math.min(r*.22,FH*.36);
+        for(let k=0;k<3;k++){const q=(n.t-k*.12)/.85;if(q<=0||q>1)continue;const r=easeOut(q)*hb,al=Math.max(0,a-.15*k)*.95*Math.min(1,(1-q)*4),ry=Math.min(r*.45,FH*.9);
           noiseArc(c,sx0,cy0,r,ry,0,Math.PI,al,'255,244,190',4,0,0,0);
           for(const d of [-1,1]){const x=sx0+d*r;for(let j=0;j<3;j++){const yy=cy0+8+j*11,l=(44-j*10)*(1-q*.35),x1=x-d*(10+j*6),x2=x1-d*l;c.beginPath();c.moveTo(x1,yy);c.lineTo(x2,yy);c.lineCap='round';c.lineWidth=7.5;c.strokeStyle=`rgba(23,18,14,${al*.26})`;c.stroke();c.lineWidth=3.4;c.strokeStyle=`rgba(255,244,190,${al*(1-j*.2)})`;c.stroke()}}}
-        if(n.t<.55){const q=n.t/.55,cy=Y0+FH*.42,rot=n.t*7;c.beginPath();for(let i=0;i<=46;i++){const u=i/46,an=u*Math.PI*3.2+rot,rr=2.5+u*24*(.7+.3*easeOut(q));const x=sx0+Math.cos(an)*rr,y=cy+Math.sin(an)*rr*.7;i?c.lineTo(x,y):c.moveTo(x,y)}
-          c.lineCap='round';c.lineWidth=8;c.strokeStyle=`rgba(23,18,14,${.28*(1-q)})`;c.stroke();c.lineWidth=3.8;c.strokeStyle=`rgba(255,246,200,${1-q})`;c.stroke()}}
+}
       c.restore();continue}
     const sp=noiseSpan(n),X0=sp.X0,X1=sp.X1,sx0=cellX0(n.c)+cellW(n.c)/2,half=Math.max(sx0-X0,X1-sx0),fy=floorBottom(n.f)-7;  // ripples spread from the source room
     c.save();c.beginPath();c.rect(X0,floorTop(n.f),X1-X0,FH);c.clip();
@@ -5668,7 +5668,7 @@ function flushRaids(){if(!ONLINE||!MYID||raidFlushing)return;const q=(prog.get('
   Promise.all(q.map(r=>Promise.resolve().then(()=>ONLINE.doc('raids/'+r.id).set(r.doc)).then(()=>drop(r.id)).catch(e=>{if(e&&e.code==='permission-denied')drop(r.id)})))   // denied = it's already on the server (records can't be overwritten) or was refused: stop retrying
     .finally(()=>{raidFlushing=false})}
 addEventListener('online',()=>{try{flushRaids()}catch(e){}});
-const GAME_V=40; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
+const GAME_V=41; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
 const RAID_KEEP_DAYS=30,RAID_KEEP_MAX=40,REPLAY_KEEP=10;   // the log lists up to 40 break-ins from the last 30 days; only the newest 10 keep a replay (and a copy on the server)
 function raidList(){const h=(prog.get('raidHist',[])||[]).filter(x=>x&&!RAIDS.some(r=>r.id===x.id));return[...RAIDS,...h].sort((a,b)=>b.at-a.at).slice(0,RAID_KEEP_MAX)}
 const DEF_WIN=12,DEF_LOSS=10; // your rank when someone raids you, at equal ranks: + for a base that held, - for a robbery
@@ -7134,9 +7134,6 @@ function drawEscaper(c,ct,z){const e=ct.escape,p0=escPos(ct),ps=escPose(ct);ct.p
     c.restore()}
   const hid=ct.hideSack;ct.hideSack=e.phase==='chute'||!!e.chuted;
   const py=(ps.pivY||0)*W0;c.save();c.translate(p.x,p.y-py);c.rotate(ps.rot*D);c.translate(0,py);c.scale(ps.sx,ps.sy);drawCat(c,0,0,W0,z,ct,D,ct.moving);c.restore();ct.hideSack=hid;drawPhantomAura(c,ct,p,true);
-  /* landed under the chute: it drops behind the cat, crumples and fades on the street */
-  if(e.chuted){if(!e.cp)e.cp={x:p.x,y:GROUND_CAT_Y,T0:T,D};const k=Math.min(1,(T-e.cp.T0)/.6);if(k<1){c.save();c.globalAlpha=1-k;c.translate(e.cp.x-e.cp.D*14,e.cp.y);c.scale(1+k*.3,Math.max(.08,1-k));
-      c.beginPath();c.moveTo(-W0*.6,0);c.bezierCurveTo(-W0*.6,-W0*.55,W0*.6,-W0*.55,W0*.6,0);c.closePath();c.fillStyle='#e8b04a';c.fill();c.lineWidth=2.4;c.strokeStyle=OUT;c.stroke();c.restore()}}
   /* the treasure chest drops out of the bag as the chute opens; once the result screen is coming it flies up to it (see chestFly) */
   if(e.phase==='chute'&&e.pt>.1&&!e.ch)e.ch={x:p.x-D*W0*.1,y:p.y-W0*.34,T0:T,D};
   if(e.ch&&!e.ch.gone){const t=T-e.ch.T0,cx2=e.ch.x-e.ch.D*45*t,cy2=e.ch.y-150*t+330*t*t;e.ch.cx=cx2;e.ch.cy=cy2;e.ch.rot=-e.ch.D*t*2.2;
