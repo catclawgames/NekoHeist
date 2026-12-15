@@ -3266,7 +3266,7 @@ function drawNoise(c){
           const g=c.createLinearGradient(sx0-r,0,sx0+r,0);g.addColorStop(0,'rgba(255,244,190,0)');g.addColorStop(.18,`rgba(255,244,190,${al})`);g.addColorStop(.82,`rgba(255,244,190,${al})`);g.addColorStop(1,'rgba(255,244,190,0)');
           const gd=c.createLinearGradient(sx0-r,0,sx0+r,0);gd.addColorStop(0,'rgba(23,18,14,0)');gd.addColorStop(.18,`rgba(23,18,14,${al*.34})`);gd.addColorStop(.82,`rgba(23,18,14,${al*.34})`);gd.addColorStop(1,'rgba(23,18,14,0)');
           c.beginPath();c.moveTo(sx0-r,y);c.lineTo(sx0+r,y);c.lineWidth=10;c.strokeStyle=gd;c.stroke();c.lineWidth=5;c.strokeStyle=g;c.stroke();
-          for(const u of [-.55,-.2,.2,.55]){const x=sx0+u*r,l=12+18*(1-e);c.beginPath();c.moveTo(x,y+9);c.lineTo(x,y+9+l);c.lineWidth=7;c.strokeStyle=`rgba(23,18,14,${al*.24})`;c.stroke();c.lineWidth=3.2;c.strokeStyle=`rgba(255,244,190,${al*.8})`;c.stroke()}}}   /* short trails under each band show it rising */
+}}
       else{   /* a banana slip: flat ripples skimming along the ceiling with speed streaks trailing them, reaching down to the floor. Drawn out 4 rooms either way */
         const hb=Math.min(half,ROOM*4.3),cy0=Y0+7;c.fillStyle=`rgba(255,236,150,${.11*a})`;c.fillRect(Math.max(X0,sx0-hb-ROOM*.2),Y0,Math.min(X1,sx0+hb+ROOM*.2)-Math.max(X0,sx0-hb-ROOM*.2),FH);
         for(let k=0;k<3;k++){const q=(n.t-k*.12)/.85;if(q<=0||q>1)continue;const r=easeOut(q)*hb,al=Math.max(0,a-.15*k)*.95*Math.min(1,(1-q)*4),ry=Math.min(r*.45,FH*.9);
