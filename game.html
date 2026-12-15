@@ -6890,11 +6890,11 @@ function showTitle(){BOOT.title=false;document.documentElement.classList.add('ui
      after another with motion trails, each landing with an impact ring, a sparkle and a little camera bump; the logo slams in last with
      a flash, the bars slide away and the prompt fades up. Tapping at any point still starts the game ---- */
   const TD=(()=>{const b=DOGS.find(x=>x.name==='Taro')||DOGS[0];return{...b,state:'chase',t:0,step:null,pin:null,air:null,robot:false,face:1,walk:0,pursuing:true,crouch:0,mouth:0,look:0,outside:false}})();
-  const I={dogIn:.25,stop:.95,look:1.5,wind:2.05,dash:2.15,gone:2.5,cat0:2.4,gap:.2,jump:.46,logo:3.25,bars:3.0,end:3.9},J_ORDER=[0,2,1],dust=[],rings=[],sparks=[],woofs=[];
+  const I={dogIn:.35,stop:1.35,look:2.15,wind:2.95,dash:3.12,gone:3.6,cat0:3.45,gap:.34,jump:.56,logo:4.7,bars:4.35,end:5.4},J_ORDER=[0,2,1],dust=[],rings=[],sparks=[],woofs=[];
   let shakeA=0;const introOn=()=>t<I.end,catStart=i=>I.cat0+J_ORDER.indexOf(i)*I.gap,eo=q=>1-Math.pow(1-Math.max(0,Math.min(1,q)),3),bump=a=>{shakeA=Math.max(shakeA,a)};
   function puffAt(x,y,n,sp,dir){for(let k=0;k<n;k++){const d=dir||(k%2?1:-1);dust.push({x,y,vx:d*(30+R()*60)*sp,vy:-(8+R()*22)*sp,r:3+R()*4,life:.45+R()*.3,max:.75})}}
   function speedLines(x0,x1,y,h,a){m.save();m.lineCap='round';for(let k=0;k<5;k++){const yy=y-h*(.15+k*.17),l=(x1-x0)*(.5+((k*37)%5)/8);m.beginPath();m.moveTo(x0,yy);m.lineTo(x0+l,yy);m.lineWidth=2.2+(k%2);m.strokeStyle=`rgba(255,246,220,${a*(.35+.12*(k%3))})`;m.stroke()}m.restore()}
-  function woofText(w,u){const k=t-w.t;if(k<0||k>.55)return;const q=k/.55,sc=k<.12?eo(k/.12)*1.25:1.25-.25*Math.min(1,(k-.12)/.12),fs=u*.075;
+  function woofText(w,u){const k=t-w.t;if(k<0||k>.7)return;const q=k/.7,sc=k<.12?eo(k/.12)*1.25:1.25-.25*Math.min(1,(k-.12)/.12),fs=u*.075;
     m.save();m.translate(w.x,w.y-q*u*.03);m.rotate(w.r);m.scale(sc,sc);m.globalAlpha=q<.7?1:(1-q)/.3;
     m.lineCap='round';for(let i=0;i<8;i++){const an=i/8*Math.PI*2,r0=fs*.95,r1=r0+fs*.35*(i%2?.6:1);m.beginPath();m.moveTo(Math.cos(an)*r0*1.6,Math.sin(an)*r0);m.lineTo(Math.cos(an)*r1*1.6,Math.sin(an)*r1);m.lineWidth=fs*.09;m.strokeStyle='#fff3c4';m.stroke()}
     m.font=`italic 900 ${fs}px NHTap,system-ui,sans-serif`;m.textAlign='center';m.textBaseline='middle';m.lineJoin='round';m.lineWidth=fs*.28;m.strokeStyle=OL;m.strokeText('WOOF!',0,0);
@@ -6904,11 +6904,11 @@ function showTitle(){BOOT.title=false;document.documentElement.classList.add('ui
       d.crouch=q>.78?.45*Math.sin((q-.78)/.22*Math.PI):0;lean=q>.78?-.12*Math.sin((q-.78)/.22*Math.PI):.05;hop=d.pursuing?Math.abs(Math.sin(d.walk*.5))*u*.01:0;
       if(q<.85)speedLines(x-sz*1.6,x-sz*.4,y,sz*.7,1-q);if(q>.78&&!d.skid){d.skid=1;puffAt(x+sz*.35,y,9,1.2,1);bump(.5)}if(q>.78&&R()<dt*40)puffAt(x+sz*.3,y,1,.6,1)}
     else if(t<I.look){const k=t-I.stop;x=X1;d.state='chase';d.pursuing=false;d.face=1;d.crouch=.12;
-      for(const [b0,r] of [[.05,-.12],[.3,.1]]){const bk=k-b0;if(bk>=0&&bk<.2){const v=Math.sin(bk/.2*Math.PI);d.mouth=v;hop=v*u*.012;d.crouch=.12+.2*v;lean=-.06*v}
+      for(const [b0,r] of [[.08,-.12],[.46,.1]]){const bk=k-b0;if(bk>=0&&bk<.26){const v=Math.sin(bk/.26*Math.PI);d.mouth=v;hop=v*u*.012;d.crouch=.12+.2*v;lean=-.06*v}
         if(bk>=0&&!woofs.some(w=>w.b===b0)){woofs.push({b:b0,t,x:x+sz*.55+(b0?sz*.25:0),y:y-sz*1.15-(b0?sz*.25:0),r});bump(.25);try{sfx('wakeBark','Taro')}catch(e){}}}}
     else if(t<I.wind){const k=t-I.look;x=X1;d.state='search';d.t=.3+k;d.pursuing=false;d.crouch=0;
-      const f=k<.18?-1:k<.38?1:-1;if(f!==d.face){d.face=f;d.hopT=t}const hk=t-(d.hopT||-9);if(hk<.14)hop=Math.sin(hk/.14*Math.PI)*u*.014;
-      {const qk=Math.min(1,k/.12),wob=Math.sin(k*18)*.12*(1-Math.min(1,k/.5)),fs=u*.06,bx=x+d.face*sz*.42,by=y-sz*1.02;m.save();m.translate(bx,by);m.rotate(wob);m.scale(eo(qk),eo(qk));
+      const f=k<.26?-1:k<.54?1:-1;if(f!==d.face){d.face=f;d.hopT=t}const hk=t-(d.hopT||-9);if(hk<.17)hop=Math.sin(hk/.17*Math.PI)*u*.014;
+      {const qk=Math.min(1,k/.14),wob=Math.sin(k*14)*.12*(1-Math.min(1,k/.65)),fs=u*.06,bx=x+d.face*sz*.42,by=y-sz*1.02;m.save();m.translate(bx,by);m.rotate(wob);m.scale(eo(qk),eo(qk));
         m.beginPath();m.arc(0,0,fs*.62,0,7);m.fillStyle='#fff8e6';m.fill();m.lineWidth=fs*.1;m.strokeStyle=OL;m.stroke();m.font=`900 ${fs*.8}px system-ui`;m.textAlign='center';m.textBaseline='middle';m.fillStyle='#c8372d';m.fillText('?',0,fs*.04);m.restore()}}
     else if(t<I.dash){x=X1;d.face=1;d.state='chase';d.pursuing=false;const q=(t-I.wind)/(I.dash-I.wind);d.crouch=.55*eo(q);lean=.08*q}   /* wind-up */
     else{const q=(t-I.dash)/(I.gone-I.dash),e=q*q;x=X1+(W*.85)*e;d.state='chase';d.pursuing=true;d.face=1;d.walk+=dt*34;d.crouch=q<.15?.55*(1-q/.15):0;lean=.12;hop=Math.abs(Math.sin(d.walk*.5))*u*.01;
@@ -6928,7 +6928,7 @@ function showTitle(){BOOT.title=false;document.documentElement.classList.add('ui
     for(const r of rings){const k=(t-r.t)/.45;if(k>1)continue;m.beginPath();m.ellipse(r.x,r.y,r.s*(.18+eo(k)*.45),r.s*(.035+eo(k)*.07),0,0,7);m.lineWidth=Math.max(1,u*.008*(1-k));m.strokeStyle=`rgba(255,240,200,${.8*(1-k)})`;m.stroke()}
     for(const p of sparks){const k=(t-p.t)/.5;if(k>1)continue;const r=u*.08*eo(k)*p.v,x=p.x+Math.cos(p.a)*r,y=p.y+Math.sin(p.a)*r*.7,z=u*.012*(1-k);m.save();m.translate(x,y);m.rotate(k*3);m.fillStyle=`rgba(255,240,180,${1-k})`;m.beginPath();for(let j=0;j<8;j++){const rr=j%2?z*.35:z;m.lineTo(Math.cos(j*Math.PI/4)*rr,Math.sin(j*Math.PI/4)*rr)}m.fill();m.restore()}}
   /* cinematic bars, the camera bump, and the logo's slam */
-  function drawBars(){const q=t<I.bars?0:eo((t-I.bars)/.45);if(q>=1)return;const h=H*.085*(1-q);m.fillStyle='#05060f';m.fillRect(0,0,W,h);m.fillRect(0,H-h,W,h)}
+  function drawBars(){const q=t<I.bars?0:eo((t-I.bars)/.6);if(q>=1)return;const h=H*.085*(1-q);m.fillStyle='#05060f';m.fillRect(0,0,W,h);m.fillRect(0,H-h,W,h)}
   function camShake(){shakeA*=Math.exp(-Math.min(fdt,.05)*9);const a=shakeA*U()*.012;cv.style.transform=a>.3?`translate(${(Math.sin(t*61)*a).toFixed(1)}px,${(Math.cos(t*47)*a).toFixed(1)}px)`:''}
   function draw(){
     const u=U();m.setTransform(1,0,0,1,0,0);if(!layA)buildLayers();m.drawImage(layA,0,0);m.setTransform(dpr,0,0,dpr,0,0);
@@ -6941,8 +6941,8 @@ function showTitle(){BOOT.title=false;document.documentElement.classList.add('ui
     m.setTransform(1,0,0,1,0,0);m.drawImage(layB,0,0);m.setTransform(dpr,0,0,dpr,0,0);
     let tx=-W*.02;for(const b of town){const bw=b.w*W,bh=b.h*u*2;
       if(b.win){m.fillStyle='rgba(255,190,100,'+(.55+.25*Math.sin(t*2+b.wx*9))+')';m.fillRect(tx+bw*(.25+b.wx*.4),ry-bh*.6,Math.max(3,bw*.12),Math.max(3,bh*.22))}tx+=bw*.95}
-    {const lx=W/2,ly=H*(portrait?.23:.2),k=t-I.logo;if(k>=0){const sc=k<.16?2.2-1.3*eo(k/.16):k<.42?.9+.1*eo((k-.16)/.26)+.04*Math.sin((k-.16)/.26*Math.PI):1;
-        if(!woofs.logoHit&&k>=.16){woofs.logoHit=1;bump(.8)}
+    {const lx=W/2,ly=H*(portrait?.23:.2),k=t-I.logo;if(k>=0){const sc=k<.2?2.2-1.3*eo(k/.2):k<.52?.9+.1*eo((k-.2)/.32)+.04*Math.sin((k-.2)/.32*Math.PI):1;
+        if(!woofs.logoHit&&k>=.2){woofs.logoHit=1;bump(.8)}
         m.save();m.globalAlpha=Math.min(1,k/.1);m.translate(lx,ly);m.scale(sc,sc);m.translate(-lx,-ly);logo(lx,ly,Math.min(u*(portrait?1:.95),W*.95));m.restore();
         if(k>.14&&k<.6){const q=(k-.14)/.46;m.save();m.globalCompositeOperation='lighter';const g=m.createRadialGradient(lx,ly,2,lx,ly,u*(.2+q*.5));g.addColorStop(0,`rgba(255,240,190,${.5*(1-q)})`);g.addColorStop(1,'rgba(255,200,120,0)');m.fillStyle=g;m.fillRect(0,0,W,H);m.restore();
           m.beginPath();m.ellipse(lx,ly,u*(.15+q*.6),u*(.06+q*.22),0,0,7);m.lineWidth=Math.max(1,u*.01*(1-q));m.strokeStyle=`rgba(255,240,200,${.8*(1-q)})`;m.stroke()}}}
@@ -6967,7 +6967,7 @@ function showTitle(){BOOT.title=false;document.documentElement.classList.add('ui
       const s=u*.012*p.s;m.save();m.translate(p.x*W,p.y*H);m.rotate(t*p.v+p.p);m.scale(1,.55+.45*Math.sin(t*2*p.v+p.p));m.beginPath();m.moveTo(0,-s);m.quadraticCurveTo(s,-s*.2,0,s);m.quadraticCurveTo(-s,-s*.2,0,-s);m.fillStyle='#f7b8cc';m.fill();m.lineWidth=Math.max(1,s*.18);m.strokeStyle='rgba(23,18,14,.7)';m.stroke();m.restore()}
     // tap prompt
     const fs=Math.max(15,u*.04);m.font=`italic 900 ${fs}px NHTap,system-ui,-apple-system,sans-serif`;m.textAlign='center';m.textBaseline='middle';m.lineJoin='round';
-    const py=ry+(H-ry)*.52,pIn=Math.max(0,Math.min(1,(t-(I.end-.45))/.45));m.globalAlpha=(.82+.18*Math.sin(t*3.2))*pIn;m.lineWidth=fs*.3;m.strokeStyle=OL;
+    const py=ry+(H-ry)*.52,pIn=Math.max(0,Math.min(1,(t-(I.end-.55))/.55));m.globalAlpha=(.82+.18*Math.sin(t*3.2))*pIn;m.lineWidth=fs*.3;m.strokeStyle=OL;
     /* a wave runs through the letters every couple of seconds: each one hops up, grows a little and flashes gold as it passes */
     {const TX='TAP ANYWHERE TO START',gap=fs*.06,tw=m.measureText(TX).width+gap*(TX.length-1),ph=(t*.5)%2.2-.3;let x=W/2-tw/2;m.textAlign='center';
       for(let i=0;i<TX.length;i++){const ch=TX[i],cw=m.measureText(ch).width;if(ch!==' '){const k=Math.max(0,1-Math.abs(ph-i/(TX.length-1))/.2),l=k*k*(3-2*k);
@@ -6976,7 +6976,7 @@ function showTitle(){BOOT.title=false;document.documentElement.classList.add('ui
     // grain + vignette
     m.setTransform(1,0,0,1,0,0);m.drawImage(layO,0,0);m.setTransform(dpr,0,0,dpr,0,0);
     drawBars();camShake();
-    if(t<.35){m.fillStyle=`rgba(5,6,16,${1-t/.35})`;m.fillRect(0,0,W,H)}}
+    if(t<.45){m.fillStyle=`rgba(5,6,16,${1-t/.45})`;m.fillRect(0,0,W,H)}}
   function loop(now){if(!run)return;const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;t+=dt;fdt=dt;
     // still struggling even with the cached layers: lower the title's pixel density a step (kept for this session)
     nextShoot-=dt;if(nextShoot<0){shoot={t:0,x:W*(.1+R()*.5),y:H*R()*.25,dx:W*.35,dy:H*.12};nextShoot=4+R()*5}if(shoot){shoot.t+=dt;if(shoot.t>.9)shoot=null}
