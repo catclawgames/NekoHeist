@@ -3250,7 +3250,7 @@ function drawNoise(c){
         noiseArc(c,cx,sy+r-ry,rx,ry,Math.PI*.08,Math.PI*.92,al,'255,243,214',4,0,0,0)}   /* and falling */
       if(n.t<.4){const q=n.t/.4;noiseArc(c,cx,sy,10+easeOut(q)*34,10+easeOut(q)*34,0,Math.PI*2,1-q,'255,248,225',3.5,0,0,0)}
       c.restore();continue}
-    if(n.st==='cans'||n.st==='banana'){const sp=noiseSpan(n),X0=sp.X0,X1=sp.X1,sx0=cellX0(n.c)+cellW(n.c)/2,half=Math.max(sx0-X0,X1-sx0),fy=floorBottom(n.f)-7,Y0=floorTop(n.f);
+    if(n.st==='cans'||n.st==='banana'||n.st==='bananaF'){const sp=noiseSpan(n),X0=sp.X0,X1=sp.X1,sx0=cellX0(n.c)+cellW(n.c)/2,half=Math.max(sx0-X0,X1-sx0),fy=floorBottom(n.f)-7,Y0=floorTop(n.f);
       c.save();c.beginPath();c.rect(X0,Y0,X1-X0,FH);c.clip();
       if(n.st==='cans'){   /* a tin clatter: the usual sweeping ripples, but their edge rattles (it settles as they spread), and a bright clink fans up off the source */
         c.fillStyle=`rgba(255,226,170,${.12*a})`;c.fillRect(X0,Y0,X1-X0,FH);
@@ -3260,6 +3260,13 @@ function drawNoise(c){
           for(let i=0;i<5;i++){const an=-Math.PI/2+(i-2)*.42,r0=14+e*16,r1=r0+12+e*10*(i%2?.6:1);c.beginPath();c.moveTo(sx0+Math.cos(an)*r0,cy+Math.sin(an)*r0);c.lineTo(sx0+Math.cos(an)*r1,cy+Math.sin(an)*r1);
             c.lineWidth=7;c.strokeStyle=`rgba(23,18,14,${.25*(1-q)})`;c.stroke();c.lineWidth=3.4;c.strokeStyle=`rgba(255,250,232,${1-q})`;c.stroke()}
           for(const [dx,dy,z] of [[-30,-26,6],[28,-30,5],[4,-48,4.5]]){const zz=z*(q<.3?q/.3:1-(q-.3)/.7)*1.2;if(zz<=.2)continue;c.beginPath();for(let j=0;j<8;j++){const rr=j%2?zz*.32:zz,aa=j*Math.PI/4;c.lineTo(sx0+dx+Math.cos(aa)*rr,cy+dy+Math.sin(aa)*rr)}c.closePath();c.fillStyle=`rgba(255,252,240,${1-q})`;c.fill()}}}
+      else if(n.st==='bananaF'){   /* a banana slip on the bottom floor: the thud comes up off the boards as straight bands that rise to the ceiling, widening out to 3 rooms each way */
+        const hb=Math.min(half,ROOM*3.3);c.fillStyle=`rgba(255,236,150,${.11*a})`;c.fillRect(Math.max(X0,sx0-hb-ROOM*.2),Y0,Math.min(X1,sx0+hb+ROOM*.2)-Math.max(X0,sx0-hb-ROOM*.2),FH);c.lineCap='round';
+        for(let k=0;k<3;k++){const q=(n.t-k*.16)/.8;if(q<=0||q>1)continue;const e=1-(1-q)*(1-q),y=fy-4-e*(FH-22),r=hb*(.3+.7*easeOut(q)),al=Math.max(0,a-.15*k)*.95*Math.min(1,(1-q)*4,q*12);
+          const g=c.createLinearGradient(sx0-r,0,sx0+r,0);g.addColorStop(0,'rgba(255,244,190,0)');g.addColorStop(.18,`rgba(255,244,190,${al})`);g.addColorStop(.82,`rgba(255,244,190,${al})`);g.addColorStop(1,'rgba(255,244,190,0)');
+          const gd=c.createLinearGradient(sx0-r,0,sx0+r,0);gd.addColorStop(0,'rgba(23,18,14,0)');gd.addColorStop(.18,`rgba(23,18,14,${al*.34})`);gd.addColorStop(.82,`rgba(23,18,14,${al*.34})`);gd.addColorStop(1,'rgba(23,18,14,0)');
+          c.beginPath();c.moveTo(sx0-r,y);c.lineTo(sx0+r,y);c.lineWidth=10;c.strokeStyle=gd;c.stroke();c.lineWidth=5;c.strokeStyle=g;c.stroke();
+          for(const u of [-.55,-.2,.2,.55]){const x=sx0+u*r,l=12+18*(1-e);c.beginPath();c.moveTo(x,y+9);c.lineTo(x,y+9+l);c.lineWidth=7;c.strokeStyle=`rgba(23,18,14,${al*.24})`;c.stroke();c.lineWidth=3.2;c.strokeStyle=`rgba(255,244,190,${al*.8})`;c.stroke()}}}   /* short trails under each band show it rising */
       else{   /* a banana slip: flat ripples skimming along the ceiling with speed streaks trailing them, reaching down to the floor. Drawn out 3 rooms either way */
         const hb=Math.min(half,ROOM*3.3),cy0=Y0+7;c.fillStyle=`rgba(255,236,150,${.11*a})`;c.fillRect(Math.max(X0,sx0-hb-ROOM*.2),Y0,Math.min(X1,sx0+hb+ROOM*.2)-Math.max(X0,sx0-hb-ROOM*.2),FH);
         for(let k=0;k<3;k++){const q=(n.t-k*.12)/.85;if(q<=0||q>1)continue;const r=easeOut(q)*hb,al=Math.max(0,a-.15*k)*.95*Math.min(1,(1-q)*4),ry=Math.min(r*.45,FH*.9);
@@ -3484,7 +3491,7 @@ function checkBanana(ct){if(!ct.cell||isOut(ct)||ct.escape)return false;const b=
   b.t=0;b.dir=ct.face;ct.queued=null;sfx('slip');
   ct.act={type:'slip',t:0,dur:SLIP_DUR,fire:SLIP_HIT,fn:()=>{const p=catWorldPos(ct),fb=Math.max(0,b.f-1);sfx('bigLand');shake=Math.max(shake,.26);landFx(p.x,p.y);landFx(p.x-ct.face*20,p.y);landFx(p.x+ct.face*20,p.y);
     for(let k=0;k<8;k++)puff(p.x+(Math.random()-.5)*50,p.y-4,(Math.random()-.5)*160,-10-Math.random()*20,3+Math.random()*3,.35);
-    emitNoise(fb,b.c,cellX0(b.c)+ROOM/2,floorTop(fb)+20,NC,{f:b.f,c:b.c});noiseStyle('banana')}};return true}
+    emitNoise(fb,b.c,cellX0(b.c)+ROOM/2,floorTop(fb)+20,NC,{f:b.f,c:b.c});noiseStyle(fb===b.f?'bananaF':'banana')}   /* on the bottom floor the thud is heard in the same room: it rises off the floorboards */};return true}
 function slipHop(ct){if(!(ct.act&&ct.act.type==='slip'))return 0;const t=ct.act.t;
   if(t<SLIP_HIT){const q=t/SLIP_HIT;return q<.45?Math.sin(q/.45*Math.PI*.5)*52:52*(1-Math.pow((q-.45)/.55,2.2))}   // feet fly out, launched high, then slammed down (accelerating into the floor)
   if(t<SLIP_HIT+.05)return 0;if(t<SLIP_HIT+.22){const q=(t-SLIP_HIT-.05)/.17;return Math.sin(q*Math.PI)*12}   // flat on the floor for a beat, then a little rebound
