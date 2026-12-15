@@ -3259,12 +3259,12 @@ function drawNoise(c){
           for(let i=0;i<5;i++){const an=-Math.PI/2+(i-2)*.42,r0=14+e*16,r1=r0+12+e*10*(i%2?.6:1);c.beginPath();c.moveTo(sx0+Math.cos(an)*r0,cy+Math.sin(an)*r0);c.lineTo(sx0+Math.cos(an)*r1,cy+Math.sin(an)*r1);
             c.lineWidth=7;c.strokeStyle=`rgba(23,18,14,${.25*(1-q)})`;c.stroke();c.lineWidth=3.4;c.strokeStyle=`rgba(255,250,232,${1-q})`;c.stroke()}
           for(const [dx,dy,z] of [[-30,-26,6],[28,-30,5],[4,-48,4.5]]){const zz=z*(q<.3?q/.3:1-(q-.3)/.7)*1.2;if(zz<=.2)continue;c.beginPath();for(let j=0;j<8;j++){const rr=j%2?zz*.32:zz,aa=j*Math.PI/4;c.lineTo(sx0+dx+Math.cos(aa)*rr,cy+dy+Math.sin(aa)*rr)}c.closePath();c.fillStyle=`rgba(255,252,240,${1-q})`;c.fill()}}}
-      else{   /* a banana slip: flat ripples skimming low along the boards with speed streaks trailing them, and a spiral where the cat went over */
-        c.fillStyle=`rgba(255,236,150,${.11*a})`;c.fillRect(X0,Y0,X1-X0,FH);
-        for(let k=0;k<3;k++){const q=(n.t-k*.12)/.85;if(q<=0||q>1)continue;const r=easeOut(q)*half*1.05,al=Math.max(0,a-.15*k)*.95,ry=Math.min(r*.22,FH*.36);
-          noiseArc(c,sx0,fy,r,ry,Math.PI,2*Math.PI,al,'255,244,190',4,0,0,0);
-          for(const d of [-1,1]){const x=sx0+d*r;for(let j=0;j<3;j++){const yy=fy-8-j*11,l=(44-j*10)*(1-q*.35),x1=x-d*(10+j*6),x2=x1-d*l;c.beginPath();c.moveTo(x1,yy);c.lineTo(x2,yy);c.lineCap='round';c.lineWidth=7.5;c.strokeStyle=`rgba(23,18,14,${al*.26})`;c.stroke();c.lineWidth=3.4;c.strokeStyle=`rgba(255,244,190,${al*(1-j*.2)})`;c.stroke()}}}
-        if(n.t<.55){const q=n.t/.55,cy=fy-FH*.42,rot=n.t*7;c.beginPath();for(let i=0;i<=46;i++){const u=i/46,an=u*Math.PI*3.2+rot,rr=2.5+u*24*(.7+.3*easeOut(q));const x=sx0+Math.cos(an)*rr,y=cy+Math.sin(an)*rr*.7;i?c.lineTo(x,y):c.moveTo(x,y)}
+      else{   /* a banana slip: flat ripples skimming along the ceiling with speed streaks trailing them, and a spiral where the cat went over. Drawn out 3 rooms either way */
+        const hb=Math.min(half,ROOM*3.3),cy0=Y0+7;c.fillStyle=`rgba(255,236,150,${.11*a})`;c.fillRect(Math.max(X0,sx0-hb-ROOM*.2),Y0,Math.min(X1,sx0+hb+ROOM*.2)-Math.max(X0,sx0-hb-ROOM*.2),FH);
+        for(let k=0;k<3;k++){const q=(n.t-k*.12)/.85;if(q<=0||q>1)continue;const r=easeOut(q)*hb,al=Math.max(0,a-.15*k)*.95*Math.min(1,(1-q)*4),ry=Math.min(r*.22,FH*.36);
+          noiseArc(c,sx0,cy0,r,ry,0,Math.PI,al,'255,244,190',4,0,0,0);
+          for(const d of [-1,1]){const x=sx0+d*r;for(let j=0;j<3;j++){const yy=cy0+8+j*11,l=(44-j*10)*(1-q*.35),x1=x-d*(10+j*6),x2=x1-d*l;c.beginPath();c.moveTo(x1,yy);c.lineTo(x2,yy);c.lineCap='round';c.lineWidth=7.5;c.strokeStyle=`rgba(23,18,14,${al*.26})`;c.stroke();c.lineWidth=3.4;c.strokeStyle=`rgba(255,244,190,${al*(1-j*.2)})`;c.stroke()}}}
+        if(n.t<.55){const q=n.t/.55,cy=Y0+FH*.42,rot=n.t*7;c.beginPath();for(let i=0;i<=46;i++){const u=i/46,an=u*Math.PI*3.2+rot,rr=2.5+u*24*(.7+.3*easeOut(q));const x=sx0+Math.cos(an)*rr,y=cy+Math.sin(an)*rr*.7;i?c.lineTo(x,y):c.moveTo(x,y)}
           c.lineCap='round';c.lineWidth=8;c.strokeStyle=`rgba(23,18,14,${.28*(1-q)})`;c.stroke();c.lineWidth=3.8;c.strokeStyle=`rgba(255,246,200,${1-q})`;c.stroke()}}
       c.restore();continue}
     const sp=noiseSpan(n),X0=sp.X0,X1=sp.X1,sx0=cellX0(n.c)+cellW(n.c)/2,half=Math.max(sx0-X0,X1-sx0),fy=floorBottom(n.f)-7;  // ripples spread from the source room
