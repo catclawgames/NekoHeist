@@ -3939,9 +3939,9 @@ function updateBalloons(dt){for(const b of BALLOONS){b.t+=dt;
   const inside=cats.filter(ct=>ct.cell&&!isOut(ct)&&!ct.escape&&!ct.dragging&&(()=>{const v=vcellOf(ct);return v.f===b.f&&v.c===b.c})());
   if(inside.length&&!b.seen){b.seen=true;if(tryDisarm(inside[0],BALLOONS,b,'Dog balloon'))continue}
   if(!inside.length)b.seen=false;
-  if(b.state==='popped'){b.pt=(b.pt||0)+dt;for(const p of b.bits){p.vy+=420*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt}if(b.pt>.9){b.state='refill';b.s=0;b.rp=0;b.p=0;b.bits=[]}continue}
+  if(b.state==='popped'){b.pt=(b.pt||0)+dt;for(const p of b.bits){p.vy+=420*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt}if(b.pt>.6){b.state='refill';b.s=0;b.rp=0;b.p=0;b.bits=[]}continue}
   if(b.p==null){b.p=0;b.rp=1}
-  if(b.state==='refill'){b.rp=Math.min(1,b.rp+dt/2.4);if(b.rp>=1)b.state='idle'}   // pump blows the new balloon up to its resting size
+  if(b.state==='refill'){b.rp=Math.min(1,b.rp+dt/1.2);if(b.rp>=1)b.state='idle'}   // pump blows the new balloon up to its resting size
   else if(inside.length){const pv=b.p;b.p+=dt/BAL_FILL;if(Math.floor(pv*10)!==Math.floor(b.p*10)&&heard(cellX0(b.c)+ROOM/2,floorBottom(b.f)-60,30))sfx('balInflate',b.p);if(b.p>=1){popBalloon(b);continue}}
   else if(b.p>0)b.p=Math.max(0,b.p-dt*.22);                                              // slowly lets air out once the room is empty
   b.s=b.state==='refill'?BAL_BASE*easeIO(b.rp):BAL_BASE+(1-BAL_BASE)*easeIO(Math.min(1,b.p))}}
@@ -5681,7 +5681,7 @@ function flushRaids(){if(!ONLINE||!MYID||raidFlushing)return;const q=(prog.get('
   Promise.all(q.map(r=>Promise.resolve().then(()=>ONLINE.doc('raids/'+r.id).set(r.doc)).then(()=>drop(r.id)).catch(e=>{if(e&&e.code==='permission-denied')drop(r.id)})))   // denied = it's already on the server (records can't be overwritten) or was refused: stop retrying
     .finally(()=>{raidFlushing=false})}
 addEventListener('online',()=>{try{flushRaids()}catch(e){}});
-const GAME_V=41; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
+const GAME_V=42; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
 const RAID_KEEP_DAYS=30,RAID_KEEP_MAX=40,REPLAY_KEEP=10;   // the log lists up to 40 break-ins from the last 30 days; only the newest 10 keep a replay (and a copy on the server)
 function raidList(){const h=(prog.get('raidHist',[])||[]).filter(x=>x&&!RAIDS.some(r=>r.id===x.id));return[...RAIDS,...h].sort((a,b)=>b.at-a.at).slice(0,RAID_KEEP_MAX)}
 const DEF_WIN=12,DEF_LOSS=10; // your rank when someone raids you, at equal ranks: + for a base that held, - for a robbery
