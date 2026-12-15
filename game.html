@@ -494,6 +494,7 @@ window.NEKO_FIREBASE = null;
   /* ==== result window, restyled: lacquered dark wood with a fine gold inlay just inside the edge and a soft glow behind the title ==== */
   #endScreen .card{background:radial-gradient(ellipse at 50% 0,rgba(255,200,110,.22),transparent 55%),linear-gradient(#55381d,#2a1b0f)!important;
     box-shadow:inset 0 0 0 3px #17120e,inset 0 0 0 5px rgba(214,165,70,.55),inset 0 0 0 7px rgba(23,18,14,.6),inset 0 3px 0 8px rgba(255,220,160,.12),0 8px 0 #17120e,0 16px 40px rgba(0,0,0,.45)!important;padding-top:42px}
+  #endScreen .card:has(.chestBox[style*="none"]){padding-top:20px}#endScreen .ebal:empty{display:none}   /* no chest (test heists, replays, losses): no room kept for it above the title, so the content sits centred */
   #endScreen.lose .card{background:radial-gradient(ellipse at 50% 0,rgba(255,110,90,.16),transparent 55%),linear-gradient(#45302a,#231713)!important}
   #endScreen.fly .card,#endScreen .card.measure{opacity:0!important}#endScreen.fly .card{transform:scale(.35)!important}#endScreen .card.measure{transform:none!important}
   /* titles: chunky letters with a thick dark outline (a copy behind each letter), popping in one by one */
