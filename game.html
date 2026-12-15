@@ -6749,7 +6749,7 @@ function updateEscape(dt){
   // holding the treasure on a balcony (e.g. it landed in the sack after the cat walked out): run for it
   for(const ct of cats)if(ct.loot&&ct.cell&&isExitCol(ct.cell.c)&&(!ct.mv||(ct.mv.type==='walk'&&ct.mv.crossed))&&!ct.escape&&!isOut(ct)&&!gameOver){ct.land=null;ct.act=null;ct.queued=null;startEscape(ct)}   /* with the treasure on a balcony it's straight out: right away if standing there, or as soon as a step onto the balcony has passed the doorway (starting earlier ran the exit from inside the room, behind the walls, so the cat vanished). A hop between floors finishes first */
   for(const ct of cats){const e=ct.escape;if(!e)continue;e.t+=dt;e.pt+=dt;
-    const D=e.dir||-1;if(e.phase==='run'){e.x+=D*H_SPEED*.85*dt;ct.moving=false;if(D<0?e.x<=16:e.x>=W-16){sfx('jump');e.phase='air';e.pt=0;if(ct.fireflies&&!ct.ffFree)ct.ffFree={x:e.x,y:e.y,T0:T,dir:D};e.vx=D*170;e.vy=-330;ct.moving=false}}   /* skipping out along the balcony */
+    const D=e.dir||-1;if(e.phase==='run'){e.x+=D*H_SPEED*.85*dt;ct.walk+=dt*16;ct.moving=true;if(D<0?e.x<=16:e.x>=W-16){sfx('jump');e.phase='air';e.pt=0;if(ct.fireflies&&!ct.ffFree)ct.ffFree={x:e.x,y:e.y,T0:T,dir:D};e.vx=D*170;e.vy=-330;ct.moving=false}}   /* skipping out along the balcony */
     else if(e.phase==='air'){e.vy+=ESC_G*dt;e.x+=e.vx*dt;e.y+=e.vy*dt;
       if(e.vy>40&&e.pt>.18){e.phase='chute';e.pt=0;sfx('chute')}   /* just past the top of the leap the bag bursts open into a parachute */
       else if(e.vy>0&&e.y>=GROUND_CAT_Y){e.y=GROUND_CAT_Y;e.phase='land';e.pt=0;landFx(e.x,e.y);landFx(e.x,e.y);shake=Math.max(shake,.12)}}
@@ -6796,7 +6796,11 @@ function drawEscBits(c){const dt=_dt||.016;if(!escBits.length)return;c.save();
   c.restore();for(let i=escBits.length-1;i>=0;i--)if(escBits[i].l<=0)escBits.splice(i,1)}
 function drawEscaper(c,ct,z){const e=ct.escape,p0=escPos(ct),ps=escPose(ct);ct.pose=ps;const D=e.dir||-1,W0=CAT_WORLD;
   /* skipping: a light hop every step along the balcony, squashing a little on each landing */
-  let hop=0;if(e.phase==='run'){const q=(e.pt/.3)%1;hop=Math.sin(q*Math.PI)*15;ps.sy=q<.12||q>.9?.9:1.05;ps.sx=2-ps.sy;ps.crouch=q<.12||q>.9?.35:0;ps.sneak=false;ps.tailA=-2.2+Math.sin(q*Math.PI)*.6;ps.tailCurl=.5;ps.earUp=1;ps.tuck=Math.sin(q*Math.PI)*.5}
+  /* skipping: a springy step-hop rhythm. Each skip is a smooth arc (a quick push-off, hang, light landing), with a gentle squash
+     before take-off and on landing, a slight forward lean that rocks back as it comes down, and the tail and ears trailing a beat behind */
+  let hop=0;if(e.phase==='run'){const P2=.36,q=(e.pt/P2)%1,arc=4*q*(1-q),land=Math.max(0,1-Math.min(q,1-q)/.16),ls=land*land*(3-2*land);
+    hop=arc*16;ps.sy=1-.11*ls+.05*arc*(1-ls);ps.sx=1+.09*ls-.03*arc;ps.crouch=.28*ls;ps.sneak=false;ps.rot=(.07-.12*q)*D*-1;ps.piv=0;
+    const lag=Math.sin((q-.18)*Math.PI*2);ps.tailA=-2.25+.35*lag;ps.tailCurl=.55+.2*lag;ps.earUp=.6+.4*arc;ps.earsBack=.25*ls;ps.headRot=-.05*arc+.04*ls;ps.tuck=.18*arc}
   const p={x:p0.x,y:p0.y-hop};drawPhantomAura(c,ct,p,false);
   const sh=e.phase==='run'?p0.y:GROUND_CAT_Y;c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(p.x,sh,W0*.36*(1-hop/40),5,0,0,7);c.fill();
   /* the parachute: it bursts out of the bag (the bag itself is gone once it has) and billows open with a bounce, then sways as the cat glides off */
