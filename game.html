@@ -3262,14 +3262,14 @@ function drawNoise(c){
           for(const [dx,dy,z] of [[-30,-26,6],[28,-30,5],[4,-48,4.5]]){const zz=z*(q<.3?q/.3:1-(q-.3)/.7)*1.2;if(zz<=.2)continue;c.beginPath();for(let j=0;j<8;j++){const rr=j%2?zz*.32:zz,aa=j*Math.PI/4;c.lineTo(sx0+dx+Math.cos(aa)*rr,cy+dy+Math.sin(aa)*rr)}c.closePath();c.fillStyle=`rgba(255,252,240,${1-q})`;c.fill()}}}
       else if(n.st==='bananaF'){   /* a banana slip on the bottom floor: the thud comes up off the boards as straight bands that rise to the ceiling, widening out to 4 rooms each way */
         const hb=Math.min(half,ROOM*4.3);c.fillStyle=`rgba(255,236,150,${.11*a})`;c.fillRect(Math.max(X0,sx0-hb-ROOM*.2),Y0,Math.min(X1,sx0+hb+ROOM*.2)-Math.max(X0,sx0-hb-ROOM*.2),FH);c.lineCap='round';
-        for(let k=0;k<3;k++){const q=(n.t-k*.15)/.9;if(q<=0||q>1)continue;const e=easeOut(q),y=fy-4-e*(FH-22),r=Math.min(half,ROOM*(2.3+k))*(.08+.92*e),al=Math.max(0,a-.15*k)*.95*Math.min(1,q*10);   /* timed like the usual ripples: out from the source, each band reaching further (2, 3, then 4 rooms) */
+        for(let k=0;k<3;k++){const q=(n.t-k*.15)/.9;if(q<=0||q>1)continue;const e=easeOut(q),y=fy-4-e*(FH-22),r=hb*(.08+.92*e),al=Math.max(0,a-.15*k)*.95*Math.min(1,q*10);   /* timed like the usual ripples: out from the source, every band reaching 4 rooms */
           const g=c.createLinearGradient(sx0-r,0,sx0+r,0);g.addColorStop(0,'rgba(255,244,190,0)');g.addColorStop(.18,`rgba(255,244,190,${al})`);g.addColorStop(.82,`rgba(255,244,190,${al})`);g.addColorStop(1,'rgba(255,244,190,0)');
           const gd=c.createLinearGradient(sx0-r,0,sx0+r,0);gd.addColorStop(0,'rgba(23,18,14,0)');gd.addColorStop(.18,`rgba(23,18,14,${al*.34})`);gd.addColorStop(.82,`rgba(23,18,14,${al*.34})`);gd.addColorStop(1,'rgba(23,18,14,0)');
           c.beginPath();c.moveTo(sx0-r,y);c.lineTo(sx0+r,y);c.lineWidth=10;c.strokeStyle=gd;c.stroke();c.lineWidth=5;c.strokeStyle=g;c.stroke();
 }}
       else{   /* a banana slip: flat ripples skimming along the ceiling with speed streaks trailing them, reaching down to the floor. Drawn out 4 rooms either way */
         const hb=Math.min(half,ROOM*4.3),cy0=Y0+7;c.fillStyle=`rgba(255,236,150,${.11*a})`;c.fillRect(Math.max(X0,sx0-hb-ROOM*.2),Y0,Math.min(X1,sx0+hb+ROOM*.2)-Math.max(X0,sx0-hb-ROOM*.2),FH);
-        for(let k=0;k<3;k++){const q=(n.t-k*.12)/.85;if(q<=0||q>1)continue;const r=easeOut(q)*hb,al=Math.max(0,a-.15*k)*.95*Math.min(1,(1-q)*4),ry=Math.min(r*.45,FH*.9);
+        for(let k=0;k<3;k++){const q=(n.t-k*.12)/.85;if(q<=0||q>1)continue;const r=easeOut(q)*Math.min(half,ROOM*(2.3+k)),al=Math.max(0,a-.15*k)*.95*Math.min(1,(1-q)*4),ry=Math.min(r*.45,FH*.9);   /* each ripple reaches further: 2, 3, then 4 rooms */
           noiseArc(c,sx0,cy0,r,ry,0,Math.PI,al,'255,244,190',4,0,0,0);
           for(const d of [-1,1]){const x=sx0+d*r;for(let j=0;j<3;j++){const yy=cy0+8+j*11,l=(44-j*10)*(1-q*.35),x1=x-d*(10+j*6),x2=x1-d*l;c.beginPath();c.moveTo(x1,yy);c.lineTo(x2,yy);c.lineCap='round';c.lineWidth=7.5;c.strokeStyle=`rgba(23,18,14,${al*.26})`;c.stroke();c.lineWidth=3.4;c.strokeStyle=`rgba(255,244,190,${al*(1-j*.2)})`;c.stroke()}}}
 }
