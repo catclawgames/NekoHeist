@@ -2628,11 +2628,12 @@ const SG_STEPS=()=>[
 /* the guide is a popup in the middle of the screen: read a page, press Next, and the last button takes you to the editing */
 function sgStart(){if(MODE!=='security'||store.get('secGuideDone',false)||document.getElementById('sgPop'))return;const N=SG_STEPS();let i=0;modalOpen=true;
   const el=document.createElement('div');el.id='sgPop';el.innerHTML='<div class="sgCard"><div class="sgTop">Security guide</div><div class="sgBody"><div class="sgIc"></div><h3></h3><p></p></div><div class="sgDots"></div><button class="sgNext"></button></div>';document.body.appendChild(el);
-  const body=el.querySelector('.sgBody'),btn=el.querySelector('.sgNext'),fill=()=>{const S=N[i];el.querySelector('.sgIc').innerHTML=SG_IC[S.ic];el.querySelector('h3').textContent=S.b;el.querySelector('p').textContent=S.s;
+  const body=el.querySelector('.sgBody'),btn=el.querySelector('.sgNext'),fill=()=>{i=Math.max(0,Math.min(N.length-1,i));const S=N[i];el.querySelector('.sgIc').innerHTML=SG_IC[S.ic];el.querySelector('h3').textContent=S.b;el.querySelector('p').textContent=S.s;
     el.querySelector('.sgDots').innerHTML=N.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('');btn.textContent=i===N.length-1?'Start building':'Next';btn.classList.toggle('go',i===N.length-1)};
   fill();requestAnimationFrame(()=>el.classList.add('show'));
-  btn.onclick=e=>{e.stopPropagation();sfx('tap');if(i<N.length-1){body.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX(-18px)'}],{duration:140,easing:'ease-in'}).onfinish=()=>{i++;fill();body.animate([{opacity:0,transform:'translateX(18px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'})};return}
-    store.set('secGuideDone',true);el.classList.remove('show');setTimeout(()=>{el.remove();modalOpen=false},300)}}
+  let busy=false;   /* taps during the page-turn are ignored, so a quick double tap can't skip past the last page */
+  btn.onclick=e=>{e.stopPropagation();if(busy)return;sfx('tap');if(i<N.length-1){busy=true;body.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX(-18px)'}],{duration:140,easing:'ease-in'}).onfinish=()=>{i++;fill();busy=false;body.animate([{opacity:0,transform:'translateX(18px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'})};return}
+    busy=true;store.set('secGuideDone',true);el.classList.remove('show');setTimeout(()=>{el.remove();modalOpen=false},300)}}
 function sgTick(){const el=document.getElementById('sgPop');if(el&&MODE!=='security'){el.remove();modalOpen=false}}
 
 /* ============ VAULT + TREASURE ============ */
