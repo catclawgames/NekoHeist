@@ -816,6 +816,13 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
       noise(.26,{vol:.1,f:700,f2:1900,q:1.1,at:.02,att:.06})},
     step(){noise(.05,{vol:.05,f:1500,q:2})},
     nope(){tone(220,.12,{vol:.14,type:'square',f2:180});tone(196,.16,{vol:.12,type:'square',at:.13,f2:150})},
+    logoSlam(){ /* the title logo landing: a cinematic hit (sub boom, a sharp crack, a low brass-like swell and a high shimmer),
+       then the same hit echoing back off the hills three times, each further away (softer, duller, more reverb) */
+      tone(62,1.5,{type:'sine',vol:.6,f2:30,att:.002,rev:.3});tone(124,.5,{type:'triangle',vol:.2,f2:55,att:.002});
+      noise(.3,{vol:.5,f:220,type:'lowpass',f2:80,att:.001,rev:.3});noise(.07,{vol:.3,f:2600,q:.7,att:.0005,rev:.5});
+      tone(55,1.9,{type:'sawtooth',vol:.045,att:.03,rev:.6});tone(82.4,1.7,{type:'sawtooth',vol:.03,att:.04,rev:.6});tone(110,1.5,{type:'triangle',vol:.05,att:.03,rev:.7});
+      noise(1.4,{vol:.05,f:7000,type:'highpass',att:.02,rev:.9});
+      for(let k=1;k<=3;k++){const at=.34*k,v=Math.pow(.42,k);tone(62,.8,{type:'sine',vol:.45*v,f2:34,at,att:.004,rev:.6+.1*k});noise(.22,{vol:.4*v,f:520/k,type:'lowpass',at,att:.002,rev:.7+.1*k});noise(.05,{vol:.12*v,f:1800/k,q:.7,at,rev:.8})}},
     slam(){tone(90,.3,{type:'sine',vol:.55,f2:40});noise(.25,{vol:.35,f:300,q:.5});noise(.6,{vol:.08,f:900,q:.4,at:.05,rev:.4})},
     clank(){for(let i=0;i<7;i++){const f=900+sr()*1800;tone(f,.25+sr()*.2,{type:'square',vol:.05,at:i*.045+sr()*.03,rev:.3});tone(f*1.47,.15,{type:'sine',vol:.04,at:i*.045})}noise(.2,{vol:.1,f:4000,q:3})},
     ouch(){tone(700,.09,{type:'sawtooth',vol:.07,f2:420});noise(.05,{vol:.08,f:3000,q:4})},
@@ -1238,7 +1245,7 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
       const l2=ac.createOscillator(),l2g=ac.createGain();l2.frequency.value=.11;l2g.gain.value=.006;l2.connect(l2g);l2g.connect(g.gain);g.gain.value=.009;n.connect(bp);bp.connect(g);g.connect(T.home.bus.g);n.start();l.start();l2.start()}
     function startTrack(k,t){const s=T[k];s.song=s.make();s.t0=t+.1;s.i=0;s.on=true;const b=s.bus,ft=k==='raid'?1.2:k==='replay'?1.4:2.5;for(const g of [b.g,b.r]){g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(s.lvl,t+ft)}}
     function stopTrack(k,t){const s=T[k];if(!s.on)return;s.on=false;const b=s.bus;for(const g of [b.g,b.r]){g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+1.5)}}
-    function tick(want,ahead){const now=ac.currentTime;if(want!==cur){if(cur)stopTrack(cur,now);cur=want;startTrack(want,now)}
+    function tick(want,ahead){const now=ac.currentTime;if(want!==cur){if(cur)stopTrack(cur,now);cur=want;if(!want)return;startTrack(want,now)}if(!cur)return;
       const s=T[cur];if(!s||!s.on)return;const until=now+(ahead||.6);
       for(;;){const song=s.song;if(s.i>=song.ev.length){s.t0+=song.beats*song.spb;s.song=s.make();s.i=0;continue}const [b,fn]=s.song.ev[s.i],t=s.t0+b*s.song.spb;if(t>until)break;s.i++;if(t>=now-.05)try{fn(s.bus,Math.max(t,now))}catch(e){}}}
     function save(){const s=cur&&T[cur];if(!s||!s.on)return{cur:null};return{cur,beat:(ac.currentTime-s.t0)/s.song.spb}}
@@ -1248,8 +1255,9 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
     return{tick,save,load}}
   let M=null;
   function startMusic(){if(!ac||musicOn)return;musicOn=true;setInterval(schedule,100)}
-  function schedule(){if(!ac)return;if(!M||M.ac!==ac){M=MUSIC(ac,musG,musRev,sr);M.ac=ac}const heist=(typeof MODE!=='undefined'?MODE:(gs()||{}).mode)==='heist';const RP_MUSIC=false;   /* replays play the heist piece for now; set true to give them "Caught on Camera" */
-    let rp=false;if(RP_MUSIC)try{rp=typeof REPLAY!=='undefined'?!!REPLAY:!!(gs()||{}).replay}catch(e){}let want=heist?(rp?'replay':'raid'):'home';if(force&&Date.now()<force.until)want=force.k;try{M.tick(want,.6)}catch(e){}}
+  function schedule(){if(!ac)return;if(!M||M.ac!==ac){M=MUSIC(ac,musG,musRev,sr);M.ac=ac}const heist=(typeof MODE!=='undefined'?MODE:(gs()||{}).mode)==='heist';let ttl=false;try{ttl=typeof titleCovers!=='undefined'?!!titleCovers:!!(gs()||{}).title}catch(e){}   /* nothing plays under the title screen: the music starts once you tap through */
+    const RP_MUSIC=false;   /* replays play the heist piece for now; set true to give them "Caught on Camera" */
+    let rp=false;if(RP_MUSIC)try{rp=typeof REPLAY!=='undefined'?!!REPLAY:!!(gs()||{}).replay}catch(e){}let want=ttl?null:heist?(rp?'replay':'raid'):'home';if(force&&Date.now()<force.until)want=force.k;try{M.tick(want,.6)}catch(e){}}
   let force=null;function musicTo(k,ms){force={k,until:Date.now()+(ms||5000)}}   // start the crossfade to the next scene's piece before the scene has even loaded
   // fade the music out (used when the scene is about to reload, so the restart isn't heard as a cut)
   function fadeMusic(dur){if(!ac)return;const t=ac.currentTime;for(const g of [musG,musRev]){g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+dur)}}
@@ -1260,7 +1268,7 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
   addEventListener('blur',syncFocus);addEventListener('focus',syncFocus);document.addEventListener('visibilitychange',syncFocus);addEventListener('pageshow',syncFocus);
   return{play,apply,unlock,fadeMusic,syncFocus,musicTo,duck}};
 const SFX=(()=>{try{const P=window.parent;if(P!==window&&P.NEKO_SHELL){   // hosted: one audio engine in the shell survives every reload of the game
-    P.__nekoState=()=>({mode:MODE,settings,replay:(()=>{try{return!!REPLAY}catch(e){return false}})()});if(!P.__nekoSFX){try{P.__nekoSFX=P.Function('return ('+SFX_FACTORY.toString()+')()')()}catch(e){const sc=P.document.createElement('script');sc.textContent='window.__nekoSFX=('+SFX_FACTORY.toString()+')()';P.document.head.appendChild(sc)}}   /* built in the shell's own world (a script tag if the page's rules forbid eval) so it outlives this page */
+    P.__nekoState=()=>({mode:MODE,settings,replay:(()=>{try{return!!REPLAY}catch(e){return false}})(),title:(()=>{try{return!!titleCovers}catch(e){return false}})()});if(!P.__nekoSFX){try{P.__nekoSFX=P.Function('return ('+SFX_FACTORY.toString()+')()')()}catch(e){const sc=P.document.createElement('script');sc.textContent='window.__nekoSFX=('+SFX_FACTORY.toString()+')()';P.document.head.appendChild(sc)}}   /* built in the shell's own world (a script tag if the page's rules forbid eval) so it outlives this page */
     const S=P.__nekoSFX;if(!S)throw 0;
     ['pointerdown','keydown','touchstart','touchend','pointerup','click'].forEach(ev=>addEventListener(ev,()=>S.unlock({type:ev}),{capture:true}));
     document.addEventListener('visibilitychange',()=>S.syncFocus());addEventListener('focus',()=>S.syncFocus());addEventListener('blur',()=>S.syncFocus());
@@ -6178,7 +6186,8 @@ function panelHold(){panel.style.pointerEvents='none';modalOpen=false}   /* leav
 function applyListFocus(kind){const k=SS.getItem('listFocus');if(!k||!k.startsWith(kind+':'))return;const card=panel.querySelector('.card');if(!card)return;
   const el=[...card.querySelectorAll('[data-fid]')].find(e=>e.dataset.fid===k.slice(kind.length+1));if(!el)return;let y=0,e=el;while(e&&e!==card){y+=e.offsetTop;e=e.offsetParent;if(e&&!card.contains(e)){y-=card.offsetTop;break}}
   card.scrollTop=Math.max(0,y-(card.clientHeight-el.offsetHeight)/2);if(!panel._lfT)panel._lfT=setTimeout(()=>{SS.removeItem('listFocus');panel._lfT=0},2500)}
-function closePanel(){if(panel.style.display==='flex'&&panel.querySelector('h2').textContent==='Defense log'){if(!rlWatching)prog.set('newRaids',[]);rlWatching=false}panel._back=null;panel._seq=(panel._seq||0)+1;panel.style.display='none';modalOpen=false}
+function closePanel(){if(panel.style.display==='flex'&&panel.querySelector('h2').textContent==='Defense log'){if(!rlWatching)prog.set('newRaids',[]);rlWatching=false}
+  if(panel.style.display==='flex'&&panel.dataset.k==='fr'){if(!frWatching)try{frClearPlayed()}catch(e){}frWatching=false}   /* closing Friends clears every 'played your manor', unless you're off to watch one (then the rest stay) */panel._back=null;panel._seq=(panel._seq||0)+1;panel.style.display='none';modalOpen=false}
 panel.addEventListener('pointerdown',e=>{const ae0=document.activeElement;panel._typ=!!(ae0&&(ae0.tagName==='INPUT'||ae0.tagName==='TEXTAREA'))&&!e.target.closest('input,textarea');panel._bd=e.target===panel;e.stopPropagation()});panel.addEventListener('click',e=>{const ae=document.activeElement,typing=panel._typ;panel._typ=false;   /* was the keyboard up when this tap began (the press itself may already have dropped focus) */
   /* the keyboard is up: a tap anywhere outside the text box (backdrop and close button included) just puts the keyboard away */
   if(typing&&!e.target.closest('input,textarea')){if(!e.target.closest('button')||e.target.closest('.x')){try{ae&&ae.blur&&ae.blur()}catch(_){}return}}
@@ -6632,7 +6641,9 @@ async function frTry(uid){if(trans||finding)return;SS.setItem('listFocus','fr:'+
   if(Array.isArray(b.traps)&&b.traps.some(o=>o&&typeof o.type==='string'&&!TRAP_IDS.has(o.type))){toast('Please refresh to get the latest version');return}
   const s=frSeen();s.def[uid]=frBaseHash(b);s.tried[uid]=frBaseHash(b);frSaveSeen(s);   /* you've now played this layout of theirs */
   OPP={id:uid,name:frName(uid).slice(0,16),rank:b.rank|0,base:cleanBase(b),friendly:true};try{SS.setItem('opp',JSON.stringify(OPP))}catch(e){}closePanel();startHeist()}
-function frWatch(uid,r){if(!r||r.seed==null||!r.base)return;SS.setItem('listFocus','fr:'+uid);const s=frSeen();s.raid[uid]=Math.max(s.raid[uid]||0,r.at||0);frSaveSeen(s);try{const w=JSON.parse(SS.getItem('frWatched')||'{}');w[uid]=Math.max(w[uid]||0,r.at||0);SS.setItem('frWatched',JSON.stringify(w))}catch(e){}
+let frWatching=false;
+function frClearPlayed(){const s=frSeen();let ch=false;for(const u of frPlayedNew()){s.raid[u]=Math.max(s.raid[u]||0,FR.raidIn[u].at||0);ch=true}if(ch){frSaveSeen(s);updateFrDot()}}
+function frWatch(uid,r){if(!r||r.seed==null||!r.base)return;frWatching=true;SS.setItem('listFocus','fr:'+uid);const s=frSeen();s.raid[uid]=Math.max(s.raid[uid]||0,r.at||0);frSaveSeen(s);try{const w=JSON.parse(SS.getItem('frWatched')||'{}');w[uid]=Math.max(w[uid]||0,r.at||0);SS.setItem('frWatched',JSON.stringify(w))}catch(e){}
   SS.setItem('replayFrom','friends');try{SS.setItem('replay',JSON.stringify({dt:r.dt||1/60,seed:r.seed,ev:raidEvents(r),team:r.team||[],base:cleanBase(r.base),name:(FR.pubs[uid]&&FR.pubs[uid].name)||r.attackerName||frName(uid),win:r.win,drank:typeof r.drank==='number'?r.drank:RANK}))}catch(e){}panelHold();sfx('whoosh');trans={t:0,phase:'close',retry:true,replay:true,keepPanel:true}}
 // end of a friendly heist: their copy of the attempt (replay + running score) replaces our last one on their manor
 /* after a friendly heist you can send your friend one emote; it's saved with that attempt and shows next to it on their friends list */
@@ -7049,7 +7060,7 @@ function showTitle(){BOOT.title=false;document.documentElement.classList.add('ui
     let tx=-W*.02;for(const b of town){const bw=b.w*W,bh=b.h*u*2;
       if(b.win){m.fillStyle='rgba(255,190,100,'+(.55+.25*Math.sin(t*2+b.wx*9))+')';m.fillRect(tx+bw*(.25+b.wx*.4),ry-bh*.6,Math.max(3,bw*.12),Math.max(3,bh*.22))}tx+=bw*.95}
     {const lx=W/2,ly=H*(portrait?.23:.2),k=t-I.logo;if(k>=0){const sc=k<.2?2.2-1.3*eo(k/.2):k<.52?.9+.1*eo((k-.2)/.32)+.04*Math.sin((k-.2)/.32*Math.PI):1;
-        if(!woofs.logoHit&&k>=.2){woofs.logoHit=1;bump(.8)}
+        if(!woofs.logoHit&&k>=.2){woofs.logoHit=1;bump(.8);try{sfx('logoSlam')}catch(e){}}
         m.save();m.globalAlpha=Math.min(1,k/.1);m.translate(lx,ly);m.scale(sc,sc);m.translate(-lx,-ly);logo(lx,ly,Math.min(u*(portrait?1:.95),W*.95));m.restore();
         if(k>.14&&k<.6){const q=(k-.14)/.46;m.save();m.globalCompositeOperation='lighter';const g=m.createRadialGradient(lx,ly,2,lx,ly,u*(.2+q*.5));g.addColorStop(0,`rgba(255,240,190,${.5*(1-q)})`);g.addColorStop(1,'rgba(255,200,120,0)');m.fillStyle=g;m.fillRect(0,0,W,H);m.restore();
           m.beginPath();m.ellipse(lx,ly,u*(.15+q*.6),u*(.06+q*.22),0,0,7);m.lineWidth=Math.max(1,u*.01*(1-q));m.strokeStyle=`rgba(255,240,200,${.8*(1-q)})`;m.stroke()}}}
