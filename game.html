@@ -3137,7 +3137,7 @@ function drawDogAwake(c,x,y,sz,ppu,d){
     if(d.robot){c.beginPath();c.arc((hx+f.x)/2,(hipY+f.y-.04)/2,.03,0,7);c.fillStyle='#1c201b';c.fill();c.lineWidth=lw*.7;c.strokeStyle=OUT;c.stroke()}
     c.beginPath();c.ellipse(f.x+.012,f.y-.032,.055,.038,0,0,7);c.fillStyle=d.robot?'#22262a':d.belly;c.fill();S()};
   // tail curled up over the back, wagging while searching
-  const wag=Math.sin(T*(sniff?14:6))*(sniff?.25:.1);
+  const wag=d.wagA?Math.sin(d.wagPh||0)*d.wagA:Math.sin(T*(sniff?14:6))*(sniff?.25:.1);   /* wagA/wagPh: an excited wag set by the title intro */
   c.save();c.translate(-.32,bodyY-.06);c.rotate(wag);
   if(d.robot){c.beginPath();c.moveTo(0,0);c.lineTo(-.1,-.24);c.lineWidth=.035+lw*2;c.strokeStyle=OUT;c.stroke();c.lineWidth=.035;c.strokeStyle='#6b7268';c.stroke();const bl=Math.sin(T*14)>0;
     if(bl){c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(-.1,-.25,.005,-.1,-.25,.08);g.addColorStop(0,'rgba(255,60,40,.7)');g.addColorStop(1,'rgba(255,40,20,0)');c.fillStyle=g;c.beginPath();c.arc(-.1,-.25,.08,0,7);c.fill();c.restore()}
@@ -3153,8 +3153,8 @@ function drawDogAwake(c,x,y,sz,ppu,d){
   c.beginPath();c.moveTo(.2,bodyY-.14);c.quadraticCurveTo(.27,bodyY,.3,bodyY+.08);c.lineWidth=.055+lw*2;c.strokeStyle=OUT;c.stroke();c.lineWidth=.055;c.strokeStyle=d.collar;c.stroke();
   if(d.robot){c.save();c.setLineDash([.022,.022]);c.lineWidth=.055;c.strokeStyle='#16181a';c.stroke();c.restore()}
   // head (lowered + bobbing when sniffing)
-  const nod=nodQ>=0?Math.sin(nodQ*Math.PI*2)*Math.sin(nodQ*Math.PI):0,hx=.33+(sniff?.08:0),hy=bodyY-.2+(sniff?.18+Math.sin(T*9)*.02:0)+cr*.04+Math.max(0,nod)*.025;
-  const lk=d.step&&d.step.v?d.look||0:0,cf=conf?dogConfRot(d.t):0;c.save();c.translate(hx+Math.abs(lk)*.015,hy+lk*.035+(conf?Math.min(0,cf)*.05:0));c.rotate(PN?.12+.5*PN.head:nt>=0?(nt<.1?0:nt<.2?-.45*(nt-.1)/.1+Math.sin(nt*60)*.04:nt<.36?-.45+Math.sin(nt*40)*.03:nt<.6?-.2:-.05+Math.sin(nt*30)*.02*(nt<.9?1:0)):conf?cf:sniff?.35:lk?lk*.38:mov?Math.sin(ph*2)*.03:nod*.1);c.scale(1.12,1.1);  // same head size as the sleeping pose
+  const nod=nodQ>=0?Math.sin(nodQ*Math.PI*2)*Math.sin(nodQ*Math.PI):0,hx=.33+(sniff?.08:0)+(d.headDx||0),hy=bodyY-.2+(sniff?.18+Math.sin(T*9)*.02:0)+cr*.04+Math.max(0,nod)*.025;
+  const lk=d.step&&d.step.v?d.look||0:0,cf=conf?dogConfRot(d.t):0;c.save();c.translate(hx+Math.abs(lk)*.015,hy+lk*.035+(conf?Math.min(0,cf)*.05:0));c.rotate((d.headRot||0)+(PN?.12+.5*PN.head:nt>=0?(nt<.1?0:nt<.2?-.45*(nt-.1)/.1+Math.sin(nt*60)*.04:nt<.36?-.45+Math.sin(nt*40)*.03:nt<.6?-.2:-.05+Math.sin(nt*30)*.02*(nt<.9?1:0)):conf?cf:sniff?.35:lk?lk*.38:mov?Math.sin(ph*2)*.03:nod*.1));c.scale(1.12,1.1);  // same head size as the sleeping pose
   // both ears sit behind the head, so the head's outline runs across their bases (no separate seam line over the face)
   // drawn in 100x larger units: Safari/WebKit outlines sharp corners poorly when tiny coordinates are scaled up a lot (thin, broken ear outline)
   const ear=(ex,ey,a)=>{c.save();c.translate(ex,ey);c.rotate(a);c.scale(.01,.01);c.lineJoin='round';c.miterLimit=2;
@@ -7000,12 +7000,16 @@ function showTitle(){BOOT.title=false;document.documentElement.classList.add('ui
     m.lineCap='round';for(let i=0;i<8;i++){const an=i/8*Math.PI*2,r0=fs*.95,r1=r0+fs*.35*(i%2?.6:1);m.beginPath();m.moveTo(Math.cos(an)*r0*1.6,Math.sin(an)*r0);m.lineTo(Math.cos(an)*r1*1.6,Math.sin(an)*r1);m.lineWidth=fs*.09;m.strokeStyle='#fff3c4';m.stroke()}
     m.font=`italic 900 ${fs}px NHTap,system-ui,sans-serif`;m.textAlign='center';m.textBaseline='middle';m.lineJoin='round';m.lineWidth=fs*.28;m.strokeStyle=OL;m.strokeText('WOOF!',0,0);
     const g=m.createLinearGradient(0,-fs*.5,0,fs*.5);g.addColorStop(0,'#fff4b0');g.addColorStop(1,'#ff9a3a');m.fillStyle=g;m.fillText('WOOF!',0,0);m.restore()}
-  function drawTaro(ry,u,cs){if(t<I.dogIn||t>I.gone+.05)return;const d=TD,sz=cs*78/CAT_WORLD,dt=Math.min(fdt,.05),y=ry-u*.012,X1=W*.46;let x,hop=0,lean=0;d.mouth=0;d.air=null;
+  function drawTaro(ry,u,cs){if(t<I.dogIn||t>I.gone+.05)return;const d=TD,sz=cs*78/CAT_WORLD,dt=Math.min(fdt,.05),y=ry-u*.012,X1=W*.46;let x,hop=0,lean=0;d.mouth=0;d.air=null;d.headRot=0;d.headDx=0;d.wagA=0;
     if(t<I.stop){const q=(t-I.dogIn)/(I.stop-I.dogIn),e=eo(q*1.08);x=-W*.2+(X1+W*.2)*e;d.state='chase';d.pursuing=q<.8;d.face=1;d.walk+=dt*(q<.8?26:8);
       d.crouch=q>.78?.45*Math.sin((q-.78)/.22*Math.PI):0;lean=q>.78?-.12*Math.sin((q-.78)/.22*Math.PI):.05;hop=d.pursuing?Math.abs(Math.sin(d.walk*.5))*u*.01:0;
       if(q<.85)speedLines(x-sz*1.6,x-sz*.4,y,sz*.7,1-q);if(q>.78&&!d.skid){d.skid=1;puffAt(x+sz*.35,y,9,1.2,1);bump(.5)}if(q>.78&&R()<dt*40)puffAt(x+sz*.3,y,1,.6,1)}
     else if(t<I.look){const k=t-I.stop;x=X1;d.state='chase';d.pursuing=false;d.face=1;d.crouch=.12;
-      for(const [b0,r] of [[.08,-.12],[.46,.1]]){const bk=k-b0;if(bk>=0&&bk<.26){const v=Math.sin(bk/.26*Math.PI);d.mouth=v;hop=v*u*.012;d.crouch=.12+.2*v;lean=-.06*v}
+      d.wagA=.26*Math.min(1,k/.15);d.wagPh=t*19;   /* tail going like mad the whole time it's barking */
+      for(const [b0,r] of [[.08,-.12],[.46,.1]]){const bk=k-b0;if(bk>=0&&bk<.34){   /* each bark: draws the head back and sinks a little, then throws the head forward and up as the
+          front end bounces off the ground with the woof, and settles back with a small overshoot */
+          const ant=bk<.07?Math.sin(bk/.07*Math.PI/2):Math.max(0,1-(bk-.07)/.05),thr=bk<.06?0:Math.sin(Math.min(1,(bk-.06)/.08)*Math.PI/2)*(bk<.15?1:Math.max(0,1-(bk-.15)/.13)),os=bk>.24?Math.sin((bk-.24)/.1*Math.PI)*.35:0;
+          d.mouth=Math.min(1,thr*1.1);d.headRot=.14*ant-.34*thr+.06*os;d.headDx=-.03*ant+.055*thr;d.crouch=.12+.28*ant-.06*thr+.05*os;hop=thr*u*.016;lean=-.1*thr+.03*os}
         if(bk>=0&&!woofs.some(w=>w.b===b0)){woofs.push({b:b0,t,x:x+sz*.55+(b0?sz*.25:0),y:y-sz*1.15-(b0?sz*.25:0),r});bump(.25);try{sfx('wakeBark','Taro')}catch(e){}}}}
     else if(t<I.wind){const k=t-I.look;x=X1;d.state='search';d.t=.3+k;d.pursuing=false;d.crouch=0;
       const f=k<.26?-1:k<.54?1:-1;if(f!==d.face){d.face=f;d.hopT=t}const hk=t-(d.hopT||-9);if(hk<.17)hop=Math.sin(hk/.17*Math.PI)*u*.014;
@@ -7019,7 +7023,9 @@ function showTitle(){BOOT.title=false;document.documentElement.classList.add('ui
   /* a cat springing up from behind the ridge: returns {x,y,P,clip,air} while it's in the air or settling, {hide} before it starts, null once done */
   function catJump(i,c,X0,ry,s){const t0=catStart(i),k=t-t0,u=U(),yL=ry-u*.012;if(k<0)return{hide:true};
     if(k<I.jump){const q=k/I.jump,P={},y0=ry+s*.6,yA=ry-s*.95,yy=q<.5?y0+(yA-y0)*eo(q/.5):yA+(yL-yA)*Math.pow((q-.5)/.5,2.2);
-      const x=X0-c.face*s*.18*(1-q);P.stretch=q<.28?.9*(1-q/.28):q>.72?.55*(q-.72)/.28:0;P.crouch=q>.3&&q<.72?.4*Math.sin((q-.3)/.42*Math.PI):0;P.headRot=q<.5?-.3:.2*(q-.5)*2;P.tailA=-2.25-1*(1-q);P.tailCurl=.25;P.earsBack=.5;
+      const x=X0-c.face*s*.18*(1-q),sm=v=>v*v*(3-2*v),sq=Math.cos(q*Math.PI);   /* the same leap as a jump in the heist: legs flung out on take-off, tucked at the top, reaching down for the landing */
+      P.rot=-c.face*Math.cos(q*Math.PI)*.17*(q<.62?1:1-sm(Math.min(1,(q-.62)/.3)));P.pivY=.35;P.headRot=-.15*Math.cos(q*Math.PI*.5);
+      P.stretch=1.2+.8*Math.sin(q*Math.PI);P.tuck=.6*Math.sin(q*Math.PI);P.sy=1+.08*sq*sq;P.sx=1-.05*sq*sq;P.tailA=-2.6+Math.sin(q*Math.PI)*.5;P.tailCurl=.35+.2*Math.sin(q*Math.PI);P.earsBack=.5;
       if(!c.jumpSnd){c.jumpSnd=1;try{sfx('jump')}catch(e){}}return{x,y:yy,P,clip:q<.42,air:1,q}}
     const s2=k-I.jump;if(!c.landed){c.landed=1;puffAt(X0,yL,8,1.2);rings.push({x:X0,y:ry-u*.01,t,s});for(let n=0;n<6;n++)sparks.push({x:X0,y:yL-s*.6,a:R()*Math.PI*2,t,v:.6+R()*.6});bump(i===1?.7:.45);try{sfx('bigLand')}catch(e){}}
     if(s2<J_LAND+LAND_POST){const P={};landPose(P,s2);return{x:X0,y:yL,P}}return null}
