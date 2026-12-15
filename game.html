@@ -747,10 +747,9 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
       tone(108,.26,{type:'sine',vol:.48,f2:46,att:.002});noise(.18,{vol:.26,f:380,q:.6,att:.001});
       noise(.03,{vol:.13,f:2600,q:1.8,att:.0006});tone(92,.18,{type:'sine',vol:.22,f2:44,at:.04,att:.002});noise(.1,{vol:.1,f:420,q:.7,at:.04,att:.001});
       noise(.16,{vol:.05,f:1800,q:1.2,at:.03,att:.02})},
-    jump(){ /* springing up: the back paws push off the boards (a soft scuff and a little claw scratch) and the body rushes through the air */
-      noise(.06,{vol:.2,f:650,type:'lowpass',att:.002});tone(110,.08,{type:'sine',vol:.14,f2:70,att:.002});
-      for(let i=0;i<2;i++)noise(.025,{vol:.06,f:3800+sr()*2000,q:3.5,at:.012+i*.022,att:.001});
-      noise(.28,{vol:.09,f:500,f2:1700,q:.9,at:.03,att:.07})},
+    jump(){ /* the leap: one soft push-off from the floor and a single clean rush of air that rises with the cat */
+      tone(120,.09,{type:'sine',vol:.16,f2:75,att:.003});noise(.05,{vol:.12,f:550,type:'lowpass',att:.002});
+      noise(.26,{vol:.1,f:700,f2:1900,q:1.1,at:.02,att:.06})},
     step(){noise(.05,{vol:.05,f:1500,q:2})},
     nope(){tone(220,.12,{vol:.14,type:'square',f2:180});tone(196,.16,{vol:.12,type:'square',at:.13,f2:150})},
     slam(){tone(90,.3,{type:'sine',vol:.55,f2:40});noise(.25,{vol:.35,f:300,q:.5});noise(.6,{vol:.08,f:900,q:.4,at:.05,rev:.4})},
@@ -873,11 +872,7 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
     boxPop(){noise(.3,{vol:.25,f:1200,f2:400,q:.7});tone(240,.2,{type:'triangle',vol:.15,f2:520})},
     boom(){tone(70,.7,{type:'sine',vol:.6,f2:30});noise(.8,{vol:.45,f:400,f2:120,q:.5,rev:.5});noise(.2,{vol:.3,f:2500,q:.8})},
     smack(){noise(.12,{vol:.45,f:1800,q:.7});tone(220,.12,{type:'square',vol:.12,f2:110})},
-    disarm(){ /* Tinker defuses a trap: a screwdriver ratchets a few quick turns, a spring lets go with a dull metal 'thunk', and the
-       mechanism settles with one clean, satisfying click */
-      for(let i=0;i<6;i++){const a=i*.045;noise(.012,{vol:.16,f:3600,q:3,at:a,att:.0005});tone(2600+i*60,.015,{type:'square',vol:.012,at:a,att:.0005})}
-      tone(330,.25,{type:'triangle',vol:.06,f2:270,at:.3,att:.002});tone(760,.18,{type:'sine',vol:.025,f2:690,at:.3,att:.002});noise(.05,{vol:.18,f:600,q:1,at:.3,att:.001});
-      noise(.012,{vol:.35,f:3000,q:1.5,at:.48,att:.0005});tone(1900,.03,{type:'sine',vol:.06,at:.48,att:.0005});tone(450,.04,{type:'triangle',vol:.08,f2:350,at:.48,att:.001})},
+    disarm(){[0,.07,.14].forEach((at,i)=>tone(1800+i*400,.06,{type:'square',vol:.06,at}));[1047,1319,1568].forEach((f,i)=>tone(f,.25,{type:'sine',vol:.1,at:.22+i*.06}))},
     pop(){noise(.12,{vol:.5,f:2500,q:.6,att:.002});tone(900,.08,{type:'square',vol:.1,f2:200});noise(.5,{vol:.08,f:800,q:.5,at:.05,rev:.4})},
     mew(s){const p=1+(((s||0)*37)%7-3)*.045;tone(560*p,.13,{type:'triangle',vol:.06,f2:880*p,att:.01});tone(880*p,.16,{type:'triangle',vol:.05,f2:600*p,at:.11,rev:.25});tone(1700*p,.1,{type:'sine',vol:.012,f2:1300*p,at:.05})},
     laserHum(){tone(118,.38,{type:'sawtooth',vol:.016,att:.05});tone(119.6,.38,{type:'square',vol:.008,att:.05});tone(1720,.36,{type:'sine',vol:.007,att:.06,f2:1790})},   /* re-struck every 0.3s while the lasers are up: a buzzing electric hum with a faint whine on top */
