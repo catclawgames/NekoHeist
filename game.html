@@ -691,6 +691,10 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
   function tone(f,dur,{type='triangle',vol=.3,at=0,f2=null,att=.005,rev=0,dest=sfxG}={}){if(!ac)return;const t=ac.currentTime+LA+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
     if(f2)o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*VS,t+att);g.gain.exponentialRampToValueAtTime(.0008,t+dur);
     o.connect(g);g.connect(dest);if(rev){const r=ac.createGain();r.gain.value=rev;g.connect(r);r.connect(sfxRev)}o.start(t);o.stop(t+dur+.05)}
+  const DOGV={Taro:{p:1,fm:1,r:.55,n:2,gap:.27,g:1,gr:30},   /* Taro: a medium, clear, confident 'woof woof' */
+    Yuki:{p:1.55,fm:1.3,r:.25,n:3,gap:.14,g:.85,gr:38},   /* Yuki: small and fluffy - quick, high, yappy */
+    Goma:{p:.66,fm:.78,r:.9,n:2,gap:.38,g:1.15,gr:24}};   /* Goma: big and gruff - slow, deep, chesty 'boof's */
+  const dogV=v=>(v&&typeof v==='object')?v:DOGV[v]||DOGV.Taro;
   function voice(dur,{at=0,f=[200,300,180],vol=.5,fm=[[600,5,1],[1300,6,.6]],rough=.3,trem=0,tremD=.7,rev=0,att=.01,hold=.4,jit=0}={}){if(!ac)return;const t=ac.currentTime+LA+at,o=ac.createOscillator(),src=ac.createGain(),g=ac.createGain();o.type='sawtooth';
     o.frequency.setValueAtTime(f[0],t);if(f.length>1)o.frequency.exponentialRampToValueAtTime(Math.max(20,f[1]),t+dur*(f.length>2?.22:1));if(f.length>2)o.frequency.exponentialRampToValueAtTime(Math.max(20,f[2]),t+dur);
     if(jit){const l=ac.createOscillator(),lg=ac.createGain();l.type='square';l.frequency.value=jit;lg.gain.value=f[0]*.04;l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+dur+.05)}
@@ -758,18 +762,19 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
     puff(){noise(.7,{vol:.22,f:700,f2:200,q:.6,att:.05});tone(160,.5,{type:'sine',vol:.08,f2:90})},
     sick(){tone(260+sr()*80,.12,{type:'sine',vol:.08,f2:420})},
     noise(){noise(.4,{vol:.06,f:300,q:.5,rev:.5})},
-    bark(){ /* a real medium-size dog: two sharp 'woof's - a chesty voiced burst that jumps up in pitch and falls away, shaped by the mouth
-       opening and closing, with a breathy edge, a low chest thump under each and a short echo off the walls */
-      const p=.92+sr()*.16;for(const [a,v,k] of [[0,1,1],[.27,.85,.94]]){const f0=300*p*k;
-        voice(.19,{at:a,f:[f0*.8,f0*1.45,f0*.68],vol:.6*v,fm:[[560*p,4,1],[1150*p,6,.75],[2500,7,.28]],rough:.55,att:.006,hold:.3,rev:.22});
-        noise(.06,{vol:.12*v,f:1300,q:1,at:a,att:.002});tone(120*p,.09,{type:'sine',vol:.16*v,f2:80,at:a+.01,att:.003})}},
-    dogWake(){ /* a dog waking up: a sleepy snort, a quick rising 'hmm?' whine through its nose, and a shake of the head that jingles the tags on its collar */
-      noise(.12,{vol:.16,f:800,f2:500,q:1.1,att:.008});
-      voice(.32,{at:.1,f:[420,780,720],vol:.6,fm:[[900,6,1],[2100,7,.4]],rough:.1,att:.04,hold:.55,rev:.12});
-      for(let i=0;i<7;i++){const a=.46+i*.045+sr()*.02,f=2600+sr()*1400,v=.08*(1-i*.1);tone(f,.09,{type:'sine',vol:v,at:a,att:.001});tone(f*1.63,.05,{type:'sine',vol:v*.4,at:a,att:.001});noise(.012,{vol:v*.7,f:5200,q:3,at:a,att:.0005})}
+    bark(n){const V=dogV(n); /* a real dog in that dog's own voice: sharp voiced 'woof's that jump up in pitch and fall away, shaped by the mouth,
+       with a breathy edge, a chest thump under each and a short echo off the walls */
+      const p=V.p*(.95+sr()*.1);for(let i=0;i<V.n;i++){const a=i*V.gap,v=1-i*.12,k=1-i*.04,f0=300*p*k;
+        voice(.19/Math.sqrt(V.p),{at:a,f:[f0*.8,f0*1.45,f0*.68],vol:.6*v*V.g,fm:[[560*V.fm,4,1],[1150*V.fm,6,.75],[2500*V.fm,7,.28]],rough:V.r,att:.006,hold:.3,rev:.22});
+        noise(.06,{vol:.12*v,f:1300*V.fm,q:1,at:a,att:.002});tone(120*p,.09/Math.sqrt(V.p),{type:'sine',vol:.16*v*V.g,f2:80*p,at:a+.01,att:.003})}},
+    dogWake(n){const V=dogV(n); /* a dog waking up, in its own voice: a sleepy snort, a quick rising 'hmm?' whine through its nose, and a shake of the head
+       that jingles the tags on its collar (bigger dog, bigger tags) */
+      noise(.12/Math.sqrt(V.p),{vol:.16*V.g,f:800*V.fm,f2:500*V.fm,q:1.1,att:.008});
+      voice(.32/Math.sqrt(V.p),{at:.1,f:[420*V.p,780*V.p,720*V.p],vol:.6*V.g,fm:[[900*V.fm,6,1],[2100*V.fm,7,.4]],rough:V.r*.2,att:.04,hold:.55,rev:.12});
+      const tg=.8+.2*V.p;for(let i=0;i<7;i++){const a=.46+i*.045+sr()*.02,f=(2600+sr()*1400)*tg,v=.08*(1-i*.1);tone(f,.09,{type:'sine',vol:v,at:a,att:.001});tone(f*1.63,.05,{type:'sine',vol:v*.4,at:a,att:.001});noise(.012,{vol:v*.7,f:5200,q:3,at:a,att:.0005})}
       noise(.25,{vol:.05,f:900,q:.8,at:.44,att:.03})},
-    wakeBark(){ /* the bouncy cartoon 'ruff ruff!' that follows */
-      for(const [a,k] of [[0,1],[.18,1.12]]){voice(.14,{at:a,f:[340*k,560*k,300*k],vol:.55,fm:[[650,3.5,1],[1300,5,.55]],rough:.15,att:.004,hold:.35,rev:.15});tone(160*k,.08,{type:'sine',vol:.14,f2:100,at:a,att:.003})}},
+    wakeBark(n){const V=dogV(n); /* the bouncy cartoon 'ruff ruff!' after waking, in that dog's voice */
+      for(let i=0;i<V.n;i++){const a=i*V.gap*.7,k=V.p*(1+i*.12);voice(.14/Math.sqrt(V.p),{at:a,f:[340*k,560*k,300*k],vol:.55*V.g,fm:[[650*V.fm,3.5,1],[1300*V.fm,5,.55]],rough:V.r*.3,att:.004,hold:.35,rev:.15});tone(160*k,.08,{type:'sine',vol:.14*V.g,f2:100*k,at:a,att:.003})}},
     alert(){ /* a dog waking: a sharp snort of breath through the nose, then a low rumbling growl that swells up in its chest */
       noise(.13,{vol:.2,f:1100,f2:700,q:1.2,att:.004});noise(.07,{vol:.12,f:2400,q:1.5,at:.01,att:.002});
       voice(.55,{at:.14,f:[82,98,86],vol:.6,fm:[[380,3,1],[820,5,.45],[1900,6,.12]],rough:.8,trem:27,tremD:.85,att:.12,hold:.6,rev:.15})},
@@ -926,14 +931,15 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
       tone(92,.5,{type:'sine',vol:.45,f2:38,rev:.4});noise(.26,{vol:.26,f:320,q:.6,rev:.5});noise(.07,{vol:.1,f:2800,q:2.5,at:.01});
       for(let k=0;k<4;k++)noise(.05,{vol:.035-k*.006,f:5200,q:5,at:.07+k*.055});
       tone(392,1,{type:'sine',vol:.025,at:.3,f2:250,att:.15,rev:.85})},
-    scuffle(){ /* the dog pounces and they tumble: bodies thumping the floor, claws scrabbling on wood, fur and paws flailing, the cat's
+    scuffle(n){ /* the dog pounces and they tumble: bodies thumping the floor, claws scrabbling on wood, fur and paws flailing, the cat's
        angry yowl, the dog's snarls and a snap of teeth - about a second of real-sounding scrap */
       for(let k=0;k<8;k++){const a=k*.11+sr()*.04,v=k===0?1:.55+sr()*.35;tone(80+sr()*30,.13,{type:'sine',vol:.3*v,f2:45,at:a,att:.002});noise(.08,{vol:.22*v,f:380,type:'lowpass',at:a,att:.001})}
       for(let k=0;k<14;k++)noise(.02,{vol:.05+sr()*.03,f:3500+sr()*3000,q:4,at:.03+k*.06+sr()*.03,att:.001});
       for(let k=0;k<5;k++)noise(.12,{vol:.07,f:900+sr()*700,f2:1800,q:.9,at:.05+k*.18+sr()*.05,att:.02});
       voice(.5,{at:.12,f:[520,780,430],vol:.3,fm:[[850,4,1],[1700,6,.6],[3000,7,.2]],rough:.35,att:.05,hold:.5,jit:11,rev:.18});
-      voice(.38,{at:.04,f:[115,150,105],vol:.55,fm:[[420,3,1],[950,5,.5],[2100,6,.15]],rough:.9,trem:31,tremD:.8,att:.03,hold:.5});
-      voice(.3,{at:.62,f:[130,170,110],vol:.5,fm:[[450,3,1],[1000,5,.5]],rough:.9,trem:34,tremD:.8,att:.02,hold:.4});
+      {const V=dogV(n),p=V.p;   /* the dog's snarls, in its own voice */
+      voice(.38,{at:.04,f:[115*p,150*p,105*p],vol:.55*V.g,fm:[[420*V.fm,3,1],[950*V.fm,5,.5],[2100*V.fm,6,.15]],rough:.5+V.r*.45,trem:V.gr,tremD:.8,att:.03,hold:.5});
+      voice(.3,{at:.62,f:[130*p,170*p,110*p],vol:.5*V.g,fm:[[450*V.fm,3,1],[1000*V.fm,5,.5]],rough:.5+V.r*.45,trem:V.gr+3,tremD:.8,att:.02,hold:.4})}
       noise(.03,{vol:.2,f:2600,q:1.5,at:.48,att:.001});tone(240,.05,{type:'square',vol:.04,f2:160,at:.48,att:.001})},
     poof(){noise(.38,{vol:.17,f:900,f2:280,q:.6,rev:.3});tone(480,.14,{type:'sine',vol:.05,f2:880})},
     ghost(){tone(420,.9,{type:'sine',vol:.08,f2:300,rev:.6});tone(630,.8,{type:'sine',vol:.04,at:.1,f2:470,rev:.6})},
@@ -2856,7 +2862,7 @@ function emitNoise(f,c,x,y,range=1,src=null,quiet=false,noDraw=false){if(!quiet)
       const tgt=Math.max(1,Math.min(NC-2,sc));d.outside=sc<1||sc>NC-2;d.target={f:sf,c:tgt};d.order=Math.random()<.5?'h':'v';d.alertT=.9;if(tgt!==d.cell.c)d.face=tgt>d.cell.c?1:-1;
       d.state='chase';d.t=0;d.noiseGoal=true;d.lure=null;d.lastSeen=null;d.hop=0;d.mouth=0;continue}
     const tgt=Math.max(1,Math.min(NC-2,sc));d.noiseGoal=true;d.outside=sc<1||sc>NC-2;d.target={f:sf,c:tgt};d.trail=[];d.order=Math.random()<.5?'h':'v';d.alertT=.9;if(tgt!==d.cell.c)d.face=tgt>d.cell.c?1:-1;
-    d.state='wake';d.t=0;if(dogInView(d)){if(d.robot){sfx('botWake');setTimeout(()=>{if(dogInView(d))sfx('botAlarm')},700)}else{sfx('dogWake');setTimeout(()=>{if(dogInView(d))sfx('wakeBark')},500)}}}
+    d.state='wake';d.t=0;if(dogInView(d)){if(d.robot){sfx('botWake');setTimeout(()=>{if(dogInView(d))sfx('botAlarm')},700)}else{sfx('dogWake',d.name);setTimeout(()=>{if(dogInView(d))sfx('wakeBark',d.name)},500)}}}
 }
 function hissAway(d,ct){sfx('hiss');ct.hissUsed=true;ct.hissT=.9;const p=catWorldPos(ct);ct.face=d.x<p.x?-1:1;
   d.spooked=true;d.yelpT=.8;d.state='return';d.t=0;d.step=null;d.pursuing=false;d.face=d.x<p.x?-1:1;d.x+=d.face*22;shake=Math.max(shake,.1);
@@ -2871,9 +2877,9 @@ function arDogDx(d){const t=d.t;if(d.state!=='catch')return 0;
   if(t<AR_CLEAR)return -d.face*(AR_PD-4+4*(1-arBite(t-AR_LAND).head));                          // pinning and biting
   const q=Math.min(1,(t-AR_CLEAR)/.32),e=1-(1-q)*(1-q);return -d.face*AR_PD*(1-e)}               // springs back off the cat into the parting swipe
 const arBite=k=>{const u=(k/AR_BITE)%1;return{u,n:Math.floor(k/AR_BITE),head:u<.3?easeOut(u/.3):1-easeIO((u-.3)/.7),mouth:u<.3?1-u/.3:Math.min(1,(u-.3)/.35)}};   // arrest timeline: dog pounces, scuffle cloud, dust clears with the cat caged and the dog's parting swipe
-function catchCat(d,ct){dropLoot(ct);ct.netted=null;ffRelease(ct);if(dogInView(d))sfx('bark');
+function catchCat(d,ct){dropLoot(ct);ct.netted=null;ffRelease(ct);if(dogInView(d))sfx('bark',d.name);
   const vc=vcellOf(ct),p=catWorldPos(ct);ct.cell={...vc};ct.mv=null;ct.bump=null;ct.act=null;ct.queued=null;ct.land=null;
-  ct.arrested={t:0,x:p.x,y:floorBottom(vc.f)-(isBal(vc.c)?0:7),dx:(d.x<p.x?1:-1)*18};ct.face=d.x<p.x?-1:1;   // dx: how far the cat flees as the dog pounces (it's pinned and caged there)
+  ct.arrested={t:0,x:p.x,y:floorBottom(vc.f)-(isBal(vc.c)?0:7),dx:(d.x<p.x?1:-1)*18,dog:d.name};ct.face=d.x<p.x?-1:1;   // dx: how far the cat flees as the dog pounces (it's pinned and caged there)
   d.state='catch';d.t=0;d.alertT=0;d.face=p.x>d.x?1:-1;d.step=null;d.cell={...vc};d.prey=ct;d.catchX=p.x;d.settled=false;d.hop=0;
   if(Math.abs(p.x-d.x)<58)d.x=p.x-d.face*58; // nose-to-nose, with room for the lunge
 }
@@ -2888,7 +2894,7 @@ function updateDogs(dt){
   for(const ct of cats)if(ct.arrested){const a=ct.arrested,pt=a.t;a.t+=dt;
     const iv=heard(a.x,a.y-30,20);
     if(pt<AR_POUNCE&&a.t>=AR_POUNCE){if(iv)sfx('whoosh');for(let k=0;k<5;k++)puff(a.x+ct.face*50,a.y-4,ct.face*(20+Math.random()*60),-10-Math.random()*20,3+Math.random()*3,.35)}
-    if(pt<AR_LAND&&a.t>=AR_LAND){if(iv){sfx('scuffle');shake=Math.max(shake,.2)}for(let k=0;k<9;k++)puff(a.x,a.y-10,(Math.random()-.5)*160,-20-Math.random()*50,3+Math.random()*4,.4)}
+    if(pt<AR_LAND&&a.t>=AR_LAND){if(iv){sfx('scuffle',a.dog);shake=Math.max(shake,.2)}for(let k=0;k<9;k++)puff(a.x,a.y-10,(Math.random()-.5)*160,-20-Math.random()*50,3+Math.random()*4,.4)}
     if(pt<AR_CLEAR&&a.t>=AR_CLEAR){landFx(a.x,a.y);landFx(a.x,a.y);if(iv){sfx('poof');sfx('smack');sfx('cage');shake=Math.max(shake,.24)}}
     if(selCat===ct&&pt<2.3&&a.t>=2.3)selCat=null}
   for(const n of noises)n.t+=dt;for(let i=noises.length-1;i>=0;i--)if(noises[i].t>(noises[i].life||1.2))noises.splice(i,1);
