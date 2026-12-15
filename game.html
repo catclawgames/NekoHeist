@@ -764,9 +764,11 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
       const p=.92+sr()*.16;for(const [a,v,k] of [[0,1,1],[.27,.85,.94]]){const f0=300*p*k;
         voice(.19,{at:a,f:[f0*.8,f0*1.45,f0*.68],vol:.6*v,fm:[[560*p,4,1],[1150*p,6,.75],[2500,7,.28]],rough:.55,att:.006,hold:.3,rev:.22});
         noise(.06,{vol:.12*v,f:1300,q:1,at:a,att:.002});tone(120*p,.09,{type:'sine',vol:.16*v,f2:80,at:a+.01,att:.003})}},
-    dogWake(){ /* cartoony: a sleepy snort cut short by a startled 'huh?!' - a springy rising whoop - with a bright little two-note sting */
-      noise(.1,{vol:.12,f:700,q:1.2,att:.01});voice(.22,{at:.1,f:[260,520,700],vol:.5,fm:[[700,4,1],[1500,5,.5]],rough:.2,att:.01,hold:.6});
-      tone(988,.14,{type:'square',vol:.035,at:.3,att:.002});tone(1319,.22,{type:'square',vol:.035,at:.38,att:.002,rev:.2})},
+    dogWake(){ /* a dog waking up: a sleepy snort, a quick rising 'hmm?' whine through its nose, and a shake of the head that jingles the tags on its collar */
+      noise(.12,{vol:.16,f:800,f2:500,q:1.1,att:.008});
+      voice(.32,{at:.1,f:[420,780,720],vol:.6,fm:[[900,6,1],[2100,7,.4]],rough:.1,att:.04,hold:.55,rev:.12});
+      for(let i=0;i<7;i++){const a=.46+i*.045+sr()*.02,f=2600+sr()*1400,v=.08*(1-i*.1);tone(f,.09,{type:'sine',vol:v,at:a,att:.001});tone(f*1.63,.05,{type:'sine',vol:v*.4,at:a,att:.001});noise(.012,{vol:v*.7,f:5200,q:3,at:a,att:.0005})}
+      noise(.25,{vol:.05,f:900,q:.8,at:.44,att:.03})},
     wakeBark(){ /* the bouncy cartoon 'ruff ruff!' that follows */
       for(const [a,k] of [[0,1],[.18,1.12]]){voice(.14,{at:a,f:[340*k,560*k,300*k],vol:.55,fm:[[650,3.5,1],[1300,5,.55]],rough:.15,att:.004,hold:.35,rev:.15});tone(160*k,.08,{type:'sine',vol:.14,f2:100,at:a,att:.003})}},
     alert(){ /* a dog waking: a sharp snort of breath through the nose, then a low rumbling growl that swells up in its chest */
@@ -887,9 +889,10 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
     fireworkBoom(){noise(.06,{vol:.6,f:2000,q:.4});tone(55,.95,{type:'sine',vol:.55,f2:28,rev:.6});noise(.6,{vol:.3,f:220,q:.4,rev:.6});for(let i=0;i<24;i++)noise(.02,{vol:.07+sr()*.06,f:3000+sr()*3000,q:1.2,at:.35+i*.045+sr()*.04,rev:.4});noise(1.1,{vol:.05,f:6000,f2:2000,q:.7,at:.3,rev:.5})},   // crack, deep boom, crackling tail, sizzle
     balInflate(s){s=s||0; /* the dog balloon swelling: a breath of air rushing in and the rubber stretching with a little creak, higher as it fills */
       noise(.16,{vol:.1+s*.06,f:900+s*900,f2:1400+s*1400,q:1.2,att:.04});tone(240+s*380,.13,{type:'triangle',vol:.025+s*.02,f2:300+s*480,att:.03});tone(480+s*760,.08,{type:'sine',vol:.012+s*.012,f2:620+s*900,at:.04,att:.02})},
-    balPop(){ /* the balloon bursts: a hard, sharp crack, a low thump of air, the rubber shreds flapping and a short echo round the room */
-      noise(.03,{vol:.42,f:2000,type:'highpass',att:.0003,rev:.35});noise(.06,{vol:.45,f:700,q:.7,att:.0005});tone(110,.16,{type:'sine',vol:.35,f2:45,att:.001});
-      for(let i=0;i<4;i++)noise(.03,{vol:.06,f:1200+sr()*1500,q:2,at:.05+i*.04+sr()*.02,att:.002});noise(.4,{vol:.04,f:1500,q:.6,at:.03,att:.02,rev:.3})},
+    balPop(){ /* a balloon popping: one hard, instant 'POP' - a broadband bang with a punchy low 'puh' in it, gone in a few hundredths of a
+       second, and the room ringing with it for a moment after */
+      noise(.045,{vol:.72,f:7000,type:'lowpass',att:.0002});noise(.08,{vol:.5,f:340,q:.8,att:.0003});tone(240,.07,{type:'sine',vol:.32,f2:85,att:.0003});
+      noise(.02,{vol:.22,f:3500,q:1,att:.0002});noise(.3,{vol:.05,f:1400,q:.5,at:.02,att:.01,rev:.55})},
     squeak(s){tone(500+(s||0)*700,.09,{type:'sine',vol:.05,f2:700+(s||0)*900})},
     unlock(){tone(1200,.05,{type:'square',vol:.08});tone(700,.12,{type:'triangle',vol:.12,at:.06});tone(1400,.2,{type:'sine',vol:.08,at:.12,rev:.3})},
     alarm(){ /* a deep air-raid siren: three long rising-and-falling wails that echo through the manor, with the alarm bell clanging over the first two */
