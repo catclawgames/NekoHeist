@@ -796,11 +796,11 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
       noise(.75,{vol:.13,f:380,f2:210,q:14,at:.1,att:.06});noise(.5,{vol:.06,f:540,f2:300,q:12,at:.18,att:.05});
       noise(.6,{vol:.12,f:170,type:'lowpass',at:.38,att:.02,rev:.65});
       tone(392,.55,{type:'sine',vol:.06,f2:380,at:.55,att:.03,rev:.5});tone(311,.9,{type:'sine',vol:.06,f2:294,at:.85,att:.04,rev:.6});tone(155.5,1,{type:'sine',vol:.05,at:.85,att:.05,rev:.4})},
-    vaultOpen(){VS=1.6;try{P.vaultOpen0()}finally{VS=1}},
+    vaultOpen(){VS=3.2;try{P.vaultOpen0()}finally{VS=1}},
     vaultOpen0(){ /* a real vault giving way: the last tumblers drop (clack, clack), the bolts slide back with a steel scrape and a deep clunk,
        the heavy door swings out with a low groan and a rush of air, and a soft shimmer of gold catches the light inside */
       for(const [at,v] of [[0,.35],[.09,.3]]){noise(.02,{vol:v,f:3000,q:4,at,att:.001});tone(1450,.07,{type:'sine',vol:v*.18,at,att:.001})}
-      noise(.24,{vol:.13,f:2600,f2:1500,q:3,at:.18,att:.01});tone(95,.28,{type:'sine',vol:.55,f2:48,at:.42,att:.002});noise(.12,{vol:.32,f:480,type:'lowpass',at:.42,att:.001});tone(620,.35,{type:'triangle',vol:.05,at:.42,att:.001,rev:.3});
+      noise(.24,{vol:.13,f:2600,f2:1500,q:3,at:.18,att:.01});tone(95,.28,{type:'sine',vol:.25,f2:48,at:.42,att:.002});noise(.12,{vol:.15,f:480,type:'lowpass',at:.42,att:.001});tone(620,.35,{type:'triangle',vol:.05,at:.42,att:.001,rev:.3});
       noise(.7,{vol:.12,f:260,f2:160,q:9,at:.5,att:.08});noise(.6,{vol:.1,f:300,f2:1400,q:.8,at:.55,att:.12,rev:.4});
       for(let i=0;i<7;i++){const at=.75+i*.07+sr()*.03,f=3200+sr()*2400;tone(f,.25,{type:'sine',vol:.018,at,att:.003,rev:.5});tone(f*1.5,.12,{type:'sine',vol:.008,at,att:.002})}},
     treasure(){VS=2;try{P.treasure0()}finally{VS=1}},
