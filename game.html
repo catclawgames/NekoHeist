@@ -746,8 +746,16 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
       noise(.75,{vol:.13,f:380,f2:210,q:14,at:.1,att:.06});noise(.5,{vol:.06,f:540,f2:300,q:12,at:.18,att:.05});
       noise(.6,{vol:.12,f:170,type:'lowpass',at:.38,att:.02,rev:.65});
       tone(392,.55,{type:'sine',vol:.06,f2:380,at:.55,att:.03,rev:.5});tone(311,.9,{type:'sine',vol:.06,f2:294,at:.85,att:.04,rev:.6});tone(155.5,1,{type:'sine',vol:.05,at:.85,att:.05,rev:.4})},
-    vaultOpen(){noise(.6,{vol:.15,f:200,q:.5});[523,659,784,1047].forEach((f,i)=>tone(f,.5,{vol:.12,at:.1+i*.08,rev:.5}))},
-    treasure(){[784,988,1175,1568,1976].forEach((f,i)=>tone(f,.35,{vol:.1,type:'sine',at:i*.06,rev:.6}))},
+    vaultOpen(){ /* a real vault giving way: the last tumblers drop (clack, clack), the bolts slide back with a steel scrape and a deep clunk,
+       the heavy door swings out with a low groan and a rush of air, and a soft shimmer of gold catches the light inside */
+      for(const [at,v] of [[0,.35],[.09,.3]]){noise(.02,{vol:v,f:3000,q:4,at,att:.001});tone(1450,.07,{type:'sine',vol:v*.18,at,att:.001})}
+      noise(.24,{vol:.13,f:2600,f2:1500,q:3,at:.18,att:.01});tone(95,.28,{type:'sine',vol:.55,f2:48,at:.42,att:.002});noise(.12,{vol:.32,f:480,type:'lowpass',at:.42,att:.001});tone(620,.35,{type:'triangle',vol:.05,at:.42,att:.001,rev:.3});
+      noise(.7,{vol:.12,f:260,f2:160,q:9,at:.5,att:.08});noise(.6,{vol:.1,f:300,f2:1400,q:.8,at:.55,att:.12,rev:.4});
+      for(let i=0;i<7;i++){const at=.75+i*.07+sr()*.03,f=3200+sr()*2400;tone(f,.25,{type:'sine',vol:.018,at,att:.003,rev:.5});tone(f*1.5,.12,{type:'sine',vol:.008,at,att:.002})}},
+    treasure(){ /* scooping the treasure into the bag: a pour of coins clinking over each other, the cloth bag thumping full, and a last little jingle as it's tied */
+      for(let i=0;i<16;i++){const k=i/16,at=k*.42+sr()*.03,v=.13*(1-k*.45),f=2500+sr()*2300;noise(.016,{vol:v,f:6500+sr()*2500,q:5,at,att:.001});tone(f,.06+sr()*.06,{type:'sine',vol:v*.22,at,att:.001});tone(f*1.47,.04,{type:'sine',vol:v*.1,at,att:.001})}
+      noise(.22,{vol:.07,f:1800,q:.6,at:.05,att:.04});tone(150,.16,{type:'sine',vol:.3,f2:85,at:.46,att:.003});noise(.1,{vol:.2,f:420,type:'lowpass',at:.46,att:.002});
+      for(const at of [.6,.66,.71])tone(2900+sr()*700,.1,{type:'sine',vol:.03,at,att:.001})},
     coin(){ /* two real coins touching: each 'tink' is a quick metallic click and a few bright, slightly out-of-tune partials that ring off */
       const tink=(f,at,v)=>{noise(.012,{vol:v*1.4,f:7500,q:2.5,at,att:.001});for(const [m,d,w] of [[1,.38,1],[2.71,.22,.5],[5.13,.12,.28],[8.6,.07,.14]])tone(f*m,d,{type:'sine',vol:v*w,at,att:.001,rev:.18})};
       tink(2240+sr()*60,0,.075);tink(2690+sr()*60,.085,.06)},
@@ -772,24 +780,19 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
       for(let i=0;i<5;i++){const a=.02+i*.045+sr()*.02,f=2200+sr()*1400;noise(.03,{vol:.025,f,q:6,at:a});tone(f*.6,.06,{type:'sine',vol:.008,at:a})}
       tone(3136,.4,{type:'sine',vol:.006,at:.18,rev:.6})},
     coinAt(at){const f=820+sr()*420;tone(f,.2,{type:'sine',vol:.03,at,rev:.3});tone(f*1.5,.12,{type:'sine',vol:.015,at:at+.02})},
-    win(){ /* heist won: an unhurried little victory tune (about 4 seconds) in G major. A soft taiko pair to open, then a warm melody on a
-       bell-and-pluck voice that climbs, answers itself and lands home, carried by a walking bass (I, vi, IV, V, I) and soft pads,
-       finishing on a big ringing chord with a shimmer of coins */
-      const N=n=>440*Math.pow(2,n/12),B=.27;   /* N(n): n semitones from A4 · B: one beat */
-      tone(82,.5,{type:'sine',vol:.2,f2:52});noise(.1,{vol:.07,f:200,type:'lowpass'});tone(82,.45,{type:'sine',vol:.15,f2:54,at:.2});noise(.08,{vol:.05,f:200,type:'lowpass',at:.2});
-      const voice=(n,at,d,v=.075)=>{const f=N(n);tone(f,d+.35,{type:'sine',vol:v,at,att:.008,rev:.5});tone(f*2,d*.6,{type:'sine',vol:v*.22,at,att:.006,rev:.5});tone(f*3,.18,{type:'sine',vol:v*.07,at,att:.003});tone(f,.22,{type:'triangle',vol:v*.55,at,att:.003})};
-      const bass=(n,at,d)=>{tone(N(n),d,{type:'triangle',vol:.075,at,att:.02,rev:.25});tone(N(n)/2,d,{type:'sine',vol:.06,at,att:.03})};
-      const pad=(ns,at,d,v=.02)=>{for(const n of ns){tone(N(n),d,{type:'triangle',vol:v,at,att:.18,rev:.6});tone(N(n)*1.003,d,{type:'sine',vol:v*.8,at,att:.2,rev:.6})}};
-      const t0=.42;
-      /* melody: (semitones from A4, start beat, length in beats) */
-      const M=[[-2,0,.5],[2,.5,.5],[5,1,1],[7,2,.5],[5,2.5,.5],[2,3,1],[3,4,.5],[7,4.5,.5],[10,5,.5],[7,5.5,.5],[5,6,.75],[3,6.75,.25],[2,7,.5],[9,7.5,.5],[10,8,2.4]];
-      for(const [n,st,ln] of M)voice(n,t0+st*B,ln*B,st>=8?.09:.075);
-      /* harmony: G, Em, C, D then home to G */
-      const H=[[-14,[-2,2,5],0,2],[-17,[-5,-2,2],2,2],[-21,[-9,-5,-2],4,2],[-19,[-7,-3,0],6,2],[-14,[-2,2,5,9],8,3.4]];
-      for(const [bn,ch,st,ln] of H){bass(bn,t0+st*B,ln*B+.25);pad(ch,t0+st*B,ln*B+.5,st>=8?.026:.02)}
-      for(const n of [-2,2,5,10,14])tone(N(n),2.2,{type:'sine',vol:.03,at:t0+8*B,att:.02,rev:.7});
-      for(const [n,a] of [[22,0],[26,.08],[29,.16],[34,.26]])tone(N(n),.9,{type:'sine',vol:.012,at:t0+8*B+.05+a,att:.004,rev:.6});
-      for(let i=0;i<8;i++){const at=t0+8*B+.1+i*.09+sr()*.04,f=2400+sr()*2200;noise(.02,{vol:.03,f:7000,q:5,at,att:.001});tone(f,.07,{type:'sine',vol:.012,at,att:.001})}},
+    win(){ /* heist won: a laid-back little tune (about 5 seconds). A soft electric-piano voice with a gentle wobble plays an easy melody over
+       warm, slow chords (G, Em7, Cmaj7, D, then home to Gmaj7) and a round low bass; no drums, just a brush of air at the start and
+       a few soft chimes at the end */
+      const N=n=>440*Math.pow(2,n/12),B=.4,t0=.2;
+      noise(.6,{vol:.03,f:1200,f2:3000,q:.6,att:.15,rev:.4});
+      const ep=(n,at,d,v=.06)=>{const f=N(n);tone(f,d+.5,{type:'sine',vol:v,at,att:.012,rev:.45});tone(f*2,d*.5,{type:'sine',vol:v*.16,at,att:.01,rev:.45});tone(f*1.004,d+.4,{type:'triangle',vol:v*.25,at,att:.02,rev:.45})};
+      const bass=(n,at,d)=>{tone(N(n),d,{type:'sine',vol:.07,at,att:.04,rev:.2});tone(N(n)*2,d*.5,{type:'triangle',vol:.015,at,att:.04})};
+      const pad=(ns,at,d,v=.016)=>{for(const n of ns){tone(N(n),d,{type:'sine',vol:v,at,att:.35,rev:.65});tone(N(n)*1.004,d,{type:'triangle',vol:v*.5,at,att:.4,rev:.65})}};
+      const M=[[-2,0,1],[2,1,.5],[5,1.5,1.5],[7,3,1],[5,4,.5],[2,4.5,1.5],[3,6,1],[7,7,.5],[5,7.5,1.5],[9,9,.5],[10,9.5,3]];
+      for(const [n,st,ln] of M)ep(n,t0+st*B,ln*B,st>=9.5?.07:.055);
+      const H=[[-26,[-2,2,5],0,3],[-29,[-5,-2,2,5],3,3],[-33,[-9,-5,-2,2],6,3],[-31,[-7,-3,0,3],9,.5],[-26,[-2,2,5,9],9.5,4]];
+      for(const [bn,ch,st,ln] of H){bass(bn+12,t0+st*B,ln*B+.3);pad(ch,t0+st*B,ln*B+.6,st>=9.5?.02:.016)}
+      for(const [n,a] of [[22,0],[26,.18],[29,.36]])tone(N(n),1.4,{type:'sine',vol:.009,at:t0+9.5*B+.2+a,att:.01,rev:.7})},
     lose(){ // heist lost: a low muffled gong, then a slow falling phrase on soft sines that sags at the end and settles on a hushed minor chord
       tone(98,1.6,{type:'sine',vol:.09,att:.01,rev:.5});tone(98*2.76,.8,{type:'sine',vol:.012,att:.01,rev:.5});noise(.3,{vol:.03,f:300,q:.8,type:'lowpass'});
       const pl=(f,at,d,v,f2)=>{tone(f,d,{type:'sine',vol:v,at,att:.03,rev:.55,f2});tone(f*2,d*.45,{type:'sine',vol:v*.1,at:at+.01,att:.03,rev:.55})};
@@ -6749,12 +6752,13 @@ function updateEscape(dt){
   // holding the treasure on a balcony (e.g. it landed in the sack after the cat walked out): run for it
   for(const ct of cats)if(ct.loot&&ct.cell&&isExitCol(ct.cell.c)&&(!ct.mv||(ct.mv.type==='walk'&&ct.mv.crossed))&&!ct.escape&&!isOut(ct)&&!gameOver){ct.land=null;ct.act=null;ct.queued=null;startEscape(ct)}   /* with the treasure on a balcony it's straight out: right away if standing there, or as soon as a step onto the balcony has passed the doorway (starting earlier ran the exit from inside the room, behind the walls, so the cat vanished). A hop between floors finishes first */
   for(const ct of cats){const e=ct.escape;if(!e)continue;e.t+=dt;e.pt+=dt;
-    const D=e.dir||-1;if(e.phase==='run'){e.x+=D*H_SPEED*.85*dt;ct.walk+=dt*16;ct.moving=true;if(D<0?e.x<=16:e.x>=W-16){sfx('jump');e.phase='air';e.pt=0;if(ct.fireflies&&!ct.ffFree)ct.ffFree={x:e.x,y:e.y,T0:T,dir:D};e.vx=D*170;e.vy=-330;ct.moving=false}}   /* skipping out along the balcony */
+    const D=e.dir||-1;if(e.phase==='run'){e.x+=e.vx*dt;ct.walk+=dt*22;ct.moving=true;if(D<0?e.x<=16:e.x>=W-16){sfx('jump');e.phase='air';e.pt=0;if(ct.fireflies&&!ct.ffFree)ct.ffFree={x:e.x,y:e.y,T0:T,dir:D};e.vx=D*170;e.vy=-330;ct.moving=false}}   /* skipping out along the balcony */
     else if(e.phase==='air'){e.vy+=ESC_G*dt;e.x+=e.vx*dt;e.y+=e.vy*dt;
       if(e.vy>40&&e.pt>.18){e.phase='chute';e.pt=0;sfx('chute')}   /* just past the top of the leap the bag bursts open into a parachute */
       else if(e.vy>0&&e.y>=GROUND_CAT_Y){e.y=GROUND_CAT_Y;e.phase='land';e.pt=0;landFx(e.x,e.y);landFx(e.x,e.y);shake=Math.max(shake,.12)}}
-    else if(e.phase==='chute'){e.vy+=(48-e.vy)*Math.min(1,dt*5);e.vx+=(D*125-e.vx)*Math.min(1,dt*3);e.x+=e.vx*dt;e.y=Math.min(GROUND_CAT_Y-30,e.y+e.vy*dt);
-      if(!gameOver&&e.pt>.62)endGame(true,ct)}   /* the chest has dropped out and is on its way to the result screen */
+    else if(e.phase==='chute'){e.vy+=(48-e.vy)*Math.min(1,dt*5);e.vx+=(D*125-e.vx)*Math.min(1,dt*3);e.x+=e.vx*dt;e.y=Math.min(GROUND_CAT_Y,e.y+e.vy*dt);
+      if(!gameOver&&e.pt>.62)endGame(true,ct);   /* the chest has dropped out and is on its way to the result screen */
+      if(e.y>=GROUND_CAT_Y-.5){e.y=GROUND_CAT_Y;e.phase='land';e.pt=0;e.chuted=true;e.vx=D*150;landFx(e.x,e.y)}}   /* a low jump reaches the street: it lands and runs off as before */
     else if(e.phase==='land'){e.x+=e.vx*.35*dt;if(e.pt>=.2){e.phase='dash';e.pt=0;e.vx=D*120}}
     else if(e.phase==='dash'){e.vx=D*Math.min(360,Math.abs(e.vx)+700*dt);e.x+=e.vx*dt;ct.walk+=dt*(14+Math.abs(e.vx)*.04);ct.moving=true;
       if(!gameOver&&e.pt>.35)endGame(true,ct)}}
@@ -6796,11 +6800,7 @@ function drawEscBits(c){const dt=_dt||.016;if(!escBits.length)return;c.save();
   c.restore();for(let i=escBits.length-1;i>=0;i--)if(escBits[i].l<=0)escBits.splice(i,1)}
 function drawEscaper(c,ct,z){const e=ct.escape,p0=escPos(ct),ps=escPose(ct);ct.pose=ps;const D=e.dir||-1,W0=CAT_WORLD;
   /* skipping: a light hop every step along the balcony, squashing a little on each landing */
-  /* skipping: a springy step-hop rhythm. Each skip is a smooth arc (a quick push-off, hang, light landing), with a gentle squash
-     before take-off and on landing, a slight forward lean that rocks back as it comes down, and the tail and ears trailing a beat behind */
-  let hop=0;if(e.phase==='run'){const P2=.36,q=(e.pt/P2)%1,arc=4*q*(1-q),land=Math.max(0,1-Math.min(q,1-q)/.16),ls=land*land*(3-2*land);
-    hop=arc*16;ps.sy=1-.11*ls+.05*arc*(1-ls);ps.sx=1+.09*ls-.03*arc;ps.crouch=.28*ls;ps.sneak=false;ps.rot=(.07-.12*q)*D*-1;ps.piv=0;
-    const lag=Math.sin((q-.18)*Math.PI*2);ps.tailA=-2.25+.35*lag;ps.tailCurl=.55+.2*lag;ps.earUp=.6+.4*arc;ps.earsBack=.25*ls;ps.headRot=-.05*arc+.04*ls;ps.tuck=.18*arc}
+  const hop=0;
   const p={x:p0.x,y:p0.y-hop};drawPhantomAura(c,ct,p,false);
   const sh=e.phase==='run'?p0.y:GROUND_CAT_Y;c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(p.x,sh,W0*.36*(1-hop/40),5,0,0,7);c.fill();
   /* the parachute: it bursts out of the bag (the bag itself is gone once it has) and billows open with a bounce, then sways as the cat glides off */
@@ -6813,8 +6813,11 @@ function drawEscaper(c,ct,z){const e=ct.escape,p0=escPos(ct),ps=escPose(ct);ct.p
     c.save();c.clip();c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=1.6;for(const [qx,qy] of [[-.55,-.45],[.1,-.6],[.6,-.3],[-.2,-.15]]){c.beginPath();c.arc(ax+qx*cw,ay+qy*chh,chh*.16,0,4.4);c.stroke()}
       c.strokeStyle='rgba(120,70,10,.35)';c.lineWidth=1.4;for(const f of [-.5,0,.5]){c.beginPath();c.moveTo(ax+cw*f,ay+chh*.1);c.quadraticCurveTo(ax+cw*f*.8,ay-chh*.6,ax,ay-chh*.86);c.stroke()}c.restore();
     c.restore()}
-  const hid=ct.hideSack;ct.hideSack=e.phase==='chute';
+  const hid=ct.hideSack;ct.hideSack=e.phase==='chute'||!!e.chuted;
   const py=(ps.pivY||0)*W0;c.save();c.translate(p.x,p.y-py);c.rotate(ps.rot*D);c.translate(0,py);c.scale(ps.sx,ps.sy);drawCat(c,0,0,W0,z,ct,D,ct.moving&&e.phase!=='run');c.restore();ct.hideSack=hid;drawPhantomAura(c,ct,p,true);
+  /* landed under the chute: it drops behind the cat, crumples and fades on the street */
+  if(e.chuted){if(!e.cp)e.cp={x:p.x,y:GROUND_CAT_Y,T0:T,D};const k=Math.min(1,(T-e.cp.T0)/.6);if(k<1){c.save();c.globalAlpha=1-k;c.translate(e.cp.x-e.cp.D*14,e.cp.y);c.scale(1+k*.3,Math.max(.08,1-k));
+      c.beginPath();c.moveTo(-W0*.6,0);c.bezierCurveTo(-W0*.6,-W0*.55,W0*.6,-W0*.55,W0*.6,0);c.closePath();c.fillStyle='#e8b04a';c.fill();c.lineWidth=2.4;c.strokeStyle=OUT;c.stroke();c.restore()}}
   /* the treasure chest drops out of the bag as the chute opens; once the result screen is coming it flies up to it (see chestFly) */
   if(e.phase==='chute'&&e.pt>.1&&!e.ch)e.ch={x:p.x-D*W0*.1,y:p.y-W0*.34,T0:T,D};
   if(e.ch&&!e.ch.gone){const t=T-e.ch.T0,cx2=e.ch.x-e.ch.D*45*t,cy2=e.ch.y-150*t+330*t*t;e.ch.cx=cx2;e.ch.cy=cy2;e.ch.rot=-e.ch.D*t*2.2;
