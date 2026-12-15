@@ -1248,7 +1248,8 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
     return{tick,save,load}}
   let M=null;
   function startMusic(){if(!ac||musicOn)return;musicOn=true;setInterval(schedule,100)}
-  function schedule(){if(!ac)return;if(!M||M.ac!==ac){M=MUSIC(ac,musG,musRev,sr);M.ac=ac}const heist=(typeof MODE!=='undefined'?MODE:(gs()||{}).mode)==='heist';let rp=false;try{rp=typeof REPLAY!=='undefined'?!!REPLAY:!!(gs()||{}).replay}catch(e){}let want=heist?(rp?'replay':'raid'):'home';if(force&&Date.now()<force.until)want=force.k;try{M.tick(want,.6)}catch(e){}}
+  function schedule(){if(!ac)return;if(!M||M.ac!==ac){M=MUSIC(ac,musG,musRev,sr);M.ac=ac}const heist=(typeof MODE!=='undefined'?MODE:(gs()||{}).mode)==='heist';const RP_MUSIC=false;   /* replays play the heist piece for now; set true to give them "Caught on Camera" */
+    let rp=false;if(RP_MUSIC)try{rp=typeof REPLAY!=='undefined'?!!REPLAY:!!(gs()||{}).replay}catch(e){}let want=heist?(rp?'replay':'raid'):'home';if(force&&Date.now()<force.until)want=force.k;try{M.tick(want,.6)}catch(e){}}
   let force=null;function musicTo(k,ms){force={k,until:Date.now()+(ms||5000)}}   // start the crossfade to the next scene's piece before the scene has even loaded
   // fade the music out (used when the scene is about to reload, so the restart isn't heard as a cut)
   function fadeMusic(dur){if(!ac)return;const t=ac.currentTime;for(const g of [musG,musRev]){g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+dur)}}
@@ -3907,10 +3908,13 @@ function drawDisarmParts(c,f){const t=f.t,gx=f.x,gy=f.y+40,cx=f.x,cy=f.y+24;c.sa
     else{c.beginPath();c.moveTo(-6,0);for(let j=0;j<5;j++)c.lineTo(-4.5+j*2.6,j%2?-3.5:3.5);c.lineTo(7,0);c.lineWidth=3.6;c.strokeStyle=OUT;c.stroke();c.lineWidth=1.8;c.strokeStyle='#d6dde4';c.stroke()}   // spring
     c.restore()}
   c.restore()}
-function drawUnlockBurst(c,f){const u=f.unlock,q=Math.min(1,f.t/.75);if(q>=1)return;c.save();c.translate(u.x,u.y);c.globalCompositeOperation='lighter';
-  const R=18+easeOut(q)*90,g=c.createRadialGradient(0,0,2,0,0,R);g.addColorStop(0,`rgba(255,240,170,${.75*(1-q)})`);g.addColorStop(.45,`rgba(255,200,80,${.35*(1-q)})`);g.addColorStop(1,'rgba(255,170,40,0)');c.fillStyle=g;c.beginPath();c.arc(0,0,R,0,7);c.fill();
-  c.lineCap='round';for(let i=0;i<10;i++){const a=i/10*Math.PI*2+q*.6,r0=10+easeOut(q)*26,r1=r0+16+(i%2?10:22)*(1-q*.4);c.beginPath();c.moveTo(Math.cos(a)*r0,Math.sin(a)*r0);c.lineTo(Math.cos(a)*r1,Math.sin(a)*r1);c.lineWidth=(i%2?2.2:3.4)*(1-q*.5);c.strokeStyle=`rgba(255,230,140,${.9*(1-q)})`;c.stroke()}
-  const ks=1+easeOut(q)*1.4;c.globalCompositeOperation='source-over';c.globalAlpha=Math.max(0,1-q*1.25);c.scale(ks,ks);c.beginPath();c.arc(0,-3,4.2,0,7);c.moveTo(-2.6,-1);c.lineTo(-4,7);c.lineTo(4,7);c.lineTo(2.6,-1);c.closePath();c.fillStyle='#fff8dc';c.fill();c.lineWidth=1.2/ks*1.6;c.strokeStyle=OUT;c.stroke();
+function drawUnlockBurst(c,f){   /* the lock gives: one soft flash, a clean gold ring and eight even 'click' lines, all outlined like the rest of the game */
+  const u=f.unlock,q=Math.min(1,f.t/.45);if(q>=1)return;const e=easeOut(q),k=1-q;c.save();c.translate(u.x,u.y);
+  c.globalCompositeOperation='lighter';const R=14+e*30,g=c.createRadialGradient(0,0,1,0,0,R);g.addColorStop(0,`rgba(255,236,160,${.7*k*k})`);g.addColorStop(1,'rgba(255,190,60,0)');c.fillStyle=g;c.beginPath();c.arc(0,0,R,0,7);c.fill();
+  c.globalCompositeOperation='source-over';c.lineCap='round';
+  const rr0=11+e*24;c.beginPath();c.arc(0,0,rr0,0,7);c.lineWidth=5.5*(.5+.5*k);c.strokeStyle=`rgba(23,18,14,${.32*k})`;c.stroke();c.lineWidth=2.8*(.5+.5*k);c.strokeStyle=`rgba(255,212,90,${k})`;c.stroke();
+  if(q<.75){const kq=1-q/.75;for(let i=0;i<8;i++){const a=i/8*Math.PI*2+Math.PI/8,r0=15+e*17,r1=r0+5+9*kq,x0=Math.cos(a)*r0,y0=Math.sin(a)*r0,x1=Math.cos(a)*r1,y1=Math.sin(a)*r1;
+    c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.lineWidth=6;c.strokeStyle=`rgba(23,18,14,${.4*kq})`;c.stroke();c.lineWidth=3;c.strokeStyle=`rgba(255,244,200,${kq})`;c.stroke()}}
   c.restore()}
 function drawDisarmFx(c){for(const f of disarmFx){if(f.t>1.6||f.oops)continue;if(f.unlock)drawUnlockBurst(c,f);if(!f.txt)drawDisarmParts(c,f);const q=f.t/1.6;c.save();c.translate(f.x,f.y-q*30);c.globalAlpha=Math.min(1,(1-q)*2.5);const s=.8+Math.min(1,f.t/.15)*.3;c.scale(s,s);
   c.font='900 19px system-ui,-apple-system,sans-serif';c.textAlign='center';c.lineJoin='round';c.lineWidth=6;c.strokeStyle=OUT;const TX=f.txt||'DISARMED!';c.strokeText(TX,0,0);c.fillStyle=f.col||'#7ff0c8';c.fillText(TX,0,0);
@@ -4122,8 +4126,8 @@ const isExitCol=c=>c===0||c===NC-1;
 /* --- Lockpick's skill: walking into a locked shutter picks it open (west or the sealed east side). Move again to go through --- */
 function startPick(ct,sh,dir){ct.face=dir||ct.face;ct.queued=null;sfx('click');const rp=catRestPos(ct),wx=sh.side?W-BAL+12:BAL-12-SH_W/2,lockX=wx,lockY=floorBottom(sh.i)-58,off=Math.max(0,Math.abs(wx-rp.x)-38);
   ct.act={type:'pick',t:0,dur:PICK_DUR,fire:PICK_POP,sh,lockX,lockY,off,fn:()=>{sfx('unlock');const lx=lockX,ly=lockY;
-    disarmFx.push({x:lx,y:ly-26,t:0,label:'',txt:'UNLOCKED!',col:'#ffd45a',unlock:{x:lx,y:ly}});for(let k=0;k<8;k++)sparks.push({x:lx,y:ly,vx:(Math.random()-.5)*140,vy:-50-Math.random()*70,life:.35,max:.7,r:2.4,col:'#ffe28a'});
-    ct.act.lock={x:lx,y:ly,vx:-ct.face*60,vy:-160,r:0};sh.target=1}};
+    disarmFx.push({x:lx,y:ly-44,t:0,label:'',txt:'UNLOCKED!',col:'#ffd45a',unlock:{x:lx,y:ly}});
+    ct.act.lock={x:lx,y:ly,vx:ct.face*35,vy:-95,r:0};sh.target=1}};
   PICK_PINS.forEach(d=>setTimeout(()=>sfx('click'),d*1000))}
 const PICK_DUR=1.7,PICK_POP=1.15,PICK_STEP=.32,PICK_PINS=[.52,.74,.96];   // the three lock pins Kagi sets, one by one
 // steps up to the lock, works a pick in with both paws, the padlock springs open and drops, then the cat steps back
@@ -4153,8 +4157,6 @@ function drawPickFx(c){for(const ct of cats){const a=ct.act;if(!(a&&a.type==='pi
       c.beginPath();c.moveTo(-f*24,6);c.lineTo(-14+Math.min(2,Math.floor(Math.max(0,t-PICK_STEP)/.22))*14,3+Math.sin(t*26)*1);c.lineWidth=2;c.strokeStyle='#e6e9ef';c.stroke();   // the pick inside, working along the pins
       c.restore()}}
   else{const dt=t-PICK_POP;
-    if(dt<.4){const q=dt/.4;c.save();c.translate(lx,ly);c.scale(.6+q,.6+q);c.globalAlpha=1-q;c.beginPath();for(let k=0;k<16;k++){const r=k%2?7:17,an=k*Math.PI/8;c.lineTo(Math.cos(an)*r,Math.sin(an)*r)}c.closePath();c.fillStyle='#fff3c0';c.fill();c.lineWidth=2;c.strokeStyle=OUT;c.stroke();c.restore();
-      c.save();c.globalCompositeOperation='lighter';c.globalAlpha=1-q;c.lineWidth=3;c.strokeStyle='#ffd45a';c.beginPath();c.arc(lx,ly,10+q*40,0,7);c.stroke();c.restore()}   // the click: a gold burst and ring
     if(a.lock){const L=a.lock,fy=floorBottom(a.sh.i)-8,G=420;let x=L.x+L.vx*dt,y=L.y+L.vy*dt+.5*G*dt*dt,rot=(L.vx>0?1:-1)*dt*8;
       const tl=(-L.vy+Math.sqrt(L.vy*L.vy+2*G*(fy-L.y)))/G;if(dt>tl){const t2=dt-tl,v=-(L.vy+G*tl)*.42;x=L.x+L.vx*tl+L.vx*.5*t2;y=Math.min(fy,fy+(-v)*t2+.5*G*t2*t2);rot=(L.vx>0?1:-1)*(tl*8+t2*4)}   // the padlock drops, bounces once on the floor and settles
       const al=dt<.9?1:Math.max(0,1-(dt-.9)/.4);if(al>0){c.globalAlpha=al;drawPadlock(c,x,y,true,rot);c.globalAlpha=1}}
@@ -5337,7 +5339,7 @@ function updateTrans(dt){if(!trans)return;if(trans.phase==='hold'&&frameHidden()
        reverse of starting a heist) and the riff plays on over the new scene, so there's no long wait on the closed screen */
     if(trans.home&&MODE==='heist'&&!TEST_HEIST){trans.homeTxt=true;try{SS.setItem('homeFrom','1')}catch(e){}}
     else if(trans.home&&TEST_HEIST&&(()=>{try{return SS.getItem('openSecurity')}catch(e){}})()){trans.homeTxt='edit';try{SS.setItem('homeFrom','edit')}catch(e){}}   // test heist → back to editing the base
-    if(inShell()){if(trans.home)trans.quick=true;try{SFX.musicTo(trans.home?'home':trans.replay?'replay':'raid')}catch(e){}}   // setting off too: the music crossfades into the heist piece, no dip in volume
+    if(inShell()){if(trans.home)trans.quick=true;try{SFX.musicTo(trans.home?'home':'raid')}catch(e){}}   // setting off too: the music crossfades into the heist piece, no dip in volume
     else try{SFX.fadeMusic(T_CLOSE+(trans.home?HOME_HOLD:0))}catch(e){}
     if(trans.riff)sfx(trans.riff)}
   if(trans.phase==='close'&&!trans.home&&!trans.league&&!trans.riffed){trans.riffed=true;sfx(trans.replay?'replayRiff':trans.test?'practiceRiff':'heistRiff')}   // setting off: a riff for a real heist, a lighter one for a replay or test
@@ -6291,7 +6293,7 @@ function showRaidCard(o,done){const held=o.delta>=0,list=o.list||[],nm=r=>escHtm
   const robbers=list.filter(r=>r.win),blocked=list.filter(r=>!r.win),who=held?blocked:robbers,more=who.length-1;
   let sub=held?`<b>${who.length?nm(who[0]):'A thief'}</b>${more>0?` and ${more} other${more>1?'s':''}`:''} couldn't get in.`:`<b>${nm(who[0]||{})}</b>${more>0?` and ${more} other${more>1?'s':''}`:''} cracked your vault.`;
   if(held&&robbers.length)sub+=` ${robbers.length} got through.`;else if(!held&&blocked.length)sub+=` ${blocked.length} held off.`;
-  const icon=held?`<svg class="ic" viewBox="0 0 64 64"><g class="sp" stroke="#ffe68a" stroke-width="3" stroke-linecap="round" opacity="0"><path d="M50 10l5-5M56 22h7M54 33l6 4M44 4l1-4"/></g>
+  const icon=held?`<svg class="ic" viewBox="0 0 64 64"><g class="sp" stroke="#ffe68a" stroke-width="3" stroke-linecap="round" opacity="0"><path d="M14 10l-5-5M8 22H1M10 33l-6 4M20 4l-1-4"/></g>
       <g class="sh"><path d="M32 6l20 7v15c0 13-8.5 22-20 26-11.5-4-20-13-20-26V13z" fill="#6fcf5c" stroke="#17120e" stroke-width="3.5" stroke-linejoin="round"/><path d="M32 12l14 5v11c0 9.5-6 16.5-14 19.5z" fill="#a9ec8c"/><path d="M23 31l6.5 6.5L42 24" fill="none" stroke="#17120e" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g>
       <g class="rd" opacity="0"><path d="M-7-3l2-8 5 5M7-3l-2-8-5 5" fill="#8f96ad" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round"/><circle r="8.5" fill="#a3aac0" stroke="#17120e" stroke-width="2.5"/><rect x="-8.5" y="-3.5" width="17" height="5" fill="#17120e"/><circle cx="-3.5" cy="-1" r="1.3" fill="#fff"/><circle cx="3.5" cy="-1" r="1.3" fill="#fff"/></g></svg>`
     :`<div class="ic vlt"><svg viewBox="0 0 64 64"><defs><radialGradient id="vglow" cx=".45" cy=".6" r=".7"><stop offset="0" stop-color="#c99a4a"/><stop offset=".6" stop-color="#6a4520"/><stop offset="1" stop-color="#1a1008"/></radialGradient></defs>
@@ -6316,7 +6318,7 @@ function showRaidCard(o,done){const held=o.delta>=0,list=o.list||[],nm=r=>escHtm
   sfx('whoosh');
   const A=(sel,k,opt)=>{const e=el.querySelector(sel);return e&&e.animate?e.animate(k,opt):null};
   if(held){A('.sh',[{transform:'translate(32px,32px) scale(1.7) rotate(-12deg) translate(-32px,-32px)',opacity:0},{transform:'translate(32px,32px) scale(.92) rotate(3deg) translate(-32px,-32px)',opacity:1,offset:.6},{transform:'none',opacity:1}],{duration:420,delay:200,easing:'ease-out',fill:'backwards'});
-    A('.rd',[{transform:'translate(80px,8px) rotate(0deg)',opacity:1},{transform:'translate(52px,26px) rotate(-10deg)',opacity:1,offset:.38},{transform:'translate(64px,4px) rotate(140deg)',opacity:1,offset:.62},{transform:'translate(84px,70px) rotate(380deg)',opacity:0}],{duration:1000,delay:650,easing:'ease-in-out',fill:'both'});
+    A('.rd',[{transform:'translate(-16px,8px) rotate(0deg) scaleX(-1)',opacity:1},{transform:'translate(12px,26px) rotate(10deg) scaleX(-1)',opacity:1,offset:.38},{transform:'translate(0px,4px) rotate(-140deg) scaleX(-1)',opacity:1,offset:.62},{transform:'translate(-20px,70px) rotate(-380deg) scaleX(-1)',opacity:0}],{duration:1000,delay:650,easing:'ease-in-out',fill:'both'});
     A('.sp',[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'scale(1)',offset:.3},{opacity:0,transform:'scale(1.2)'}],{duration:420,delay:1000,fill:'both'});
     setTimeout(()=>{if(!gone)sfx('bonk')},1020);setTimeout(()=>{try{hubCatsReact('cheer')}catch(e){}},1150)}
   else{const wh=el.querySelector('.wh');if(wh){wh.style.transformBox='fill-box';wh.style.transformOrigin='center'}
