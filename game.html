@@ -556,6 +556,16 @@ window.NEKO_FIREBASE = null;
   @keyframes tutKey{0%,8%,100%{transform:none;box-shadow:0 1.5px 0 #17120e;background:#efe2c2}14%,30%{transform:translateY(1.5px);box-shadow:0 0 0 #17120e;background:#ffd45a}}
   .tutSwipe{animation:tutSwipe 1.8s ease-in-out infinite}@keyframes tutSwipe{0%{transform:translateX(-11px);opacity:0}15%{opacity:1}65%{transform:translateX(11px);opacity:1}85%,100%{transform:translateX(11px);opacity:0}}
   .tutTrail{animation:tutTrail 1.8s ease-in-out infinite}@keyframes tutTrail{0%,15%{stroke-dashoffset:24}65%{stroke-dashoffset:0}85%,100%{stroke-dashoffset:0;opacity:0}}
+  #sgPop{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(8,10,24,0);transition:background .3s}#sgPop.show{background:rgba(8,10,24,.6)}
+  #sgPop .sgCard{width:min(330px,100%);text-align:center;background:linear-gradient(#57391d,#2f2012);border:4px solid #17120e;border-radius:20px;box-shadow:inset 0 3px 0 rgba(255,220,160,.25),0 8px 0 #17120e,0 16px 40px rgba(0,0,0,.45);padding:14px 18px 16px;color:#f3e2b8;font-family:system-ui,-apple-system,sans-serif;
+    transform:scale(.8) translateY(14px);opacity:0;transition:transform .38s cubic-bezier(.2,1.5,.4,1),opacity .25s}
+  #sgPop.show .sgCard{transform:none;opacity:1}
+  #sgPop .sgTop{font:900 11px system-ui;letter-spacing:2px;text-transform:uppercase;color:#d9a848;margin-bottom:8px}
+  #sgPop .sgBody{min-height:186px;display:flex;flex-direction:column;align-items:center}
+  #sgPop .sgIc{width:84px;height:84px;border-radius:18px;background:#1d1510;border:3px solid #17120e;box-shadow:inset 0 2px 0 rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;margin-bottom:10px}#sgPop .sgIc svg{width:68px;height:68px;overflow:visible}
+  #sgPop h3{margin:0 0 6px;font:900 21px system-ui;color:#ffd45a;text-shadow:0 2px 0 #17120e}#sgPop p{margin:0;font:600 14px/1.45 system-ui;opacity:.92}
+  #sgPop .sgDots{display:flex;gap:6px;justify-content:center;margin:12px 0 12px}#sgPop .sgDots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.22);transition:background .25s,transform .25s}#sgPop .sgDots i.on{background:#ffd45a;transform:scale(1.25)}
+  #sgPop .sgNext{font:900 17px system-ui;padding:10px 34px;border:3px solid #17120e;border-radius:14px;background:linear-gradient(#ffe38a,#e8a83a);color:#2a1c10;box-shadow:0 4px 0 #17120e;cursor:pointer}#sgPop .sgNext:active{transform:translateY(3px);box-shadow:0 1px 0 #17120e}
   .sgPulse{transform-box:fill-box;transform-origin:center;animation:sgPulse 1.6s ease-in-out infinite}@keyframes sgPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
   .sgFill{animation:sgFill 2.4s ease-in-out infinite}@keyframes sgFill{0%,100%{width:8px}60%{width:30px}}
   .tutUp{animation:tutUp 1.4s cubic-bezier(.4,0,.3,1) infinite}@keyframes tutUp{0%{transform:translateY(9px);opacity:0}20%{opacity:1}70%{transform:translateY(-6px);opacity:1}100%{transform:translateY(-8px);opacity:0}}
@@ -2497,7 +2507,7 @@ function tutTick(dt){if(!TUT)return;if(gameOver||isHub()||winRun()){TUT=null;tut
 /* ---- first visit to Security: a short guide to building a defence, in the same card as the first-heist guide.
    Each step moves on when the player does it (or after a moment for the ones that are just pointers); the last one is the reminder
    that real players will be breaking in. If they go off to a test heist, coming back shows just that last reminder */
-let SG=null;
+let SG=null;   /* kept for the Test heist hook; the guide itself is the popup below */
 const SG_IC={
   drag:'<svg viewBox="0 0 46 46"><rect x="8" y="5" width="30" height="17" rx="3" fill="#3a2a1a" stroke="#ffd45a" stroke-width="2" stroke-dasharray="4 3"/><g class="tutUp"><rect x="16" y="27" width="14" height="12" rx="3" fill="#c9ccd2" stroke="#17120e" stroke-width="1.8"/><path d="M19 27v-3h8v3" fill="none" stroke="#17120e" stroke-width="1.6"/></g></svg>',
   budget:'<svg viewBox="0 0 46 46"><rect x="5" y="17" width="36" height="12" rx="6" fill="#1d1510" stroke="#17120e" stroke-width="2"/><rect class="sgFill" x="7" y="19" width="20" height="8" rx="4" fill="#5fdc86"/><text x="23" y="42" text-anchor="middle" font="900 9px system-ui" font-weight="900" font-size="9" fill="#ffd45a">/ 40</text></svg>',
@@ -2505,31 +2515,20 @@ const SG_IC={
   test:'<svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="15" fill="#3a2a1a" stroke="#ffd45a" stroke-width="2.4"/><path class="sgPulse" d="M19 15.5v15l12-7.5z" fill="#ffd45a" stroke="#17120e" stroke-width="1.6" stroke-linejoin="round"/></svg>',
   shield:'<svg viewBox="0 0 46 46"><path class="sgPulse" d="M23 4l15 5v11c0 10-6.5 17-15 21C14.5 37 8 30 8 20V9z" fill="#c8372d" stroke="#17120e" stroke-width="2" stroke-linejoin="round"/><path d="M23 9l10 3.4v7.8c0 7-4.3 12-10 15z" fill="rgba(255,255,255,.18)"/><path d="M16 22l5 5 9-10" fill="none" stroke="#fff3c4" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
 const SG_STEPS=()=>[
-  {ic:'drag',b:'Set your first trap',s:'Drag a trap from the tray at the bottom into any room of your manor'},
-  {ic:'budget',b:'Mind your budget',s:`Every trap costs points. The bar up top shows how much of your ${SEC_LIMIT} you've used`},
+  {ic:'drag',b:'Set your traps',s:'Drag traps from the tray at the bottom into the rooms of your manor'},
+  {ic:'budget',b:'Mind your budget',s:`Every trap costs points. The bar at the top shows how much of your ${SEC_LIMIT} you've used`},
   {ic:'move',b:'Move the vault and dogs',s:'Drag them to new rooms. Put traps and dogs on the routes to your treasure'},
   {ic:'test',b:'You can run test heists',s:'Break in as a burglar yourself to find the gaps before anyone else does'},
   {ic:'shield',b:'Make it tough!',s:'Real players will raid this manor while you\'re away. Build something they can\'t crack'}];
-function sgSnap(){return JSON.stringify([MY_VAULT.f,MY_VAULT.c,MY_DOGS.map(d=>[d.f,d.c])])}
-function sgStart(){if(MODE!=='security'||store.get('secGuideDone',false)||TUT)return;const last=store.get('secGuideEnd',false);
-  SG={step:-1,t:0,n:myTraps.length,pos:sgSnap()};sgGo(last?4:0)}
-function sgGo(n){if(!SG||SG.step===n)return;const first=SG.step<0;SG.step=n;SG.t=0;SG.n=myTraps.length;SG.pos=sgSnap();if(n===4)store.set('secGuideDone',true);
-  const S=SG_STEPS()[n],fill=()=>{tutEl.querySelector('.ic').innerHTML=SG_IC[S.ic];tutEl.querySelector('b').textContent=S.b;tutEl.querySelector('span').textContent=S.s;
-    tutEl.querySelector('.dots').innerHTML=SG_STEPS().map((_,i)=>`<i class="${i===n?'on':''}"></i>`).join('');tutEl.classList.remove('below')};
-  if(first){fill();sgPlace(true);tutEl.style.display='block';tutEl.animate([{opacity:0,transform:'translateX(-50%) translateY(10px) scale(.94)'},{opacity:1,transform:'translateX(-50%)'}],{duration:380,easing:'cubic-bezier(.3,1.4,.5,1)'})}
-  else{const tw=tutEl.querySelector('.tw');tw.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-6px)'}],{duration:160,easing:'ease-in'}).onfinish=()=>{fill();sgPlace();tw.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'})};sfx('tick')}}
-function sgPlace(snap){const h=tutEl.offsetHeight||70,tr=secTray.getBoundingClientRect(),top=tr.top-h-14;
-  if(snap){tutEl.style.transition='none';tutEl.style.top=Math.round(top)+'px';void tutEl.offsetWidth;tutEl.style.transition=''}else tutEl.style.top=Math.round(top)+'px'}
-function sgEnd(){if(!SG)return;SG=null;tutEl.animate([{opacity:1,transform:'translateX(-50%)'},{opacity:0,transform:'translateX(-50%) translateY(-8px)'}],{duration:450,easing:'ease-in'}).onfinish=()=>{if(!SG&&!TUT){tutEl.style.display='none';tutEl.querySelector('.dots').innerHTML='<i></i><i></i><i></i>'}}}
-function sgTick(dt){if(!SG)return;if(MODE!=='security'){SG=null;tutEl.classList.remove('away');tutEl.style.display='none';tutEl.querySelector('.dots').innerHTML='<i></i><i></i><i></i>';return}SG.t+=dt;
-  tutEl.style.visibility=trans?'hidden':'';tutEl.classList.toggle('away',!!secDrag);
-  const placed=myTraps.length>SG.n,moved=sgSnap()!==SG.pos;
-  if(SG.step===0&&placed)sgGo(1);
-  else if(SG.step===1&&(SG.t>5||placed&&SG.t>1.5))sgGo(2);
-  else if(SG.step===2&&(moved&&!secDrag&&SG.t>.6||SG.t>9))sgGo(3);
-  else if(SG.step===3&&SG.t>6)sgGo(4);
-  else if(SG.step===4&&SG.t>6)return sgEnd();
-  sgPlace()}
+/* the guide is a popup in the middle of the screen: read a page, press Next, and the last button takes you to the editing */
+function sgStart(){if(MODE!=='security'||store.get('secGuideDone',false)||document.getElementById('sgPop'))return;const N=SG_STEPS();let i=0;modalOpen=true;
+  const el=document.createElement('div');el.id='sgPop';el.innerHTML='<div class="sgCard"><div class="sgTop">Security guide</div><div class="sgBody"><div class="sgIc"></div><h3></h3><p></p></div><div class="sgDots"></div><button class="sgNext"></button></div>';document.body.appendChild(el);
+  const body=el.querySelector('.sgBody'),btn=el.querySelector('.sgNext'),fill=()=>{const S=N[i];el.querySelector('.sgIc').innerHTML=SG_IC[S.ic];el.querySelector('h3').textContent=S.b;el.querySelector('p').textContent=S.s;
+    el.querySelector('.sgDots').innerHTML=N.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('');btn.textContent=i===N.length-1?'Start building':'Next';btn.classList.toggle('go',i===N.length-1)};
+  fill();requestAnimationFrame(()=>el.classList.add('show'));
+  btn.onclick=e=>{e.stopPropagation();sfx('tap');if(i<N.length-1){body.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX(-18px)'}],{duration:140,easing:'ease-in'}).onfinish=()=>{i++;fill();body.animate([{opacity:0,transform:'translateX(18px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'})};return}
+    store.set('secGuideDone',true);el.classList.remove('show');setTimeout(()=>{el.remove();modalOpen=false},300)}}
+function sgTick(){const el=document.getElementById('sgPop');if(el&&MODE!=='security'){el.remove();modalOpen=false}}
 
 /* ============ VAULT + TREASURE ============ */
 let VF=2, VC=NC-2;                     // vault: middle floor, last room before the sealed east balcony
