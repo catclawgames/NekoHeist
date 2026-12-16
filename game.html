@@ -180,7 +180,7 @@ window.NEKO_FIREBASE = null;
   .coin.big{width:30px;height:30px;border-width:3px}
   .lbadge{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:50%;border:3px solid #17120e;box-sizing:border-box;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--lc) 60%,#fff),var(--lc) 60%,color-mix(in srgb,var(--lc) 55%,#000));
     color:#fff;font-weight:900;font-family:system-ui;text-shadow:0 2px 0 #17120e;box-shadow:0 0 0 2px var(--lg) inset}
-  #endScreen .card{min-width:260px;max-width:min(340px,92vw)}
+  #endScreen .card{min-width:260px;max-width:min(340px,92vw)}#endScreen .fitW{transform-origin:50% 50%;transition:transform .25s cubic-bezier(.25,.8,.3,1)}
   #endScreen .card{position:relative}#endScreen .ebal{position:absolute;top:10px;right:10px;display:inline-flex;align-items:center;gap:5px;background:rgba(15,10,6,.72);border:2px solid #17120e;border-radius:12px;padding:3px 9px 3px 5px;font:900 13px system-ui;color:#ffd45a}
   #endScreen .sub2{margin:0 0 6px;font:600 13.5px system-ui;opacity:.9}
   #endScreen .card.win .reveal{min-height:150px}
@@ -6970,6 +6970,11 @@ function chestFly(ch){const ov=document.getElementById('endScreen'),card=ov.quer
 function endTitle(ov){const h=ov.querySelector('h2');if(!h)return;const t=h.textContent;h.innerHTML='';h.setAttribute('aria-label',t);let i=0;
   for(const w of t.split(' ')){const ws=document.createElement('span');ws.className='wd';for(const ch of w){const sp=document.createElement('span');sp.className='lt';sp.dataset.c=ch;const lg=document.createElement('span');lg.className='lg';lg.textContent=ch;sp.appendChild(lg);sp.style.setProperty('--i',i++);ws.appendChild(sp)}h.appendChild(ws);h.appendChild(document.createTextNode(' '));i++}
   h.classList.remove('go');void h.offsetWidth;h.classList.add('go')}
+/* the result card always fits the screen: on a short (landscape phone) screen the full win card - chest, gold, rank and stats - is taller
+   than the view, which pushed the Home button off the bottom where it couldn't be tapped. It sits in a wrapper that scales it down to fit */
+{const es=document.getElementById('endScreen'),card=es.querySelector('.card'),w=document.createElement('div');w.className='fitW';es.insertBefore(w,card);w.appendChild(card);
+  const fit=()=>{const h=card.offsetHeight+14;if(!h)return;const k=Math.min(1,(innerHeight-16)/h);w.style.transform=k<.999?`scale(${k.toFixed(4)})`:''};
+  try{new ResizeObserver(fit).observe(card)}catch(e){setInterval(fit,250)}addEventListener('resize',fit)}
 /* the music dips while the result screen is up (heists only) and comes back as it closes, on the way home or into another try */
 {const es=document.getElementById('endScreen');let dk=false;new MutationObserver(()=>{const on=es.classList.contains('show')&&!isHub();if(on!==dk){dk=on;try{SFX.duck&&SFX.duck(on)}catch(e){}}}).observe(es,{attributes:true,attributeFilter:['class']})}
 /* the result card grows the same way as the online panels when the treasure opens and the gold and rank come in */
