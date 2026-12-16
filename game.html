@@ -766,7 +766,9 @@ const OUT='#17120e';
 // The audio engine. On the website build the game runs inside a small shell page; the engine is then created in the shell
 // (see the bottom of this block) so sound keeps playing across the scene reloads between hub, heists and tests.
 const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,musG,sfxRev,musRev,noiseBuf,musicOn=false,nextT=0,step=0,track='hub',revGain;
-  const gs=()=>{try{return window.__nekoState?window.__nekoState():null}catch(e){return null}};   // set by the game when the engine lives in the shell
+  const gs=()=>{try{return window.__nekoState?window.__nekoState():null}catch(e){return null}};
+  /* the league being shown: the game tells the engine through __nekoState when the engine lives in the shell, where SCENE isn't visible */
+  const lgNow=()=>{try{const st=gs();if(st&&st.lg)return st.lg}catch(e){}try{return(typeof SCENE!=='undefined'&&SCENE&&SCENE.n)||1}catch(e){return 1}};   // set by the game when the engine lives in the shell
   const st=()=>typeof settings!=='undefined'?settings:(()=>{const S=(gs()||{}).settings||{};return{sound:S.sound!==false,music:S.music!==false,vol:1}})();
   function init(){if(ac)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ac=new AC();
     master=ac.createGain();master.gain.value=.8;master.connect(ac.destination);
@@ -1304,7 +1306,7 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
       return{ev:ev.sort((a,b)=>a[0]-b[0]),beats:bar*4,spb:RB}}
     // ---- home: "Night Garden" ----
     const HB=60/66,HOME_CH=['Dmaj9','Dmaj9','Bm7','Bm7','Gmaj7','Gmaj7','A6s','A6s','Dmaj9','Dmaj9','Bm7','Bm7','Gmaj7','Gmaj7','A6s','A6s'],DP=[62,64,66,69,71,74,76,78,81,83];
-    function homeEvents(){const ev=[],at=(b,fn)=>ev.push([b,fn]),vel=v=>v*(.85+R()*.3),LN=(typeof SCENE!=='undefined'&&SCENE&&SCENE.n)||1;
+    function homeEvents(){const ev=[],at=(b,fn)=>ev.push([b,fn]),vel=v=>v*(.85+R()*.3),LN=lgNow();
       /* the same home tune in each league's voice: guzheng and dizi (Sneak), a breathy bamboo flute with a hollow bamboo knock (Thief),
          koto with a temple bell and soft taiko (Burglar), a slightly out-of-tune music box over a dark pad and a sliding erhu (Phantom),
          bells and a bright, slow choir-like pad with harp-like arpeggios (Legend) */
@@ -1518,7 +1520,7 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
   function ambNz(t,dur,v,f0,f1,q,type){const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noiseBuf;s.loop=true;fl.type=type||'bandpass';fl.Q.value=q||1;fl.frequency.setValueAtTime(f0,t);fl.frequency.linearRampToValueAtTime(f1,t+dur*.5);fl.frequency.linearRampToValueAtTime(f0*.9,t+dur);
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+dur*.4);g.gain.linearRampToValueAtTime(0,t+dur);s.connect(fl);fl.connect(g);g.connect(sfxG);const r=ac.createGain();r.gain.value=.4;g.connect(r);r.connect(sfxRev);s.start(t,sr()*.5);s.stop(t+dur+.05)}
   function ambPing(t,f,v,d,type){const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(sfxG);const r=ac.createGain();r.gain.value=.6;g.connect(r);r.connect(sfxRev);o.start(t);o.stop(t+d+.05)}
-  function ambTick(){let n=1;try{n=(typeof SCENE!=='undefined'&&SCENE&&SCENE.n)||1;if(typeof titleCovers!=='undefined'&&titleCovers)return}catch(e){}const now=ac.currentTime,due=k=>{if(ambNext[k]==null){ambNext[k]=now+2+sr()*4;return false}if(now<ambNext[k])return false;return true},next=(k,a,b)=>{ambNext[k]=now+a+sr()*(b-a)};
+  function ambTick(){let n=1;try{n=lgNow();const st=gs();if((st&&st.title)||(typeof titleCovers!=='undefined'&&titleCovers))return}catch(e){}const now=ac.currentTime,due=k=>{if(ambNext[k]==null){ambNext[k]=now+2+sr()*4;return false}if(now<ambNext[k])return false;return true},next=(k,a,b)=>{ambNext[k]=now+a+sr()*(b-a)};
     const t=now+.05;
     if((n===1||n===2)&&due('crk')){next('crk',n===2?1.6:4,n===2?3.5:9);const f=4300+sr()*600;for(let k=0;k<3;k++)for(let q=0;q<4;q++)ambPing(t+k*.16+q*.022,f,.006,.018,'square')}   /* cricket chirps */
     if(n===2&&due('chime')){next('chime',7,14);const sc=[1568,1760,2093,2349,2637];for(let k=0;k<3+Math.floor(sr()*3);k++)ambPing(t+k*(.12+sr()*.25),sc[Math.floor(sr()*5)],.012,2.2)}   /* wind chimes */
@@ -1539,7 +1541,7 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
   addEventListener('blur',syncFocus);addEventListener('focus',syncFocus);document.addEventListener('visibilitychange',syncFocus);addEventListener('pageshow',syncFocus);
   return{play,apply,unlock,fadeMusic,syncFocus,musicTo,duck}};
 const SFX=(()=>{try{const P=window.parent;if(P!==window&&P.NEKO_SHELL){   // hosted: one audio engine in the shell survives every reload of the game
-    P.__nekoState=()=>({mode:MODE,settings,replay:(()=>{try{return!!REPLAY}catch(e){return false}})(),title:(()=>{try{return!!titleCovers}catch(e){return false}})()});if(!P.__nekoSFX){try{P.__nekoSFX=P.Function('return ('+SFX_FACTORY.toString()+')()')()}catch(e){const sc=P.document.createElement('script');sc.textContent='window.__nekoSFX=('+SFX_FACTORY.toString()+')()';P.document.head.appendChild(sc)}}   /* built in the shell's own world (a script tag if the page's rules forbid eval) so it outlives this page */
+    P.__nekoState=()=>({mode:MODE,settings,replay:(()=>{try{return!!REPLAY}catch(e){return false}})(),title:(()=>{try{return!!titleCovers}catch(e){return false}})(),lg:(()=>{try{return SCENE.n||1}catch(e){return 1}})()});if(!P.__nekoSFX){try{P.__nekoSFX=P.Function('return ('+SFX_FACTORY.toString()+')()')()}catch(e){const sc=P.document.createElement('script');sc.textContent='window.__nekoSFX=('+SFX_FACTORY.toString()+')()';P.document.head.appendChild(sc)}}   /* built in the shell's own world (a script tag if the page's rules forbid eval) so it outlives this page */
     const S=P.__nekoSFX;if(!S)throw 0;
     ['pointerdown','keydown','touchstart','touchend','pointerup','click'].forEach(ev=>addEventListener(ev,()=>S.unlock({type:ev}),{capture:true}));
     document.addEventListener('visibilitychange',()=>S.syncFocus());addEventListener('focus',()=>S.syncFocus());addEventListener('blur',()=>S.syncFocus());
