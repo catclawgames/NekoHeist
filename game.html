@@ -6554,6 +6554,8 @@ function testResults(win,ct){sfx(win?'win':'lose');result=null;const ov=document
   const h=document.createElement('button');h.textContent='Back to Security';h.onclick=()=>{SS.setItem('openSecurity','1');goHome()};row.appendChild(h)}
 document.getElementById('testEdit').addEventListener('click',e=>{e.stopPropagation();SS.setItem('openSecurity','1');goHome()});
 /* Enter: on the results screen it takes the way home (the last button), and on the main hub it presses HEIST */
+addEventListener('keydown',e=>{if(e.key!==' '||e.repeat)return;const ae=document.activeElement;if(ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'||ae.isContentEditable))return;   /* Space opens a waiting chest (heist reward or daily) */
+  const es=document.getElementById('endScreen'),cb=es&&es.querySelector('.chestBox');if(es&&es.style.display==='flex'&&cb&&cb.style.display!=='none'&&typeof result!=='undefined'&&result&&!result.opened){e.preventDefault();e.stopPropagation();cb.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))}},true);
 addEventListener('keydown',e=>{if(e.key!=='Enter'||e.repeat)return;const ae=document.activeElement;if(ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'||ae.isContentEditable))return;
   const es=document.getElementById('endScreen');if(es&&es.style.display==='flex'&&es.classList.contains('show')){const bs=es.querySelectorAll('.row button');const b=bs[bs.length-1];if(b){e.preventDefault();b.click()}return}
   if(MODE==='hub'&&!modalOpen&&!trans&&panel.style.display!=='flex'&&!document.getElementById('sgPop')){const hb=document.getElementById('heistBtn');if(hb&&hb.offsetParent){e.preventDefault();hb.click()}}});
