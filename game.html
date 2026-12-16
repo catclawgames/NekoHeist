@@ -1811,6 +1811,61 @@ function sealedBalcony(m,x,y,w,h){
   m.beginPath();m.rect(-7,0,14,ph*.62);m.lineWidth=1.4;m.strokeStyle=OUT;m.stroke();m.restore();
   m.beginPath();m.rect(x,y,w,h);strokeOut(m,2.6);
 }
+/* the west balcony as a little Japanese room: a lintel, a kumiko transom, a wide glass window on the open side (the sky shows through it,
+   tinted and wavy like old glass: see glassWarp), a round window behind the shutter's track, a plaster band and a board wainscot that
+   matches the shutter's lower boards. The window's bottom rail sits level with the shutter's own mid rail */
+const WB={x0:21,x1:BAL-10,xs:BAL-10-SH_W,lin:10,tr:24,wb:84,ws:88,gx0:29,gx1:BAL-10-SH_W-6,gy0:28,gy1:79,mr:19};
+function wbGlass(m,gx,gy,gw,gh,clipFn){m.save();clipFn();m.clip();
+  const g=m.createLinearGradient(gx,gy,gx+gw*.4,gy+gh);g.addColorStop(0,'rgba(170,215,235,.20)');g.addColorStop(.5,'rgba(110,160,190,.14)');g.addColorStop(1,'rgba(40,70,95,.30)');m.fillStyle=g;m.fillRect(gx,gy,gw,gh);   /* a cool tint, a little darker low down */
+  m.fillStyle='rgba(235,245,255,.10)';for(const [a,b] of [[.08,.2],[.3,.36],[.58,.66]]){m.beginPath();m.moveTo(gx+gw*a,gy+gh);m.lineTo(gx+gw*a+gh*.55,gy);m.lineTo(gx+gw*b+gh*.55,gy);m.lineTo(gx+gw*b,gy+gh);m.closePath();m.fill()}   /* soft reflections slanting across */
+  const e=m.createLinearGradient(0,gy,0,gy+6);e.addColorStop(0,'rgba(0,0,0,.35)');e.addColorStop(1,'rgba(0,0,0,0)');m.fillStyle=e;m.fillRect(gx,gy,gw,6);   /* the frame's shadow on the glass */
+  m.restore()}
+function westBalconyRoom(m,i){const y=floorTop(i),fy=y+FH-11,{x0,x1,xs}=WB,L=y+WB.lin,TR=y+WB.tr,WBt=y+WB.wb,WS=y+WB.ws;
+  // plaster: the whole back wall, the window is cut out of it afterwards by simply not painting there
+  const plaster=(px,py,pw,ph)=>{const g=m.createLinearGradient(0,py,0,py+ph);g.addColorStop(0,'#9a8e74');g.addColorStop(1,'#7f735c');m.fillStyle=g;m.fillRect(px,py,pw,ph);
+    for(let k=0;k<pw*ph/22;k++){m.fillStyle=R()<.5?'rgba(255,245,220,.07)':'rgba(40,28,10,.07)';m.fillRect(px+R()*pw,py+R()*ph,1.2,1.2)}};
+  plaster(x0,L,x1-x0,WS-L);
+  // the glass window (left of the shutter's track): leave the plaster off and lay a tinted pane
+  const gx=WB.gx0,gy=y+WB.gy0,gw=WB.gx1-WB.gx0,gh=WB.gy1-WB.gy0;m.clearRect(gx,gy,gw,gh);wbGlass(m,gx,gy,gw,gh,()=>{m.beginPath();m.rect(gx,gy,gw,gh)});
+  // its frame: a deep outer frame, a centre stile, one glazing bar, and a kumiko strip along the top of the panes
+  const fw=(fx,fy2,w2,h2,dir)=>{wood(m,fx,fy2,w2,h2,'#5a3d1f',dir);m.beginPath();m.rect(fx,fy2,w2,h2);m.lineWidth=1.3;m.strokeStyle='rgba(15,8,0,.85)';m.stroke()};
+  fw(gx-5,gy-4,gw+10,4,'h');fw(gx-5,gy+gh,gw+10,5,'h');fw(gx-5,gy-4,5,gh+9,'v');fw(gx+gw,gy-4,5,gh+9,'v');fw(gx+gw/2-2,gy,4,gh,'v');
+  m.fillStyle='#3e2a14';for(const yy of [gy+gh*.62])m.fillRect(gx,yy-1,gw,2.2);
+  {const ky=gy,kh=9;m.strokeStyle='#4a321a';m.lineWidth=1.3;for(const hx of [gx,gx+gw/2+2]){const hw=gw/2-2;m.beginPath();m.moveTo(hx,ky+kh);m.lineTo(hx+hw,ky+kh);for(let k=0;k<=hw;k+=hw/6){m.moveTo(hx+k,ky);m.lineTo(hx+k,ky+kh)}
+    for(let k=0;k<hw;k+=hw/6){m.moveTo(hx+k,ky+kh);m.lineTo(hx+k+hw/12,ky+kh*.35);m.lineTo(hx+k+hw/6,ky+kh)}m.stroke()}}   /* a little kumiko frieze */
+  m.beginPath();m.rect(gx-5,gy-4,gw+10,gh+9);strokeOut(m,2);
+  // transom (ranma) over the window: a carved band of waves (seigaiha) between two rails
+  {const rx=gx-5,rw=gw+10,ry=L+3,rh=TR-L-4;m.fillStyle='#2c2016';m.fillRect(rx,ry,rw,rh);m.save();m.beginPath();m.rect(rx,ry,rw,rh);m.clip();
+    m.strokeStyle='#9c7a48';m.lineWidth=.8;const r=7;for(let row=0,yy=ry+rh+3;yy>ry-r;yy-=r*.6,row++)for(let xx=rx-(row%2?r:0);xx<rx+rw+r;xx+=r*2){for(const k of [1,.62]){m.beginPath();m.arc(xx,yy,r*k,Math.PI,0);m.stroke()}}m.restore();
+    m.beginPath();m.rect(rx,ry,rw,rh);strokeOut(m,1.8)}
+  // round window (marumado) behind the shutter's track: the shutter covers it when it closes, and it shows when the shutter rolls up
+  {const cx=xs+SH_W/2,cy=y+(WB.lin+WB.wb)/2+2,r=WB.mr;m.save();m.beginPath();m.arc(cx,cy,r,0,7);m.clip();m.clearRect(cx-r,cy-r,r*2,r*2);m.restore();
+    wbGlass(m,cx-r,cy-r,r*2,r*2,()=>{m.beginPath();m.arc(cx,cy,r,0,7)});
+    m.strokeStyle='#5c4a2a';m.lineWidth=2.4;for(const dx of [-r*.45,0,r*.45]){const hh=Math.sqrt(r*r-dx*dx);m.beginPath();m.moveTo(cx+dx,cy-hh);m.lineTo(cx+dx,cy+hh);m.stroke()}   /* bamboo bars */
+    m.strokeStyle='rgba(200,180,120,.35)';m.lineWidth=.8;for(const dx of [-r*.45,0,r*.45])for(const dy of [-r*.35,r*.3]){m.beginPath();m.moveTo(cx+dx-1.3,cy+dy);m.lineTo(cx+dx+1.3,cy+dy);m.stroke()}   /* nodes */
+    m.beginPath();m.arc(cx,cy,r+2.5,0,7);m.lineWidth=5;m.strokeStyle='#4a3119';m.stroke();m.beginPath();m.arc(cx,cy,r+5,0,7);strokeOut(m,1.4);m.beginPath();m.arc(cx,cy,r,0,7);strokeOut(m,1.4)}
+  // lintel (nageshi) right across, under the eave
+  wood(m,x0,y,x1-x0,WB.lin,'#3a2812','h');m.beginPath();m.rect(x0,y,x1-x0,WB.lin);strokeOut(m,2);
+  // plaster band rail and the board wainscot (koshi-ita), the same boards as the shutter's lower half
+  wood(m,x0,WS-4,x1-x0,5,'#3e2a14','h');m.beginPath();m.rect(x0,WS-4,x1-x0,5);strokeOut(m,1.6);
+  wood(m,x0,WS+1,x1-x0,fy-WS-1,'#6e4f27','v');m.strokeStyle='rgba(15,8,0,.55)';m.lineWidth=1.4;for(let bx=x0+19;bx<x1-4;bx+=19){m.beginPath();m.moveTo(bx,WS+1);m.lineTo(bx,fy);m.stroke()}
+  {const g=m.createLinearGradient(0,WS,0,fy);g.addColorStop(0,'rgba(0,0,0,.32)');g.addColorStop(.35,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.25)');m.fillStyle=g;m.fillRect(x0,WS+1,x1-x0,fy-WS-1)}
+  // the shutter's track: a slim post where the wall meets the shutter
+  wood(m,xs-3,L,4,fy-L,'#3a2812','v');m.beginPath();m.rect(xs-3,L,4,fy-L);strokeOut(m,1.2);
+  m.beginPath();m.rect(x0,y,x1-x0,fy-y);strokeOut(m,1.6)}
+/* old glass: the sky behind the west balcony's windows, redrawn in slightly shifted bands so it ripples as the view moves.
+   Drawn after the backdrop and before the manor, whose tinted panes and frames then sit on top */
+let warpCv=null;
+function glassWarp(c,vx0,vx1){if(vx0>BAL||vx1<0)return;const tf=c.getTransform(),cw=c.canvas.width,ch=c.canvas.height;
+  for(let i=0;i<FLOORS;i++){const y=floorTop(i),wx0=WB.gx0-2,wx1=BAL-10-2,wy0=y+WB.lin+4,wy1=y+WB.wb;
+    let dx=Math.floor(tf.a*wx0+tf.e),dy=Math.floor(tf.d*wy0+tf.f),dw=Math.ceil(tf.a*(wx1-wx0)),dh=Math.ceil(tf.d*(wy1-wy0));
+    if(dx>=cw||dy>=ch||dx+dw<=0||dy+dh<=0)continue;const ax=Math.max(0,dx),ay=Math.max(0,dy),aw=Math.min(cw,dx+dw)-ax,ah=Math.min(ch,dy+dh)-ay;if(aw<4||ah<4)continue;
+    if(!warpCv)warpCv=document.createElement('canvas');if(warpCv.width<aw||warpCv.height<ah){warpCv.width=Math.max(warpCv.width,aw);warpCv.height=Math.max(warpCv.height,ah)}
+    const w=warpCv.getContext('2d');w.clearRect(0,0,aw,ah);w.drawImage(c.canvas,ax,ay,aw,ah,0,0,aw,ah);
+    c.save();c.setTransform(1,0,0,1,0,0);c.beginPath();c.rect(ax,ay,aw,ah);c.clip();const N=22,sh=ah/N,amp=2*tf.a;
+    for(let k=0;k<N;k++){const wy=(ay+k*sh-tf.f)/tf.d,o=(Math.sin(wy*.21+i*1.3)*.7+Math.sin(wy*.067+2)*.5)*amp,sy=k*sh,sv=Math.sin(wy*.13)*.6*tf.d;   /* the ripple follows the glass, not the screen */
+      c.drawImage(warpCv,0,Math.max(0,sy+sv),aw,Math.min(sh+1,ah-Math.max(0,sy+sv)),ax+o-aw*.015,ay+sy,aw*1.03,sh+1)}   /* a touch of magnification, like thick glass */
+    c.restore()}}
 /* ============ BUILD MANOR BITMAP ============ */
 let RES=2, manor=null, rooms=[];
 // the full manor bitmap is bigger than many GPUs' texture limit, which forces a slow software path when it's drawn zoomed in:
@@ -1861,6 +1916,7 @@ function buildManor(){
   }
   // east balconies: enclosed, closed-off look
   for(let i=0;i<FLOORS;i++)sealedBalcony(m,W-BAL+10,floorTop(i),BAL-13,FH);
+  for(let i=0;i<FLOORS;i++)westBalconyRoom(m,i);
   // west balconies: a shallow stone floor (the same stone as the balcony slabs), thinner than the rooms' plank floors
   for(let i=0;i<FLOORS;i++){const x=2,w=BAL-4,dh=11,fy=floorTop(i)+FH-dh;{const g=m.createLinearGradient(0,fy,0,fy+dh);g.addColorStop(0,'#59636a');g.addColorStop(.55,'#454e55');g.addColorStop(1,'#30373d');m.fillStyle=g;m.fillRect(x,fy,w,dh);   /* one smooth dressed-stone ledge, darker than the cobbled slabs on top */
       m.fillStyle='rgba(255,255,255,.1)';m.fillRect(x,fy+2.5,w,1);m.fillStyle='rgba(0,0,0,.28)';m.fillRect(x,fy+dh-2,w,2);
@@ -8168,7 +8224,7 @@ function draw(){
   c.setTransform(dpr*z,0,0,dpr*z,dpr*(SW/2-cam.x*z+shx),dpr*(SHh/2-cam.y*z+shy));
   const vx0=cam.x-SW/2/z-10,vx1=cam.x+SW/2/z+10;
   {const tw=treeImg.width/RES,pad=(tw-200)/2,T2=(x,y,w,h)=>{const k=w/200;c.drawImage(treeImg,x-pad*k,y,tw*k,h)};T2(-330,-215,200,230);c.save();c.translate(W+330,0);c.scale(-1,1);T2(0,-200,180,207);c.restore();T2(-520,-170,150,172)}
-  drawManorTiles(c,vx0,vx1);
+  glassWarp(c,vx0,vx1);drawManorTiles(c,vx0,vx1);
   const HUB=isHub();
   if(HUB){drawMyBase(c,z);if(isSec())drawNoisePreview(c)}
   if(!HUB){drawVault(c);
