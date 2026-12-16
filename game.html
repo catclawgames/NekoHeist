@@ -527,7 +527,10 @@ window.NEKO_FIREBASE = null;
   #endScreen h2{margin:6px 0 6px;font:900 26px system-ui,-apple-system,sans-serif;color:#ffd45a;text-shadow:0 3px 0 #17120e}
   /* ==== result window, restyled: lacquered dark wood with a fine gold inlay just inside the edge and a soft glow behind the title ==== */
   #endScreen .card{background:radial-gradient(ellipse at 50% 0,rgba(255,200,110,.22),transparent 55%),linear-gradient(#55381d,#2a1b0f)!important;
-    box-shadow:inset 0 0 0 3px #17120e,inset 0 0 0 5px rgba(214,165,70,.55),inset 0 0 0 7px rgba(23,18,14,.6),inset 0 3px 0 8px rgba(255,220,160,.12),0 8px 0 #17120e,0 16px 40px rgba(0,0,0,.45)!important;padding-top:42px}
+    box-shadow:inset 0 3px 0 8px rgba(255,220,160,.12),0 8px 0 #17120e,0 16px 40px rgba(0,0,0,.45)!important;padding-top:42px}
+  /* the gold inlay just inside the edge, drawn as real borders instead of stacked inset shadows: the shadows could drop out for a frame while the window was being resized */
+  #endScreen .card::before,#endScreen .card::after{content:'';position:absolute;pointer-events:none;box-sizing:border-box}#endScreen .card::after{inset:0;border:3px solid #17120e;border-radius:14px}
+  #endScreen .card::before{inset:3px;border:2px solid rgba(214,165,70,.55);border-radius:11px;outline:2px solid rgba(23,18,14,.6);outline-offset:-4px}
   #endScreen .card:has(.chestBox[style*="none"]){padding-top:20px}#endScreen .ebal:empty{display:none}   /* no chest (test heists, replays, losses): no room kept for it above the title, so the content sits centred */
   #endScreen.lose .card{background:radial-gradient(ellipse at 50% 0,rgba(255,110,90,.16),transparent 55%),linear-gradient(#45302a,#231713)!important}
   #endScreen.fly .card,#endScreen .card.measure{opacity:0!important}#endScreen.fly .card{transform:scale(.35)!important}#endScreen .card.measure{transform:none!important}
