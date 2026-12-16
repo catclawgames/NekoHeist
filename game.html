@@ -1104,7 +1104,7 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
   //  (replay: an orchestral arrangement of the raid piece, "Moonlit Rooftops (Orchestral Replay)", further down)
   //  raid: "Moonlit Rooftops" - a 90 s piece in A minor pentatonic (80 bpm, 30 bars): bamboo flute, erhu and guzheng take the melody
   //        in turn over strings, bass and light taiko; intro, three 8-bar sections and an outro that leads back into the intro
-  function MUSIC(ac,dest,revDest,rnd){
+  function MUSIC(ac,dest,revDest,rnd,orch){
     const mtof=m=>440*Math.pow(2,(m-69)/12),PAN=!!ac.createStereoPanner,R=rnd||Math.random;
     function route(node,pan,rev,bus){let n=node;if(PAN&&pan){const p=ac.createStereoPanner();p.pan.value=pan;n.connect(p);n=p}n.connect(bus.g);if(rev){const r=ac.createGain();r.gain.value=rev;n.connect(r);r.connect(bus.r)}}
     const nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);{const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1}
@@ -1219,12 +1219,32 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
     /* each instrument starts from the measured harmonic profile of the real thing (a PeriodicWave), then gets what makes it sound played
        rather than generated: sections of several slightly detuned players with their own vibrato and slightly staggered entries, the
        body resonances of the wood, bow / breath noise, and attacks that open up the tone the way a real bow or breath does */
+    /* ---- recorded instruments: real players from the VSCO 2 Community Edition library (public domain, CC0), packed into one small file
+       (orch.mp3). Each instrument has a recording every few notes; notes in between are the nearest recording pitched slightly. Sustained
+       notes loop a seamless stretch of the recording so they can be held as long as needed. Until the file has loaded (or if it can't),
+       every instrument falls back to its synthesized version below. */
+    const OM={"vln":[[55,0.15,2.2,0.95,2.2],[59,2.5,2.2,0.95,2.2],[62,4.85,2.2,0.95,2.2],[66,7.2,2.2,0.95,2.2],[69,9.55,2.2,0.95,2.2],[72,11.9,2.2,0.95,2.2],[76,14.25,2.2,0.95,2.2],[79,16.6,2.2,0.95,2.2],[83,18.95,2.2,0.95,2.2],[86,21.3,2.2,0.95,2.2]],"vc":[[36,23.65,2.2,0.95,2.2],[40,26.0,2.2,0.95,2.2],[43,28.35,2.2,0.95,2.2],[47,30.7,2.2,0.95,2.2],[50,33.05,2.2,0.95,2.2],[53,35.4,2.2,0.95,2.2],[57,37.75,2.2,0.95,2.2],[60,40.1,2.2,0.95,2.2]],"cb":[[30,42.45,2.2,0.95,2.2],[34,44.8,2.2,0.95,2.2],[38,47.15,2.2,0.95,2.2]],"harp":[[48,49.5,1.7,0.0,0.0],[52,51.35,1.7,0.0,0.0],[55,53.2,1.7,0.0,0.0],[59,55.05,1.7,0.0,0.0],[62,56.9,1.7,0.0,0.0],[65,58.75,1.7,0.0,0.0],[69,60.6,1.7,0.0,0.0],[72,62.45,1.7,0.0,0.0],[76,64.3,1.7,0.0,0.0],[79,66.15,1.7,0.0,0.0],[83,68.0,1.7,0.0,0.0]],"fl":[[64,69.85,2.2,0.95,2.2],[69,72.2,2.2,0.95,2.2],[72,74.55,2.2,0.95,2.2],[76,76.9,2.2,0.95,2.2],[81,79.25,2.2,0.95,2.2],[84,81.6,2.2,0.95,2.2]],"ob":[[70,83.95,2.2,0.95,2.2],[74,86.3,2.2,0.95,2.2],[77,88.65,2.2,0.95,2.2],[82,91.0,2.2,0.95,2.2]],"hn":[[53,93.35,2.2,0.95,2.2],[57,95.7,2.2,0.95,2.2],[60,98.05,2.2,0.95,2.2]],"vpz":[[62,100.4,0.75,0.0,0.0],[66,101.3,0.75,0.0,0.0],[69,102.2,0.75,0.0,0.0],[72,103.1,0.75,0.0,0.0],[76,104.0,0.75,0.0,0.0],[79,104.9,0.75,0.0,0.0],[83,105.8,0.75,0.0,0.0],[86,106.7,0.75,0.0,0.0]],"cpz":[[40,107.6,1.3,0.0,0.0],[43,109.05,1.3,0.0,0.0],[47,110.5,1.3,0.0,0.0],[50,111.95,1.3,0.0,0.0],[53,113.4,1.3,0.0,0.0]],"bpz":[[28,114.85,1.3,0.0,0.0],[30,116.3,1.3,0.0,0.0],[34,117.75,1.3,0.0,0.0],[36,119.2,1.3,0.0,0.0]],"trem":[[72,120.65,2.2,0.95,2.2],[76,123.0,2.2,0.95,2.2]],"timp":[[34.6,125.35,2.0,0.0,0.0],[37.2,127.5,2.0,0.0,0.0],[39.9,129.65,2.0,0.0,0.0],[41.55,131.8,2.0,0.0,0.0]],"glock":[[79,133.95,1.3,0.0,0.0],[84,135.4,1.3,0.0,0.0],[91,136.85,1.3,0.0,0.0],[96,138.3,1.3,0.0,0.0]],"snare":[[0,139.75,0.55,0.0,0.0],[0,140.45,0.55,0.0,0.0],[0,141.15,0.55,0.0,0.0]],"bd":[[0,141.85,2.2,0.0,0.0],[0,144.2,2.2,0.0,0.0]],"tri":[[0,146.55,2.2,0.0,0.0]],"gong":[[0,148.9,5.0,0.0,0.0]]};
+    const SB=()=>{try{return orch?orch():null}catch(e){return null}};
+    const KS={vln:2.52,vc:3.16,cb:3.31,trem:1.75,harp:0.36,vpz:0.58,cpz:0.39,bpz:0.34,fl:3.53,ob:2.5,hn:3.77,timp:1.5,glock:3.3,snare:0.53,bd:0.46,tri:2.55,gong:1.0};   // recording -> mix level
+    function pickS(inst,m){const L=OM[inst];let best=L[0],bd=1e9;for(const x of L){const d=Math.abs(x[0]-m)+(x[0]<m?.4:0);if(d<bd){bd=d;best=x}}return best}   // nearest recording (a hair lower in pitch is better than higher)
+    function smp(bus,t,inst,m,dur,v,o={}){const B=SB();if(!B||!OM[inst])return false;const s=o.pick!=null?OM[inst][o.pick%OM[inst].length]:pickS(inst,m),[sm,off,len,ls,le]=s,
+        rate=(sm?Math.pow(2,(m-sm)/12):1)*(o.det||1),loop=le>0,skip=Math.min(o.skip||0,len*.5);v*=KS[inst]||1;
+      const src=ac.createBufferSource(),g=ac.createGain(),lp=ac.createBiquadFilter();src.buffer=B;
+      if(o.from!=null&&sm){src.playbackRate.setValueAtTime(Math.pow(2,(o.from-sm)/12),t);src.playbackRate.exponentialRampToValueAtTime(rate,t+(o.glide||.07))}else src.playbackRate.setValueAtTime(rate,t);   // legato: slide on from the last note
+      lp.type='lowpass';lp.frequency.value=o.lp||18000;lp.Q.value=.4;
+      const a=o.att==null?.006:o.att,rl=o.rel==null?.25:o.rel,natEnd=t+(len-skip)/rate-.01;let relAt,end;
+      if(loop){src.loop=true;src.loopStart=off+ls;src.loopEnd=off+le;relAt=t+dur;end=relAt+rl}else{relAt=Math.min(t+(dur||1e9),natEnd-.05);end=Math.min(relAt+rl,natEnd)}
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.messa?v*.86:v,t+a);
+      if(o.swell)g.gain.linearRampToValueAtTime(v*1.25,t+Math.max(a+.01,dur*.6));
+      if(o.messa){g.gain.linearRampToValueAtTime(v*1.12,t+Math.max(a+.01,dur*.55));g.gain.linearRampToValueAtTime(v*.86,Math.max(t+a+.02,relAt))}else g.gain.setValueAtTime(o.swell?v*1.25:v,Math.max(t+a+.005,relAt));
+      g.gain.linearRampToValueAtTime(0,Math.max(relAt+.01,end));
+      src.connect(lp);lp.connect(g);route(g,o.pan||0,o.rev==null?.45:o.rev,bus);src.start(t,off+skip);src.stop(end+.03);return true}
     const WV={};function wave(k,amps){if(WV[k])return WV[k];const re=new Float32Array(amps.length+1),im=new Float32Array(amps.length+1);amps.forEach((a,i)=>im[i+1]=a);return WV[k]=ac.createPeriodicWave(re,im)}
     const SPEC={vln:[1,.72,.62,.48,.52,.34,.3,.27,.22,.16,.14,.12,.09,.07,.06,.05,.04,.03],vc:[1,.82,.58,.46,.36,.3,.24,.2,.15,.12,.09,.07,.05,.04],
       fl:[1,.42,.16,.07,.035,.015],ob:[.55,.85,1,.78,.6,.45,.36,.27,.2,.14,.1,.07,.05],hn:[1,.8,.55,.36,.22,.13,.08,.05,.03,.02],cl:[1,.04,.62,.05,.36,.04,.22,.03,.12,.02,.07]};
     function vibLfo(o,f,t,dep,rate,del){const l=ac.createOscillator(),g=ac.createGain();l.frequency.value=rate;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0,t+del);g.gain.linearRampToValueAtTime(f*dep,t+del+.4);l.connect(g);g.connect(o.frequency);l.start(t);return l}
     // a string section (violins above middle C, cellos below): n players, legato swells, bow noise, the f-holes' resonances
-    function strings(bus,t,m,dur,v,o={}){const f=mtof(m),low=m<55,n=o.n||4,sum=ac.createGain(),hp=ac.createBiquadFilter(),b1=ac.createBiquadFilter(),b2=ac.createBiquadFilter(),lp=ac.createBiquadFilter(),g=ac.createGain(),stop=t+dur+(o.rel||.45)+.1;
+    function strings(bus,t,m,dur,v,o={}){if(smp(bus,t,o.trem?'trem':m<36?'cb':m<55?'vc':'vln',m,dur,v,{att:o.from!=null?.05:Math.max(.02,(o.att==null?.18:o.att)*.6),rel:o.rel||.45,pan:o.pan,rev:o.rev==null?.55:o.rev,from:o.from,glide:o.glide||.1,skip:o.from!=null?.12:0,messa:o.messa,swell:o.swell,lp:Math.min(15000,(o.lp?o.lp*1.6:1500+95000*v))}))return;const f=mtof(m),low=m<55,n=o.n||4,sum=ac.createGain(),hp=ac.createBiquadFilter(),b1=ac.createBiquadFilter(),b2=ac.createBiquadFilter(),lp=ac.createBiquadFilter(),g=ac.createGain(),stop=t+dur+(o.rel||.45)+.1;
       hp.type='highpass';hp.frequency.value=low?55:180;b1.type='peaking';b1.frequency.value=low?230:290;b1.Q.value=1.1;b1.gain.value=4;b2.type='peaking';b2.frequency.value=low?1300:2700;b2.Q.value=.9;b2.gain.value=low?3:5;
       lp.type='lowpass';lp.Q.value=.3;const L=o.lp||(low?2200:3600);lp.frequency.setValueAtTime(L*.45,t);lp.frequency.linearRampToValueAtTime(L,t+Math.min(.35,dur*.5));   // the bow biting in brightens it
       const a=o.att==null?.18:o.att,rl=o.rel||.45;sum.gain.value=1/Math.sqrt(n);
@@ -1243,12 +1263,12 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
         T60=harp?Math.min(3.4,Math.max(1.2,2.8*Math.pow(260/f,.35))):Math.min(.75,Math.max(.28,.55*Math.pow(200/f,.3))),len=Math.floor(sr*(T60+.15)),b=ac.createBuffer(1,len,sr),d=b.getChannelData(0),dec=Math.pow(10,-3/(sr/N*T60));
       let pv=0;const sm=harp?.62:.7;for(let i=0;i<N;i++){pv=pv*sm+(R()*2-1)*(1-sm);d[i]=pv}const pk=Math.max(1,Math.round(N*(harp?.5:.3)));for(let i=N-1;i>=pk;i--)d[i]-=d[i-pk]*.8;
       for(let i=N;i<len;i++)d[i]=dec*(.5*d[i-N]+.5*(i>N?d[i-N-1]:0));let mx=0;for(let i=0;i<len;i++)mx=Math.max(mx,Math.abs(d[i]));if(mx)for(let i=0;i<len;i++)d[i]/=mx;return pzCache[key]={b,rate:f/(sr/N),len:len/sr}}
-    function pluck(bus,t,m,v,kind,o={}){const k=plBuf(m,kind),s=ac.createBufferSource(),bd=ac.createBiquadFilter(),lp=ac.createBiquadFilter(),g=ac.createGain();s.buffer=k.b;s.playbackRate.value=k.rate;
+    function pluck(bus,t,m,v,kind,o={}){if(smp(bus,t,kind==='h'?'harp':m>=60?'vpz':m>=38?'cpz':'bpz',m,o.dur||0,v,{rel:o.dur?.12:.08,pan:o.pan,rev:o.rev==null?(kind==='h'?.5:.4):o.rev,det:1+(R()-.5)*.004}))return;const k=plBuf(m,kind),s=ac.createBufferSource(),bd=ac.createBiquadFilter(),lp=ac.createBiquadFilter(),g=ac.createGain();s.buffer=k.b;s.playbackRate.value=k.rate;
       bd.type='peaking';bd.frequency.value=kind==='h'?420:260;bd.Q.value=1;bd.gain.value=kind==='h'?2:5;lp.type='lowpass';lp.frequency.value=o.lp||(kind==='h'?3600:2300);
       const end=t+Math.min(k.len,o.dur||k.len);g.gain.setValueAtTime(v,t);g.gain.setTargetAtTime(0,end-.05,.05);s.connect(bd);bd.connect(lp);lp.connect(g);route(g,o.pan||0,o.rev==null?(kind==='h'?.5:.4):o.rev,bus);s.start(t);s.stop(end+.3)}
     const harp=(bus,t,m,v,o)=>pluck(bus,t,m,v,'h',o),pizz=(bus,t,m,v,o)=>pluck(bus,t,m,v,'p',o);
     // woodwinds and horn: one player each, with breath noise, a soft tonguing chiff, and vibrato that settles in after the attack
-    function wind(bus,t,m,dur,v,kind,o={}){const f=mtof(m),os=ac.createOscillator(),g=ac.createGain(),lp=ac.createBiquadFilter(),fm=ac.createBiquadFilter(),e=t+dur,hn=kind==='hn';
+    function wind(bus,t,m,dur,v,kind,o={}){if((kind==='ob'||kind==='hn')&&smp(bus,t,kind,m,dur,v,{att:o.legIn!=null?.045:kind==='hn'?.03:.02,rel:o.legOut?.08:kind==='hn'?.2:.14,pan:o.pan,rev:o.rev==null?(kind==='hn'?.6:.48):o.rev,from:o.legIn,glide:.06,skip:o.legIn!=null?.12:0,messa:dur>1.1,lp:kind==='hn'?1800+40000*v*(1+(o.bright||0)):4000+60000*v}))return;const f=mtof(m),os=ac.createOscillator(),g=ac.createGain(),lp=ac.createBiquadFilter(),fm=ac.createBiquadFilter(),e=t+dur,hn=kind==='hn';
       os.setPeriodicWave(wave(kind,SPEC[kind]));const st=o.legIn!=null?mtof(o.legIn):o.slide?f*Math.pow(2,-o.slide/12):f*(hn?.985:.994);os.frequency.setValueAtTime(st,t);os.frequency.exponentialRampToValueAtTime(f,t+(o.legIn!=null?.05:o.slide?.1:hn?.07:.04));   /* legato: the pitch moves straight on from the last note instead of starting fresh */
       const vb=vibLfo(os,f,t,kind==='fl'?.0055:kind==='ob'?.005:hn?.0025:.002,kind==='fl'?5.1:kind==='ob'?5.6:4.8,Math.min(.3,dur*.35));
       fm.type='peaking';fm.frequency.value=kind==='ob'?1150:kind==='cl'?1500:hn?420:2000;fm.Q.value=1.2;fm.gain.value=kind==='fl'?1:4;
@@ -1262,7 +1282,7 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
       const br=kind==='fl'?.16:hn?.05:.06;ng.gain.setValueAtTime(v*br*(o.legIn!=null?1.1:3),t);ng.gain.exponentialRampToValueAtTime(v*br,t+.08);ng.gain.setValueAtTime(v*br,Math.max(t+.09,e-.08));ng.gain.linearRampToValueAtTime(0,e+.06);n.connect(bp);bp.connect(ng);ng.connect(g);
       route(g,o.pan||0,o.rev==null?(hn?.6:.48):o.rev,bus);os.start(t);os.stop(e+.25);vb.stop(e+.25)}
     // glockenspiel: steel bars struck with a hard mallet - partials that die fast above a ringing fundamental
-    function glock(bus,t,m,v,pan){const f=mtof(m);for(const [r,a,d] of [[1,1,1.8],[2.76,.32,.5],[5.4,.14,.18],[8.93,.05,.07]]){const os=ac.createOscillator(),g=ac.createGain();os.frequency.value=f*r;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*a,t+.002);g.gain.setTargetAtTime(0,t+.003,d/3.5);os.connect(g);route(g,pan||.3,.55,bus);os.start(t);os.stop(t+d*1.3)}}
+    function glock(bus,t,m,v,pan){if(smp(bus,t,'glock',m,0,v*1.4,{pan:pan||.3,rev:.55}))return;const f=mtof(m);for(const [r,a,d] of [[1,1,1.8],[2.76,.32,.5],[5.4,.14,.18],[8.93,.05,.07]]){const os=ac.createOscillator(),g=ac.createGain();os.frequency.value=f*r;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*a,t+.002);g.gain.setTargetAtTime(0,t+.003,d/3.5);os.connect(g);route(g,pan||.3,.55,bus);os.start(t);os.stop(t+d*1.3)}}
     /* the percussion is modal: like a real drum, a short strike (a felt mallet, a stick) sets a handful of resonant modes ringing, each at the
        instrument's own frequency ratio and with its own decay - so the tone comes from the strike, and no two hits sound quite the same */
     function modal(bus,t,modes,v,o={}){const n=noiseSrc(t,.08),eg=ac.createGain(),lp=ac.createBiquadFilter(),sum=ac.createGain(),c=o.contact||.004;
@@ -1274,7 +1294,7 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
     /* concert flute: the tone and the breath are one sound - the breath noise is filtered by the tube's own resonances, so the air sits on
        the note; the upper harmonics bloom in after the lower ones as the note speaks; the vibrato is mostly a pulse in loudness with only a
        little pitch; and pitch and loudness drift very slightly the whole time, the way a held note never sits perfectly still */
-    function flute(bus,t,m,dur,v,o={}){const f=mtof(m),e=t+dur,lg=o.legIn!=null,os=ac.createOscillator(),tone=ac.createGain(),lp=ac.createBiquadFilter(),out=ac.createGain(),am=ac.createGain(),stop=e+.3;
+    function flute(bus,t,m,dur,v,o={}){if(smp(bus,t,'fl',m,dur,v,{att:o.legIn!=null?.04:.02,rel:o.legOut?.07:.16,pan:o.pan,rev:o.rev==null?.5:o.rev,from:o.legIn,glide:.05,skip:o.legIn!=null?.1:0,messa:dur>1.1,lp:3000+60000*v}))return;const f=mtof(m),e=t+dur,lg=o.legIn!=null,os=ac.createOscillator(),tone=ac.createGain(),lp=ac.createBiquadFilter(),out=ac.createGain(),am=ac.createGain(),stop=e+.3;
       os.setPeriodicWave(wave('fl2',[1,.5,.22,.12,.06,.035,.02,.012]));const st=lg?mtof(o.legIn):f*.985;os.frequency.setValueAtTime(st,t);os.frequency.exponentialRampToValueAtTime(f,t+(lg?.045:.07));
       const br=Math.min(1,v/.14);lp.type='lowpass';lp.Q.value=.5;lp.frequency.setValueAtTime(f*(lg?2.5:1.3),t);lp.frequency.exponentialRampToValueAtTime(f*(2.6+2.2*br),t+(lg?.04:.11));   // the harmonics bloom in as the note speaks; louder is brighter
       // drift: slow random wander in pitch and loudness
@@ -1292,18 +1312,18 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
       if(ms){out.gain.linearRampToValueAtTime(v*1.1,t+dur*.55);out.gain.linearRampToValueAtTime(v*.86,Math.max(t+a+.02,e-.08))}else out.gain.setValueAtTime(v,Math.max(t+a+.01,e-.08));
       out.gain.linearRampToValueAtTime(0,e+(o.legOut?.06:.1));am.connect(out);route(out,o.pan||0,o.rev==null?.5:o.rev,bus);os.start(t);l.start(t);os.stop(stop);l.stop(stop)}
     // timpani: the drumhead's modes sit near 1 : 1.5 : 2 : 2.44 : 2.94 above the pitched note, plus a dull low 'thud' mode that dies at once
-    function timp(bus,t,m,v){const f=mtof(m),d=1+(R()-.5)*.006,h=1100+R()*500;
+    function timp(bus,t,m,v){if(smp(bus,t,'timp',m,0,v*1.6,{pan:-.15,rev:.5}))return;const f=mtof(m),d=1+(R()-.5)*.006,h=1100+R()*500;
       modal(bus,t,[[f*.62,.9,.18],[f*d,1,2.1],[f*1.505*d,.55,1.3],[f*1.995*d,.4,.95],[f*2.44*d,.22,.6],[f*2.94*d,.14,.45],[f*3.42*d,.08,.3]],v*22,{hard:h,contact:.006,glide:1.012,pan:-.15,rev:.5})}
     const tpN=root=>{let r=root;while(r>45)r-=12;while(r<38)r+=12;return r};   // timpani range: D2 to A2
     // orchestral bass drum: big, loose and low, struck with a soft beater
-    function bdrum(bus,t,v){modal(bus,t,[[48,1,1.6],[71,.7,1.1],[96,.45,.7],[131,.3,.5],[178,.18,.3],[240,.1,.2]],v*2.5,{hard:500,contact:.012,glide:1.03,rev:.6})}
+    function bdrum(bus,t,v){if(smp(bus,t,'bd',0,0,v*1.1,{pick:v>.35?0:1,rev:.6}))return;modal(bus,t,[[48,1,1.6],[71,.7,1.1],[96,.45,.7],[131,.3,.5],[178,.18,.3],[240,.1,.2]],v*2.5,{hard:500,contact:.012,glide:1.03,rev:.6})}
     // concert snare: the stick crack on the shell's modes, then the buzz of the snare wires underneath
-    function snare(bus,t,v){const k=.97+R()*.06;modal(bus,t,[[182*k,1,.16],[331*k,.6,.12],[467*k,.35,.09],[620*k,.25,.07],[1260*k,.15,.05]],v*1.6,{hard:4500+R()*2500,contact:.0025,pan:.2,rev:.42});
+    function snare(bus,t,v){if(smp(bus,t,'snare',0,0,v*3,{pick:v>.07?2:Math.floor(R()*2),pan:.2,rev:.45,det:1+(R()-.5)*.03}))return;const k=.97+R()*.06;modal(bus,t,[[182*k,1,.16],[331*k,.6,.12],[467*k,.35,.09],[620*k,.25,.07],[1260*k,.15,.05]],v*1.6,{hard:4500+R()*2500,contact:.0025,pan:.2,rev:.42});
       const n=noiseSrc(t,.4),hp=ac.createBiquadFilter(),bp=ac.createBiquadFilter(),g=ac.createGain(),dur=.13+R()*.05;hp.type='highpass';hp.frequency.value=1800;bp.type='peaking';bp.frequency.value=5200;bp.gain.value=4;bp.Q.value=.7;
       g.gain.setValueAtTime(0,t);g.gain.setValueAtTime(0,t+.002);g.gain.linearRampToValueAtTime(v*.55,t+.006);g.gain.setTargetAtTime(0,t+.012,dur/3);n.connect(hp);hp.connect(bp);bp.connect(g);route(g,.2,.42,bus)}   // the wires
     // triangle: a steel rod - lots of close, slightly beating inharmonic partials that ring a long time after a light metal tap
     const TRI=[[1320,.5,2.6],[2290,.9,2.4],[3410,.7,2.2],[4370,.6,2],[5480,.5,1.8],[6720,.35,1.5],[8110,.25,1.2],[9640,.15,1]];
-    function tri(bus,t,v){modal(bus,t,TRI.map(([f,a,d])=>[f*(1+(R()-.5)*.002),a,d]),v*35,{hard:9000,contact:.0015,pan:.45,rev:.5})}
+    function tri(bus,t,v){if(smp(bus,t,'tri',0,0,v*5,{pan:.45,rev:.5,det:1+(R()-.5)*.01}))return;modal(bus,t,TRI.map(([f,a,d])=>[f*(1+(R()-.5)*.002),a,d]),v*35,{hard:9000,contact:.0015,pan:.45,rev:.5})}
     /* who plays what (same notes and rhythms as the heist piece): strings pad -> string section; bass -> cellos and basses pizzicato;
        guzheng broken chords -> harp; guzheng quarter notes -> violins pizzicato; bamboo flute -> flute; erhu -> french horn;
        section C guzheng melody -> violins, doubled by glockenspiel; erhu harmony -> cellos; flute joining -> oboe; pipa tremolo ->
@@ -1337,7 +1357,7 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
             if(i===0||i===4)at(b,(bus,t)=>bdrum(bus,t,i?.32:.5));if(last)for(let k=0;k<4;k++)at(b+3+k*.25,(bus,t)=>timp(bus,t,tp,.1+k*.05))}
           if(name==='outro'&&i<2)at(b,(bus,t)=>timp(bus,t,tp,vel(i?.2:.27)));
         });
-        if(name==='intro'){at(b0,(bus,t)=>{gong(bus,t,82.4,.05,7);bdrum(bus,t,.25)});at(b0+4,(bus,t)=>timp(bus,t,45,.22));at(b0+7,(bus,t)=>timp(bus,t,40,.13));at(b0+7.5,(bus,t)=>timp(bus,t,40,.17))}   // tam-tam, then the timpani pickups
+        if(name==='intro'){at(b0,(bus,t)=>{if(!smp(bus,t,'gong',0,0,.09,{rev:.6}))gong(bus,t,82.4,.05,7);bdrum(bus,t,.25)});at(b0+4,(bus,t)=>timp(bus,t,45,.22));at(b0+7,(bus,t)=>timp(bus,t,40,.13));at(b0+7.5,(bus,t)=>timp(bus,t,40,.17))}   // tam-tam, then the timpani pickups
         if(name==='A'){at(b0,(bus,t)=>{for(let k=0;k<6;k++)harp(bus,t-.35+k*.06,[57,60,62,64,67,69][k],.07,{pan:.3})});   // a harp glissando up into the flute
           for(const n of phrased(MEL_A))at(b0+n.b,(bus,t)=>flute(bus,t+(n.legIn!=null?0:hum()),n.m,n.d*RB*(n.legOut?1:.95)+(n.legOut?.05:0),vel(.14)*n.dyn,{legIn:n.legIn,legOut:n.legOut,pan:.18}))}
         if(name==='B'){for(const n of phrased(MEL_B))at(b0+n.b,(bus,t)=>wind(bus,t+(n.legIn!=null?0:hum()),n.m-12,n.d*RB*(n.legOut?1:.96)+(n.legOut?.06:0),vel(.13)*n.dyn*(.9+.025*n.b/4),'hn',{bright:(n.d<=1?.3:.6)*n.dyn,pan:-.2,legIn:n.legIn!=null?n.legIn-12:null,legOut:n.legOut}))}
@@ -1368,10 +1388,15 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
       for(const g of [s.bus.g,s.bus.r]){g.gain.cancelScheduledValues(now);g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(s.lvl,now+.6)}}
     return{tick,save,load}}
   let M=null;
-  function startMusic(){if(!ac||musicOn)return;musicOn=true;setInterval(schedule,100)}
-  function schedule(){if(!ac)return;if(!M||M.ac!==ac){M=MUSIC(ac,musG,musRev,sr);M.ac=ac}const heist=(typeof MODE!=='undefined'?MODE:(gs()||{}).mode)==='heist';let ttl=false;try{ttl=typeof titleCovers!=='undefined'?!!titleCovers:!!(gs()||{}).title}catch(e){}   /* nothing plays under the title screen: the music starts once you tap through */
-    const RP_MUSIC=true;   /* replays get the remix of the heist piece */
-    let rp=false;if(RP_MUSIC)try{rp=typeof REPLAY!=='undefined'?!!REPLAY:!!(gs()||{}).replay}catch(e){}let want=ttl?null:heist?(rp?'replay':'raid'):'home';if(force&&Date.now()<force.until)want=force.k;try{M.tick(want,.6)}catch(e){}}
+  /* the orchestral replay's recorded instruments (orch.mp3, ~1 MB): fetched a moment after the music first starts, decoded once at 32 kHz
+     (about 20 MB in memory) and kept for the session; until then, or if it can't be loaded, the replay uses its synthesized instruments */
+  let ORCH=null,orchNext=0;
+  function loadOrch(){if(ORCH||Date.now()<orchNext)return;orchNext=Date.now()+60000;try{fetch('orch.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{const C=window.OfflineAudioContext||window.webkitOfflineAudioContext,oc=new C(1,1,32000);
+      return new Promise((res,rej)=>{const pr=oc.decodeAudioData(b,res,rej);if(pr&&pr.then)pr.then(res,rej)})}).then(buf=>{ORCH=buf}).catch(()=>{})}catch(e){}}
+  function startMusic(){if(!ac||musicOn)return;musicOn=true;setInterval(schedule,100);setTimeout(loadOrch,2500)}
+  function schedule(){if(!ac)return;if(!M||M.ac!==ac){M=MUSIC(ac,musG,musRev,sr,()=>ORCH);M.ac=ac}const heist=(typeof MODE!=='undefined'?MODE:(gs()||{}).mode)==='heist';let ttl=false;try{ttl=typeof titleCovers!=='undefined'?!!titleCovers:!!(gs()||{}).title}catch(e){}   /* nothing plays under the title screen: the music starts once you tap through */
+    const RP_MUSIC=true;   /* replays get the orchestral arrangement of the heist piece */
+    let rp=false;if(RP_MUSIC)try{rp=typeof REPLAY!=='undefined'?!!REPLAY:!!(gs()||{}).replay}catch(e){}let want=ttl?null:heist?(rp?'replay':'raid'):'home';if(want==='replay'&&!ORCH)loadOrch();if(force&&Date.now()<force.until)want=force.k;try{M.tick(want,.6)}catch(e){}}
   let force=null;function musicTo(k,ms){force={k,until:Date.now()+(ms||5000)}}   // start the crossfade to the next scene's piece before the scene has even loaded
   // fade the music out (used when the scene is about to reload, so the restart isn't heard as a cut)
   function fadeMusic(dur){if(!ac)return;const t=ac.currentTime;for(const g of [musG,musRev]){g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+dur)}}
