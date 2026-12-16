@@ -824,17 +824,18 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
       if(!ac)return;const t=ac.currentTime+LA,v=VS;
       const sat=ac.createWaveShaper(),cu=new Float32Array(1024);for(let k=0;k<1024;k++){const x=k/511.5-1;cu[k]=Math.tanh(x*1.2)/Math.tanh(1.2)}sat.curve=cu;   /* only a gentle warmth */
       const comp=ac.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=3;comp.attack.value=.01;comp.release.value=.4;comp.knee.value=10;
-      const bus=ac.createGain();bus.gain.value=.6*v;bus.connect(sat);sat.connect(comp);comp.connect(sfxG);
+      const bus=ac.createGain();bus.gain.value=.54*v;bus.connect(sat);sat.connect(comp);comp.connect(sfxG);
       if(!P._bellIR){const sr=ac.sampleRate,n=Math.floor(sr*4.2),ir=ac.createBuffer(2,n,sr);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);let lp=0,lp2=0;for(let k=0;k<n;k++){lp+=((Math.random()*2-1)-lp)*.06;lp2+=(lp-lp2)*.2;d[k]=lp2*Math.pow(1-k/n,2.2)*(k<sr*.03?k/(sr*.03):1)}let e=0;for(let k=0;k<n;k++)e+=d[k]*d[k];const sc=1/Math.sqrt(e||1);for(let k=0;k<n;k++)d[k]*=sc}P._bellIR=ir}   /* normalised: the hall keeps the level it's fed */
       const hall=ac.createConvolver();hall.buffer=P._bellIR;const hg=ac.createGain();hg.gain.value=.75;comp.connect(hall);hall.connect(hg);hg.connect(sfxG);
       const burst=(dur,g0)=>{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=noiseBuf;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(g0,t+.004);g.gain.exponentialRampToValueAtTime(.0005,t+dur);s.connect(g);s.start(t,Math.random()*.5);s.stop(t+dur+.02);return g};
-      {const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=700;const b=burst(.12,.7);b.connect(lp);lp.connect(bus)}   /* the strike: a heavy, rounded knock */
+      {const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;const b=burst(.14,1);b.connect(lp);lp.connect(bus)}   /* the strike: a heavy, rounded knock */
+      {const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(170,t);o.frequency.exponentialRampToValueAtTime(60,t+.16);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.6,t+.002);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);g.connect(bus);o.start(t);o.stop(t+.35)}   /* a punch on the hit */
       {const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1600;bp.Q.value=1.2;const b=burst(.05,.25);b.connect(bp);bp.connect(bus)}
-      const B=98;   /* strike note: a deep G */
+      const B=110;   /* strike note: a deep A */
       for(const [r,a,d,dt] of [[.5,.45,6.5,.25],[1,.6,5,.5],[1.19,.4,4.4,.7],[1.5,.24,3.4,.6],[2,.5,4,.9],[2.5,.28,2.6,1.1],[3,.2,2,1.3],[4,.13,1.4,1.6],[4.8,.08,1,1.8],[6,.05,.7,2]]){
         const f=B*r;for(const [df,g0] of [[0,1],[dt,.75]]){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f+df;
-          g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a*g0*.085,t+.006+r*.001);g.gain.exponentialRampToValueAtTime(.0003,t+d);o.connect(g);g.connect(bus);o.start(t);o.stop(t+d+.05)}}
-      {const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(62,t);o.frequency.exponentialRampToValueAtTime(34,t+1.6);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.42,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+1.9);o.connect(g);g.connect(bus);o.start(t);o.stop(t+2)}   /* sub boom */
+          g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a*g0*.085,t+.003+r*.0005);g.gain.exponentialRampToValueAtTime(.0003,t+d);o.connect(g);g.connect(bus);o.start(t);o.stop(t+d+.05)}}
+      {const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(70,t);o.frequency.exponentialRampToValueAtTime(36,t+1.6);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.42,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+1.9);o.connect(g);g.connect(bus);o.start(t);o.stop(t+2)}   /* sub boom */
       setTimeout(()=>{try{bus.disconnect();comp.disconnect();hall.disconnect()}catch(e){}},8000)},
     slam(){tone(90,.3,{type:'sine',vol:.55,f2:40});noise(.25,{vol:.35,f:300,q:.5});noise(.6,{vol:.08,f:900,q:.4,at:.05,rev:.4})},
     clank(){for(let i=0;i<7;i++){const f=900+sr()*1800;tone(f,.25+sr()*.2,{type:'square',vol:.05,at:i*.045+sr()*.03,rev:.3});tone(f*1.47,.15,{type:'sine',vol:.04,at:i*.045})}noise(.2,{vol:.1,f:4000,q:3})},
@@ -1966,7 +1967,8 @@ function drawCat(c,x,y,sz,ppu,cat,face,mov){
   // --- near legs
   const sock=k.pat==='socks'?k.belly:k.base;leg(-.18,ph,sock);leg(.12,ph+Math.PI,sock,true);
   // strap
-  c.beginPath();c.moveTo(-.03,bodyY-.25);c.quadraticCurveTo(.12,bodyY-.1,.22,bodyY+.06);c.lineWidth=.05+lw*2;c.strokeStyle=OUT;c.stroke();c.lineWidth=.05;c.strokeStyle=cat.loot?'#e2a93e':k.sack;c.stroke();
+  {const ex=brx*.72,ey=bry*.42;c.save();c.translate(0,bodyY);c.rotate(tilt);   /* rides with the body and ends on its edge, so squashing or stretching can't pull it out past the cat */
+  c.beginPath();c.moveTo(-.03,-.25);c.quadraticCurveTo(.12,-.1,ex,ey);c.lineWidth=.05+lw*2;c.strokeStyle=OUT;c.stroke();c.lineWidth=.05;c.strokeStyle=cat.loot?'#e2a93e':k.sack;c.stroke();c.restore()}
   // --- head
   const hx=.19+sneak*.05+cr*.02,hy=bodyY-.32+sneak*.03;
   c.save();c.translate(hx,hy);c.rotate((mov?Math.sin(ph*2)*.025:Math.sin(tt*.6)*.03)+(P.headRot||0)+tilt*.5);
