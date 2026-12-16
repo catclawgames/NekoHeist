@@ -783,6 +783,10 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
       for(let i=0;i<6;i++){const a=.12+i*.11;tone(900+Math.sin(i*1.7)*180,.1,{type:'sine',vol:.035,at:a,f2:1300+Math.cos(i)*200,att:.01})}
       tone(520,.7,{type:'triangle',vol:.03,at:.1,f2:330,att:.05});tone(523*1.01,.7,{type:'sine',vol:.02,at:.1,f2:350});
       for(const a of [.3,.55,.8])tone(2600,.05,{type:'sine',vol:.022,at:a,f2:3400})},
+    shieldHit(){ /* Hana's guard soaking up part of a hit: the blow arrives muffled, a soft metallic tink as it glances off, and a short shimmer ring */
+      noise(.07,{vol:.16,f:380,q:.8,att:.002});tone(150,.09,{type:'sine',vol:.12,f2:95,att:.002});
+      tone(1320,.18,{type:'triangle',vol:.05,at:.012,f2:1250,att:.002,rev:.25});tone(1980,.3,{type:'sine',vol:.03,at:.014,att:.003,rev:.3});
+      tone(2640,.22,{type:'sine',vol:.016,at:.05,f2:3100,att:.02,rev:.35})},
     itemPick(){ /* picking up an item to look at it (shop goods, traps in the panel): a crisp wooden tock, a soft card-flip swish and a small bright two-note chime */
       noise(.03,{vol:.26,f:1900,q:2.4,att:.001});tone(780,.07,{type:'triangle',vol:.14,f2:620,att:.001});
       noise(.09,{vol:.05,f:3200,q:.7,at:.015,f2:5200,att:.01});
@@ -2404,7 +2408,7 @@ function updateCat(cat,dt,roam){
       if(m.t>=SLIDE_DUR){cat.mv=null;if(!arrive(cat))next()}return}
     if(m.type==='flung'){cat.moving=m.t>FL_UP;if(cat.moving)cat.walk+=dt*16;if(!m.hit&&m.t>=TAT_HIT){m.hit=true;tatamiHit(cat);if(!cat.mv)return}
       if(m.t>=FL_DUR){cat.mv=null;if(cat.confused)sfx('dizzyWobble');if(!arrive(cat))next()}return}   /* control back, swaying dizzy */
-    if(m.type==='bonk'){cat.moving=false;if(!m.hit&&m.t>=BONK_HIT){m.hit=true;sfx('bonk');cat.hp=Math.max(0,(cat.hp==null?1:cat.hp)-ICE_DMG*dmgMul(cat));cat.flashT=.18;cat.flashCol='255,40,50';if(dmgMul(cat)<1){cat.shieldT=.35;cat.flashCol='255,150,150'}if(cat.hp<=0){cat.mv=null;faint(cat);return}shake=Math.max(shake,.22);breakIce(m.ice);const p=catWorldPos(cat);
+    if(m.type==='bonk'){cat.moving=false;if(!m.hit&&m.t>=BONK_HIT){m.hit=true;sfx('bonk');cat.hp=Math.max(0,(cat.hp==null?1:cat.hp)-ICE_DMG*dmgMul(cat));cat.flashT=.18;cat.flashCol='255,40,50';if(dmgMul(cat)<1){cat.shieldT=.35;sfx('shieldHit');cat.flashCol='255,150,150'}if(cat.hp<=0){cat.mv=null;faint(cat);return}shake=Math.max(shake,.22);breakIce(m.ice);const p=catWorldPos(cat);
         for(let k=0;k<6;k++)sparks.push({x:p.x+m.dc*20,y:p.y-30,vx:(Math.random()-.5)*120,vy:-40-Math.random()*60,life:.35,max:.7,r:2.4,col:'#ffe28a'})}
       if(m.t>=BONK_DUR){cat.mv=null;next()}return}
     if(m.type==='walk'){const pw=cat.walk;cat.walk+=dt*22*catSpeed(cat);if(cat===selCat&&Math.floor(pw/Math.PI)!==Math.floor(cat.walk/Math.PI))sfx('step');cat.moving=true;const p=catWorldPos(cat);if(!m.crossed&&(m.dc>0?p.x>=m.bx:p.x<=m.bx)){m.crossed=true;camFollow=true;triggerTrap(cat.cell.f,cat.cell.c,cat);triggerShroom(cat);triggerTree(cat);triggerNest(cat);triggerAlarm(cat);triggerLantern(cat);triggerDrum(cat);triggerJar(cat);triggerPhantom(cat);if(cat.loot&&isExitCol(cat.cell.c)){startEscape(cat);return}
@@ -3525,14 +3529,14 @@ function updateHealth(dt){
     /* spike damage builds up while standing in them and lands in ticks with each 'ouch' (whatever's left lands as the cat steps out), so the total is unchanged */
     if(!inZ&&ct.calAcc>0){ct.hp=Math.max(0,ct.hp-ct.calAcc);ct.calAcc=0;if(ct.hp<=0)faint(ct)}
     if(inZ&&calAt(vc.f,vc.c)&&!isOut(ct)){ct.onSpikes=true;ct.painT=(ct.painT||0)+dt;ct.calAcc=(ct.calAcc||0)+CAL_DPS*dmgMul(ct)*dt;ct.hurtT=(ct.hurtT||0)-dt;
-      if(ct.hurtT<=0){ct.hurtT=.32;ct.hp=Math.max(0,ct.hp-ct.calAcc);ct.calAcc=0;sfx('ouch');ct.flashT=.13;ct.flashCol='255,40,50';if(dmgMul(ct)<1){ct.shieldT=.35;ct.flashCol='255,150,150'}const p=catWorldPos(ct);for(let k=0;k<2;k++)sparks.push({x:p.x+(Math.random()-.5)*30,y:p.y-4,vx:(Math.random()-.5)*60,vy:-60-Math.random()*40,life:.35,max:.7,r:2.2,col:'#ff6a6a'})}
+      if(ct.hurtT<=0){ct.hurtT=.32;ct.hp=Math.max(0,ct.hp-ct.calAcc);ct.calAcc=0;sfx('ouch');ct.flashT=.13;ct.flashCol='255,40,50';if(dmgMul(ct)<1){ct.shieldT=.35;sfx('shieldHit');ct.flashCol='255,150,150'}const p=catWorldPos(ct);for(let k=0;k<2;k++)sparks.push({x:p.x+(Math.random()-.5)*30,y:p.y-4,vx:(Math.random()-.5)*60,vy:-60-Math.random()*40,life:.35,max:.7,r:2.2,col:'#ff6a6a'})}
       if(ct.hp<=0)faint(ct)}}
   for(const ct of cats)if(ct.fainted){const f=ct.fainted,pt=f.t;f.t+=dt;const L=FAINT_DZ+.35;if(pt<L&&f.t>=L){landFx(f.x,f.y);shake=Math.max(shake,.08)}
     if(selCat===ct&&pt<FAINT_DZ+1.8&&f.t>=FAINT_DZ+1.8)selCat=null}
 }
 // landing in or walking into a caltrops room always hurts at least once, however quickly the cat moves on
 function stepOnSpikes(ct){const vc=vcellOf(ct),ca=calAt(vc.f,vc.c);if(!ca||isOut(ct)||ct.escape)return;if(tryDisarm(ct,CALTROPS,ca,'Caltrops'))return;heistEv('trap',ct,'Caltrops');
-  ct.hp=Math.max(0,(ct.hp==null?1:ct.hp)-CAL_HIT*dmgMul(ct));ct.hurtT=.32;sfx('ouch');ct.flashT=.13;ct.flashCol='255,40,50';if(dmgMul(ct)<1){ct.shieldT=.35;ct.flashCol='255,150,150'}
+  ct.hp=Math.max(0,(ct.hp==null?1:ct.hp)-CAL_HIT*dmgMul(ct));ct.hurtT=.32;sfx('ouch');ct.flashT=.13;ct.flashCol='255,40,50';if(dmgMul(ct)<1){ct.shieldT=.35;sfx('shieldHit');ct.flashCol='255,150,150'}
   const p=catWorldPos(ct);for(let k=0;k<3;k++)sparks.push({x:p.x+(Math.random()-.5)*30,y:p.y-4,vx:(Math.random()-.5)*60,vy:-60-Math.random()*40,life:.35,max:.7,r:2.2,col:'#ff6a6a'});if(ct.hp<=0)faint(ct)}
 const CAL_HIT=.06;
 function faint(ct){dropLoot(ct);ct.netted=null;sfx('faint');ffRelease(ct);const p=catWorldPos(ct),vc=vcellOf(ct);ct.cell={...vc};ct.mv=null;ct.bump=null;ct.act=null;ct.queued=null;ct.land=null;
@@ -3582,7 +3586,7 @@ function updateShrooms(dt){for(const m of SHROOMS)m.t+=dt;
   for(const ct of cats){if(!(ct.sick>0))continue;if(isOut(ct)||ct.escape){ct.sick=0;continue}
     ct.sick-=dt;ct.sickTick-=dt;
     /* damage comes in ticks (every 0.5s, the same total as before: 9 ticks over the 4.5s sickness), each with its own flash */
-    if(ct.sickTick<=0){ct.sickTick=.5;ct.hp=Math.max(0,(ct.hp==null?1:ct.hp)-SICK_DPS*.5*dmgMul(ct));sfx('sick');ct.flashT=.15;ct.flashCol='150,60,220';if(dmgMul(ct)<1){ct.shieldT=.35;ct.flashCol='200,160,240'}}
+    if(ct.sickTick<=0){ct.sickTick=.5;ct.hp=Math.max(0,(ct.hp==null?1:ct.hp)-SICK_DPS*.5*dmgMul(ct));sfx('sick');ct.flashT=.15;ct.flashCol='150,60,220';if(dmgMul(ct)<1){ct.shieldT=.35;sfx('shieldHit');ct.flashCol='200,160,240'}}
     if(ct.hp<=0)faint(ct)}}
 function drawShrooms(c,list=SHROOMS,all=false){
   for(const m of list){if(!all&&!fogAt(m.f,m.c).disc)continue;const x=shroomX(m),fy=floorBottom(m.f)-22,t=m.t,pulse=t<.5?1+.18*Math.sin(t/.5*Math.PI):1+Math.sin(T*2+m.ph)*.025;
@@ -3783,7 +3787,7 @@ function updateTrees(dt){for(const t of TREES){t.shakeT+=dt;if(t.regrow>0){t.reg
       if(a.y>=hy&&ct.cell&&!isOut(ct)&&!ct.escape&&TREES.includes(a.tree)&&tryDisarm(ct,TREES,a.tree,'Apple tree')){for(const o of fallingApples)if(o.tree===a.tree){o.state='bounce';o.vy=-160;o.vx=(o.x<p.x?-1:1)*90}}   // Tinker's disarm only kicks in when an apple actually reaches him: the tree comes apart and its apples bounce off harmlessly
       else if(a.state==='bounce'){}
       else if(a.y>=hy&&ct.cell&&!isOut(ct)&&!ct.escape){a.state='bounce';a.vy=-220;a.vx=(Math.random()<.5?-1:1)*(70+Math.random()*50);sfx('bonk');
-        ct.hp=Math.max(0,(ct.hp==null?1:ct.hp)-a.dmg*dmgMul(ct));ct.flashT=.16;ct.flashCol='255,40,50';ct.bonkT=.5;if(dmgMul(ct)<1){ct.shieldT=.35;ct.flashCol='255,150,150'}
+        ct.hp=Math.max(0,(ct.hp==null?1:ct.hp)-a.dmg*dmgMul(ct));ct.flashT=.16;ct.flashCol='255,40,50';ct.bonkT=.5;if(dmgMul(ct)<1){ct.shieldT=.35;sfx('shieldHit');ct.flashCol='255,150,150'}
         for(let k=0;k<5;k++)sparks.push({x:a.x,y:a.y,vx:(Math.random()-.5)*120,vy:-40-Math.random()*60,life:.35,max:.7,r:2.4,col:'#ffe28a'});shake=Math.max(shake,.1);
         if(ct.hp<=0)faint(ct)}
       else if(a.y>floorBottom(a.f)-12){a.state='bounce';a.vy=-140;a.vx=(Math.random()-.5)*160}}
@@ -3849,7 +3853,7 @@ function updateNests(dt){for(const n of NESTS){n.t+=dt;
   if(n.state==='fall'&&n.t>=NEST_FALL){n.state='swarm';n.t=0;sfx('splat');shake=Math.max(shake,.12);const fy=floorBottom(n.f)-10;for(let k=0;k<8;k++)puff(nestX(n)+(Math.random()-.5)*30,fy,(Math.random()-.5)*120,-10-Math.random()*30,3+Math.random()*3,.4)}
   if(n.state==='swarm'){const ct=n.victim;if(Math.floor((n.t-dt)/.18)!==Math.floor(n.t/.18)){sfx('buzz');if(ct&&ct.cell&&!isOut(ct)){ct.flashT=.1;ct.flashCol='255,200,40'}}
     if(n.t>=SWARM_DUR){n.state='gone';n.t=0;if(ct&&ct.cell&&!isOut(ct)&&!ct.escape){sfx('ouch');
-        if(dmgMul(ct)<1){ct.hp=Math.max(.05,(ct.hp==null?1:ct.hp)-.5);ct.shieldT=.5;ct.flashT=.2;ct.flashCol='255,150,150'}   // Hana shrugs it off
+        if(dmgMul(ct)<1){ct.hp=Math.max(.05,(ct.hp==null?1:ct.hp)-.5);ct.shieldT=.5;sfx('shieldHit');ct.flashT=.2;ct.flashCol='255,150,150'}   // Hana shrugs it off
         else{ct.hp=0;faint(ct)}}}}}}
 function drawHornet(c,x,y,s,flap){c.save();c.translate(x,y);c.scale(s,s);c.lineJoin='round';
   c.globalAlpha*=.75;c.fillStyle='rgba(230,245,255,.85)';for(const sd of [-1,1]){c.beginPath();c.ellipse(sd*1.5,-3.5-flap*1.5,3.2,1.6+flap,sd*.6,0,7);c.fill()}c.globalAlpha/=.75;
@@ -4044,7 +4048,7 @@ const TAT_DMG=.45,TAT_HIT=.07,TAT_L=112,FL_DUR=2.1,FL_LAND=.55,FL_UP=.85;
 function triggerTatami(ct,dir){const m=tatamiAt(ct.cell.f,ct.cell.c);if(!m)return false;if(tryDisarm(ct,TATAMI,m,'Tatami mat'))return false;heistEv('trap',ct,'Tatami mat');m.t=0;m.dir=dir;sfx('whoosh');
   // the cat is flung back toward the door, lands in a heap, then stumbles back to the middle of the room
   const from=catWorldPos(ct);ct.queued=null;ct.mv={type:'flung',from,back:{x:from.x-dir*48,y:from.y},to:catRestPos(ct),t:0,dc:dir,df:0,crossed:true,fromCell:{...ct.cell},hit:false};return true}
-function tatamiHit(ct){const dir=ct.mv.dc;sfx('smack');shake=Math.max(shake,.25);ct.hp=Math.max(0,(ct.hp==null?1:ct.hp)-TAT_DMG*dmgMul(ct));ct.flashT=.18;ct.flashCol='255,40,50';if(dmgMul(ct)<1){ct.shieldT=.4;ct.flashCol='255,150,150'}
+function tatamiHit(ct){const dir=ct.mv.dc;sfx('smack');shake=Math.max(shake,.25);ct.hp=Math.max(0,(ct.hp==null?1:ct.hp)-TAT_DMG*dmgMul(ct));ct.flashT=.18;ct.flashCol='255,40,50';if(dmgMul(ct)<1){ct.shieldT=.4;sfx('shieldHit');ct.flashCol='255,150,150'}
   ct.confused={t:3.5};sfx('dizzy');const p=catWorldPos(ct);for(let k=0;k<6;k++)sparks.push({x:p.x+dir*14,y:p.y-34,vx:(Math.random()-.5)*140,vy:-40-Math.random()*70,life:.35,max:.7,r:2.6,col:'#ffe28a'});
   if(ct.hp<=0){ct.mv=null;faint(ct)}}
 function flungPos(m){const t=m.t,a=m.from,b=m.back,c=m.to;
@@ -4097,7 +4101,7 @@ function explodeBomber(d,ct){d.gone=true;deadDocks.push({f:d.f,c:d.c,t:T});const
   const horiz=!(d.step&&d.step.v),w={...d,gone:false,step:d.step&&!horiz?{...d.step}:null,cell:{...d.cell},walk:d.walk||0};booms.push({x:p.x,y:p.y,t:0,w,stop:horiz});   /* hit while running along a floor: it stops dead and goes off where it stands; mid-hop it carries on falling as before */sfx('botBoom');shake=Math.max(shake,.5);
   for(let k=0;k<16;k++){const a=Math.random()*6.28,s=80+Math.random()*180;puff(p.x,p.y,Math.cos(a)*s,Math.sin(a)*s*.6-30,5+Math.random()*6,.6)}
   for(let k=0;k<20;k++)sparks.push({x:p.x,y:p.y,vx:(Math.random()-.5)*360,vy:-80-Math.random()*200,life:.5,max:1,r:3,col:Math.random()<.5?'#ffb03a':'#ffe28a'});
-  if(ct&&ct.cell&&!isOut(ct)){dropLoot(ct);if(dmgMul(ct)<1&&(ct.hp==null?1:ct.hp)>.5){ct.hp=(ct.hp==null?1:ct.hp)-.5;ct.shieldT=.5;ct.flashT=.2;ct.flashCol='255,150,150'}else{ct.hp=0;faint(ct)}}}
+  if(ct&&ct.cell&&!isOut(ct)){dropLoot(ct);if(dmgMul(ct)<1&&(ct.hp==null?1:ct.hp)>.5){ct.hp=(ct.hp==null?1:ct.hp)-.5;ct.shieldT=.5;sfx('shieldHit');ct.flashT=.2;ct.flashCol='255,150,150'}else{ct.hp=0;faint(ct)}}}
 function updateBooms(dt){for(const b of booms){b.t+=dt;if(b.w&&b.w.step){b.w.step.t=Math.min(b.w.step.dur,b.w.step.t+dt);if(!b.w.step.v){const st=b.w.step,q=st.t/st.dur;b.w.x=st.x0+(st.x1-st.x0)*q;b.w.walk+=dt*16}}}for(let i=booms.length-1;i>=0;i--)if(booms[i].t>.8)booms.splice(i,1);for(let i=DOGS.length-1;i>=0;i--)if(DOGS[i].gone)DOGS.splice(i,1);for(const f of disarmFx)f.t+=dt}
 function drawBooms(c){
   for(const b of booms){const w=b.w;if(!w||b.t>.45)continue;const t=b.t,fy=dogVisY(w),fade=Math.max(0,1-t/.45),sw=1+t*.5,jx=Math.sin(t*90)*3*fade,cx=w.x,cy=fy-8;   // the robot's last moment
@@ -4152,7 +4156,7 @@ function popBalloon(b){b.state='popped';b.pt=0;b.s=0;b.p=0;b.rp=0;sfx('balPop');
   emitNoiseSq(b.f,b.c,{f:b.f,c:b.c});
   // the blast stings any cat in the room
   for(const ct of cats){if(!ct.cell||isOut(ct)||ct.escape)continue;const v=vcellOf(ct);if(v.f!==b.f||v.c!==b.c)continue;
-    ct.hp=Math.max(0,(ct.hp==null?1:ct.hp)-BAL_DMG*dmgMul(ct));ct.flashT=.16;ct.flashCol='255,40,50';if(dmgMul(ct)<1){ct.shieldT=.35;ct.flashCol='255,150,150'}sfx('ouch');if(ct.hp<=0)faint(ct)}}
+    ct.hp=Math.max(0,(ct.hp==null?1:ct.hp)-BAL_DMG*dmgMul(ct));ct.flashT=.16;ct.flashCol='255,40,50';if(dmgMul(ct)<1){ct.shieldT=.35;sfx('shieldHit');ct.flashCol='255,150,150'}sfx('ouch');if(ct.hp<=0)faint(ct)}}
 // a noise heard in the 3×3 block of rooms around its source
 function emitNoiseSq(f,c,src){sfx('noise');noises.push({f,c,t:0,kind:'sq'});for(let df=-1;df<=1;df++){const ff=f+df;if(ff<0||ff>=FLOORS)continue;emitNoise(ff,c,0,0,1,src,true,true)}}
 // automatic air pump: a wooden crate with a flywheel that drives a brass piston up and down
@@ -4501,7 +4505,7 @@ function lanternWarm(l){const q=(T+l.ph)%LAN_P;if(q<LAN_ON)return q<.25?q/.25:q>
 function triggerLantern(ct){}
 function spotByLantern(l,ct){if(tryDisarm(ct,LANTERNS,l,'Watchful lantern'))return;heistEv('trap',ct,'Watchful lantern');
   l.flash=0;l.spot=ct;sfx('spotted');{const p=catWorldPos(ct);for(let k=0;k<7;k++)sparks.push({x:p.x+(Math.random()-.5)*30,y:p.y-CAT_WORLD*.5,vx:(Math.random()-.5)*150,vy:-50-Math.random()*80,life:.45,max:.8,r:2.2,col:k%2?'#ffd27a':'#ff9a3a'})}shake=Math.max(shake,.12);emitNoise(l.f,l.c,cellX0(l.c)+ROOM/2,floorBottom(l.f)-22,2);noiseStyle('cans');
-  ct.hp=Math.max(0,(ct.hp==null?1:ct.hp)-LAN_DMG*dmgMul(ct));ct.flashT=.2;ct.flashCol='255,170,60';if(dmgMul(ct)<1){ct.shieldT=.35;ct.flashCol='255,200,150'}if(ct.hp<=0)faint(ct)}
+  ct.hp=Math.max(0,(ct.hp==null?1:ct.hp)-LAN_DMG*dmgMul(ct));ct.flashT=.2;ct.flashCol='255,170,60';if(dmgMul(ct)<1){ct.shieldT=.35;sfx('shieldHit');ct.flashCol='255,200,150'}if(ct.hp<=0)faint(ct)}
 function updateLanterns(dt){for(let i=LANTERNS.length-1;i>=0;i--){const l=LANTERNS[i];l.flash+=dt;if(!lanternOn(l)||lanternWarm(l)<.6)continue;const cyc=Math.floor((T+l.ph)/LAN_P);
   for(const ct of cats){if(!ct.cell||isOut(ct)||ct.escape||ct.dragging)continue;const v=vcellOf(ct);if(v.f!==l.f||v.c!==l.c)continue;if(ct.mv&&ct.mv.type==='jump'&&!ct.mv.crossed&&ct.mv.t>=J_WIND)continue;   /* already leaping out of the room */if(ct['lanSeen'+i]===cyc)continue;ct['lanSeen'+i]=cyc;spotByLantern(l,ct);break}}}
 function drawLanterns(c,list=LANTERNS,all=false){
