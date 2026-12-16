@@ -7723,7 +7723,11 @@ const AIBOT={on:false,lanWait:0,P:JSON.parse(JSON.stringify(AI_DEF)),blk:new Map
    now and then hesitates, sometimes goes a beat too early, and misjudges rooms more in the lower leagues */
 const rrange=a=>a[0]+Math.random()*(a[1]-a[0]);
 {const t0=AIBOT.tick;AIBOT.tick=function(){const H=this.P&&this.P.human;if(!H||!this.on||MODE!=='heist'||gameOver||REPLAY)return t0.call(this);
-  const S=this.hs||(this.hs={until:T+rrange(H.first),idle:false,started:false});if(T<S.until)return;
+  const S=this.hs||(this.hs={until:T+rrange(H.first),idle:false,started:false,pre:true});
+  if(T<S.until){   /* during a look-before-sending pause, pick the cat a moment before it goes in (like tapping its card), so it's chosen first and then sent at the same moment as before */
+    if(S.pre&&!S.picked&&T>=S.until-(S.lead2||(S.lead2=.45+Math.random()*.45))){S.picked=true;const sv=this.scout,pk=this.pickNext&&this.pickNext();this.scout=sv;if(pk&&pk.k&&!pk.k.cell&&selCat!==pk.k)selectCat(pk.k)}
+    return}
+  S.pre=false;S.picked=false;S.lead2=0;
   {const sc=selCat,m=sc&&sc.mv,cu=this.cur;   /* a player presses the next direction while the cat is still walking, so it flows straight on: do the same when the next room is plainly safe (no guard, nothing awake near, no live trap) - otherwise stop and look as before */
     if(H.lead!==false&&m&&(m.type==='walk'||m.type==='jump')&&!sc.queued&&!sc.loot&&cu&&cu.ct===sc&&cu.path.length&&!cu.path[0].wait&&m.fromCell){const dur=m.type==='walk'?H_DUR:J_WIND+J_LEAP+J_LAND,left=dur-m.t;
       if(left>0&&left<(S.lead||(S.lead=.05+Math.random()*.17))){const st=cu.path[0],df0=m.df||0,dc0=m.dc||0,dest={f:m.fromCell.f+df0,c:m.fromCell.c+dc0},dc=st.c-dest.c,df=st.f-dest.f;
@@ -7732,7 +7736,7 @@ const rrange=a=>a[0]+Math.random()*(a[1]-a[0]);
     /* it didn't press ahead: the cat stops, so make it a real look around (never a one-frame stop) before the next move */
     if(sc&&sc.cell&&!isOut(sc)){if(sc.mv)S.mvCat=sc;else if(S.mvCat===sc&&!sc.queued){S.mvCat=null;S.until=T+rrange([H.react[0]*.6,H.react[1]*.8]);return}}}
   const live=cats.some(k=>k.cell&&!isOut(k)&&!k.escape),waiting=cats.some(k=>!k.cell&&!isOut(k)&&!k.escape&&!k.ret);
-  if(S.started&&!live&&waiting&&!S.idle){S.idle=true;S.until=T+rrange(H.deploy);return}   /* the last cat is done: look the manor over again before sending the next */
+  if(S.started&&!live&&waiting&&!S.idle){S.idle=true;S.until=T+rrange(H.deploy);S.pre=true;return}   /* the last cat is done: look the manor over again before sending the next */
   S.started=true;const n0=REC?REC.ev.length:0,d0=cats.filter(k=>k.cell).length;
   const sc=selCat;if(H.blunder&&sc&&sc.cell&&!isOut(sc)&&!sc.escape&&!sc.mv&&!sc.act&&!sc.netted&&!sc.loot&&sc.cell.c>0&&Math.random()<H.blunder){   /* a careless move: a person sometimes just steps the wrong way - a small slip, never with the treasure in hand, never into a guard's room or next to an awake one */
     const guardIn=(f,c)=>DOGS.some(d=>d.cell&&!d.gone&&!d.dead&&d.cell.f===f&&d.cell.c===c);
