@@ -2211,7 +2211,7 @@ function moveCat(ct,dc,df,src){src=src==='k'?'k':'s';const Q=lock=>[dc,df,T,src,
   if(blocked){ct.bump={type:'nojump',dx:dc,dy:df,t:0};hideHint();sfx('nope');if(shBlk)shBlk.rt=0;return}   // a locked shutter rattles
   const from=catWorldPos(ct),fromCell={...ct.cell};ct.cell={f:nf,c:nc};const to=catRestPos(ct);
   const bx=dc>0?cellX0(c+1):cellX0(c);
-  ct.mv={type:df?'jump':'walk',from,to,fromCell,t:0,dc,df,bx,crossed:false,dizzy:wasDizzy};hideHint();if(TUT){TUT.moves++;TUT.lastMv=TUT.t}if(df)setTimeout(()=>sfx('jump'),J_WIND*1000/catSpeed(ct));
+  ct.mv={type:df?'jump':'walk',from,to,fromCell,t:0,dc,df,bx,crossed:false,dizzy:wasDizzy};hideHint();if(TUT){TUT.moves++;TUT.lastMv=TUT.t;if(TUT.firstMv==null&&TUT.step===1)TUT.firstMv=TUT.t}if(df)setTimeout(()=>sfx('jump'),J_WIND*1000/catSpeed(ct));
 }
 function hurtPose(ct,P){const W=1-(ct.hp==null?1:ct.hp);if(W>.5){if(P.tailA==null)P.tailA=-2.25-.5*(W-.5)*2;if(P.tailCurl==null)P.tailCurl=.75-.4*(W-.5)*2}
   if(W>.75){P.crouch=Math.max(P.crouch||0,.2);P.headRot=(P.headRot||0)+.1+Math.sin(T*2.5)*.05}return P}
@@ -2596,6 +2596,7 @@ if(KEYDIR[kk]&&!heldKeys.includes(kk))heldKeys.push(kk);
   if(isHub())return;const k=kk;if(winRun()||gameOver)return;
   if((k==='1'||k==='2'||k==='3')&&!e.repeat&&!REPLAY&&!drag){const ct=cats[+k-1];if(ct&&!isOut(ct)&&!ct.ret){e.preventDefault();selectCat(ct===selCat&&!ct.cell?null:ct);if(ct.cell){camFollow=true;anim=null}hideHint()}return}   // 1/2/3 pick a cat
   if(selCat&&selCat.netted&&(KEYDIR[k]||k==='e'||k===' ')){e.preventDefault();if(!e.repeat)netTap(selCat);return}
+  if(k===' '&&!e.repeat&&selCat&&!selCat.cell&&!selCat.ret&&!isOut(selCat)&&!REPLAY&&!drag){e.preventDefault();deployCat(selCat,FLOORS>>1);hideHint();return}   /* space with a cat picked but not in yet: in through the middle balcony */
   if((k==='e'||k===' ')&&!e.repeat){e.preventDefault();doInteract();return}const m={w:[0,1],arrowup:[0,1],s:[0,-1],arrowdown:[0,-1],a:[-1,0],arrowleft:[-1,0],d:[1,0],arrowright:[1,0]}[k];
   if(!m)return;e.preventDefault();if(e.repeat&&selCat&&(selCat.mv||selCat.bump))return;if(isPOV())moveCat(selCat,m[0],m[1],'k')});
 const winRun=()=>cats.some(c=>c.escape);   // a cat is leaping off with the treasure: the heist is won, no more cat input
@@ -2628,7 +2629,7 @@ function tutEnd(){if(!TUT)return;TUT=null;tutEl.animate([{opacity:1,transform:'t
 function tutTick(dt){if(!TUT)return;if(gameOver||isHub()||winRun()){TUT=null;tutEl.style.display='none';return}TUT.t+=dt;
   tutEl.style.visibility=trans||drag?'hidden':'';
   if(TUT.step===0&&cats.some(c=>c.cell))tutGo(1);
-  else if(TUT.step===1&&!cats.some(c=>c.mv)&&(TUT.moves>=2||TUT.moves>=1&&TUT.t-TUT.lastMv>1.4))tutGo(2);   /* they've got it once a move or two has gone through */
+  else if(TUT.step===1&&TUT.firstMv!=null&&TUT.t-TUT.firstMv>1.3)tutGo(2);   /* they've got it: shortly after the first move, even if they keep moving */
   else if(TUT.step===2&&TUT.t>4.5)return tutEnd();
   tutPlace()}
 
@@ -2881,7 +2882,17 @@ function drawTutorialGuide(c){if(tutOn===null)tutOn=!hasWon();if(!tutOn||MODE!==
     {const dir=ex<vx?-1:1,dist=Math.abs(vx-ex);for(let d=tf!==cf?0:46;d<dist-24;d+=40)chev(vx+dir*d,fyT,dir,0,step())}c.globalAlpha=1;
     const ay=floorTop(tf)+46+bob;tutArrow(c,ex,ay);tutLabel(c,'ESCAPE HERE',ex,ay-30,15);
     if(best.cost>90)tutLabel(c,!atCol?(side?'Run to the right side!':'Run to the left side!'):tf!==cf?(tf>cf?'Now jump up to the balcony!':'Now drop down to the balcony!'):'Run to the balcony!',p.x,p.y-CAT_WORLD*1.25,12)}
-  else if(lootDrop&&lootDrop.state==='ground'&&(fogAt(lootDrop.f,lootDrop.c).disc||fogAt(lootDrop.f,lootDrop.c).vis)){const L=lootDrop,ay=L.gy-44+bob;tutArrow(c,L.gx,ay);tutLabel(c,'Grab the treasure!',L.gx,ay-30,14)}
+  else if(lootDrop&&lootDrop.state==='ground'&&(fogAt(lootDrop.f,lootDrop.c).disc||fogAt(lootDrop.f,lootDrop.c).vis)&&cats.some(ct=>!isOut(ct)&&!ct.escape&&!ct.ret)){   /* only if some cat is still free to fetch it */
+    const L=lootDrop,ay=L.gy-44+bob;
+    /* chevrons lead the cat you're playing (or the nearest one inside) to it, the same way they lead to the exit: along its floor, then up or down */
+    const ins=cats.filter(ct=>ct.cell&&!isOut(ct)&&!ct.escape),g=selCat&&ins.includes(selCat)?selCat:ins.sort((a,b)=>{const pa=catWorldPos(a),pb=catWorldPos(b);return Math.hypot(pa.x-L.gx,pa.y-L.gy)-Math.hypot(pb.x-L.gx,pb.y-L.gy)})[0];
+    if(g){const p=catWorldPos(g),cf=vcellOf(g).f,fyC=floorBottom(cf)-10,fyT=floorBottom(L.f)-10;let k=0;const step=()=>{const ph=((T*1.4-k*.18)%1+1)%1;k++;return .3+.7*Math.max(0,Math.sin(ph*Math.PI))},
+        chev=(x,y,dx,dy,a)=>{c.globalAlpha=a;c.beginPath();c.moveTo(x-dx*6-dy*9,y-dy*6+dx*9);c.lineTo(x+dx*5,y+dy*5);c.lineTo(x-dx*6+dy*9,y-dy*6-dx*9);c.lineWidth=7;c.strokeStyle=OUT;c.stroke();c.lineWidth=4;c.strokeStyle='#ffd45a';c.stroke()};
+      c.lineCap='round';c.lineJoin='round';const same=L.f===cf,dir=L.gx<p.x?-1:1,dist=Math.abs(p.x-L.gx);
+      for(let d=46;d<dist-(same?30:0);d+=40)chev(p.x+dir*d,fyC,dir,0,step());
+      if(!same){const dy=L.f>cf?-1:1,y0=fyC-CAT_WORLD*.5,y1=fyT-CAT_WORLD*.3;for(let y=y0+dy*40;dy<0?y>y1:y<y1;y+=dy*40)chev(L.gx+CAT_WORLD*.55,y,0,dy,step())}
+      c.globalAlpha=1}
+    tutArrow(c,L.gx,ay);tutLabel(c,'Grab the treasure!',L.gx,ay-30,14)}
   // the vault, once found: a pulsing gold frame around its door and an arrow saying what to do
   else if(!lootDrop&&!vault.opening&&!vault.opened&&fogAt(VF,VC).disc){const cx=cellX0(VC)+V_CX,y0=floorTop(VF)+V_TOP-8,y1=floorBottom(VF)-4,w=V_DW+22,pu=.5+.5*Math.sin(T*5);
     c.save();c.lineJoin='round';rr(c,cx-w/2,y0,w,y1-y0,12);c.lineWidth=10;c.strokeStyle=`rgba(255,212,90,${.18+.22*pu})`;c.stroke();c.lineWidth=4;c.strokeStyle=OUT;c.stroke();c.lineWidth=2.6;c.strokeStyle=`rgba(255,226,138,${.65+.35*pu})`;c.stroke();c.restore();
@@ -5177,8 +5188,9 @@ function drawHubCats(c,z){
   const heroNm=store.get('heroCat',null);
   for(const h of hubCats){if(h.carry||h.drop)h.tagT=Math.max(h.tagT||0,TAG_T-.2+1/60);   /* held: the tag stays fully up, and runs its normal time once the cat is put down */if(h===infoCat&&h.tagT<TAG_T-.2)h.tagT=TAG_T-.2+1/60;if(!(h.tagT>0))continue;h.tagT-=1/60;const t=h.tagT,a=Math.min(1,t/.4,(TAG_T-t)/.15+.0001),pop=t>TAG_T-.2?easeOut((TAG_T-t)/.2):1;if(a<=0)continue;
     const md=MOODS[moodOf(h.k.name,h)],txt=h.k.name+'  '+md.icon,an=h.carry&&h.carry.px!=null?{x:h.carry.px-.08*CAT_WORLD*h.face,y:h.carry.py-CAT_WORLD*.6}:h.tagAt||{x:h.x,y:hubFY(h)-CAT_WORLD*1.22-(h.hop||0)},x=an.x,y=an.y;h.tagAt=null;   /* held or dropping: the tag rides above the cat, not its old spot */c.save();c.globalAlpha=Math.max(0,Math.min(1,a));const TS=Math.max(1,.85/(hubZ()*hubZf));c.translate(x,y);c.scale(pop*TS,pop*TS);c.translate(0,-16*(TS-1)/TS);   /* readable when zoomed out too */
-    c.font='800 13px system-ui,-apple-system,sans-serif';const w=c.measureText(txt).width+18;rr(c,-w/2,-11,w,22,8);c.fillStyle='#3a2715';c.fill();c.lineWidth=2.5;c.strokeStyle='#17120e';c.stroke();
-    c.beginPath();c.moveTo(-5,11);c.lineTo(0,16);c.lineTo(5,11);c.fillStyle='#3a2715';c.fill();c.stroke();c.fillStyle='#3a2715';c.fillRect(-5,9,10,3);
+    c.font='800 13px system-ui,-apple-system,sans-serif';const w=c.measureText(txt).width+18,x0=-w/2,x1=w/2,R8=8;   /* the tag and its pointer as one outline, so there's no seam where they meet */
+    c.beginPath();c.moveTo(x0+R8,-11);c.lineTo(x1-R8,-11);c.arcTo(x1,-11,x1,-11+R8,R8);c.lineTo(x1,11-R8);c.arcTo(x1,11,x1-R8,11,R8);c.lineTo(6,11);c.lineTo(0,17);c.lineTo(-6,11);c.lineTo(x0+R8,11);c.arcTo(x0,11,x0,11-R8,R8);c.lineTo(x0,-11+R8);c.arcTo(x0,-11,x0+R8,-11,R8);c.closePath();
+    c.fillStyle='#3a2715';c.fill();c.lineWidth=2.5;c.lineJoin='round';c.strokeStyle='#17120e';c.stroke();
     c.fillStyle='#f3e2b8';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,0,1);if(h.k.name===heroNm){c.save();c.translate(-w/2-11,0);c.scale(.95,.95);heroStar(c);c.restore()}c.restore()}
 }
 function heroStar(c){c.save();c.rotate(Math.sin(T*1.7)*.15);const R=9,r=4;c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr2=i%2?r:R;c.lineTo(Math.cos(a)*rr2,Math.sin(a)*rr2)}c.closePath();
@@ -6227,7 +6239,7 @@ document.getElementById('profBtn').addEventListener('click',()=>{if(document.get
 // ---- onboarding nudges: the Heist button glows until the first game; after 3 heists without opening Security, Security glows once with a tip ----
 function onboardUI(){const hb=document.getElementById('heistBtn'),sb=document.getElementById('secBtn');hb.classList.toggle('hl',!prog.get('firstRunDone',false));
   /* shown once, after the first win: the next heist is against a real player's manor. Gone after the next heist starts, whatever its result */
-  const showNext=prog.get('firstRunDone',false)&&(store.get('heistWins',0)|0)>=1&&!store.get('nextRunHintDone',false);hb.classList.toggle('hl2',showNext);
+  const showNext=prog.get('firstRunDone',false)&&(store.get('heistWins',0)|0)>=1&&((store.get('heistWins',0)|0)+(store.get('heistLosses',0)|0))<=1&&!store.get('nextRunHintDone',false);   /* only between your first heist and your second: it can't come back later, even if the 'done' flag was lost */hb.classList.toggle('hl2',showNext);
   {let t=hb.querySelector('.tipB');if(showNext&&!t){t=document.createElement('span');t.className='tipB';t.innerHTML='<b>Find a new player!</b>Every manor is built by a real player, so every heist is different. Who will you rob next?';hb.appendChild(t)}else if(!showNext&&t)t.remove()}
   const showSec=prog.get('firstRunDone',false)&&!store.get('secVisited',false)&&!store.get('secHintDone',false)&&(store.get('heistWins',0)|0)>=3;sb.classList.toggle('hl',showSec);   /* after their third win */
   let tip=sb.querySelector('.tipB');if(showSec&&!tip){tip=document.createElement('span');tip.className='tipB';tip.innerHTML='<b>Protect your manor</b>Place traps and move your vault and guard dogs so raiders have a harder time.';sb.appendChild(tip)}else if(!showSec&&tip)tip.remove()}
@@ -6523,6 +6535,10 @@ function testResults(win,ct){sfx(win?'win':'lose');result=null;const ov=document
   const row=ov.querySelector('.row');row.innerHTML='';const a=document.createElement('button');a.className='retry';a.textContent='Test again';a.onclick=()=>{if(trans)return;sfx('whoosh');ov.classList.remove('show');setTimeout(()=>ov.style.display='none',350);trans={t:0,phase:'close',retry:true,test:true}};row.appendChild(a);
   const h=document.createElement('button');h.textContent='Back to Security';h.onclick=()=>{SS.setItem('openSecurity','1');goHome()};row.appendChild(h)}
 document.getElementById('testEdit').addEventListener('click',e=>{e.stopPropagation();SS.setItem('openSecurity','1');goHome()});
+/* Enter: on the results screen it takes the way home (the last button), and on the main hub it presses HEIST */
+addEventListener('keydown',e=>{if(e.key!=='Enter'||e.repeat)return;const ae=document.activeElement;if(ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'||ae.isContentEditable))return;
+  const es=document.getElementById('endScreen');if(es&&es.style.display==='flex'&&es.classList.contains('show')){const bs=es.querySelectorAll('.row button');const b=bs[bs.length-1];if(b){e.preventDefault();b.click()}return}
+  if(MODE==='hub'&&!modalOpen&&!trans&&panel.style.display!=='flex'&&!document.getElementById('sgPop')){const hb=document.getElementById('heistBtn');if(hb&&hb.offsetParent){e.preventDefault();hb.click()}}});
 document.getElementById('testEdit').addEventListener('pointerdown',e=>e.stopPropagation());
 document.getElementById('raidBtn').addEventListener('click',openRaidLog);
 /* ---- QR codes (byte mode, error correction M, versions 1-10): for the friend invite link. Follows the QR Code spec (ISO 18004) ---- */
@@ -7793,7 +7809,7 @@ function drawMinimap(c){
   c.fillStyle='#2c3b6e';c.fill();c.lineWidth=1.6;c.strokeStyle=OUT;c.stroke();
   c.font='800 9px system-ui,sans-serif';c.textAlign='right';
   const curF=ct&&ct.cell?vcellOf(ct).f:-1;
-  for(let f=0;f<FLOORS;f++){const y=oy+(FLOORS-1-f)*chh+chh/2+3;c.fillStyle=f===curF?'#ffd45a':'rgba(200,210,240,.45)';c.fillText(`${f+1}F`,ox-5,y)}
+  
   for(let f=0;f<FLOORS;f++)for(let cc=0;cc<NC;cc++){const x=ox+cc*cw+gap/2,y=oy+(FLOORS-1-f)*chh+gap/2,w=cw-gap,h=chh-gap,o=fogAt(f,cc);
     rr(c,x,y,w,h,cr);
     if(isBal(cc)){g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#7a838e');g.addColorStop(1,'#59616b');c.fillStyle=g}
