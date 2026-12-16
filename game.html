@@ -1997,13 +1997,13 @@ function drawCat(c,x,y,sz,ppu,cat,face,mov){
   if(LOOT){const tw=.5+.5*Math.sin(tt*3);c.fillStyle=`rgba(255,250,210,${tw})`;c.beginPath();c.arc(.06,-.05,.018,0,7);c.fill()}
   c.restore();
   c.restore();
-  // --- near legs
-  const sock=k.pat==='socks'?k.belly:k.base;leg(-.18,ph,sock);leg(.12,ph+Math.PI,sock,true);
   // strap
-  {const ex=brx*.86,ey=bry*1.05;c.save();c.translate(0,bodyY);c.rotate(tilt);c.beginPath();c.rect(-1,-1.2,2,1.08);c.ellipse(0,0,brx+lw*.6,bry+lw*.6,0,0,7);c.clip();   /* runs on past the body's edge and is cut off there, so it reads as wrapping round under the cat rather than stopping on its side */   /* rides with the body and ends on its edge, so squashing or stretching can't pull it out past the cat */
-  c.beginPath();c.moveTo(-.03,-.25);c.quadraticCurveTo(.12,-.1,ex,ey);c.lineWidth=.05+lw*2;c.strokeStyle=OUT;c.stroke();c.lineWidth=.05;c.strokeStyle=cat.loot?'#e2a93e':k.sack;c.stroke();
+  {const ex=.32,ey=.2;c.save();c.translate(0,bodyY);c.rotate(tilt);c.beginPath();c.rect(-1,-1.2,2,1.08);c.ellipse(0,0,brx-lw*.5,bry-lw*.5,0,0,7);c.clip();   /* the original line, carried on until it meets the body's outline exactly (cut just inside it, so the outline stays whole); drawn before the near legs so they're in front */   /* rides with the body and ends on its edge, so squashing or stretching can't pull it out past the cat */
+  c.beginPath();c.moveTo(-.03,-.25);c.quadraticCurveTo(.11,-.13,ex,ey);c.lineWidth=.05+lw*2;c.strokeStyle=OUT;c.stroke();c.lineWidth=.05;c.strokeStyle=cat.loot?'#e2a93e':k.sack;c.stroke();
   /* the same cloth as the bag: a shaded underside and its little white swirl print running along it */
   c.save();c.translate(.006,.012);c.lineWidth=.02;c.strokeStyle='rgba(0,0,0,.18)';c.stroke();c.restore();c.lineCap='round';c.setLineDash([.001,.068]);c.lineDashOffset=-.03;c.lineWidth=.024;c.strokeStyle='rgba(255,255,255,.75)';c.stroke();c.setLineDash([]);c.lineCap='butt';c.restore()}
+  // --- near legs
+  const sock=k.pat==='socks'?k.belly:k.base;leg(-.18,ph,sock);leg(.12,ph+Math.PI,sock,true);
   // --- head
   const hx=.19+sneak*.05+cr*.02,hy=bodyY-.32+sneak*.03;
   c.save();c.translate(hx,hy);c.rotate((mov?Math.sin(ph*2)*.025:Math.sin(tt*.6)*.03)+(P.headRot||0)+tilt*.5);
