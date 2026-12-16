@@ -676,7 +676,7 @@ window.NEKO_FIREBASE = null;
 <canvas id="tc"></canvas>
 <div id="safe" style="position:fixed;visibility:hidden;pointer-events:none;padding-top:var(--sa-top,env(safe-area-inset-top));padding-bottom:var(--sa-bottom,env(safe-area-inset-bottom))"></div>
 <div id="hubTop"><div class="tl"><button id="profBtn" class="topBtn prof"><svg class="idCard" viewBox="0 0 26 26" stroke="#17120e" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 1.5l4 5 4-5" fill="none" stroke="#c8323c" stroke-width="2.2"/><g transform="rotate(-7 13 15)"><rect x="2.5" y="7" width="21" height="16" rx="2.6" fill="#f3e2b8"/><path d="M2.5 11.2V9.6A2.6 2.6 0 0 1 5.1 7h15.8a2.6 2.6 0 0 1 2.6 2.6v1.6z" fill="#ffd45a"/><rect x="10.6" y="5.4" width="4.8" height="3.2" rx="1" fill="#8a6a3e"/><rect x="4.6" y="13" width="7.4" height="7.6" rx="1.4" fill="#6f8fc4"/><path d="M5.6 20.6v-2.4l.8-3.2 1.6 1.4h1.6l1.6-1.4.8 3.2v2.4z" fill="#f3e2b8" stroke-width="1.2"/><path d="M14 14.6h6.6M14 17.4h6.6M14 20h4" fill="none" stroke-width="1.6"/></g></svg><span class="pn"><b id="pName">Player</b><small></small></span></button><div id="leagueBar"></div><div id="coinPill"></div></div>
-  <div class="tr"><button id="lbBtn" class="topBtn sq" aria-label="Leaderboard"><svg viewBox="0 0 24 24" fill="#f3e2b8" stroke="#17120e" stroke-width="1.4" stroke-linejoin="round"><path d="M7 3h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3" fill="none" stroke-width="1.6"/><path d="M10 13h4l1 4H9z"/><path d="M7.5 17h9v3.5h-9z"/></svg></button><button id="frBtn" class="topBtn sq" aria-label="Friends"><svg viewBox="0 0 24 24" fill="#f3e2b8" stroke="#17120e" stroke-width="1.4" stroke-linejoin="round"><circle cx="15.5" cy="8" r="3.4"/><path d="M9.5 20c0-4 2.7-6.6 6-6.6s6 2.6 6 6.6z"/><circle cx="8" cy="9.4" r="3"/><path d="M2.5 20c0-3.6 2.4-5.9 5.5-5.9 1.3 0 2.4.4 3.3 1.1-1.2 1.3-1.8 3-1.8 4.8z"/></svg><i class="dot" style="display:none"></i></button><button id="raidBtn" class="topBtn sq" aria-label="Defense log"><svg viewBox="0 0 24 24" fill="#f3e2b8" stroke="#17120e" stroke-width="1.4" stroke-linejoin="round"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2h-1z"/><path d="M7 8h7M7 11h7M7 14h4" stroke-width="1.6"/></svg><i class="dot" style="display:none"></i></button></div></div>
+  <div class="tr"><button id="botBtn" class="topBtn sq" aria-label="Raid bots" style="display:none"><svg viewBox="0 0 24 24" fill="#9fd0ff" stroke="#17120e" stroke-width="1.5" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><circle cx="9.5" cy="14" r="1.7" fill="#17120e"/><circle cx="14.5" cy="14" r="1.7" fill="#17120e"/><path d="M12 8V4.5" fill="none" stroke-width="1.8"/><circle cx="12" cy="4" r="1.6" fill="#ffd45a"/></svg></button><button id="lbBtn" class="topBtn sq" aria-label="Leaderboard"><svg viewBox="0 0 24 24" fill="#f3e2b8" stroke="#17120e" stroke-width="1.4" stroke-linejoin="round"><path d="M7 3h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3" fill="none" stroke-width="1.6"/><path d="M10 13h4l1 4H9z"/><path d="M7.5 17h9v3.5h-9z"/></svg></button><button id="frBtn" class="topBtn sq" aria-label="Friends"><svg viewBox="0 0 24 24" fill="#f3e2b8" stroke="#17120e" stroke-width="1.4" stroke-linejoin="round"><circle cx="15.5" cy="8" r="3.4"/><path d="M9.5 20c0-4 2.7-6.6 6-6.6s6 2.6 6 6.6z"/><circle cx="8" cy="9.4" r="3"/><path d="M2.5 20c0-3.6 2.4-5.9 5.5-5.9 1.3 0 2.4.4 3.3 1.1-1.2 1.3-1.8 3-1.8 4.8z"/></svg><i class="dot" style="display:none"></i></button><button id="raidBtn" class="topBtn sq" aria-label="Defense log"><svg viewBox="0 0 24 24" fill="#f3e2b8" stroke="#17120e" stroke-width="1.4" stroke-linejoin="round"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2h-1z"/><path d="M7 8h7M7 11h7M7 14h4" stroke-width="1.6"/></svg><i class="dot" style="display:none"></i></button></div></div>
 <div id="title"><canvas></canvas></div>
 <div id="welcome"><div class="wcard"><div class="wlogo"><canvas class="wlc" width="1" height="1"></canvas></div><div class="wpage"></div><div class="wdots"></div><button class="wnext">Next</button></div></div>
 <div id="panel"><div class="card"><button class="x" aria-label="Close">✕</button><h2></h2><div class="body"></div></div></div>
@@ -1425,7 +1425,7 @@ const SFX_HAPTIC={vaultOpen:'heavy',faint:'hit',cage:'hit',boo:'hit',zap:'hit',s
 /* sounds pick their little random variations from the browser's own random, never the heist's seeded one: whether a sound plays depends on
    the camera and on sound being switched on, and it must not change what happens in the heist (that would make replays drift) */
 const RND0=Math.random;
-const sfx=(n,...a)=>{const mr=Math.random;Math.random=RND0;let r;try{r=SFX.play(n,...a)}finally{Math.random=mr}const k=SFX_HAPTIC[n];if(k&&typeof haptic==='function'&&!(typeof REPLAY!=='undefined'&&REPLAY))haptic(k);return r};
+const sfx=(n,...a)=>{if(typeof AISIM!=='undefined'&&AISIM)return;const mr=Math.random;Math.random=RND0;let r;try{r=SFX.play(n,...a)}finally{Math.random=mr}const k=SFX_HAPTIC[n];if(k&&typeof haptic==='function'&&!(typeof REPLAY!=='undefined'&&REPLAY))haptic(k);return r};
 
 /* ============ LEAGUES, RANK, COINS ============ */
 const LEAGUES=[
@@ -1452,7 +1452,8 @@ function releaseNotify(){if(!notifyHold)return;notifyHold=false;for(const f of n
 var BOOT={t0:Date.now(),net:false,raids:false,title:true,done:false};   // t0 restarts when the title screen is dismissed
 document.documentElement.classList.add('bootlock');
 const prog={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const TEST_HEIST=location.hash==='#test'; // a practice run against your own base: no rewards, no rank
+const AISIM=location.hash==='#aisim';   // a hidden copy that plays a raid bot's heist out at once
+const TEST_HEIST=location.hash==='#test'||AISIM; // a practice run against your own base: no rewards, no rank
 let RANK=prog.get('rank',0),BEST=prog.get('bestRank',0),COINS=prog.get('coins',100);
 const leagueOf=r=>{let L=LEAGUES[0];for(const l of LEAGUES)if(r>=l.min)L=l;return L};
 let LEAGUE=leagueOf(RANK);
@@ -5504,7 +5505,8 @@ function startHeist(instant){
   
   if(REPLAY)applyBase(REPLAY.base);else if(!TEST_HEIST&&OPP&&OPP.base){applyBase(OPP.base);if(location.hash!=='#heist'){noteOpponent(OPP.id);if(OPP.revenge)prog.set('avenged',[...prog.get('avenged',[]),...OPP.revenge].slice(-300))}}  // one revenge attempt per robbery
   if(!REPLAY&&!TEST_HEIST&&OPP&&!ROOM_AWAY){SS.setItem('roomSalt',String(Math.random()*1e9|0));ROOM_AWAY=true;ROOM_LAYOUT=null;try{freeManor();buildManor()}catch(e){}}   // someone else's manor: its rooms get a random look
-  startRecording(REPLAY?REPLAY.seed:(Math.random()*2**31)|0);
+  if(AISIM){try{const b=JSON.parse(SS.getItem('aiBase')||'null');if(b)applyBase(b)}catch(e){}}
+  startRecording(REPLAY?REPLAY.seed:AISIM&&SS.getItem('aiSeed')!=null?(+SS.getItem('aiSeed'))|0:(Math.random()*2**31)|0);
   MODE='heist';closeModals();document.getElementById('hubUI').style.display='none';document.getElementById('hubLeft').style.display='none';document.getElementById('hubTop').style.display='none';
   const chosen=team.map(n=>cats.find(c=>c.k.name===n)).filter(Boolean);cats.splice(0,cats.length,...chosen);cats.forEach((c,i)=>c.slot=i);
   hintT=0;hint.style.display='none';Object.assign(cam,selView());clampCam();camTw=null}
@@ -5703,7 +5705,7 @@ const FB_VER='10.12.2';let BACKEND=null;const FB={auth:null,mods:null};
 
 async function initFirebase(){const cfg=window.NEKO_FIREBASE;if(!cfg||!cfg.apiKey)return null;
   const base='https://www.gstatic.com/firebasejs/'+FB_VER+'/',[app,auth,fs]=await Promise.all(['firebase-app.js','firebase-auth.js','firebase-firestore.js'].map(f=>import(base+f)));
-  const a=app.initializeApp(cfg),au=auth.getAuth(a),db=fs.getFirestore(a);FB.auth=au;FB.mods={auth,fs};
+  const a=app.initializeApp(cfg),au=auth.getAuth(a),db=fs.getFirestore(a);FB.auth=au;FB.mods={auth,fs};FB.appMod=app;
   await new Promise(r=>{const un=auth.onAuthStateChanged(au,u=>{un();r(u)})});
   if(!au.currentUser&&hasWon())await auth.signInAnonymously(au);setTimeout(   /* the guest account is only made after the first win (linking Google makes one any time) */()=>{try{itchNudge()}catch(e){}},0);   // guest first: everyone gets an account instantly, linking Google/Apple is optional
   const wrapD=ref=>({set:v=>fs.setDoc(ref,v),get:async()=>{const d=await fs.getDoc(ref);return{exists:d.exists(),data:()=>d.data()}},delete:()=>fs.deleteDoc(ref)});
@@ -5743,8 +5745,8 @@ async function connectOnline(){netTries++;try{let db=null;
   if(CL){db=await CL.use('db');if(db){USERS=await CL.use('user');BACKEND='claude'}}
   if(!db&&CL!==window.claude&&window.claude&&window.claude.use){db=await window.claude.use('db');if(db){USERS=await window.claude.use('user');BACKEND='claude'}}   // the shell's didn't answer: try this page's own
   if(!db){const f=await withTimeout(initFirebase(),15000).catch(()=>null);if(f){db=f.db;FB.db=f.db;USERS=f.users;BACKEND='firebase'}}
-  if(!db){if(netTries===1)applyQuitPenalty();return}MYID=USERS?await USERS.id():null;if(!MYID){if(netTries===1)applyQuitPenalty();return}ONLINE=db;cloudInit(db);publishBase();setTimeout(()=>{try{frInit()}catch(e){}},1500)}catch(e){ONLINE=null;if(netTries===1)applyQuitPenalty()}}
-ensureOnline();
+  if(!db){if(netTries===1)applyQuitPenalty();return}MYID=USERS?await USERS.id():null;if(!MYID){if(netTries===1)applyQuitPenalty();return}ONLINE=db;cloudInit(db);publishBase();setTimeout(()=>{try{botBtnSync()}catch(e){}},0);setTimeout(()=>{try{frInit()}catch(e){}},1500)}catch(e){ONLINE=null;if(netTries===1)applyQuitPenalty()}}
+if(!AISIM)ensureOnline();   // the hidden copy that plays a bot's heist stays offline: it must never touch the account's save
 addEventListener('online',()=>{if(!ONLINE)ensureOnline()});   // the defense log loads once the save is settled (end of cloudInit)
 // ---- account linking (Firebase builds): guests can attach Google or Apple so progress follows them to other devices ----
 const isNativeApp=()=>!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
@@ -6015,7 +6017,7 @@ function replayEnd(win,ct){sfx(win?'lose':'win');const ov=document.getElementByI
   const row=ov.querySelector('.row');row.innerHTML='';const a=document.createElement('button');a.className='retry';a.textContent='Watch again';a.onclick=()=>{if(trans)return;sfx('whoosh');ov.classList.remove('show');setTimeout(()=>ov.style.display='none',350);trans={t:0,phase:'close',retry:true,replay:true}};row.appendChild(a);
   const h=document.createElement('button');h.textContent='Home';h.onclick=goHome;row.appendChild(h)}
 function applyTestBase(){applyBase({traps:myTraps,vault:{f:MY_VAULT.f,c:MY_VAULT.c,d:vaultDesign},dogs:MY_DOGS.map(d=>({f:d.f,c:d.c}))})}
-function applyBase(B){
+function applyBase(B){AI_BASE=B;
   const lists=[TRAPS,CALTROPS,SHROOMS,LIGHTS,BANANAS,TREES,NESTS,ICES,NETS,TATAMI,BALLOONS,ALARMS,WINDUPS,HAUNTERS,LANTERNS,DRUMS,LASERS,PHANTOMS,JARS];for(const L of lists)L.length=0;laserFx.length=0;
   for(let i=DOGS.length-1;i>=0;i--)if(DOGS[i].robot)DOGS.splice(i,1);
   B.traps.forEach((o,i)=>{const f=o.f,c=o.c,ph=i*1.3;({
@@ -6336,7 +6338,7 @@ settings.hap=(store.get('settings',{})||{}).hap!==false;
    (iOS 18+) gets a light tick through its switch control, which only works right after a touch. Turned off in the profile */
 const HAPTIC_OK=(()=>{try{if(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Haptics)return true;if(!matchMedia('(hover:none) and (pointer:coarse)').matches)return false;return typeof navigator.vibrate==='function'||/iP(hone|od)/.test(navigator.userAgent)}   /* phones only: desktop browsers have navigator.vibrate but nothing to buzz, and iPads have no vibration motor */catch(e){return false}})();
 let hapSw=null,hapLast=0;
-function haptic(kind){try{if(!settings.hap||document.hidden)return;const now=performance.now();if(now-hapLast<40)return;hapLast=now;
+function haptic(kind){try{if(!settings.hap||document.hidden||AISIM)return;const now=performance.now();if(now-hapLast<40)return;hapLast=now;
     const H=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Haptics;
     if(H){if(kind==='win')H.notification({type:'SUCCESS'});else if(kind==='lose')H.notification({type:'ERROR'});else H.impact({style:kind==='heavy'||kind==='hit'?'HEAVY':kind==='soft'||kind==='tick'?'LIGHT':'MEDIUM'});return}
     if(typeof navigator.vibrate==='function'){navigator.vibrate({soft:6,tick:8,tap:12,hit:28,heavy:[30,40,35],win:[14,50,20,50,30],lose:[45,70,45]}[kind]||12);return}
@@ -6974,6 +6976,7 @@ async function frScan(mySeq){if(!navigator.mediaDevices||!navigator.mediaDevices
 // a friend link (?f=CODE) opened the game: remember it and add them once we're online and signed in
 try{const m=(location.search||'').match(/[?&]f=([A-Za-z0-9-]+)/);if(m){store.set('frLink',m[1]);const u=location.pathname+location.hash;history.replaceState(null,'',u)}}catch(e){}
 setInterval(()=>{try{if(FR.ready&&!FR.busy&&MODE==='hub'&&!trans&&!finding&&!document.hidden&&!(panel.style.display==='flex'))frSync().catch(()=>{})}catch(e){}},20000);
+document.getElementById('botBtn').addEventListener('click',()=>{try{openBots()}catch(e){}});
 document.getElementById('frBtn').addEventListener('click',()=>{const d=updateFrDot();openFriends(d.inc&&!d.lst?'add':'list')});
 // ---- leaderboard: the highest-ranked real players' bases ----
 async function openLeaderboard(){
@@ -7473,6 +7476,307 @@ function drawEscaper(c,ct,z){const e=ct.escape,p0=escPos(ct),ps=escPose(ct);ct.p
   if(e.ch&&!e.ch.gone){const t=T-e.ch.T0,cx2=e.ch.x-e.ch.D*45*t,cy2=e.ch.y-150*t+330*t*t;e.ch.cx=cx2;e.ch.cy=cy2;e.ch.rot=-e.ch.D*t*2.2;
     c.save();c.translate(cx2,cy2);c.rotate(e.ch.rot);c.scale(.8,.8);try{chestDraw(c,0,TH.chest)}catch(er){}c.restore()}
   else if(ct.loot&&e.phase!=='chute')lootIcon(c,p.x-22*D,p.y-W0*1.1+Math.sin(T*3)*2,9)}
+/* ================= AI PLAYER (the AI Lab, and the raid bots) =================
+   Plays a heist through the normal inputs (deploy / move / interact), so its runs are recorded like a player's and can be watched as
+   replays. v1 "sees everything": it knows where every trap and guard is. Each step, for the active cat it runs a weighted shortest
+   path to its goal (the vault, a dropped treasure, then an exit balcony) over the room grid, where traps and guards make rooms
+   expensive, waits when an awake guard is about to share the next room, and flees when one is on top of it. P holds the tunable
+   weights (the AI Lab tunes them) */
+var AI_BASE;   /* hoisted: the boot applies a base before this line runs */
+const AI_DEF={trap:{cans:6,caltrops:5,shroom:5,windup:4,light:2,banana:6,jar:20,apple:4,hornet:40,ice:6,tatami:6,laser:3,net:8,phantom:6,haunter:9,lantern:6,balloon:7,bomber:10,drum:8,alarm:12},
+  dogSame:80,dogAdj:25,dog2:6,dogSleep:1.732,dogSleepAdj:1.128,vert:0.633,pick:8.38,wait:1.2,flee:1,revisit:2.5,laserJump:36.163,jumpWake:30,abortCrack:1,noiseWake:41.906,noiseLure:4.333,landOn:298.872,scout:34.933,scoutW:0.26,lanWait:7,lanSafe:1.691,dogHit:400.058,dogNear:3.969,waitC:0.666,ffAwake:60,hpW:132.175,parkC:10.456,occTol:0.15,noBack:1,waitEarly:0.25,lieFix:0,fair:1,unk:6,noiseUnk:3,fogLand:0};
+const AI_NOISY={cans:1,lantern:1,net:1,balloon:1,drum:1,alarm:1,banana:1};   /* traps that make a noise the moment a cat walks in */
+const AIBOT={on:false,lanWait:0,P:JSON.parse(JSON.stringify(AI_DEF)),blk:new Map(),waitT:0,last:null,visits:new Map(),vcat:null,
+  awake:d=>!(d.state==='sleep'||d.state==='lie'||d.state==='catch')&&!d.gone&&!d.dead,
+  dogs(){if(this._dgS===SIMSTEP&&this._dgR===REC&&this._dg)return this._dg;this._dgS=SIMSTEP;this._dgR=REC;return this._dg=DOGS.filter(d=>d.cell&&!d.gone&&!d.dead&&this.known(d.cell.f,d.cell.c))},
+  /* what a noise over these rooms would cost: a sleeping guard it wakes is very bad, an awake one it calls over less so */
+  noiseHit(cells){if(!cells)return 0;let k=0;for(const d of this.dogs())if(cells.some(q=>q.f===d.cell.f&&q.c===d.cell.c))k+=this.awake(d)?this.P.noiseLure:this.P.noiseWake;return k+this.noiseFog(cells)},
+  /* noise carrying into fogged rooms: any of them could hold a guard */
+  noiseFog(cells){if(!this.P.fair||!cells)return 0;let n=0;for(const q of cells)if(q.f>=0&&q.f<FLOORS&&q.c>0&&q.c<NC-1&&!this.known(q.f,q.c))n++;return n*this.P.noiseUnk},
+  /* the traps still in play (a disarmed trap is gone from its list), plus where each bomber robot lives */
+  liveTraps(){if(this._ltS===SIMSTEP&&this._ltR===REC&&this._lt)return this._lt;this._ltR=REC;const M={cans:TRAPS,caltrops:CALTROPS,shroom:SHROOMS,light:LIGHTS,banana:BANANAS,apple:TREES,hornet:NESTS,ice:ICES,net:NETS,tatami:TATAMI,balloon:BALLOONS,alarm:ALARMS,windup:WINDUPS,haunter:HAUNTERS,lantern:LANTERNS,drum:DRUMS,laser:LASERS,phantom:PHANTOMS,jar:JARS};
+    const L=[];for(const t in M)for(const o of M[t])if(this.known(o.f,o.c))L.push({type:t,f:o.f,c:o.c});for(const d of DOGS)if(d.robot&&!d.gone&&!d.dead&&d.cell&&this.known(d.cell.f,d.cell.c))L.push({type:'bomber',f:d.f,c:d.c});
+    const I=new Map();for(const o of L){const k=o.f*64+o.c;(I.get(k)||I.set(k,[]).get(k)).push(o.type)}this._ltS=SIMSTEP;this._lt=L;this._lti=I;return L},
+  /* is there a trap in this room that Tinker's disarm would be spent on (any trap, a dark lantern too) */
+  trig(f,c){const k=f*64+c;if(this.off(k))return false;this.liveTraps();return this._lti.has(k)},
+  /* fair play: only what a player could see. A room is known once discovered (a cat in it or next to it); balconies are always seen */
+  known(f,c){return !this.P.fair||fogAt(f,c).disc},
+  off(k){return this._skip===k||!!(this._held&&this._held.has(k))},
+  hasTrap(type,f,c){const k=f*64+c;if(this.off(k))return false;this.liveTraps();const a=this._lti.get(k);return !!a&&a.includes(type)},
+  trapCost(f,c,quiet){const P=this.P;let k=0;if(this.off(f*64+c))return 0;
+    if(this._lti&&(this.liveTraps(),this._lti.get(f*64+c)||[]).includes('jar')&&(this.dogs().some(d=>this.awake(d)&&d.cell.f===f)||(this.noisyAt&&this.noisyAt[f]>T-8)))k+=P.ffAwake;   /* fireflies make a cat glow and an awake guard on the floor homes in: don't pick them up with one about (or just after making a noise there) */   /* planning as if a scout had already disarmed this one */
+    for(const o of this.liveTraps())if(o.f===f&&o.c===c){if(o.type==='lantern'){const L=LANTERNS.find(l=>l.f===f&&l.c===c);k+=L&&!lanternOn(L)?1:P.trap.lantern+(quiet?0:this.noiseHit(noiseFootprint('lantern',f,c)))}else{k+=P.trap[o.type]||4;if(AI_NOISY[o.type]&&!quiet)k+=this.noiseHit(noiseFootprint(o.type,f,c))}}
+    return k},
+  /* where each awake guard will be over the next seconds. Guards don't see cats (unless one glows with fireflies): they run to a noise, sniff around,
+     retrace their steps home, lie down and fall asleep, all on fixed timings, so their rooms can be played forward. [{t0,t1,f,c}] per awake guard */
+  predict(){if(this._prS===SIMSTEP&&this._prR===REC&&this._pr)return this._pr;this._prR=REC;const out=[];
+    for(const d of this.dogs())if(this.awake(d)){const seg=this.dogRun(d,0,d.state,d.step?0:d.t,d.target,d.order,d.trail,d.step,d.cell);out.push({d,seg,end:seg.length?seg[seg.length-1].t1:0})}
+    this._prS=SIMSTEP;this._pr=out;this._wk=new Map();this._oc=new Map();this._wkf=new Map();this._pf=null;return out},
+  /* plays one guard forward from a state, starting tw seconds from now */
+  dogRun(d,tw,state,el,target,order,trail,st,from){const R=d.robot,run=DOG_RUN*(R?.55:1),walk=(d.spooked?DOG_RUN*.8:DOG_WALK)*(R?.6:1),vd=DV_DUR*(R?.7:1)+DV_LOOK;
+    const seg=[];let t=tw,cell={f:from.f,c:from.c};const push=(dt,f,c)=>{if(dt>0){seg.push({t0:t,t1:t+dt,f,c});t+=dt}};const path=[];
+    const go=(g,od,hd,log)=>{let n=0;while((cell.f!==g.f||cell.c!==g.c)&&n++<40){const hz=cell.c!==g.c,vt=cell.f!==g.f;let nc={...cell},dur;
+      if(hz&&(!vt||od==='h')){nc.c+=Math.sign(g.c-cell.c);dur=hd}else{nc.f+=Math.sign(g.f-cell.f);dur=vd}if(log)path.push({...cell});push(dur/2,cell.f,cell.c);cell=nc;push(dur/2,cell.f,cell.c)}};
+    if(st){const r=st.dur-st.t,nc=st.v?{f:st.f1,c:from.c}:{f:from.f,c:st.c1};if(!st.moved&&(nc.f!==cell.f||nc.c!==cell.c)){const h=Math.max(0,st.dur*.5-st.t);push(h,cell.f,cell.c);cell=nc;push(r-h,cell.f,cell.c)}else push(r,cell.f,cell.c)}
+    const home={f:d.f,c:d.c};
+    for(let g=0;g<6&&t<tw+30;g++){
+      if(state==='wake'){push(Math.max(.05,DOG_WAKE-el),cell.f,cell.c);state='chase';el=0}
+      else if(state==='notice'){push(Math.max(.05,NOTICE_T-el),cell.f,cell.c);state='chase';el=0}
+      else if(state==='chase'){if(target)go(target,order,run,true);state='search';el=0}
+      else if(state==='search'){push(Math.max(.05,DOG_SEARCH+DOG_NOD-el),cell.f,cell.c);state='return';el=0}
+      else if(state==='catch'){push(Math.max(.05,1.8-el),cell.f,cell.c);state='return';el=0}
+      else if(state==='return'){const tr=(trail||[]).concat(path);while(tr.length&&tr[tr.length-1].f===cell.f&&tr[tr.length-1].c===cell.c)tr.pop();while(tr.length)go(tr.pop(),'h',walk);go(home,'h',walk);state='lie';el=0}
+      else if(state==='lie'){push(Math.max(.05,DOG_LIE-el),cell.f,cell.c);seg[seg.length-1].lie=true;break}else break}
+    return seg},
+  /* a guard this route would wake with a noise: where it goes after (wk = 1 + (dog*49 + time bucket)*64 + source room) */
+  wkSeg(wk){if(!wk)return null;this.predict();let v=this._wk.get(wk);if(v)return v;const x=wk-1,src=x%64,tb=((x/64)|0)%49,i=(x/64/49)|0,d=this.dogs()[i];if(!d)return[];
+    const sf=(src/11)|0,sc=src%11;const tg={f:sf,c:Math.max(1,Math.min(NC-2,sc))};v=this.dogRun(d,tb*.5,'wake',0,tg,'h',[],null,d.cell);if(tg.f!==d.cell.f&&tg.c!==d.cell.c)v=v.concat(this.dogRun(d,tb*.5,'wake',0,tg,'v',[],null,d.cell));this._wk.set(wk,v);return v},   /* a diagonal target: the guard picks across-first or up/down-first at random, so both routes count */
+  /* sleeping guards a noise over these rooms would wake */
+  wakes(cells){const L=[];if(!cells)return L;this.dogs().forEach((d,i)=>{if(!this.awake(d)&&cells.some(q=>q.f===d.cell.f&&q.c===d.cell.c))L.push(i)});return L},
+  /* how dangerous room (f,c) is between t0 and t1 seconds from now: a guard predicted in it is a catch */
+  /* segments of a prediction, grouped by floor */
+  byFloor(seg){const F=[];for(let f=0;f<FLOORS;f++)F.push([]);for(const g of seg)if(F[g.f])F[g.f].push(g);return F},
+  occ(f,c,t0,t1,wk){if(this._prS!==SIMSTEP||this._prR!==REC)this.predict();if(!this._pf)this._pf=this.predict().map(p=>this.byFloor(p.seg));
+    const mk=((((f*64+c)*512+Math.round(t0*4))*512+Math.round(t1*4))*268435456)+(wk||0),hit=this._oc.get(mk);if(hit!==undefined)return hit;
+    const P=this.P;let k=0;const lists=[];for(const F of this._pf)lists.push(F[f]);
+    if(wk){const a=wk%16384,b=Math.floor(wk/16384);for(const x of [a,b])if(x){let F=this._wkf.get(x);if(!F){F=this.byFloor(this.wkSeg(x));this._wkf.set(x,F)}lists.push(F[f])}}
+    for(const L of lists){for(const g of L){if(g.t1<t0+P.occTol||g.t0>t1-P.occTol)continue;const dd=Math.abs(g.c-c);if(g.lie){if(dd===0)k=Math.max(k,P.dogSleep);continue}if(dd===0){k+=P.dogHit;break}else if(dd===1)k=Math.max(k,P.dogNear)}}   /* a brush of under 0.15s at the doorway: the room grid is coarser than a guard's real reach */
+    this._oc.set(mk,k);return k},
+  cellCost(f,c,ct){const P=this.P;let k=1;if(!this.known(f,c))k+=P.unk;   /* a fogged room could hold anything */
+    k+=(this.visits.get(f*64+c)||0)*P.revisit;   /* rooms it keeps going back to get dearer, so it doesn't pace in circles */   /* rooms it keeps going back to get dearer, so it doesn't pace in circles */
+    for(const d of this.dogs()){if(d.cell.f!==f)continue;const dd=Math.abs(d.cell.c-c);if(this.awake(d)){if(!this._timed)k+=dd===0?P.dogSame:dd===1?P.dogAdj:dd===2?P.dog2:0}else k+=dd===0?P.dogSleep:dd===1?P.dogSleepAdj:0}
+    if(ct&&ct.fireflies&&this.dogs().some(d=>this.awake(d)&&d.cell.f===f))k+=P.ffAwake;   /* glowing: an awake guard on this floor will come after it */
+    return k},
+  edgeOk(f,c,nf,nc,ct,pk){if(nc<0||nc>=NC||nf<0||nf>=FLOORS)return false;const b=this.blk.get(f+','+c+'>'+nf+','+nc);if(b&&b>T)return false;
+    if(nf!==f&&(laserBlocks(f,c)||laserBlocks(nf,nc)))return false;   /* a set-off laser seals floor and ceiling */
+    if(nf===f){const side=(c===0&&nc===1)||(c===1&&nc===0)?0:(c===NC-2&&nc===NC-1)||(c===NC-1&&nc===NC-2)?1:-1;if(side>=0){const sh=shutterAt(f,side);if(sh&&sh.target===0&&!(pk===undefined?psv(ct)==='pick':pk))return false}}
+    return true},
+  /* cheapest route over the room grid. whether the cat still has its skill is part of the search: Tinker's first trap room costs nothing, and a spirit gate on the way takes away Shadow's silent landings or Kagi's lockpick */
+  plan(ct,goal,timed){const held0=this._held;this._held=this.heldFor(ct,held0);try{return this.plan0(ct,goal,timed)}finally{this._held=held0}},
+  /* rooms whose trap won't bother this cat: a haunter busy with another cat, a trap held by a parked cat */
+  heldFor(ct,extra){const H=new Set(extra||[]);for(const h of HAUNTERS)if(h.state!=='home'&&h.cat!==ct)H.add(h.f*64+h.c);for(const k of this.parkHeld())H.add(k);return H},
+  plan0(ct,goal,timed){if(timed){const q=this.plan(ct,goal,false);   /* time only matters with a guard awake, or a route that passes a sleeping one (it could wake it) */
+      if(q&&!this.predict().length&&!q.path.some(st=>this.dogs().some(d=>d.cell.f===st.f&&Math.abs(d.cell.c-st.c)<=1)))return q}
+    const S=ct.cell,sk=psv(ct),u0=sk&&!(sk==='disarm'&&ct.disarmUsed)?1:0,DT=.5,TB=timed?36:0,P=this.P;this._timed=!!timed;
+    const HPB=20,key=(f,c,u,b,wk,hb)=>((((f*64+c)*2+u)*64+b)*32+(hb||0))*268435456+(wk||0),hp0=ct.hp==null?1:ct.hp,DM=dmgMul(ct),dist=new Map(),prev=new Map(),H=[];
+    const hpush=x=>{H.push(x);let i=H.length-1;while(i>0){const p=(i-1)>>1;if(H[p][0]<=H[i][0])break;[H[p],H[i]]=[H[i],H[p]];i=p}};
+    const hpop=()=>{const top=H[0],last=H.pop();if(H.length){H[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<H.length&&H[l][0]<H[m][0])m=l;if(r<H.length&&H[r][0]<H[m][0])m=r;if(m===i)break;[H[m],H[i]]=[H[i],H[m]];i=m}}return top};
+    const hd=H_DUR/catSpeed(ct),vd=J_WIND+J_LEAP+J_LAND,dwell=goal.dwell||0,bOf=t=>Math.min(TB,Math.round(t/DT));
+    const M1=new Map(),M2=new Map(),M3=new Map(),memo=(M,k,fn)=>{let v=M.get(k);if(v===undefined){v=fn();M.set(k,v)}return v};
+    const TC=(f,c)=>memo(M1,f*64+c,()=>this.trapCost(f,c)),CC=(f,c)=>memo(M2,f*64+c,()=>this.cellCost(f,c,ct));
+    /* one move's cost apart from timing: null if it can't be made */
+    const TQ=(f,c)=>memo(M3,f*64+c,()=>this.trapCost(f,c,true));
+    const edge=(f,c,u,dc,df)=>{const nf=f+df,nc=c+dc;if(!this.edgeOk(f,c,nf,nc,ct,sk==='pick'&&!!u))return null;
+      const tc=TC(nf,nc),tg=sk==='disarm'&&u&&this.trig(nf,nc);if(tg&&this._freeAt!=null&&this._freeAt!==nf*64+nc)return null;   /* a scout keeps out of other trap rooms: walking in would spend its disarm there */
+      let nu=u,w=CC(nf,nc)+(df?P.vert:0),wq;const free=tg,nz=[];if(free)nu=0;else{if(u&&this.hasTrap('phantom',nf,nc))nu=0}   /* a spirit gate takes the cat's skill away for the rest of the heist */
+      wq=w+(free?0:TQ(nf,nc));if(!free)w+=tc;
+      if(df&&this.hasTrap('laser',nf,nc)&&!free){w+=P.laserJump;wq+=P.laserJump;nz.push(...noiseFootprint('laser',nf,nc))}   /* jumping onto a laser sets it off */
+      if(!df&&this.hasTrap('windup',f,c))for(let k=-1;k<=1;k++)nz.push({f,c:c+2*dc+k});   /* leaving a wind-up mouse's room sideways sends it squeaking two rooms on; jumping out doesn't */
+      if(df&&!(sk==='silent'&&u)){nz.push({f:nf,c:nc-1},{f:nf,c:nc},{f:nf,c:nc+1});if(this.dogs().some(d=>!this.awake(d)&&d.cell.f===nf&&d.cell.c===nc)){w+=P.landOn;wq+=P.landOn}}   /* a jump lands with a thud heard in that room and the ones beside it: landing on a sleeping guard means getting caught */
+      w+=this.noiseHit(nz)-(P.fogLand?0:this.noiseFog(nz));   /* quick search: noise costs by who is asleep now (a trap's own noise is already in tc) */
+      let tz=null;if(!free){const tn=this.liveTraps().find(o=>o.f===nf&&o.c===nc&&(AI_NOISY[o.type]&&o.type!=='lantern'||o.type==='lantern'&&(L=>L&&lanternOn(L))(LANTERNS.find(l=>l.f===nf&&l.c===nc))));if(tn){tz=noiseFootprint(tn.type,nf,nc);nz.push(...tz)}}
+      if(nf===f&&((c<=1&&nc<=1)||(c>=NC-2&&nc>=NC-2))){const sh=shutterAt(f,c<=1?0:1);if(sh&&sh.target===0){w+=P.pick;wq+=P.pick}}
+      const dur0=df?vd:hd;let dur=dur0;if(!free&&this.hasTrap('banana',nf,nc))dur+=SLIP_DUR;
+      if(this.hasTrap('haunter',f,c)&&!(ct.cursedBy&&!(ct.cursedBy.f===f&&ct.cursedBy.c===c)))dur+=STUN;   /* the ghost strikes once the cat has left its room: stuck there for a moment */   /* a slip pins the cat down for a moment (in the new room) */
+      /* traffic light: walking into or out of its room needs it green. Stepping next to it turns it red for LIGHT_R, so expect to wait that out where the cat stands */
+      let lw=0;if(!df){for(const [lf,lc] of [[nf,nc],[f,c]]){if(!this.hasTrap('light',lf,lc)||(free&&lf===nf&&lc===nc))continue;const L=LIGHTS.find(l=>l.f===lf&&l.c===lc);if(!L)continue;
+        const st=lightState(L),here=Math.abs(S.c-lc)<=1&&S.f===lf;lw=Math.max(lw,st==='g'&&here?0:st==='r'&&here&&f===S.f&&c===S.c?Math.max(0,LIGHT_R-L.t):Math.max(0,LIGHT_R-hd*.5))}}
+      const spike=(ff,cc)=>this.hasTrap('caltrops',ff,cc)?CAL_DPS*DM:0,dmg=spike(f,c)*(dur0*.5+lw)+(free?0:spike(nf,nc))*(dur-dur0*.5);   /* health lost on spikes: the rest of this room (and any wait in it), then the first part of the next */
+      if(lw){w+=lw*P.waitC;wq+=lw*P.waitC}dur+=lw;
+      return{nf,nc,nu,w,wq,dur,dur0,lw,dmg,noise:nz.length?nz:null,tz}};
+    const J=P.jit||0,js=P.jseed||0,jh=(a,b)=>{let x=Math.sin(a*12.9898+b*78.233+js*37.719)*43758.5453;return x-Math.floor(x)};   /* rehearsal variety: each try sees its own fixed wobble on room costs */
+    const EM=new Map(),E=(f,c,u,dc,df)=>{const k=((f*64+c)*2+u)*8+(dc+1)*3+(df+1);if(EM.has(k))return EM.get(k);const v=edge(f,c,u,dc,df);if(v&&J){const m=Math.max(.15,1+J*(jh(f*64+c,v.nf*64+v.nc)-.5)*2);v.w*=m;v.wq*=m}EM.set(k,v);return v};
+    const DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
+    /* timed search: A*, steered by the cheapest cost-to-go when timing is ignored (never more than the real cost, so the search stays exact) */
+    let hh=null;if(timed){hh=new Float64Array(FLOORS*64*2).fill(1e9);for(let f=0;f<FLOORS;f++)for(let c=0;c<NC;c++)if(goal(f,c)){hh[(f*64+c)*2]=0;hh[(f*64+c)*2+1]=0}
+      for(let it=0,ch=true;ch&&it<80;it++){ch=false;for(let f=0;f<FLOORS;f++)for(let c=0;c<NC;c++)for(let u=0;u<2;u++){const hi=(f*64+c)*2+u;if(hh[hi]===0)continue;let b=hh[hi];
+        for(const [dc,df] of DIRS){const e=E(f,c,u,dc,df);if(!e)continue;const v=e.w+hh[(e.nf*64+e.nc)*2+e.nu];if(v<b)b=v}if(b<hh[hi]-1e-9){hh[hi]=b;ch=true}}}}
+    const hOf=(f,c,u)=>hh?hh[(f*64+c)*2+u]:0;
+    /* health it will need to get back out from the vault: least spike damage from there to a balcony */
+    let exitDmg=0;if(goal.vault){const D=new Map(),Q=[[0,VF,VC]];D.set(VF*64+VC,0);exitDmg=1e9;
+      while(Q.length){Q.sort((a,b)=>a[0]-b[0]);const [d0,f,c]=Q.shift();if(d0>D.get(f*64+c))continue;if(isExitCol(c)){exitDmg=d0;break}
+        for(const [dc,df] of DIRS){const nf=f+df,nc=c+dc;if(!this.edgeOk(f,c,nf,nc,ct,false))continue;const nd=d0+(this.hasTrap('caltrops',nf,nc)?CAL_DPS*DM*hd:0);if(nd<(D.has(nf*64+nc)?D.get(nf*64+nc):1e9)){D.set(nf*64+nc,nd);Q.push([nd,nf,nc])}}}
+      if(exitDmg>=1e9)exitDmg=0}
+    const k0=key(S.f,S.c,u0,0,0,0);dist.set(k0,0);hpush([hOf(S.f,S.c,u0),S.f,S.c,u0,0,k0,0,0]);let n=0;
+    while(H.length&&n++<(timed?(this.P.cap||20000):60000)){const [,f,c,u,t,kk,wk,hs]=hpop();const d=dist.get(kk);if(H._done&&H._done.has(kk))continue;(H._done||(H._done=new Set())).add(kk);
+      if(goal(f,c)&&(!goal.vault||this._gamble||hp0-hs-exitDmg>.04)&&(!timed||!dwell||this.occ(f,c,t,t+dwell,wk)<P.dogHit)){   /* no point reaching the vault without the health to get back out */const path=[];let k=kk;while(prev.has(k)){const pr=prev.get(k);path.unshift(pr.st);k=pr.k}this._timed=false;return{cost:d,path}}
+      for(let m=0;m<(timed?5:4);m++){let w,nu=u,dur,nwk=wk,nf=f,nc=c,dmg=0;const wait=m===4;
+        if(wait){if(t>=TB*DT)continue;dur=DT;w=P.waitC*(1+P.waitEarly*(1-t/(TB*DT)))+this.occ(f,c,t,t+DT,wk);dmg=this.hasTrap('caltrops',f,c)?CAL_DPS*DM*DT:0}   /* waiting is the cheapest way to pass time (cheaper than pacing about), and early waits cost a touch more so it doesn't put things off */   /* wait here a moment (e.g. for a guard to walk by) */
+        else{const e=E(f,c,u,DIRS[m][0],DIRS[m][1]);if(!e)continue;nf=e.nf;nc=e.nc;nu=e.nu;w=timed?e.wq:e.w;dur=e.dur;dmg=e.dmg;
+          if(timed){const tn=t+e.dur0*.6,D=this.dogs(),a=wk%16384,b=Math.floor(wk/16384),wid=[a,b].filter(x=>x),wokeIdx=new Set(wid.map(x=>((x-1)/64/49)|0)),PR=this.predict();
+            /* is guard i awake at time tn: an awake guard until its prediction ends; a sleeping one only once this route has woken it */
+            const quietAt=sg=>{const L=sg.length?sg[sg.length-1]:null;return L?(L.lie?L.t0:L.t1):0};   /* once a guard is back at its post and lying down, a noise wakes it like a sleeping one */
+            const awakeAt=i=>{const d=D[i];const p=PR.find(q=>q.d===d);if(p)return P.lieFix?d.state!=='lie'&&tn<quietAt(p.seg):tn<p.end;if(wokeIdx.has(i)){const sg=this.wkSeg(wid.find(x=>(((x-1)/64/49)|0)===i));return !sg.length||tn<quietAt(sg)}return false};
+            if(e.noise){w+=this.noiseFog(P.fogLand?e.noise:e.tz);const wl=[];D.forEach((d,i)=>{if(!e.noise.some(q=>q.f===d.cell.f&&q.c===d.cell.c))return;if(awakeAt(i))w+=P.noiseLure;else{w+=P.noiseWake;if(!wokeIdx.has(i))wl.push(i)}});
+              if(wl.length&&!b){wl.sort((x,y)=>(Math.abs(D[x].cell.f-nf)*3+Math.abs(D[x].cell.c-nc))-(Math.abs(D[y].cell.f-nf)*3+Math.abs(D[y].cell.c-nc)));   /* nearest first */
+                const id=i=>1+(i*49+Math.min(48,Math.round(tn/DT)))*64+nf*11+nc;nwk=a?a+id(wl[0])*16384:wl.length>1?id(wl[0])+id(wl[1])*16384:id(wl[0])}}   /* the guards this wakes run to the noise: follow them in the plan (up to two) */
+            w+=this.occ(f,c,t,t+(DIRS[m][1]?J_WIND+.05:e.dur0*.6),wk)+this.occ(nf,nc,t+e.dur0*.4,t+dur+.3,nwk);   /* a jumping cat is out of reach once it leaves the floor */   /* the windows overlap at the doorway, so a cat and a guard swapping rooms counts as a meeting */
+            for(const p of PR)if(p.end<=t+dur&&nf===p.d.f&&nc===p.d.c)w+=DIRS[m][1]?P.landOn:P.dogSleep}}   /* a guard back home and asleep by then is a sleeping guard again */   /* a guard back home and asleep by then is a sleeping guard again */
+        const hs2=hs+dmg;if(hs2>=hp0-.03&&!this._gamble)continue;w+=dmg*P.hpW;const hb=Math.min(31,Math.floor(hs2*HPB));   /* a route that would empty the cat's health is no route */
+        const t2=t+dur,nb=bOf(t2),nd=d+w,k=key(nf,nc,nu,nb,nwk,hb);if(nd<(dist.has(k)?dist.get(k):1e9)){dist.set(k,nd);prev.set(k,{k:kk,st:{f:nf,c:nc,wait}});hpush([nd+hOf(nf,nc,nu),nf,nc,nu,timed?t2:0,k,nwk,hs2])}}}
+    this._timed=false;return null},
+  /* what a cat standing where it is holds for the others: a haunter latched onto it (while it stays in that room), a traffic light it keeps green */
+  holdsFor(p){const H=[];if(!p||!p.cell)return H;const v=p.cell;
+    for(const h of HAUNTERS)if(h.state==='follow'&&h.cat===p&&h.f===v.f&&h.c===v.c)H.push(h.f*64+h.c);
+    for(const l of LIGHTS)if(l.f===v.f&&Math.abs(l.c-v.c)<=1)H.push(l.f*64+l.c);return H},
+  parkHeld(){const H=[];for(const p of this.parked||[])H.push(...this.holdsFor(p));return H},
+  /* team play: stop this cat where it is (holding a trap) and send the next one, when that makes the next cat's way much cheaper than this cat's own */
+  /* traffic-light relay: a light tripped from a spike room the cat can't afford to wait in. That cat steps straight back out and parks on the balcony,
+     a second cat comes to the same balcony and steps in just before the light turns green, so it stays green with the second cat next to it */
+  relayStep(ct){const rl=this.relay;
+    if(rl){if(rl.phase==='wait'&&ct===rl.b){const go=rl.t0+LIGHT_R-.5-H_DUR/catSpeed(ct)*.5;if(T<go)return true;this.relay=null;moveCat(ct,1,0,'k');return true}return false}
+    if(ct.loot||ct.cell.c!==1)return false;const f=ct.cell.f,L=LIGHTS.find(l=>l.f===f&&l.c===2&&this.hasTrap('light',f,2));if(!L||lightState(L)!=='r'||!this.hasTrap('caltrops',f,1))return false;
+    if(!cats.some(k=>!k.cell&&!isOut(k)&&!k.ret&&!k.dragging))return false;
+    const need=(LIGHT_R-L.t+H_DUR/catSpeed(ct)*.5)*CAL_DPS*dmgMul(ct);if((ct.hp==null?1:ct.hp)-need>.08)return false;   /* it can wait it out itself */
+    this.relay={f,t0:T-L.t,phase:'back',a:ct};(this.parked||(this.parked=new Set())).add(ct);moveCat(ct,-1,0,'k');this.cur=null;return true},
+  /* the tripping cat keeps trying to step back out (a spike flinch can swallow the first try); once it's on its way the second cat is sent */
+  relayBack(){const rl=this.relay;if(!rl||rl.phase!=='back')return false;const a=rl.a;if(!a.cell||isOut(a)){this.relay=null;return false}
+    if(a.mv||a.cell.c===0){const bud=cats.find(k=>k!==a&&k.cell&&!isOut(k)&&k.cell.f===rl.f&&k.cell.c===0);if(bud){this.parked.delete(bud);rl.b=bud;rl.phase='wait';if(selCat!==bud)selectCat(bud)}else rl.phase='send';return false}moveCat(a,-1,0,'k');return true},
+  maybePark(ct){if(ct.loot||!this.P.parkC)return false;const ready=cats.filter(k=>!k.cell&&!isOut(k)&&!k.ret&&!k.dragging);if(!ready.length)return false;
+    const hold=this.holdsFor(ct);if(!hold.length||this.hasTrap('caltrops',ct.cell.f,ct.cell.c))return false;
+    const pk=ct.cell.f+','+ct.cell.c+'|'+hold.join(',');if(this._parkChk===ct&&this._parkPos===pk)return false;this._parkChk=ct;this._parkPos=pk;   /* weigh it once per spot */
+    const own=this.plan(ct,this.goalFor(ct),true);const ownC=own?own.cost:1e9;   /* its own way on, with guard timing (e.g. a ghost's stun right beside a guard it just woke) */
+    const park=this.parked||(this.parked=new Set());park.add(ct);let best=1e9;for(const k of ready){const e=this.entry(k);if(e&&e[0]<best)best=e[0]}park.delete(ct);
+    if(best+this.P.parkC<ownC){park.add(ct);this.cur=null;return true}return false},
+  /* cheapest way in for a cat still waiting on the balcony: [cost, floor, route] */
+  entry(nx,goal){let best=null;for(let i=0;i<FLOORS;i++){const save=nx.cell;nx.cell={f:i,c:0};const r=this.plan(nx,goal||this.goalFor(nx));nx.cell=save;if(r&&(!best||r.cost<best[0]))best=[r.cost,i,r]}return best},
+  /* which cat goes in next: the cheapest route wins; Tinker goes first as a scout when one trap makes everyone else's route far dearer */
+  pickNext(){const ready=cats.filter(k=>!k.cell&&!isOut(k)&&!k.ret&&!k.dragging);if(!ready.length)return null;
+    let opts=ready.map(k=>({k,e:this.entry(k)})).filter(o=>o.e);if(!opts.length){this._gamble=true;opts=ready.map(k=>({k,e:this.entry(k)})).filter(o=>o.e);this._gamble=false}if(!opts.length)return{k:ready[0],f:0};opts.sort((a,b)=>a.e[0]-b.e[0]);
+    const tk=opts.find(o=>psv(o.k)==='disarm'&&!o.k.disarmUsed),others=opts.filter(o=>o!==tk);
+    if(tk&&others.length&&this.P.scout){   /* try each trap as the scout's target: how cheap do the others' routes get with it gone, and what does it cost Tinker to get there without touching another trap first */
+      const base=others[0].e[0];let best=null;const seen=new Set();
+      for(const o of this.liveTraps()){const key=o.f*64+o.c;if(seen.has(key)||o.type==='bomber')continue;seen.add(key);
+        this._skip=key;let oc=1e9,ok=null;for(const x of others){const e=this.entry(x.k);if(e&&e[0]<oc){oc=e[0];ok=x}}this._skip=null;if(!ok)continue;
+        this._freeAt=key;const te=this.entry(tk.k,(f,c)=>f===o.f&&c===o.c);this._freeAt=null;if(!te||te[0]>=this.P.landOn)continue;
+        const sc=oc+this.P.scoutW*te[0];if(base-oc>=this.P.scout&&(!best||sc<best.sc))best={sc,f:o.f,c:o.c,te}}
+      if(best){this.scout={ct:tk.k,f:best.f,c:best.c};return{k:tk.k,f:best.te[1]}}}
+    return{k:opts[0].k,f:opts[0].e[1]}},
+  goalFor(ct){if(!ct.loot&&!lootDrop&&!this.known(VF,VC)){const g=(f,c)=>this.known(f,c)&&!isBal(c)&&[[0,1],[0,-1],[1,0],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]].some(([a,b])=>{const ff=f+a,cc=c+b;return ff>=0&&ff<FLOORS&&cc>=0&&cc<NC&&!this.known(ff,cc)});return g}   /* vault not found yet: explore to the edge of the known rooms */
+    const sc=this.scout;if(sc&&sc.ct===ct&&!ct.disarmUsed&&!ct.loot)return(f,c)=>f===sc.f&&c===sc.c;if(ct.loot)return(f,c)=>isExitCol(c);if(lootDrop)return(f,c)=>f===lootDrop.f&&c===lootDrop.c;const g=(f,c)=>isVault(f,c);g.dwell=1.6;g.vault=true;return g},
+  ready(ct){return ct.cell&&!isOut(ct)&&!ct.escape&&!ct.mv&&!(ct.land&&ct.land.t<.33)&&!ct.stun&&!(ct.act&&ct.act.type!=='slip'&&ct.act.type!=='free')&&!(ct.act&&(ct.act.type==='slip'&&ct.act.t<SLIP_CTRL||ct.act.type==='free'&&ct.act.t<FREE_CTRL))},
+  flee(ct){let bestN=null,bd=this.danger(ct.cell.f,ct.cell.c);for(const [dc,df] of [[1,0],[-1,0],[0,1],[0,-1]]){const nf=ct.cell.f+df,nc=ct.cell.c+dc;if(!this.edgeOk(ct.cell.f,ct.cell.c,nf,nc,ct))continue;const dn=this.danger(nf,nc)+(df?.5:0);if(dn<bd){bd=dn;bestN={f:nf,c:nc}}}if(bestN)moveCat(ct,bestN.c-ct.cell.c,bestN.f-ct.cell.f,'k')},
+  danger(f,c){let k=0;for(const d of this.dogs())if(this.awake(d)&&d.cell.f===f)k=Math.max(k,3-Math.abs(d.cell.c-c));return k},
+  tick(){if(!this.on||MODE!=='heist'||gameOver||REPLAY||trans&&trans.phase==='close')return;   /* the game runs under the opening card too, so the bot plays from the very first step, exactly as in its rehearsal */
+    if(this.relayBack())return;
+    const park=this.parked||(this.parked=new Set()),live=k=>k.cell&&!isOut(k)&&!k.escape;for(const k of [...park])if(!live(k))park.delete(k);
+    let ct=selCat&&live(selCat)&&!park.has(selCat)?selCat:cats.find(k=>live(k)&&!park.has(k));
+    if(!ct){if(cats.some(k=>k.escape))return;
+      const rl=this.relay;if(rl&&rl.phase==='send'){const nx=cats.find(k=>!k.cell&&!isOut(k)&&!k.ret&&!k.dragging);if(nx){deployCat(nx,rl.f);rl.b=nx;rl.phase='wait';this.cur=null;return}this.relay=null}
+      const pk=this.pickNext();if(pk){deployCat(pk.k,pk.f);this.waitT=0;this.cur=null;return}
+      ct=[...park][0];if(!ct)return;park.delete(ct);this.cur=null}   /* nobody left to send: the parked cat carries on */
+    if(ct!==selCat)selectCat(ct);if(this.vcat!==ct){this.vcat=ct;this.visits=new Map()}
+    if(ct.netted){netTap(ct);return}
+    if(ct.bump&&this.last&&this.last.ct===ct){this.blk.set(this.last.k,T+3);this.last=null}
+    if(ct.act&&ct.act.type==='crack'&&!ct.act.fired&&this.P.abortCrack&&this.occ(ct.cell.f,ct.cell.c,0,Math.max(.1,ct.act.dur-ct.act.t))>=this.P.dogHit){this.flee(ct);return}   // a guard woke up mid-crack: get out
+    if(!this.ready(ct))return;
+    if(this.holdT&&T<this.holdT&&this.holdCat===ct)return;this.holdCat=ct;this.holdT=0;
+    if(this.relayStep(ct))return;
+    if(ct.confused&&!this.hasTrap('caltrops',ct.cell.f,ct.cell.c)&&this.occ(ct.cell.f,ct.cell.c,0,ct.confused.t+.3)<this.P.dogHit){this.holdT=T+.25;this.holdCat=ct;return}   /* dizzy from a mushroom: its next move would likely go astray, so stand still until it clears (when that's safe) */
+    if(this.maybePark(ct))return;
+    if(vaultAction(ct)){doInteract();return}
+    if(ct.act&&ct.act.type==='crack')return;
+    if(vault.opening||vault.cracking||(vault.fly!=null&&vault.fly>=0))if(isVault(ct.cell.f,ct.cell.c))return;   // the treasure is on its way to this cat
+    const sc=this.scout,scouting=sc&&sc.ct===ct&&!ct.disarmUsed&&!ct.loot;
+    /* keep following the current plan until something it didn't expect happens: a guard changes state or room, a trap goes off, a skill is lost, the treasure moves */
+    const sig=DOGS.map(d=>d.state[0]+d.cell.f+d.cell.c).join('')+'|'+this.liveTraps().length+'|'+(ct.disarmUsed?1:0)+(ct.phantom?1:0)+(ct.loot?1:0)+'|'+(lootDrop?lootDrop.f+','+lootDrop.c:'')+(vault.looted?1:0)+'|'+ct.cell.f+','+ct.cell.c+'|'+(this.scout?1:0);
+    let r=null;const cur=this.cur;if(cur&&cur.ct===ct&&cur.sig===sig&&cur.path.length)r={path:cur.path,cost:0};
+    else{if(scouting)this._freeAt=sc.f*64+sc.c;r=this.plan(ct,this.goalFor(ct),true);if(!r){r=this.plan(ct,this.goalFor(ct),false);if(!r){this._gamble=true;r=this.plan(ct,this.goalFor(ct),false);this._gamble=false}this.holdT=T+.5;this.holdCat=ct}this._freeAt=null}   /* nothing survivable: the least bad route beats standing still */   /* no safe timing found: take the plain route for now, and look again in a moment */
+    let pend=null;const keep=r&&r.path.length?{ct,path:r.path,sig}:null;this.cur=keep;   /* until a move actually starts, the plan stays as it is */
+    if(r&&r.path.length){const st0=r.path[0],ex=st0.wait?ct.cell:st0;pend={ct,path:r.path.slice(1),sig:sig.replace(/\|[0-9]+,[0-9]+\|/,'|'+ex.f+','+ex.c+'|')}}
+    const here=this.danger(ct.cell.f,ct.cell.c);
+    let step=r&&r.path[0];
+    if(this.P.noBack&&step&&!step.wait&&step.f===ct.cell.f&&!this.trig(step.f,step.c)&&r.path[1]&&!r.path[1].wait&&r.path[1].f===ct.cell.f&&r.path[1].c===ct.cell.c&&!(this.hasTrap('caltrops',ct.cell.f,ct.cell.c))&&this.occ(ct.cell.f,ct.cell.c,0,3.2)<this.P.dogHit)step={f:ct.cell.f,c:ct.cell.c,wait:true};   /* a quiet walk out and straight back is only marking time: stand still instead (a jump or a trap there could be a lure, so those stay) */
+    if(step&&!step.wait&&ct.cell.c===0&&step.c===1&&step.f===ct.cell.f&&this.hasTrap('caltrops',step.f,1)&&!cats.some(k=>k!==ct&&k.cell&&!isOut(k)&&k.cell.f===ct.cell.f&&k.cell.c===0)){
+      const nx=cats.find(k=>!k.cell&&!isOut(k)&&!k.ret&&!k.dragging);if(nx){deployCat(nx,ct.cell.f);(this.parked||(this.parked=new Set())).add(nx);if(selCat!==ct)selectCat(ct);this.cur=null;return}}   /* a buddy on the balcony keeps the shutter open, so a cat can step back out of the spikes if it must */
+    if(step&&step.wait){const H=this.P.human;if(H&&H.slop&&r.path[1]&&!r.path[1].wait&&Math.random()<H.slop)step=r.path[1];else{this.holdT=T+.5;this.cur=pend;return}}   /* a bot playing like a person sometimes goes a beat too early */   /* the plan says wait here (a guard is about to pass, or has to leave a room first) */
+    if(!step&&here>=2){let bestN=null,bd=here;for(const [dc,df] of [[1,0],[-1,0],[0,1],[0,-1]]){const nf=ct.cell.f+df,nc=ct.cell.c+dc;if(!this.edgeOk(ct.cell.f,ct.cell.c,nf,nc,ct))continue;const dn=this.danger(nf,nc);if(dn<bd){bd=dn;bestN={f:nf,c:nc}}}if(bestN)step=bestN}   // flee
+    if(!step)return;const dc=step.c-ct.cell.c,df=step.f-ct.cell.f;
+    if(!df&&(redAt(ct.cell.f,ct.cell.c)||redAt(step.f,step.c))){this.waitT+=SIM_DT;return}
+    {const L=LANTERNS.find(l=>l.f===step.f&&l.c===step.c);if(L&&(lanternOn(L)||LAN_P-((T+L.ph)%LAN_P)<this.P.lanSafe)&&this.lanWait<this.P.lanWait){this.lanWait+=SIM_DT;return}this.lanWait=0}   /* a lantern next door that is lit, or about to light: wait at the doorway until it has just gone dark */   // a red traffic light: wait for it rather than go around
+    {const k=step.f*64+step.c;this.visits.set(k,(this.visits.get(k)||0)+1)}this.last={ct,k:ct.cell.f+','+ct.cell.c+'>'+step.f+','+step.c};{const nzT=this.liveTraps().find(o=>o.f===step.f&&o.c===step.c&&AI_NOISY[o.type]);if(nzT||step.f!==ct.cell.f){(this.noisyAt||(this.noisyAt={}))[step.f]=T;if(nzT&&nzT.type==='banana')this.noisyAt[Math.max(0,step.f-1)]=T}}if(r&&r.path[0]===step)this.cur=pend;else this.cur=null;moveCat(ct,dc,df,'k')},
+  /* headless: play the whole heist right now, without drawing */
+  runNow(maxSteps){this.on=true;let n=0;while(!gameOver&&n<(maxSteps||36000)){this.tick();runSimStep();n++}
+    return{win:!!(gameOver&&gameOver.win),over:!!gameOver,steps:SIMSTEP,looted:!!vault.looted,out:cats.filter(k=>isOut(k)).length,hp:cats.reduce((s,k)=>s+(isOut(k)?0:(k.hp==null?1:k.hp)),0),ev:REC?REC.ev.length:0}}};
+/* ================= RAID BOTS (RS's account only) =================
+   Five bots, one per league, that raid real players' manors on RS's say-so. Each bot is a real (guest) account of its own, signed in
+   alongside RS's in this browser, with a name, a rank in its league and a league-sized manor, so to everyone else it is simply another
+   player: it shows up in matchmaking and on the leaderboard, its raids count like anyone's, and it can be robbed back for revenge.
+   A raid is played out by the AI above in a hidden copy of the game (a few seconds), recorded through the normal inputs, and posted
+   as the bot's break-in, replay included. On top of the AI sits a human layer, stronger or weaker by league: it takes a moment to look
+   the manor over before the first cat, pauses between cats and before leaving the balcony, needs a reaction time before every input,
+   now and then hesitates, sometimes goes a beat too early, and misjudges rooms more in the lower leagues */
+const rrange=a=>a[0]+Math.random()*(a[1]-a[0]);
+{const t0=AIBOT.tick;AIBOT.tick=function(){const H=this.P&&this.P.human;if(!H||!this.on||MODE!=='heist'||gameOver||REPLAY)return t0.call(this);
+  const S=this.hs||(this.hs={until:T+rrange(H.first),idle:false,started:false});if(T<S.until)return;
+  const live=cats.some(k=>k.cell&&!isOut(k)&&!k.escape),waiting=cats.some(k=>!k.cell&&!isOut(k)&&!k.escape&&!k.ret);
+  if(S.started&&!live&&waiting&&!S.idle){S.idle=true;S.until=T+rrange(H.deploy);return}   /* the last cat is done: look the manor over again before sending the next */
+  S.started=true;const n0=REC?REC.ev.length:0,d0=cats.filter(k=>k.cell).length;
+  const sc=selCat;if(H.blunder&&sc&&sc.cell&&!isOut(sc)&&!sc.escape&&!sc.mv&&!sc.act&&!sc.netted&&sc.cell.c>0&&Math.random()<H.blunder){   /* a careless move: a person sometimes just steps the wrong way */
+    const opts=[[1,0],[-1,0],[0,1],[0,-1]].filter(([dc,df])=>this.edgeOk(sc.cell.f,sc.cell.c,sc.cell.f+df,sc.cell.c+dc,sc)&&sc.cell.c+dc>0);
+    if(opts.length){const [dc,df]=opts[Math.floor(Math.random()*opts.length)];moveCat(sc,dc,df,'k');this.cur=null;S.until=T+rrange(H.react);return}}
+  t0.call(this);const n1=REC?REC.ev.length:0;
+  if(n1>n0){const dep=cats.filter(k=>k.cell).length>d0;if(dep)S.idle=false;let d=rrange(dep?H.offBalc:H.react);if(Math.random()<H.hes)d+=rrange(H.hesT);S.until=T+d}}}   /* every input needs a reaction time; now and then a longer think */
+/* difficulty by league: reaction times (seconds), pauses, how often it hesitates or jumps the gun, and how much it misjudges rooms (jit) */
+const BOT_DIFF=[   /* care: how seriously it takes traps, guards and noise; blunder: chance of a careless step per decision */
+  {human:{first:[2,4],react:[.7,1.5],offBalc:[.8,1.8],deploy:[1.8,3.6],hes:.14,hesT:[.8,2.2],slop:.3,blunder:.1},jit:1.2,care:.35},
+  {human:{first:[1.6,3.2],react:[.55,1.15],offBalc:[.6,1.4],deploy:[1.4,3],hes:.11,hesT:[.6,1.8],slop:.2,blunder:.07},jit:.9,care:.5},
+  {human:{first:[1.3,2.6],react:[.4,.85],offBalc:[.5,1.1],deploy:[1.1,2.4],hes:.08,hesT:[.5,1.4],slop:.12,blunder:.045},jit:.6,care:.65},
+  {human:{first:[1,2.2],react:[.3,.65],offBalc:[.4,.9],deploy:[.9,2],hes:.06,hesT:[.4,1.1],slop:.06,blunder:.025},jit:.35,care:.82},
+  {human:{first:[.8,1.8],react:[.22,.48],offBalc:[.3,.7],deploy:[.7,1.6],hes:.04,hesT:[.3,.9],slop:.02,blunder:.01},jit:.15,care:1}];
+const BOTS=[
+  {name:'Pawsuke',league:1,rank:110,team:['Mochi','Kumo'],idx:3},
+  {name:'MidnightMiso',league:2,rank:320,team:['Mochi','Kumo','Hana'],idx:5},
+  {name:'Kagero',league:3,rank:590,team:['Hana','Shadow','Mochi'],idx:7},
+  {name:'Ronin_Rin',league:4,rank:920,team:['Shadow','Tinker','Kagi'],idx:2},
+  {name:'Tsukimaru',league:5,rank:1260,team:['Kagi','Miru','Shadow'],idx:8}];
+function botP(i,ov){const D=Object.assign({},BOT_DIFF[i],ov||{}),c=D.care==null?1:D.care,P={human:Object.assign({},D.human,ov&&ov.human||{}),jit:D.jit,jseed:(Math.random()*1e4)|0};
+  if(c!==1){P.trap={};for(const k in AI_DEF.trap)P.trap[k]=AI_DEF.trap[k]*c;for(const k of ['dogSame','dogAdj','dog2','noiseWake','landOn','laserJump','jumpWake'])P[k]=AI_DEF[k]*c}   /* a less careful player: rates traps, guards and noise as less of a threat */
+  return P}
+function botBase(i){const B=BOTS[i],b=cleanBase(cpuLayout(B.league,B.idx));if(b)b.vault.d=Math.min(VD_N-1,B.league-1);return b}   /* a manor sized for its league (the same generator as the computer manors) */
+/* play one heist out in a hidden copy of the game and hand back the result and its recording */
+function botSimRun(base,seed,teamNames,P){return new Promise(res=>{let fr=document.getElementById('botFrame');if(!fr){fr=document.createElement('iframe');fr.id='botFrame';fr.style.cssText='position:fixed;width:10px;height:10px;left:-50px;top:-50px;opacity:0;pointer-events:none;border:0';document.body.appendChild(fr)}
+  SS.setItem('aiBase',JSON.stringify(base));SS.setItem('aiSeed',String(seed));SS.setItem('aiTeam',JSON.stringify(teamNames));SS.setItem('aiP',JSON.stringify(P||{}));
+  const url=location.href.split('#')[0]+'#aisim',t0=Date.now();let done=false;const fin=r=>{if(done)return;done=true;try{fr.remove()}catch(e){}res(r)};
+  const poll=()=>{if(done)return;let r=null;try{r=fr.contentWindow&&fr.contentWindow.__aiResult}catch(e){}if(r){fin(r);return}if(Date.now()-t0>90000){fin(null);return}setTimeout(poll,150)};fr.src=url;setTimeout(poll,400)})}
+/* ---- RS's account ---- */
+const RS_EMAIL='battlecatgamer21@gmail.com';
+function isRS(){try{return BACKEND==='firebase'&&!!FB.auth&&!!FB.auth.currentUser&&String(FB.auth.currentUser.email||'').toLowerCase()===RS_EMAIL}catch(e){return false}}
+function botBtnSync(){const b=document.getElementById('botBtn');if(b)b.style.display=isRS()&&!AISIM?'flex':'none'}
+/* each bot signs in as its own guest account, kept in this browser under its own app name, so the same five accounts come back every time */
+async function botFB(i){const B=BOTS[i];if(B.fb)return B.fb;const am=FB.appMod,{auth,fs}=FB.mods,nm='nekobot'+(i+1);
+  const a=am.getApps().find(x=>x.name===nm)||am.initializeApp(window.NEKO_FIREBASE,nm),au=auth.getAuth(a);
+  await new Promise(r=>{const un=auth.onAuthStateChanged(au,()=>{un();r()})});if(!au.currentUser)await auth.signInAnonymously(au);
+  return B.fb={uid:au.currentUser.uid,db:fs.getFirestore(a),fs}}
+async function botPublish(i){const B=BOTS[i],f=await botFB(i),b=botBase(i);
+  await f.fs.setDoc(f.fs.doc(f.db,'bases/'+f.uid),{traps:b.traps,vault:b.vault,dogs:b.dogs,rank:B.rank,league:B.league,name:B.name,updated:Date.now(),v:1});return f.uid}   /* also marks the bot as recently active */
+async function botRaid(i,target){const B=BOTS[i],f=await botFB(i),base=cleanBase(target.data);if(!base)throw new Error('That manor could not be read');
+  const seed=(Math.random()*2**31)|0,r=await botSimRun(base,seed,B.team,botP(i));if(!r||!r.rec)throw new Error('The bot could not finish the heist');
+  const id=f.uid+'_'+Date.now().toString(36),doc={attacker:f.uid,attackerName:B.name,defender:target.id,win:!!r.win,at:Date.now(),arank:B.rank,drank:typeof target.data.rank==='number'?target.data.rank:B.rank,
+    league:B.league,dormant:false,seed:r.rec.seed,dt:r.rec.dt,ev:JSON.stringify(r.rec.ev),team:r.rec.team,base,v:1,gv:GAME_V};
+  await f.fs.setDoc(f.fs.doc(f.db,'raids/'+id),doc);try{await botPublish(i)}catch(e){}
+  const rec=prog.get('botRec',{}),k=B.name;rec[k]=rec[k]||{w:0,l:0};rec[k][doc.win?'w':'l']++;prog.set('botRec',rec);return doc}   /* each bot's running record, to judge its difficulty by */
+function botWatch(doc){SS.removeItem('replayFrom');try{SS.setItem('replay',JSON.stringify({dt:doc.dt||1/60,seed:doc.seed,ev:raidEvents(doc),team:doc.team||[],base:cleanBase(doc.base),name:doc.attackerName,win:doc.win,drank:doc.drank}))}catch(e){}
+  panelHold();sfx('whoosh');trans={t:0,phase:'close',retry:true,replay:true,keepPanel:true}}
+/* ---- the panel: players active in the last 7 days, and a bot to send at each ---- */
+const agoTxt=t=>{const m=Math.max(1,Math.round((Date.now()-t)/6e4));return m<60?m+'m ago':m<1440?Math.round(m/60)+'h ago':Math.round(m/1440)+'d ago'};
+async function openBots(){if(!isRS())return;openPanel('Raid bots','<p class="muted" id="botMsg" style="margin:4px 0 10px">Getting the bots ready…</p><div id="botList"></div>');
+  const msg=t=>{const e=document.getElementById('botMsg');if(e)e.textContent=t},list=()=>document.getElementById('botList');
+  let ids=[];try{for(let i=0;i<BOTS.length;i++)ids.push(await botPublish(i))}catch(e){msg('Could not sign the bots in: '+(e&&e.message||e));return}
+  msg('Loading players active in the last 7 days…');let rows=[];
+  try{const r=await ONLINE.collection('bases').where('updated','>',Date.now()-7*864e5).limit(500).get();rows=(r.docs||[]).map(d=>({id:d.id,data:d.data()})).filter(x=>x.data&&x.id!==MYID&&!ids.includes(x.id))}catch(e){msg('Could not load players: '+(e&&e.message||e));return}
+  rows.sort((a,b)=>(+b.data.updated||0)-(+a.data.updated||0));const rec=prog.get('botRec',{});msg((rows.length?`${rows.length} active player${rows.length>1?'s':''}`:'No other players active in the last 7 days')+' · '+BOTS.map(b=>{const r=rec[b.name];return b.name+' ('+LEAGUES[b.league-1].name.split(' ')[0]+(r?`, ${r.w}–${r.l}`:'')+')'}).join(', '));
+  const L=list();if(!L)return;L.style.cssText='display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow:auto';
+  for(const x of rows){const d=x.data,lg=leagueOf(d.rank|0),row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:rgba(0,0,0,.22)';
+    const nm=String(d.name||'Player').replace(/[<>&"]/g,'').slice(0,16);
+    row.innerHTML=`<div style="flex:1;min-width:0"><b>${nm}</b><div class="muted" style="font-size:12px">${lg.name} · ${d.rank|0} · seen ${agoTxt(+d.updated||0)}</div></div>`;
+    const sel=document.createElement('select');sel.style.cssText='font:700 13px system-ui;border-radius:8px;padding:4px';BOTS.forEach((b,i)=>{const o=document.createElement('option');o.value=i;o.textContent=b.name;if(b.league===lg.n)o.selected=true;sel.appendChild(o)});
+    const go=document.createElement('button');go.className='btn sm';go.textContent='Raid';const out=document.createElement('div');out.className='muted';out.style.cssText='font-size:12px;min-width:84px;text-align:right';
+    go.onclick=async()=>{if(go.disabled)return;go.disabled=true;sel.disabled=true;const bi=+sel.value;out.textContent=BOTS[bi].name+' is in…';
+      try{const doc=await botRaid(bi,x);out.innerHTML='';const t=document.createElement('span');t.textContent=doc.win?'Robbed them':'Got caught';t.style.color=doc.win?'#ffd45a':'#ff8a7a';
+        const w=document.createElement('button');w.className='btn sm';w.textContent='Watch';w.style.marginLeft='6px';w.onclick=()=>botWatch(doc);out.append(t,w)}
+      catch(e){out.textContent='Failed: '+(e&&e.message||e)}go.disabled=false;sel.disabled=false};
+    row.append(sel,go,out);L.appendChild(row)}}
 function endGame(win,ct){gameOver={win,t:0};clearHeistMark();if(REPLAY){replayEnd(win,ct);selCat=null;hintT=0;hint.style.opacity=0;return}
   if(OPP&&OPP.friendly&&!TEST_HEIST){frLastRaid=null;frSendP=frSendRaid(win);frResults(win,ct);selCat=null;hintT=0;hint.style.opacity=0;return}   /* friendly heist: no rewards, no rank, just the replay for them */
   if(OPP&&!OPP.cpu&&REC&&!TEST_HEIST)sendRaid(win);if(!TEST_HEIST)prog.set('firstRunDone',true);if(TEST_HEIST){testResults(win,ct);selCat=null;hintT=0;hint.style.opacity=0;return}if(win&&!REPLAY)try{for(const n of team)catMood(n,'proud')}catch(e){}   // the cats who pulled it off are proud for a while
@@ -7501,8 +7805,8 @@ function frame(now){if(LEAVING)return;   /* handed over to the next scene: freez
   if(now-lastFrameAt<1000/90&&!(typeof AISIM!=='undefined'&&AISIM)){requestAnimationFrame(frame);return}lastFrameAt=now;   /* fast screens: draw every other refresh (~60 fps) */
   const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;_dt=dt;simAcc+=dt*(REPLAY&&!gameOver?rpSpeed:1);let n=0;perfWatch(raw);{const bt=bandTarget();bandCur=!bandCur||Math.abs(bt-bandCur)<.5?bt:bandCur+(bt-bandCur)*Math.min(1,dt*10)}
   requestAnimationFrame(frame);   // scheduled first, so one bad frame can never stop the game loop for good
-  while(simAcc>=SIM_DT&&n<12){simAcc-=SIM_DT;n++;runSimStep()}if(n>=12)simAcc=0;
-  if(MODE==='heist')try{heistWatch();talkTick(dt)}catch(e){}try{frameRest(dt)}catch(e){console.error(e)}if(!titleCovers)try{draw()}catch(e){console.error(e)}   // nothing to draw under the (opaque) title screen
+  while(simAcc>=SIM_DT&&n<12){simAcc-=SIM_DT;n++;if(AIBOT.on)AIBOT.tick();runSimStep()}if(n>=12)simAcc=0;
+  if(AISIM)return;if(MODE==='heist')try{heistWatch();talkTick(dt)}catch(e){}try{frameRest(dt)}catch(e){console.error(e)}if(!titleCovers)try{draw()}catch(e){console.error(e)}   // nothing to draw under the (opaque) title screen
   if(drawnN<3&&++drawnN===2)try{if(parent!==window&&parent.__nekoDrawn)parent.__nekoDrawn(window)}catch(e){}   /* tell the shell this scene has painted, so it can swap over with no blank frame */
 }
 let drawnN=0;
@@ -8103,6 +8407,9 @@ hint.style.display='none';applyLayoutVars();drawTeamChips();hubCamApply();Object
 if(location.hash==='#replay'&&!REPLAY){location.hash='home';location.reload()}   // the replay's data didn't survive the reload: go home instead of sitting on a blank 'booting' screen
 else if(REPLAY){team.splice(0,team.length,...REPLAY.team.filter(n=>COATS.some(k=>k.name===n)));startHeist(true);trans={t:0,phase:'hold',retry:true,short:true,hold:.55}}
 else if(location.hash==='#heist'&&!TEST_HEIST&&prog.get('heistInProgress',null)){location.hash='home';location.reload()}   // refreshed mid-heist: back home (the penalty is applied there), not a free restart
+else if(AISIM){try{const tm=JSON.parse(SS.getItem('aiTeam')||'null');if(tm)team.splice(0,team.length,...tm.filter(n=>COATS.some(k=>k.name===n)))}catch(e){}
+  try{const pp=JSON.parse(SS.getItem('aiP')||'null');if(pp)AIBOT.P=Object.assign(JSON.parse(JSON.stringify(AI_DEF)),pp)}catch(e){}
+  startHeist(true);trans=null;document.documentElement.className='';const res=AIBOT.runNow();res.rec=REC?{seed:REC.seed,ev:REC.ev,dt:SIM_DT,team:cats.map(c=>c.k.name)}:null;window.__aiResult=res}   /* a raid bot's heist: play it out at once and leave the result for the page that asked */
 else if(location.hash==='#heist'||TEST_HEIST){startHeist(true);trans={t:0,phase:'hold',retry:true,short:true,hold:TEST_HEIST?.55:.8}}   // a real heist lingers on "Robbing X's manor" a moment longer
 if(location.hash==='#home'&&!SS.getItem('openRaidLog')&&!SS.getItem('openFriends'))SS.removeItem('listFocus');
 if(location.hash==='#home'&&SS.getItem('openRaidLog')){SS.removeItem('openRaidLog');setTimeout(()=>{try{openRaidLog()}catch(e){}},400)}
