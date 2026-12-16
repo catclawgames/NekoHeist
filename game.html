@@ -1627,7 +1627,33 @@ ROOMV[3]=Object.assign({},ROOMV[1],{maple:1,lint:'#3a1a12',wains:'#7a3a24',floor
     sIn:'#170c10',sLint:'#3a1a12',sBar:'#8a2a1e',sTie:'#5a1a12',sPanel:'#5a2a1a',
     plA:'#b59a7a',plB:'#94785a',wFr:'#8a2e20',wBar:'#5a1612',wKu:'#a04a2a',wLin:'#6a2418',wBd:'#9a5a3a',trBg:'#2a1010',trLn:'#d0703a',
     gl:['rgba(240,180,160,.20)','rgba(190,110,110,.14)','rgba(80,30,45,.32)']});
+/* Phantom League: a haunted manor. Grey weathered wood, cold violet light, torn paper; spirit lamps glow blue-white behind the screens,
+   a pale figure sometimes stands behind one, cobwebs gather in the corners, talismans are pasted on the walls, the east balconies are
+   boarded up, hitodama flames are carved in the west balconies' transoms and a wisp drifts by behind their frosted glass */
+ROOMV[4]=Object.assign({},ROOMV[1],{ghost:1,lint:'#2a2833',wains:'#4a4752',floor:'#5a5660',pLa:'#dfe8ff',pLb:'#7a86c0',barL:'#1c1a26',pDa:'#2e3352',pDb:'#1d2038',barD:'#121018',
+    gBg:'#2a2638',gRail:'#3a3648',tat:'#7d7a62',tatB:'#3a3a4e',scroll:'#cfcbbd',roller:'#16141c',store:'#38343e',sWin:'#1e2440',crA:'#5e5866',crB:'#4e4956',beam:'#2c2a34',beamB:'#55526a',
+    sIn:'#08080e',sLint:'#2a2833',sBar:'#3e3b48',sTie:'#2c2a34',sPanel:'#3a3742',
+    plA:'#8e8a98',plB:'#6c6878',wFr:'#5a5666',wBar:'#3a3646',wKu:'#6e6a80',wLin:'#4a4656',wBd:'#6a6676',trBg:'#14121c',trLn:'#9a96c8',
+    gl:['rgba(190,180,255,.24)','rgba(130,120,200,.18)','rgba(40,30,80,.36)']});
 function RVv(){return ROOMV[(SCENE&&SCENE.n)||1]||ROOMV[1]}
+/* corner cobweb: dir 1 = top-left corner, -1 = top-right */
+function cobweb(m,cx,cy,r,dir,a){m.save();m.translate(cx,cy);m.scale(dir,1);m.strokeStyle=`rgba(225,225,245,${a||.32})`;m.lineWidth=.7;const N=5,th=k=>k/(N-1)*Math.PI/2;
+  for(let k=0;k<N;k++){m.beginPath();m.moveTo(0,0);m.lineTo(Math.cos(th(k))*r,Math.sin(th(k))*r);m.stroke()}
+  for(let q=.3;q<=1.01;q+=.23){m.beginPath();for(let k=0;k<N;k++){const p=[Math.cos(th(k))*r*q,Math.sin(th(k))*r*q];if(!k)m.moveTo(p[0],p[1]);else{const pp=[Math.cos(th(k-1))*r*q,Math.sin(th(k-1))*r*q];m.quadraticCurveTo((p[0]+pp[0])*.38,(p[1]+pp[1])*.38,p[0],p[1])}}m.stroke()}m.restore()}
+/* a ragged tear in paper, showing the dark behind it */
+function paperTear(m,x,y,r){m.beginPath();for(let k=0;k<=12;k++){const a=k/12*Math.PI*2,q=r*(.55+R()*.55);k?m.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q*.8):m.moveTo(x+Math.cos(a)*q,y+Math.sin(a)*q*.8)}m.closePath();
+  m.fillStyle='#0b0a12';m.fill();m.lineWidth=1.2;m.strokeStyle='rgba(235,235,250,.45)';m.stroke()}
+/* a talisman (ofuda) pasted on a wall */
+function ofuda(m,x,y,h,rot){m.save();m.translate(x,y);m.rotate(rot||0);m.fillStyle='#e9e1c8';m.fillRect(-5,0,10,h);m.fillStyle='#a8261e';m.fillRect(-5,0,10,3);m.beginPath();m.arc(0,h*.7,2.6,0,7);m.fill();
+  m.strokeStyle='rgba(30,20,20,.6)';m.lineWidth=.8;for(let k=0;k<4;k++){m.beginPath();m.moveTo(-2.5,6+k*h*.12);m.lineTo(2.5,7.5+k*h*.12);m.stroke()}m.beginPath();m.rect(-5,0,10,h);m.lineWidth=1.1;m.strokeStyle=OUT;m.stroke();m.restore()}
+/* the faint figure of a long-haired ghost: no feet, the robe fades out */
+function ghostFigure(m,x,y,h,col){m.save();m.fillStyle=col;m.beginPath();m.arc(x,y-h*.86,h*.1,0,7);m.fill();
+  m.beginPath();m.moveTo(x-h*.11,y-h*.88);m.quadraticCurveTo(x-h*.2,y-h*.55,x-h*.15,y-h*.42);m.lineTo(x+h*.15,y-h*.42);m.quadraticCurveTo(x+h*.2,y-h*.55,x+h*.11,y-h*.88);m.fill();   /* long hair */
+  const g=m.createLinearGradient(0,y-h*.75,0,y);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');m.fillStyle=g;m.beginPath();m.moveTo(x-h*.12,y-h*.74);m.quadraticCurveTo(x-h*.3,y-h*.3,x-h*.24,y);m.lineTo(x+h*.24,y);m.quadraticCurveTo(x+h*.3,y-h*.3,x+h*.12,y-h*.74);m.closePath();m.fill();
+  m.strokeStyle=col;m.lineWidth=h*.045;m.lineCap='round';for(const s of [-1,1]){m.beginPath();m.moveTo(x+s*h*.13,y-h*.62);m.quadraticCurveTo(x+s*h*.2,y-h*.5,x+s*h*.08,y-h*.44);m.stroke()}   /* limp hands held forward */
+  m.restore()}
+/* a hitodama: a spirit flame with a curling tail */
+function hitodama(m,x,y,r,col,dir){m.save();m.translate(x,y);m.scale(dir||1,1);m.fillStyle=col;m.beginPath();m.arc(0,0,r,0,7);m.moveTo(r*.9,-r*.3);m.quadraticCurveTo(r*2.2,-r*1.2,r*2.8,-r*.4);m.quadraticCurveTo(r*1.8,-r*.2,r*.6,r*.8);m.fill();m.restore()}
 /* a maple leaf: seven pointed lobes on a short stem */
 function mapleLeaf(m,x,y,r,rot,col){m.save();m.translate(x,y);m.rotate(rot||0);m.beginPath();for(let k=0;k<=70;k++){const a=-Math.PI/2+(k/70)*Math.PI*2,lob=Math.abs(Math.cos(a*3.5+Math.PI*1.75)),q=r*(.42+.58*Math.pow(lob,.6))*(a>Math.PI*.3&&a<Math.PI*.7?.55:1);k?m.lineTo(Math.cos(a)*q,Math.sin(a)*q):m.moveTo(Math.cos(a)*q,Math.sin(a)*q)}
   m.closePath();m.fillStyle=col;m.fill();m.fillRect(-.5,0,1,r*.75);m.restore()}
@@ -1685,10 +1711,12 @@ function drawRoom(m,x,y,w,h,type){const v=RVv();
     m.beginPath();m.rect(x,tatY,w,24);strokeOut(m,2.2);
     if(R()<.45){ // hanging scroll
       const sx=x+w*.5-12,sy=y+50;m.fillStyle=v.scroll;m.fillRect(sx,sy,24,52);
-      if(v.bamboo)bambooSprig(m,sx+10,sy+46,38,'rgba(30,40,20,.8)');else if(v.maple){m.strokeStyle='rgba(40,25,15,.8)';m.lineWidth=1.4;m.beginPath();m.moveTo(sx+3,sy+12);m.quadraticCurveTo(sx+14,sy+18,sx+20,sy+34);m.stroke();for(const [lx,ly,lr] of [[sx+10,sy+18,5],[sx+17,sy+27,4.5],[sx+7,sy+33,4],[sx+15,sy+41,3.5]])mapleLeaf(m,lx,ly,lr,R()*2,'#b3301e')}else{m.strokeStyle='rgba(30,20,10,.75)';m.lineWidth=2;m.beginPath();m.moveTo(sx+12,sy+10);m.bezierCurveTo(sx+4,sy+20,sx+20,sy+28,sx+11,sy+42);m.stroke()}   /* Thief: an ink bamboo */
+      if(v.bamboo)bambooSprig(m,sx+10,sy+46,38,'rgba(30,40,20,.8)');else if(v.ghost){ghostFigure(m,sx+12,sy+50,40,'rgba(60,62,95,.72)');m.fillStyle='rgba(20,15,30,.7)';m.fillRect(sx+10,sy+11,4,1.2)}   /* Phantom: a ghost painting */
+      else if(v.maple){m.strokeStyle='rgba(40,25,15,.8)';m.lineWidth=1.4;m.beginPath();m.moveTo(sx+3,sy+12);m.quadraticCurveTo(sx+14,sy+18,sx+20,sy+34);m.stroke();for(const [lx,ly,lr] of [[sx+10,sy+18,5],[sx+17,sy+27,4.5],[sx+7,sy+33,4],[sx+15,sy+41,3.5]])mapleLeaf(m,lx,ly,lr,R()*2,'#b3301e')}else{m.strokeStyle='rgba(30,20,10,.75)';m.lineWidth=2;m.beginPath();m.moveTo(sx+12,sy+10);m.bezierCurveTo(sx+4,sy+20,sx+20,sy+28,sx+11,sy+42);m.stroke()}   /* Thief: an ink bamboo */
       m.beginPath();m.rect(sx,sy,24,52);strokeOut(m,1.8);
       for(const ry of [sy-3,sy+50]){rr(m,sx-3,ry,30,5,2);m.fillStyle=v.roller;m.fill();strokeOut(m,1.4)}
     }
+    if(v.ghost){ofuda(m,x+w*.16,y+50,24,-.08);if(R()<.6)ofuda(m,x+w*.84,y+56,22,.1);cobweb(m,x+2,y+14,22,1);if(R()<.5)cobweb(m,x+w-2,y+14,16,-1)}
   }else if(type==='lit'||type==='dark'){
     const lit=type==='lit';
     m.fillStyle=v.lint;m.fillRect(x,y,w,h);
@@ -1698,7 +1726,12 @@ function drawRoom(m,x,y,w,h,type){const v=RVv();
     m.beginPath();m.rect(x,wy,w,32);strokeOut(m,2.2);
     if(lit)shojiGrid(m,x+4,y+14,w-8,wy-y-16,v.pLa,v.pLb,v.barL,true);
     else shojiGrid(m,x+4,y+14,w-8,wy-y-16,v.pDa,v.pDb,v.barD,false);
-    if(lit&&v.bamboo&&R()<.6){for(let k=0,bx0=x+w*(.12+R()*.5);k<2+(R()<.5?1:0);k++)bambooSprig(m,bx0+k*(13+R()*6),wy-2,(wy-y)*(.55+R()*.3),'rgba(55,70,25,.38)')}   /* Thief: bamboo shadows on the paper */
+    if(v.ghost){const pw=w-8,ph=wy-y-16;   /* Phantom: torn paper, a spirit lamp's cold glow, sometimes a figure behind the screen */
+      if(lit){const g=m.createRadialGradient(x+w/2,y+14+ph*.5,4,x+w/2,y+14+ph*.5,pw*.6);g.addColorStop(0,'rgba(200,230,255,.35)');g.addColorStop(1,'rgba(200,230,255,0)');m.fillStyle=g;m.fillRect(x+4,y+14,pw,ph);
+        const r0=R();if(r0<.55)ghostFigure(m,x+w*(.3+R()*.4),wy-2,ph*.92,'rgba(30,32,70,.5)');else if(r0<.8){m.fillStyle='rgba(60,30,50,.35)';const hx=x+w*(.25+R()*.5),hy=y+30+R()*ph*.4;m.beginPath();m.ellipse(hx,hy+8,6,7,0,0,7);m.fill();for(let k=0;k<5;k++){m.save();m.translate(hx-6+k*3,hy+3);m.rotate((k-2)*.18);m.fillRect(-1.2,-12+(k===0?6:0),2.4,12-(k===0?4:0));m.restore()}}}   /* a hand pressed on the paper */
+      for(let k=0,n=1+(R()<.6?1:0)+(R()<.3?1:0);k<n;k++)paperTear(m,x+8+R()*(pw-12),y+20+R()*(ph-14),4+R()*6);
+      cobweb(m,x+4,y+14,16+R()*10,1,.38);if(R()<.4)cobweb(m,x+w-4,y+14,14,-1,.32)}
+    else if(lit&&v.bamboo&&R()<.6){for(let k=0,bx0=x+w*(.12+R()*.5);k<2+(R()<.5?1:0);k++)bambooSprig(m,bx0+k*(13+R()*6),wy-2,(wy-y)*(.55+R()*.3),'rgba(55,70,25,.38)')}   /* Thief: bamboo shadows on the paper */
     else if(lit&&v.maple&&R()<.6){const bx0=x+w*(.15+R()*.3),by0=y+16;m.strokeStyle='rgba(90,35,10,.32)';m.lineWidth=2;m.beginPath();m.moveTo(bx0-30,by0);m.quadraticCurveTo(bx0,by0+12,bx0+40,by0+30);m.stroke();   /* Burglar: a maple branch's shadow on the paper */
       for(let k=0;k<6;k++)mapleLeaf(m,bx0-20+k*12+R()*6,by0+4+k*4.5+R()*8,5+R()*3,R()*6,'rgba(110,35,10,.3)')}
     else if(lit&&R()<.5){ // silhouette of a vase behind paper
@@ -1716,6 +1749,7 @@ function drawRoom(m,x,y,w,h,type){const v=RVv();
     m.fillStyle=v.roller;for(let k=1;k<6;k++)m.fillRect(wx+k*68/6-2,wy,4,44);
     m.beginPath();m.rect(wx,wy,68,44);strokeOut(m,3);
     // crates
+    if(v.ghost){cobweb(m,x+2,y+2,30,1,.4);cobweb(m,x+w-2,y+2,22,-1,.35);m.fillStyle='rgba(180,180,210,.07)';m.fillRect(x,y+h-fl-6,w,6)}   /* Phantom: thick webs and dust */
     if(v.maple)for(let k=0;k<5;k++)mapleLeaf(m,x+12+R()*(w-24),y+h-fl-2-R()*3,3+R()*1.5,R()*6,R()<.5?'#a8321e':'#c4682a');   /* Burglar: a few fallen leaves */
     const by=y+h-fl;let bx=x+10;
     for(let k=0;k<3&&bx<x+w-40;k++){const bw=30+R()*20,bh=24+R()*18;
@@ -1836,6 +1870,11 @@ function sealedBalcony(m,x,y,w,h){const v=RVv();
   if(v.maple){   /* Burglar: a red noren hung over the grille, split into panels, with a maple crest */
     const ny=y+14,nh=(split-y)*.5;m.fillStyle='#8a1e18';m.fillRect(x+2,ny,w-4,nh);m.fillStyle='rgba(0,0,0,.25)';for(const fx of [x+w/3,x+w*2/3])m.fillRect(fx-1,ny+nh*.35,2,nh*.65);
     m.fillStyle='rgba(255,220,200,.08)';m.fillRect(x+2,ny,w-4,3);m.beginPath();m.rect(x+2,ny,w-4,nh);strokeOut(m,1.6);mapleLeaf(m,x+w/2,ny+nh*.45,7,0,'#f1dcc0')}
+  if(v.ghost){   /* Phantom: boarded up, nailed planks across the grille and talismans to keep something in */
+    const bh=split-y-14;for(const [a,b,th] of [[.08,.85,9],[.9,.12,8],[.02,.55,7]]){const y0=y+14+bh*a,y1=y+14+bh*b;m.save();m.beginPath();m.rect(x,y+14,w,bh);m.clip();
+      const ang=Math.atan2(y1-y0,w),len=Math.hypot(w,y1-y0);m.translate(x,y0);m.rotate(ang);wood(m,-4,-th/2,len+8,th,'#5a5462','h');m.beginPath();m.rect(-4,-th/2,len+8,th);strokeOut(m,1.4);
+      m.fillStyle='#9a98a8';for(const px of [6,len-6]){m.beginPath();m.arc(px,0,1.3,0,7);m.fill()}m.restore()}
+    ofuda(m,x+w*.3,y+18,26,-.12);ofuda(m,x+w*.62,y+22,24,.09);cobweb(m,x,y+14,18,1,.4)}
   // mid rail
   wood(m,x,split-4,w,9,v.sLint,'h');m.beginPath();m.rect(x,split-4,w,9);strokeOut(m,2.2);
   // solid lower panel with iron straps
@@ -1875,9 +1914,10 @@ function westBalconyRoom(m,i){const v=RVv();const y=floorTop(i),fy=y+FH-11,{x0,x
   {const ky=gy,kh=9;m.strokeStyle=v.wKu;m.lineWidth=1.3;for(const hx of [gx,gx+gw/2+2]){const hw=gw/2-2;m.beginPath();m.moveTo(hx,ky+kh);m.lineTo(hx+hw,ky+kh);for(let k=0;k<=hw;k+=hw/6){m.moveTo(hx+k,ky);m.lineTo(hx+k,ky+kh)}
     for(let k=0;k<hw;k+=hw/6){m.moveTo(hx+k,ky+kh);m.lineTo(hx+k+hw/12,ky+kh*.35);m.lineTo(hx+k+hw/6,ky+kh)}m.stroke()}}   /* a little kumiko frieze */
   m.beginPath();m.rect(gx-5,gy-4,gw+10,gh+9);strokeOut(m,2);
+  if(v.ghost){cobweb(m,gx,gy,20,1,.45);if(i%2)cobweb(m,gx+gw,gy,14,-1,.4)}
   // transom (ranma) over the window: a carved band of waves (seigaiha) between two rails
   {const rx=gx-5,rw=gw+10,ry=L+3,rh=TR-L-4;m.fillStyle=v.trBg;m.fillRect(rx,ry,rw,rh);m.save();m.beginPath();m.rect(rx,ry,rw,rh);m.clip();
-    if(v.maple){for(let xx=rx+7,k=0;xx<rx+rw-2;xx+=13,k++)mapleLeaf(m,xx,ry+rh/2+(k%2?1:-1),4.2,(k%3-1)*.4,v.trLn)}else if(v.bamboo){m.fillStyle=v.trLn;for(let xx=rx+4,k=0;xx<rx+rw;xx+=11,k++){const yy=ry+rh/2,d=k%2?1:-1;m.beginPath();m.ellipse(xx,yy+d*1.5,5.5,1.6,d*.5,0,7);m.fill();m.beginPath();m.ellipse(xx+4,yy-d*1.2,4.5,1.4,-d*.6,0,7);m.fill()}}else{m.strokeStyle=v.trLn;m.lineWidth=.8;const r=7;for(let row=0,yy=ry+rh+3;yy>ry-r;yy-=r*.6,row++)for(let xx=rx-(row%2?r:0);xx<rx+rw+r;xx+=r*2){for(const k of [1,.62]){m.beginPath();m.arc(xx,yy,r*k,Math.PI,0);m.stroke()}}}m.restore();
+    if(v.ghost){for(let xx=rx+9,k=0;xx<rx+rw-6;xx+=18,k++)hitodama(m,xx,ry+rh/2+(k%2?1.2:-1.2),2.6,v.trLn,k%2?1:-1)}else if(v.maple){for(let xx=rx+7,k=0;xx<rx+rw-2;xx+=13,k++)mapleLeaf(m,xx,ry+rh/2+(k%2?1:-1),4.2,(k%3-1)*.4,v.trLn)}else if(v.bamboo){m.fillStyle=v.trLn;for(let xx=rx+4,k=0;xx<rx+rw;xx+=11,k++){const yy=ry+rh/2,d=k%2?1:-1;m.beginPath();m.ellipse(xx,yy+d*1.5,5.5,1.6,d*.5,0,7);m.fill();m.beginPath();m.ellipse(xx+4,yy-d*1.2,4.5,1.4,-d*.6,0,7);m.fill()}}else{m.strokeStyle=v.trLn;m.lineWidth=.8;const r=7;for(let row=0,yy=ry+rh+3;yy>ry-r;yy-=r*.6,row++)for(let xx=rx-(row%2?r:0);xx<rx+rw+r;xx+=r*2){for(const k of [1,.62]){m.beginPath();m.arc(xx,yy,r*k,Math.PI,0);m.stroke()}}}m.restore();
     m.beginPath();m.rect(rx,ry,rw,rh);strokeOut(m,1.8)}
   // lintel (nageshi) right across, under the eave
   wood(m,x0,y,x1-x0,WB.lin,v.wLin,'h');m.beginPath();m.rect(x0,y,x1-x0,WB.lin);strokeOut(m,2);
@@ -1898,6 +1938,8 @@ function glassWarp(c,vx0,vx1){if(vx0>BAL||vx1<0)return;const tf=c.getTransform()
     c.save();c.setTransform(1,0,0,1,0,0);c.beginPath();c.rect(ax,ay,aw,ah);c.clip();const N=22,sh=ah/N,amp=2*tf.a;
     for(let k=0;k<N;k++){const wy=(ay+k*sh-tf.f)/tf.d,o=(Math.sin(wy*.21+i*1.3)*.7+Math.sin(wy*.067+2)*.5)*amp,sy=k*sh,sv=Math.sin(wy*.13)*.6*tf.d;   /* the ripple follows the glass, not the screen */
       c.drawImage(warpCv,0,Math.max(0,sy+sv),aw,Math.min(sh+1,ah-Math.max(0,sy+sv)),ax+o-aw*.015,ay+sy,aw*1.03,sh+1)}   /* a touch of magnification, like thick glass */
+    if(RVv().ghost){const per=11+i*2.3,u=((T+i*4.1)%per)/per;if(u<.55){const q=u/.55,px=ax+aw*(1.1-q*1.25),py=ay+ah*(.35+.18*Math.sin(q*6+i))+Math.sin(T*3+i)*ah*.04,rr=ah*.16,al=Math.sin(q*Math.PI)*.55;   /* Phantom: now and then a wisp drifts past outside */
+      for(let k=5;k>=0;k--){const tx=px+k*rr*.55,ty=py-Math.sin(q*6+i-k*.4)*ah*.03,g=c.createRadialGradient(tx,ty,0,tx,ty,rr*(1-k*.1));g.addColorStop(0,`rgba(210,220,255,${al*(1-k/6)})`);g.addColorStop(1,'rgba(160,170,255,0)');c.fillStyle=g;c.beginPath();c.arc(tx,ty,rr*(1-k*.1),0,7);c.fill()}}}
     c.restore()}}
 /* ============ BUILD MANOR BITMAP ============ */
 let RES=2, manor=null, rooms=[];
