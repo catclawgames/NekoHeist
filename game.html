@@ -6015,10 +6015,12 @@ function txtPop(c,t,col,w){const q=t/.55;if(q<=0||q>=1)return;c.save();c.lineCap
   c.restore()}
 /* the closing screen carries a faint pattern of the league: bamboo stalks, maple leaves, drifting fog, stars */
 const TPAT={};function transPat(c,n){if(n<2)return null;if(TPAT[n]!==undefined)return TPAT[n];const S=160,cv=mk(S,S),m=cv.getContext('2d');let q=n*1013;const Q=()=>(q=(q*16807)%2147483647)/2147483647;
-  if(n===2){for(const x of [26,98]){m.fillStyle='rgba(110,170,120,.1)';m.fillRect(x,0,10,S);for(let y=10;y<S;y+=38){m.fillStyle='rgba(150,210,160,.14)';m.fillRect(x-1,y,12,2)}}m.fillStyle='rgba(120,190,130,.1)';for(let k=0;k<6;k++){m.save();m.translate(Q()*S,Q()*S);m.rotate(Q()*6);m.beginPath();m.ellipse(0,0,12,3,0,0,7);m.fill();m.restore()}}
-  if(n===3)for(let k=0;k<7;k++)mapleLeaf(m,Q()*S,Q()*S,7+Q()*4,Q()*6,'rgba(200,80,50,.13)');
-  if(n===4)for(let k=0;k<5;k++){const g=m.createRadialGradient(0,0,0,0,0,40);g.addColorStop(0,'rgba(170,175,220,.09)');g.addColorStop(1,'rgba(170,175,220,0)');m.save();m.translate(Q()*S,Q()*S);m.scale(1.8,.6);m.fillStyle=g;m.beginPath();m.arc(0,0,40,0,7);m.fill();m.restore()}
-  if(n===5){for(let k=0;k<26;k++){m.fillStyle=`rgba(230,225,255,${.15+Q()*.35})`;const s=Q()<.85?1:1.8;m.fillRect(Q()*S,Q()*S,s,s)}m.fillStyle='rgba(255,215,110,.35)';for(let k=0;k<2;k++){const x=Q()*S,y=Q()*S;m.beginPath();for(let a=0;a<8;a++){const r=a%2?1.2:4,an=a*Math.PI/4;m.lineTo(x+Math.cos(an)*r,y+Math.sin(an)*r)}m.fill()}}
+  /* anything near the tile's edge is drawn again on the opposite side too, so the repeating tiles join without seams */
+  const W9=(x,y,f)=>{for(const ox of [-S,0,S])for(const oy of [-S,0,S])f(x+ox,y+oy)};
+  if(n===2){for(const x of [26,98]){m.fillStyle='rgba(110,170,120,.1)';m.fillRect(x,0,10,S);for(let y=10;y<S;y+=38){m.fillStyle='rgba(150,210,160,.14)';m.fillRect(x-1,y,12,2)}}m.fillStyle='rgba(120,190,130,.1)';for(let k=0;k<6;k++){const x=Q()*S,y=Q()*S,a=Q()*6;W9(x,y,(X,Y)=>{m.save();m.translate(X,Y);m.rotate(a);m.beginPath();m.ellipse(0,0,12,3,0,0,7);m.fill();m.restore()})}}
+  if(n===3)for(let k=0;k<7;k++){const x=Q()*S,y=Q()*S,r=7+Q()*4,a=Q()*6;W9(x,y,(X,Y)=>mapleLeaf(m,X,Y,r,a,'rgba(200,80,50,.13)'))}
+  if(n===4)for(let k=0;k<5;k++){const g=m.createRadialGradient(0,0,0,0,0,40);g.addColorStop(0,'rgba(170,175,220,.09)');g.addColorStop(1,'rgba(170,175,220,0)');const x=Q()*S,y=Q()*S;W9(x,y,(X,Y)=>{m.save();m.translate(X,Y);m.scale(1.8,.6);m.fillStyle=g;m.beginPath();m.arc(0,0,40,0,7);m.fill();m.restore()})}
+  if(n===5){for(let k=0;k<26;k++){m.fillStyle=`rgba(230,225,255,${.15+Q()*.35})`;const s=Q()<.85?1:1.8;m.fillRect(Q()*S,Q()*S,s,s)}m.fillStyle='rgba(255,215,110,.35)';for(let k=0;k<2;k++){W9(Q()*S,Q()*S,(x,y)=>{m.beginPath();for(let a=0;a<8;a++){const r=a%2?1.2:4,an=a*Math.PI/4;m.lineTo(x+Math.cos(an)*r,y+Math.sin(an)*r)}m.fill()})}}
   return TPAT[n]=c.createPattern(cv,'repeat')}
 function drawTrans(c){if(!trans)return;if(trans.league){drawLeagueWelcome(c);return}const R=Math.hypot(SW,SHh)*.6;let r;
   if(trans.phase==='close')r=R*(1-easeIO(Math.min(1,trans.t/T_CLOSE)));else if(trans.phase==='hold'||trans.phase==='wait')r=0;else r=R*easeIO(Math.min(1,trans.t/T_OPEN));
