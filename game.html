@@ -7140,7 +7140,7 @@ function showTitle(){BOOT.title=false;document.documentElement.classList.add('ui
     fx.addEventListener('pointerdown',e=>e.stopPropagation());fx.addEventListener('pointerup',e=>e.stopPropagation());document.body.appendChild(fx);
     const fm=fx.getContext('2d'),VW=innerWidth,VH=innerHeight,fd=Math.min(2,devicePixelRatio||1);fx.width=Math.round(VW*fd);fx.height=Math.round(VH*fd);
     const cx=VW/2,cy=VH*.48,Rmax=Math.hypot(VW,VH)*.62,ei=q=>q*q*q,eo3=q=>1-Math.pow(1-q,3),eoB=q=>{const c1=1.5,c3=c1+1;return 1+c3*Math.pow(q-1,3)+c1*Math.pow(q-1,2)};
-    const head=(r)=>{fm.beginPath();fm.ellipse(cx,cy+r*.08,r,r*.9,0,0,7);fm.moveTo(cx-r*.92,cy-r*.18);fm.lineTo(cx-r*.78,cy-r*1.12);fm.lineTo(cx-r*.22,cy-r*.78);fm.closePath();fm.moveTo(cx+r*.92,cy-r*.18);fm.lineTo(cx+r*.78,cy-r*1.12);fm.lineTo(cx+r*.22,cy-r*.78);fm.closePath()};
+    const head=(r)=>{fm.beginPath();fm.ellipse(cx,cy+r*.08,r,r*.9,0,0,7);fm.moveTo(cx-r*.92,cy-r*.18);fm.lineTo(cx-r*.78,cy-r*1.12);fm.lineTo(cx-r*.22,cy-r*.78);fm.closePath();fm.moveTo(cx+r*.22,cy-r*.78);fm.lineTo(cx+r*.78,cy-r*1.12);fm.lineTo(cx+r*.92,cy-r*.18);fm.closePath()};   /* the right ear is traced the same way round as the head and left ear, or where they overlap it cancels out and leaves a seam */
     const iris=(r)=>{fm.setTransform(fd,0,0,fd,0,0);fm.clearRect(0,0,VW,VH);fm.globalCompositeOperation='source-over';fm.fillStyle='#090a1c';fm.fillRect(0,0,VW,VH);
       if(r<=.5)return;const rim=Math.max(2,Math.min(6,r*.08)),ol=Math.max(1.5,rim*.5);
       fm.globalCompositeOperation='destination-out';head(r+rim+ol);fm.fill();fm.globalCompositeOperation='source-over';fm.fillStyle='#17120e';head(r+rim+ol);fm.fill();
