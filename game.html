@@ -3610,21 +3610,6 @@ function drawShrooms(c,list=SHROOMS,all=false){
     c.fillStyle=g;c.beginPath();c.arc(f.x,f.y,f.r,0,7);c.fill()}c.globalAlpha=1}
 /* Kumo (swift): little speed streaks trailing behind him while he's on the move - walking or mid-jump - in a cool blue-white, with a
    puff of dust kicked up each time he sets off (drawing only) */
-const SWIFT=new WeakMap();let swiftCv=null;
-/* Kumo's speed: fading pale-blue afterimages of him strung out behind as he moves, plus a small dust kick as he sets off (drawing only) */
-function drawSwiftFx(c){for(const ct of cats){if(!ct.cell||isOut(ct)||ct.escape||psv(ct)!=='swift'||ct.flashT>0)continue;const p=catDrawPos(ct);let st=SWIFT.get(ct);
-    if(!st){SWIFT.set(ct,{h:[],a:0,t:T,moving:false,x:p.x});continue}const dt=T-st.t;st.t=T;if(dt<0||dt>.2){st.h.length=0;st.a=0}
-    st.h.push({x:p.x,y:p.y,t:T});while(st.h.length>2&&T-st.h[1].t>.3)st.h.shift();
-    const old=st.h[0],sp=old&&T-old.t>.02?Math.hypot(p.x-old.x,p.y-old.y)/(T-old.t):0,mv=!!ct.mv&&sp>40;
-    if(mv&&!st.moving&&Math.abs(p.x-old.x)>1){const dir=Math.sign(p.x-old.x);for(let k=0;k<3;k++)puff(p.x-dir*8,p.y-3,-dir*(20+Math.random()*30),-6-Math.random()*10,1.4+Math.random()*1.2,.25)}st.moving=mv;
-    st.a+=((mv?1:0)-st.a)*Math.min(1,Math.max(0,dt)*(mv?12:7));if(st.a<.03)continue;
-    const at=tt=>{const H=st.h;for(let k=H.length-1;k>0;k--)if(H[k-1].t<=tt){const A=H[k-1],B=H[k],u=B.t>A.t?(tt-A.t)/(B.t-A.t):1;return{x:A.x+(B.x-A.x)*u,y:A.y+(B.y-A.y)*u}}return H[0]};
-    const z=cam.z,S=CAT_WORLD*1.6,px=Math.ceil(S*z*dpr);if(!swiftCv||swiftCv.width<px)swiftCv=mk(px,px);
-    const m=swiftCv.getContext('2d');m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,swiftCv.width,swiftCv.height);
-    const k=z*dpr;m.setTransform(k,0,0,k,S*.5*k,S*.82*k);const ps=ct.pose,py=(ps.pivY||0)*CAT_WORLD;
-    m.save();m.translate(ps.piv*CAT_WORLD,-py);m.rotate(ps.rot);m.translate(-ps.piv*CAT_WORLD,py);m.scale(ps.sx,ps.sy);drawCat(m,0,0,CAT_WORLD,z,ct,ct.face,ct.moving);m.restore();
-    m.setTransform(1,0,0,1,0,0);m.globalCompositeOperation='source-atop';m.fillStyle='rgba(150,215,255,.78)';m.fillRect(0,0,px,px);m.globalCompositeOperation='source-over';
-    c.save();for(let g=3;g>=1;g--){const q=at(T-g*.075);if(Math.hypot(q.x-p.x,q.y-p.y)<3*g)continue;c.globalAlpha=st.a*(.5-g*.12);c.drawImage(swiftCv,0,0,px,px,q.x-S*.5,q.y-S*.82,S,S)}c.restore()}}
 function drawPassiveFx(c){
   for(const ct of cats){if(!ct.cell||isOut(ct))continue;const p=catWorldPos(ct);
     if(ct.hissT>0){const q=1-ct.hissT/.9,a=Math.min(1,ct.hissT/.25),fc=ct.face,mx=p.x+fc*CAT_WORLD*.42,my=p.y-CAT_WORLD*.6;   /* Mochi's hiss: a blast of air from her mouth */
@@ -7698,7 +7683,7 @@ function draw(){
       c.setLineDash(hov?[]:[10,8]);c.lineWidth=hov?4:3;c.strokeStyle=`rgba(255,220,120,${hov?1:.45+.45*pulse})`;c.stroke();c.setLineDash([])}}
   if(MODE==='hub')drawHubCats(c,z);
   // cats in the manor
-  if(MODE!=='hub')drawFootprints(c);drawInk(c);drawSwiftFx(c);for(const ct of cats){if(!ct.cell||ct.dragging||ct.escape||isOut(ct))continue;drawManorCat(c,ct,z)}
+  if(MODE!=='hub')drawFootprints(c);drawInk(c);for(const ct of cats){if(!ct.cell||ct.dragging||ct.escape||isOut(ct))continue;drawManorCat(c,ct,z)}
   if(!HUB)drawWindups(c,WINDUPS.filter(w=>fogAt(w.f,w.c).a<=.01));   // the wind-up mouse zips around in front of the guards and the cats (in rooms in view)
   drawDogs(c,z,true); // a biting dog is drawn in front of its prey
   drawScuffle(c);
