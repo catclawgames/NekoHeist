@@ -1606,17 +1606,36 @@ function post(m,cx,y0,y1,w,col){
   m.fillStyle=g;m.fillRect(x,y0,w,y1-y0);
   m.beginPath();m.rect(x,y0,w,y1-y0);strokeOut(m,3);
 }
-function beamWood(m,x,y,w,h){
-  wood(m,x,y,w,h,'#4a3119','h');
+/* ============ LEAGUE INTERIORS ============
+   every league keeps the same rooms and balconies, dressed in its own materials. 1 (Sneak) is the original look */
+const ROOMV={1:{lint:'#3a2812',wains:'#6b4a26',floor:'#86602f',pLa:'#ffe9b0',pLb:'#d99f55',barL:'#3b2614',pDa:'#55658a',pDb:'#3a4566',barD:'#1f150c',
+    gBg:'#253a10',gRail:'#3a3312',tat:'#a8923f',tatB:'#2b4720',scroll:'#d3c69c',roller:'#2a1c10',store:'#4e341b',sWin:'#2a3d63',crA:'#8a6233',crB:'#7a5428',beam:'#4a3119',beamB:'#7a5a32',
+    sIn:'#10131f',sLint:'#3a2812',sBar:'#5a3d1f',sTie:'#4a3119',sPanel:'#5b3e20',
+    plA:'#9a8e74',plB:'#7f735c',wFr:'#8a6a40',wBar:'#6b4f2c',wKu:'#7a5a33',wLin:'#7a5a34',wBd:'#a9835a',trBg:'#2c2016',trLn:'#9c7a48',
+    gl:['rgba(170,215,235,.20)','rgba(110,160,190,.14)','rgba(40,70,95,.30)']}};
+/* Thief League: a bamboo grove manor. Pale bamboo, sage plaster, red-lacquer bars, teal night glass; bamboo nodes on the slats, bamboo
+   shadows behind lit paper, ink bamboo on the scrolls, bamboo blinds on the east balconies, leaves carved in the west balconies' transoms */
+ROOMV[2]=Object.assign({},ROOMV[1],{bamboo:1,lint:'#4a3e1e',wains:'#8c7a42',floor:'#9a8048',pLa:'#f4efbe',pLb:'#c7a95e',barL:'#6a2a1e',pDa:'#4e6e73',pDb:'#334f55',barD:'#2c1610',
+    gBg:'#1d3524',gRail:'#5a5a2a',tat:'#b0a04a',tatB:'#7a2a22',scroll:'#dcd2a6',roller:'#5a1e16',store:'#6a5f2e',sWin:'#24474a',crA:'#9a7e44',crB:'#86683a',beam:'#4f4220',beamB:'#8c7a42',
+    sIn:'#0f1a17',sLint:'#4a3e1e',sBar:'#8c7a42',sTie:'#7a2a22',sPanel:'#6f6232',
+    plA:'#9aa57e',plB:'#7c8865',wFr:'#b39a5a',wBar:'#7a2a22',wKu:'#8a7440',wLin:'#9a8148',wBd:'#c4ab6c',trBg:'#23301f',trLn:'#a7b67a',
+    gl:['rgba(170,225,200,.20)','rgba(110,170,150,.14)','rgba(35,75,65,.30)']});
+function RVv(){return ROOMV[(SCENE&&SCENE.n)||1]||ROOMV[1]}
+/* bamboo nodes across a vertical stalk or slat: a dark ring with a pale lip */
+function bambooNodes(m,x,w,y0,y1,step,ph){for(let y=y0+(ph||0)%step+step*.5;y<y1-3;y+=step){m.fillStyle='rgba(30,25,5,.45)';m.fillRect(x,y,w,1.6);m.fillStyle='rgba(255,250,200,.18)';m.fillRect(x,y+1.6,w,1)}}
+function bambooSprig(m,x,y,h,col){m.fillStyle=col;m.fillRect(x-1.5,y-h,3,h);for(let k=1;k<4;k++)m.fillRect(x-2.3,y-h*k/4,4.6,1.2);
+  for(const [dy,dir,l] of [[.78,1,13],[.62,-1,11],[.45,1,12],[.3,-1,10]]){m.beginPath();m.ellipse(x+dir*l*.55,y-h*dy,l*.55,2,dir*.45,0,7);m.fill()}}
+function beamWood(m,x,y,w,h){const v=RVv();
+  wood(m,x,y,w,h,v.beam,'h');
   m.fillStyle='rgba(255,210,150,.14)';m.fillRect(x,y+1,w,3);
   m.fillStyle='rgba(0,0,0,.3)';m.fillRect(x,y+h-4,w,4);
-  for(let bx=x+24;bx<x+w-20;bx+=64){rr(m,bx,y+4,22,h-8,2);m.fillStyle='#7a5a32';m.fill();strokeOut(m,1.6)}
+  for(let bx=x+24;bx<x+w-20;bx+=64){rr(m,bx,y+4,22,h-8,2);m.fillStyle=v.beamB;m.fill();strokeOut(m,1.6)}
   m.beginPath();m.rect(x,y,w,h);strokeOut(m,2.6);
 }
 
 /* ============ ROOMS ============ */
 function roomFloor(m,x,y,w,h){ // plank floor band at bottom
-  const fy=y+h-22;wood(m,x,fy,w,22,'#86602f','h');
+  const fy=y+h-22;wood(m,x,fy,w,22,RVv().floor,'h');
   m.strokeStyle='rgba(20,10,0,.35)';m.lineWidth=1.2;
   for(let k=0;k<3;k++){m.beginPath();m.moveTo(x,fy+6+k*6);m.lineTo(x+w,fy+6+k*6);m.stroke()}
   m.fillStyle='rgba(255,220,160,.12)';m.fillRect(x,fy,w,2);
@@ -1637,57 +1656,59 @@ function shojiGrid(m,x,y,w,h,paperA,paperB,bar,glow){
   for(let i=1;i<panels;i++){const xx=x+i*w/panels;m.fillRect(xx-3,y,6,h)}
   m.beginPath();m.rect(x,y,w,h);strokeOut(m,3);
 }
-function drawRoom(m,x,y,w,h,type){
+function drawRoom(m,x,y,w,h,type){const v=RVv();
   const fl=22;
   if(type==='green'){
-    m.fillStyle='#253a10';m.fillRect(x,y,w,h);
+    m.fillStyle=v.gBg;m.fillRect(x,y,w,h);
     const g=m.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'rgba(0,0,0,.35)');g.addColorStop(.5,'rgba(0,0,0,0)');m.fillStyle=g;m.fillRect(x,y,w,h);
     m.fillStyle='rgba(255,255,255,.04)';m.fillRect(x,y+h*.45,w,h*.2);
-    wood(m,x,y,w,14,'#3a2812','h');m.beginPath();m.moveTo(x,y+14);m.lineTo(x+w,y+14);strokeOut(m,2);
-    const rail=y+40;m.fillStyle='#3a3312';m.fillRect(x,rail,w,7);m.beginPath();m.rect(x,rail,w,7);strokeOut(m,1.6);
+    wood(m,x,y,w,14,v.lint,'h');m.beginPath();m.moveTo(x,y+14);m.lineTo(x+w,y+14);strokeOut(m,2);
+    const rail=y+40;m.fillStyle=v.gRail;m.fillRect(x,rail,w,7);m.beginPath();m.rect(x,rail,w,7);strokeOut(m,1.6);
     const tatY=y+h-fl-24;
-    for(const fx of [x+w*.3,x+w*.7]){m.fillStyle='#3a3312';m.fillRect(fx-4,y+14,8,tatY-y-14);m.beginPath();m.rect(fx-4,y+14,8,tatY-y-14);strokeOut(m,1.6)}
+    for(const fx of [x+w*.3,x+w*.7]){m.fillStyle=v.gRail;m.fillRect(fx-4,y+14,8,tatY-y-14);m.beginPath();m.rect(fx-4,y+14,8,tatY-y-14);strokeOut(m,1.6)}
     // tatami
-    m.fillStyle='#a8923f';m.fillRect(x,tatY,w,24);
+    m.fillStyle=v.tat;m.fillRect(x,tatY,w,24);
     m.strokeStyle='rgba(90,70,15,.45)';m.lineWidth=1;
     for(let yy=tatY+3;yy<tatY+24;yy+=3){m.beginPath();for(let xx=x+(yy%2)*3;xx<x+w;xx+=6){m.moveTo(xx,yy);m.quadraticCurveTo(xx+3,yy+2,xx+6,yy)}m.stroke()}
     for(let i=0;i<w*24/6;i++){m.fillStyle=R()<.5?'rgba(255,240,170,.12)':'rgba(60,45,5,.15)';m.fillRect(x+R()*w,tatY+R()*24,2+R()*3,.8)}
-    for(let k=0;k<=4;k++){const sx=x+k*w/4-4;m.fillStyle='#2b4720';m.fillRect(sx,tatY,8,24)}
+    for(let k=0;k<=4;k++){const sx=x+k*w/4-4;m.fillStyle=v.tatB;m.fillRect(sx,tatY,8,24)}
     m.beginPath();m.rect(x,tatY,w,24);strokeOut(m,2.2);
     if(R()<.45){ // hanging scroll
-      const sx=x+w*.5-12,sy=y+50;m.fillStyle='#d3c69c';m.fillRect(sx,sy,24,52);
-      m.strokeStyle='rgba(30,20,10,.75)';m.lineWidth=2;m.beginPath();m.moveTo(sx+12,sy+10);m.bezierCurveTo(sx+4,sy+20,sx+20,sy+28,sx+11,sy+42);m.stroke();
+      const sx=x+w*.5-12,sy=y+50;m.fillStyle=v.scroll;m.fillRect(sx,sy,24,52);
+      if(v.bamboo)bambooSprig(m,sx+10,sy+46,38,'rgba(30,40,20,.8)');else{m.strokeStyle='rgba(30,20,10,.75)';m.lineWidth=2;m.beginPath();m.moveTo(sx+12,sy+10);m.bezierCurveTo(sx+4,sy+20,sx+20,sy+28,sx+11,sy+42);m.stroke()}   /* Thief: an ink bamboo */
       m.beginPath();m.rect(sx,sy,24,52);strokeOut(m,1.8);
-      for(const ry of [sy-3,sy+50]){rr(m,sx-3,ry,30,5,2);m.fillStyle='#2a1c10';m.fill();strokeOut(m,1.4)}
+      for(const ry of [sy-3,sy+50]){rr(m,sx-3,ry,30,5,2);m.fillStyle=v.roller;m.fill();strokeOut(m,1.4)}
     }
   }else if(type==='lit'||type==='dark'){
     const lit=type==='lit';
-    m.fillStyle='#3a2812';m.fillRect(x,y,w,h);
-    wood(m,x,y,w,12,'#3a2812','h');
-    const wy=y+h-fl-32;wood(m,x,wy,w,32,'#6b4a26','v');
+    m.fillStyle=v.lint;m.fillRect(x,y,w,h);
+    wood(m,x,y,w,12,v.lint,'h');
+    const wy=y+h-fl-32;wood(m,x,wy,w,32,v.wains,'v');
     m.strokeStyle='rgba(20,10,0,.5)';m.lineWidth=1.5;for(let xx=x+w/6;xx<x+w;xx+=w/6){m.beginPath();m.moveTo(xx,wy);m.lineTo(xx,wy+32);m.stroke()}
     m.beginPath();m.rect(x,wy,w,32);strokeOut(m,2.2);
-    if(lit)shojiGrid(m,x+4,y+14,w-8,wy-y-16,'#ffe9b0','#d99f55','#3b2614',true);
-    else shojiGrid(m,x+4,y+14,w-8,wy-y-16,'#55658a','#3a4566','#1f150c',false);
-    if(lit&&R()<.5){ // silhouette of a vase behind paper
+    if(lit)shojiGrid(m,x+4,y+14,w-8,wy-y-16,v.pLa,v.pLb,v.barL,true);
+    else shojiGrid(m,x+4,y+14,w-8,wy-y-16,v.pDa,v.pDb,v.barD,false);
+    if(lit&&v.bamboo&&R()<.6){for(let k=0,bx0=x+w*(.12+R()*.5);k<2+(R()<.5?1:0);k++)bambooSprig(m,bx0+k*(13+R()*6),wy-2,(wy-y)*(.55+R()*.3),'rgba(55,70,25,.38)')}   /* Thief: bamboo shadows on the paper */
+    else if(lit&&R()<.5){ // silhouette of a vase behind paper
       const vx=x+w*(.25+R()*.5),vy=wy-2;m.fillStyle='rgba(70,40,15,.45)';m.beginPath();
       m.moveTo(vx-5,vy-34);m.quadraticCurveTo(vx-16,vy-14,vx-8,vy);m.lineTo(vx+8,vy);m.quadraticCurveTo(vx+16,vy-14,vx+5,vy-34);m.closePath();m.fill();
     }
   }else{ // storeroom
-    wood(m,x,y,w,h,'#4e341b','v');
+    wood(m,x,y,w,h,v.store,'v');
     m.strokeStyle='rgba(15,8,0,.55)';m.lineWidth=1.6;for(let xx=x+18;xx<x+w;xx+=18){m.beginPath();m.moveTo(xx,y);m.lineTo(xx,y+h);m.stroke()}
+    if(v.bamboo)for(let xx=x,k=0;xx<x+w;xx+=18,k++)bambooNodes(m,xx+1,16,y,y+h,34,k*11);   /* Thief: bamboo slat walls */
     const g=m.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'rgba(0,0,0,.45)');g.addColorStop(1,'rgba(0,0,0,.1)');m.fillStyle=g;m.fillRect(x,y,w,h);
     // lattice window to the night
-    const wx=x+w*.5-34,wy=y+22;m.fillStyle='#2a3d63';m.fillRect(wx,wy,68,44);
+    const wx=x+w*.5-34,wy=y+22;m.fillStyle=v.sWin;m.fillRect(wx,wy,68,44);
     m.fillStyle='rgba(180,200,255,.25)';m.fillRect(wx,wy,68,14);
-    m.fillStyle='#2a1c10';for(let k=1;k<6;k++)m.fillRect(wx+k*68/6-2,wy,4,44);
+    m.fillStyle=v.roller;for(let k=1;k<6;k++)m.fillRect(wx+k*68/6-2,wy,4,44);
     m.beginPath();m.rect(wx,wy,68,44);strokeOut(m,3);
     // crates
     const by=y+h-fl;let bx=x+10;
     for(let k=0;k<3&&bx<x+w-40;k++){const bw=30+R()*20,bh=24+R()*18;
-      wood(m,bx,by-bh,bw,bh,'#8a6233','h');m.beginPath();m.rect(bx,by-bh,bw,bh);strokeOut(m,2.4);
+      wood(m,bx,by-bh,bw,bh,v.crA,'h');m.beginPath();m.rect(bx,by-bh,bw,bh);strokeOut(m,2.4);
       m.strokeStyle='rgba(20,10,0,.55)';m.lineWidth=2;m.beginPath();m.moveTo(bx+3,by-bh+3);m.lineTo(bx+bw-3,by-3);m.stroke();
-      if(R()<.5){const b2=bw*.7;wood(m,bx+4,by-bh-b2*.7,b2,b2*.7,'#7a5428','h');m.beginPath();m.rect(bx+4,by-bh-b2*.7,b2,b2*.7);strokeOut(m,2.2)}
+      if(R()<.5){const b2=bw*.7;wood(m,bx+4,by-bh-b2*.7,b2,b2*.7,v.crB,'h');m.beginPath();m.rect(bx+4,by-bh-b2*.7,b2,b2*.7);strokeOut(m,2.2)}
       bx+=bw+8+R()*18}
   }
   // ambient occlusion: under beam, beside posts, along floor
@@ -1784,21 +1805,25 @@ function balconyEave(m,i,side){ // small tiled awning over the balcony
   m.restore();
 }
 
-function sealedBalcony(m,x,y,w,h){
+function sealedBalcony(m,x,y,w,h){const v=RVv();
   const split=y+h*.56;
   // dark interior behind a dense grille
-  m.fillStyle='#10131f';m.fillRect(x,y,w,split-y);
+  m.fillStyle=v.sIn;m.fillRect(x,y,w,split-y);
   let g=m.createLinearGradient(0,y,0,split);g.addColorStop(0,'rgba(0,0,0,.5)');g.addColorStop(1,'rgba(40,50,80,.25)');m.fillStyle=g;m.fillRect(x,y,w,split-y);
   // top lintel
-  wood(m,x,y,w,14,'#3a2812','h');m.beginPath();m.rect(x,y,w,14);strokeOut(m,2.2);
+  wood(m,x,y,w,14,v.sLint,'h');m.beginPath();m.rect(x,y,w,14);strokeOut(m,2.2);
   // vertical lattice bars (koshi)
-  for(let bx=x+5;bx<x+w-3;bx+=10){wood(m,bx,y+14,5,split-y-14,'#5a3d1f','v');m.strokeStyle='rgba(10,5,0,.85)';m.lineWidth=1.2;m.strokeRect(bx,y+14,5,split-y-14)}
+  for(let bx=x+5;bx<x+w-3;bx+=10){wood(m,bx,y+14,5,split-y-14,v.sBar,'v');m.strokeStyle='rgba(10,5,0,.85)';m.lineWidth=1.2;m.strokeRect(bx,y+14,5,split-y-14)}
   // two horizontal tie rails through the grille
-  for(const ty of [y+36,split-22]){wood(m,x,ty,w,6,'#4a3119','h');m.beginPath();m.rect(x,ty,w,6);strokeOut(m,1.6)}
+  for(const ty of [y+36,split-22]){wood(m,x,ty,w,6,v.sTie,'h');m.beginPath();m.rect(x,ty,w,6);strokeOut(m,1.6)}
+  if(v.bamboo){   /* Thief: a rolled-down bamboo blind (sudare) over the grille, tied with red cord */
+    for(let yy=y+15;yy<split-4;yy+=2.4){m.fillStyle=((yy-y)|0)%5<2?'rgba(210,190,120,.92)':'rgba(170,150,85,.92)';m.fillRect(x+3,yy,w-6,1.8)}
+    for(const tx of [x+w*.28,x+w*.72]){m.fillStyle=v.sTie;m.fillRect(tx-1.5,y+14,3,split-y-18);m.beginPath();m.arc(tx,split-12,3,0,7);m.fill()}
+    const sg=m.createLinearGradient(0,y+14,0,split);sg.addColorStop(0,'rgba(0,0,0,.25)');sg.addColorStop(1,'rgba(0,0,0,0)');m.fillStyle=sg;m.fillRect(x+3,y+14,w-6,split-y-18)}
   // mid rail
-  wood(m,x,split-4,w,9,'#3a2812','h');m.beginPath();m.rect(x,split-4,w,9);strokeOut(m,2.2);
+  wood(m,x,split-4,w,9,v.sLint,'h');m.beginPath();m.rect(x,split-4,w,9);strokeOut(m,2.2);
   // solid lower panel with iron straps
-  const py=split+5,ph=y+h-py;wood(m,x,py,w,ph,'#5b3e20','v');
+  const py=split+5,ph=y+h-py;wood(m,x,py,w,ph,v.sPanel,'v');
   m.strokeStyle='rgba(15,8,0,.6)';m.lineWidth=1.5;for(let bx=x+16;bx<x+w;bx+=16){m.beginPath();m.moveTo(bx,py);m.lineTo(bx,py+ph);m.stroke()}
   g=m.createLinearGradient(0,py,0,py+ph);g.addColorStop(0,'rgba(0,0,0,.35)');g.addColorStop(.3,'rgba(0,0,0,0)');m.fillStyle=g;m.fillRect(x,py,w,ph);
   for(const sy of [py+10,py+ph-16]){m.fillStyle='#2b2d33';m.fillRect(x,sy,w,7);m.fillStyle='rgba(255,255,255,.12)';m.fillRect(x,sy,w,1.5);m.beginPath();m.rect(x,sy,w,7);strokeOut(m,1.6);
@@ -1815,34 +1840,34 @@ function sealedBalcony(m,x,y,w,h){
    tinted and wavy like old glass: see glassWarp), a round window behind the shutter's track, a plaster band and a board wainscot that
    matches the shutter's lower boards. The window's bottom rail sits level with the shutter's own mid rail */
 const WB={x0:21,x1:BAL-10,xs:BAL-10-SH_W,lin:10,tr:21,wb:108,ws:112,gx0:28,gx1:BAL-17,gy0:25,gy1:103,mr:19};
-function wbGlass(m,gx,gy,gw,gh,clipFn){m.save();clipFn();m.clip();
-  const g=m.createLinearGradient(gx,gy,gx+gw*.4,gy+gh);g.addColorStop(0,'rgba(170,215,235,.20)');g.addColorStop(.5,'rgba(110,160,190,.14)');g.addColorStop(1,'rgba(40,70,95,.30)');m.fillStyle=g;m.fillRect(gx,gy,gw,gh);   /* a cool tint, a little darker low down */
+function wbGlass(m,gx,gy,gw,gh,clipFn){const v=RVv();m.save();clipFn();m.clip();
+  const g=m.createLinearGradient(gx,gy,gx+gw*.4,gy+gh);g.addColorStop(0,v.gl[0]);g.addColorStop(.5,v.gl[1]);g.addColorStop(1,v.gl[2]);m.fillStyle=g;m.fillRect(gx,gy,gw,gh);   /* a cool tint, a little darker low down */
   m.fillStyle='rgba(235,245,255,.10)';for(const [a,b] of [[.08,.2],[.3,.36],[.58,.66]]){m.beginPath();m.moveTo(gx+gw*a,gy+gh);m.lineTo(gx+gw*a+gh*.55,gy);m.lineTo(gx+gw*b+gh*.55,gy);m.lineTo(gx+gw*b,gy+gh);m.closePath();m.fill()}   /* soft reflections slanting across */
   const e=m.createLinearGradient(0,gy,0,gy+6);e.addColorStop(0,'rgba(0,0,0,.35)');e.addColorStop(1,'rgba(0,0,0,0)');m.fillStyle=e;m.fillRect(gx,gy,gw,6);   /* the frame's shadow on the glass */
   m.restore()}
-function westBalconyRoom(m,i){const y=floorTop(i),fy=y+FH-11,{x0,x1,xs}=WB,L=y+WB.lin,TR=y+WB.tr,WBt=y+WB.wb,WS=y+WB.ws;
+function westBalconyRoom(m,i){const v=RVv();const y=floorTop(i),fy=y+FH-11,{x0,x1,xs}=WB,L=y+WB.lin,TR=y+WB.tr,WBt=y+WB.wb,WS=y+WB.ws;
   // plaster: the whole back wall, the window is cut out of it afterwards by simply not painting there
-  const plaster=(px,py,pw,ph)=>{const g=m.createLinearGradient(0,py,0,py+ph);g.addColorStop(0,'#9a8e74');g.addColorStop(1,'#7f735c');m.fillStyle=g;m.fillRect(px,py,pw,ph);
+  const plaster=(px,py,pw,ph)=>{const g=m.createLinearGradient(0,py,0,py+ph);g.addColorStop(0,v.plA);g.addColorStop(1,v.plB);m.fillStyle=g;m.fillRect(px,py,pw,ph);
     for(let k=0;k<pw*ph/22;k++){m.fillStyle=R()<.5?'rgba(255,245,220,.07)':'rgba(40,28,10,.07)';m.fillRect(px+R()*pw,py+R()*ph,1.2,1.2)}};
   plaster(x0,L,x1-x0,WS-L);
   // the glass window (left of the shutter's track): leave the plaster off and lay a tinted pane
   const gx=WB.gx0,gy=y+WB.gy0,gw=WB.gx1-WB.gx0,gh=WB.gy1-WB.gy0;m.clearRect(gx,gy,gw,gh);wbGlass(m,gx,gy,gw,gh,()=>{m.beginPath();m.rect(gx,gy,gw,gh)});
   // its frame: a deep outer frame, a centre stile, one glazing bar, and a kumiko strip along the top of the panes
-  const fw=(fx,fy2,w2,h2,dir)=>{wood(m,fx,fy2,w2,h2,'#8a6a40',dir);m.beginPath();m.rect(fx,fy2,w2,h2);m.lineWidth=1.3;m.strokeStyle='rgba(15,8,0,.85)';m.stroke()};
-  fw(gx-5,gy-4,gw+10,4,'h');fw(gx-5,gy+gh,gw+10,5,'h');fw(gx-5,gy-4,5,gh+9,'v');fw(gx+gw,gy-4,5,gh+9,'v');fw(gx+gw/2-2,gy,4,gh,'v');
-  m.fillStyle='#6b4f2c';for(const yy of [gy+gh*.62])m.fillRect(gx,yy-1,gw,2.2);
-  {const ky=gy,kh=9;m.strokeStyle='#7a5a33';m.lineWidth=1.3;for(const hx of [gx,gx+gw/2+2]){const hw=gw/2-2;m.beginPath();m.moveTo(hx,ky+kh);m.lineTo(hx+hw,ky+kh);for(let k=0;k<=hw;k+=hw/6){m.moveTo(hx+k,ky);m.lineTo(hx+k,ky+kh)}
+  const fw=(fx,fy2,w2,h2,dir)=>{wood(m,fx,fy2,w2,h2,v.wFr,dir);m.beginPath();m.rect(fx,fy2,w2,h2);m.lineWidth=1.3;m.strokeStyle='rgba(15,8,0,.85)';m.stroke()};
+  fw(gx-5,gy-4,gw+10,4,'h');fw(gx-5,gy+gh,gw+10,5,'h');fw(gx-5,gy-4,5,gh+9,'v');fw(gx+gw,gy-4,5,gh+9,'v');fw(gx+gw/2-2,gy,4,gh,'v');if(v.bamboo){bambooNodes(m,gx-5,5,gy,gy+gh,22,3);bambooNodes(m,gx+gw,5,gy,gy+gh,22,9);bambooNodes(m,gx+gw/2-2,4,gy,gy+gh,22,15)}
+  m.fillStyle=v.wBar;for(const yy of [gy+gh*.62])m.fillRect(gx,yy-1,gw,2.2);
+  {const ky=gy,kh=9;m.strokeStyle=v.wKu;m.lineWidth=1.3;for(const hx of [gx,gx+gw/2+2]){const hw=gw/2-2;m.beginPath();m.moveTo(hx,ky+kh);m.lineTo(hx+hw,ky+kh);for(let k=0;k<=hw;k+=hw/6){m.moveTo(hx+k,ky);m.lineTo(hx+k,ky+kh)}
     for(let k=0;k<hw;k+=hw/6){m.moveTo(hx+k,ky+kh);m.lineTo(hx+k+hw/12,ky+kh*.35);m.lineTo(hx+k+hw/6,ky+kh)}m.stroke()}}   /* a little kumiko frieze */
   m.beginPath();m.rect(gx-5,gy-4,gw+10,gh+9);strokeOut(m,2);
   // transom (ranma) over the window: a carved band of waves (seigaiha) between two rails
-  {const rx=gx-5,rw=gw+10,ry=L+3,rh=TR-L-4;m.fillStyle='#2c2016';m.fillRect(rx,ry,rw,rh);m.save();m.beginPath();m.rect(rx,ry,rw,rh);m.clip();
-    m.strokeStyle='#9c7a48';m.lineWidth=.8;const r=7;for(let row=0,yy=ry+rh+3;yy>ry-r;yy-=r*.6,row++)for(let xx=rx-(row%2?r:0);xx<rx+rw+r;xx+=r*2){for(const k of [1,.62]){m.beginPath();m.arc(xx,yy,r*k,Math.PI,0);m.stroke()}}m.restore();
+  {const rx=gx-5,rw=gw+10,ry=L+3,rh=TR-L-4;m.fillStyle=v.trBg;m.fillRect(rx,ry,rw,rh);m.save();m.beginPath();m.rect(rx,ry,rw,rh);m.clip();
+    if(v.bamboo){m.fillStyle=v.trLn;for(let xx=rx+4,k=0;xx<rx+rw;xx+=11,k++){const yy=ry+rh/2,d=k%2?1:-1;m.beginPath();m.ellipse(xx,yy+d*1.5,5.5,1.6,d*.5,0,7);m.fill();m.beginPath();m.ellipse(xx+4,yy-d*1.2,4.5,1.4,-d*.6,0,7);m.fill()}}else{m.strokeStyle=v.trLn;m.lineWidth=.8;const r=7;for(let row=0,yy=ry+rh+3;yy>ry-r;yy-=r*.6,row++)for(let xx=rx-(row%2?r:0);xx<rx+rw+r;xx+=r*2){for(const k of [1,.62]){m.beginPath();m.arc(xx,yy,r*k,Math.PI,0);m.stroke()}}}m.restore();
     m.beginPath();m.rect(rx,ry,rw,rh);strokeOut(m,1.8)}
   // lintel (nageshi) right across, under the eave
-  wood(m,x0,y,x1-x0,WB.lin,'#7a5a34','h');m.beginPath();m.rect(x0,y,x1-x0,WB.lin);strokeOut(m,2);
+  wood(m,x0,y,x1-x0,WB.lin,v.wLin,'h');m.beginPath();m.rect(x0,y,x1-x0,WB.lin);strokeOut(m,2);
   // plaster band rail and the board wainscot (koshi-ita), the same boards as the shutter's lower half
-  wood(m,x0,WS-4,x1-x0,5,'#7a5a34','h');m.beginPath();m.rect(x0,WS-4,x1-x0,5);strokeOut(m,1.6);
-  wood(m,x0,WS+1,x1-x0,fy-WS-1,'#a9835a','v');m.strokeStyle='rgba(40,22,5,.5)';m.lineWidth=1.3;for(let k=1;k<9;k++){const bx=x0+(x1-x0)*k/9;m.beginPath();m.moveTo(bx,WS+1);m.lineTo(bx,fy);m.stroke()}
+  wood(m,x0,WS-4,x1-x0,5,v.wLin,'h');m.beginPath();m.rect(x0,WS-4,x1-x0,5);strokeOut(m,1.6);
+  wood(m,x0,WS+1,x1-x0,fy-WS-1,v.wBd,'v');if(v.bamboo)for(let k=0;k<9;k++)bambooNodes(m,x0+(x1-x0)*k/9+1,(x1-x0)/9-2,WS+1,fy,15,k*7);m.strokeStyle='rgba(40,22,5,.5)';m.lineWidth=1.3;for(let k=1;k<9;k++){const bx=x0+(x1-x0)*k/9;m.beginPath();m.moveTo(bx,WS+1);m.lineTo(bx,fy);m.stroke()}
   {const g=m.createLinearGradient(0,WS,0,fy);g.addColorStop(0,'rgba(0,0,0,.24)');g.addColorStop(.35,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.18)');m.fillStyle=g;m.fillRect(x0,WS+1,x1-x0,fy-WS-1)}
   m.beginPath();m.rect(x0,y,x1-x0,fy-y);strokeOut(m,1.6)}
 /* old glass: the sky behind the west balcony's windows, redrawn in slightly shifted bands so it ripples as the view moves.
