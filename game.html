@@ -7751,7 +7751,8 @@ async function botFB(i){const B=BOTS[i];if(B.fb)return B.fb;const am=FB.appMod,{
 async function botPublish(i){const B=BOTS[i],f=await botFB(i),b=botBase(i);
   await f.fs.setDoc(f.fs.doc(f.db,'bases/'+f.uid),{traps:b.traps,vault:b.vault,dogs:b.dogs,rank:B.rank,league:B.league,name:B.name,updated:Date.now(),v:1});return f.uid}   /* also marks the bot as recently active */
 async function botRaid(i,target){const B=BOTS[i],f=await botFB(i),base=cleanBase(target.data);if(!base)throw new Error('That manor could not be read');
-  const seed=(Math.random()*2**31)|0,r=await botSimRun(base,seed,B.team,botP(i));if(!r||!r.rec)throw new Error('The bot could not finish the heist');
+  const seed=(Math.random()*2**31)|0,r0=await botSimRun(base,seed,B.team,botP(i));if(!r0||!r0.rec)throw new Error('The bot could not finish the heist');
+  const r=JSON.parse(JSON.stringify(r0));   /* the result was made inside the hidden page: copy it into this page's own objects, or Firestore refuses its arrays */
   const id=f.uid+'_'+Date.now().toString(36),doc={attacker:f.uid,attackerName:B.name,defender:target.id,win:!!r.win,at:Date.now(),arank:B.rank,drank:typeof target.data.rank==='number'?target.data.rank:B.rank,
     league:B.league,dormant:false,seed:r.rec.seed,dt:r.rec.dt,ev:JSON.stringify(r.rec.ev),team:r.rec.team,base,v:1,gv:GAME_V};
   await f.fs.setDoc(f.fs.doc(f.db,'raids/'+id),doc);try{await botPublish(i)}catch(e){}
@@ -7767,11 +7768,11 @@ async function openBots(){if(!isRS())return;openPanel('Raid bots','<p class="mut
   try{const r=await ONLINE.collection('bases').where('updated','>',Date.now()-7*864e5).limit(500).get();rows=(r.docs||[]).map(d=>({id:d.id,data:d.data()})).filter(x=>x.data&&!ids.includes(x.id))}catch(e){msg('Could not load players: '+(e&&e.message||e));return}
   rows.sort((a,b)=>(b.id===MYID)-(a.id===MYID)||(+b.data.updated||0)-(+a.data.updated||0));const rec=prog.get('botRec',{});msg((rows.length?`${rows.length} active player${rows.length>1?'s':''}`:'No other players active in the last 7 days')+' · '+BOTS.map(b=>{const r=rec[b.name];return b.name+' ('+LEAGUES[b.league-1].name.split(' ')[0]+(r?`, ${r.w}–${r.l}`:'')+')'}).join(', '));
   const L=list();if(!L)return;L.style.cssText='display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow:auto';
-  for(const x of rows){const d=x.data,lg=leagueOf(d.rank|0),row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:rgba(0,0,0,.22)';
+  for(const x of rows){const d=x.data,lg=leagueOf(d.rank|0),row=document.createElement('div');row.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.22);text-align:left';
     const nm=String(d.name||'Player').replace(/[<>&"]/g,'').slice(0,16)+(x.id===MYID?' (you)':'');
-    row.innerHTML=`<div style="flex:1;min-width:0"><b>${nm}</b><div class="muted" style="font-size:12px">${lg.name} · ${d.rank|0} · seen ${agoTxt(+d.updated||0)}</div></div>`;
+    row.innerHTML=`<div style="flex:1 1 100%;min-width:0"><b>${nm}</b> <span class="muted" style="font-size:12px">${lg.name} · ${d.rank|0} · seen ${agoTxt(+d.updated||0)}</span></div>`;
     const sel=document.createElement('select');sel.style.cssText='font:700 13px system-ui;border-radius:8px;padding:4px';BOTS.forEach((b,i)=>{const o=document.createElement('option');o.value=i;o.textContent=b.name;if(b.league===lg.n)o.selected=true;sel.appendChild(o)});
-    const go=document.createElement('button');go.className='btn sm';go.textContent='Raid';const out=document.createElement('div');out.className='muted';out.style.cssText='font-size:12px;min-width:84px;text-align:right';
+    const go=document.createElement('button');go.className='btn sm';go.textContent='Raid';const out=document.createElement('div');out.className='muted';out.style.cssText='font-size:12px;flex:1 1 120px;min-width:0;text-align:left;overflow-wrap:anywhere';
     go.onclick=async()=>{if(go.disabled)return;go.disabled=true;sel.disabled=true;const bi=+sel.value;out.textContent=BOTS[bi].name+' is in…';
       try{const doc=await botRaid(bi,x);out.innerHTML='';const t=document.createElement('span');t.textContent=doc.win?'Robbed them':'Got caught';t.style.color=doc.win?'#ffd45a':'#ff8a7a';
         const w=document.createElement('button');w.className='btn sm';w.textContent='Watch';w.style.marginLeft='6px';w.onclick=()=>botWatch(doc);out.append(t,w)}
