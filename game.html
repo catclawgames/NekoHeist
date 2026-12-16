@@ -7713,8 +7713,9 @@ const rrange=a=>a[0]+Math.random()*(a[1]-a[0]);
   const live=cats.some(k=>k.cell&&!isOut(k)&&!k.escape),waiting=cats.some(k=>!k.cell&&!isOut(k)&&!k.escape&&!k.ret);
   if(S.started&&!live&&waiting&&!S.idle){S.idle=true;S.until=T+rrange(H.deploy);return}   /* the last cat is done: look the manor over again before sending the next */
   S.started=true;const n0=REC?REC.ev.length:0,d0=cats.filter(k=>k.cell).length;
-  const sc=selCat;if(H.blunder&&sc&&sc.cell&&!isOut(sc)&&!sc.escape&&!sc.mv&&!sc.act&&!sc.netted&&sc.cell.c>0&&Math.random()<H.blunder){   /* a careless move: a person sometimes just steps the wrong way */
-    const opts=[[1,0],[-1,0],[0,1],[0,-1]].filter(([dc,df])=>this.edgeOk(sc.cell.f,sc.cell.c,sc.cell.f+df,sc.cell.c+dc,sc)&&sc.cell.c+dc>0);
+  const sc=selCat;if(H.blunder&&sc&&sc.cell&&!isOut(sc)&&!sc.escape&&!sc.mv&&!sc.act&&!sc.netted&&!sc.loot&&sc.cell.c>0&&Math.random()<H.blunder){   /* a careless move: a person sometimes just steps the wrong way - a small slip, never with the treasure in hand, never into a guard's room or next to an awake one */
+    const guardIn=(f,c)=>DOGS.some(d=>d.cell&&!d.gone&&!d.dead&&d.cell.f===f&&d.cell.c===c);
+    const opts=[[1,0],[-1,0],[0,1],[0,-1]].filter(([dc,df])=>{const nf=sc.cell.f+df,nc=sc.cell.c+dc;return nc>0&&this.edgeOk(sc.cell.f,sc.cell.c,nf,nc,sc)&&!guardIn(nf,nc)&&this.danger(nf,nc)<2});
     if(opts.length){const [dc,df]=opts[Math.floor(Math.random()*opts.length)];moveCat(sc,dc,df,'k');this.cur=null;S.until=T+rrange(H.react);return}}
   t0.call(this);const n1=REC?REC.ev.length:0;
   if(n1>n0){const dep=cats.filter(k=>k.cell).length>d0;if(dep)S.idle=false;let d=rrange(dep?H.offBalc:H.react);if(Math.random()<H.hes)d+=rrange(H.hesT);S.until=T+d}}}   /* every input needs a reaction time; now and then a longer think */
