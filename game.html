@@ -6549,7 +6549,8 @@ function showRaidCard(o,done){const held=o.delta>=0,list=o.list||[],nm=r=>escHtm
   sfx('whoosh');
   const A=(sel,k,opt)=>{const e=el.querySelector(sel);return e&&e.animate?e.animate(k,opt):null};
   if(held){A('.sh',[{transform:'translate(32px,32px) scale(1.7) rotate(-12deg) translate(-32px,-32px)',opacity:0},{transform:'translate(32px,32px) scale(.92) rotate(3deg) translate(-32px,-32px)',opacity:1,offset:.6},{transform:'none',opacity:1}],{duration:420,delay:200,easing:'ease-out',fill:'backwards'});
-    A('.rd',[{transform:'translate(-16px,8px) rotate(0deg) scaleX(-1)',opacity:1},{transform:'translate(12px,26px) rotate(10deg) scaleX(-1)',opacity:1,offset:.38},{transform:'translate(0px,4px) rotate(-140deg) scaleX(-1)',opacity:1,offset:.62},{transform:'translate(-20px,70px) rotate(-380deg) scaleX(-1)',opacity:0}],{duration:1000,delay:650,easing:'ease-in-out',fill:'both'});
+    A('.rd',(()=>{const K=[{transform:'translate(-16px,8px) rotate(0deg) scaleX(-1)',opacity:1,easing:'ease-in'}];   /* runs into the shield, then one clean knock-back: a single smooth arc up and away, no stop at the top */
+      for(let i=0;i<=10;i++){const u=i/10,x=12-36*u,y=26-92*u+136*u*u,r=10-390*u;K.push({transform:`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${r.toFixed(0)}deg) scaleX(-1)`,opacity:u<.6?1:1-(u-.6)/.4,offset:.38+.62*u,easing:'linear'})}return K})(),{duration:1000,delay:650,fill:'both'});
     A('.sp',[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'scale(1)',offset:.3},{opacity:0,transform:'scale(1.2)'}],{duration:420,delay:1000,fill:'both'});
     setTimeout(()=>{if(!gone)sfx('bonk')},1020);setTimeout(()=>{try{hubCatsReact('cheer')}catch(e){}},1150)}
   else{const wh=el.querySelector('.wh');if(wh){wh.style.transformBox='fill-box';wh.style.transformOrigin='center'}
