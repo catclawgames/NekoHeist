@@ -1755,7 +1755,9 @@ function buildManor(){
   // east balconies: enclosed, closed-off look
   for(let i=0;i<FLOORS;i++)sealedBalcony(m,W-BAL+10,floorTop(i),BAL-13,FH);
   // west balconies: a shallow stone floor (the same stone as the balcony slabs), thinner than the rooms' plank floors
-  for(let i=0;i<FLOORS;i++){const x=2,w=BAL-4,dh=11,fy=floorTop(i)+FH-dh;m.save();m.beginPath();m.rect(x,fy,w,dh);m.clip();stones(m,x,fy,w,dh,'#737d82',7,0);m.fillStyle='rgba(10,14,30,.16)';m.fillRect(x,fy,w,dh);m.restore();
+  for(let i=0;i<FLOORS;i++){const x=2,w=BAL-4,dh=11,fy=floorTop(i)+FH-dh;{const g=m.createLinearGradient(0,fy,0,fy+dh);g.addColorStop(0,'#59636a');g.addColorStop(.55,'#454e55');g.addColorStop(1,'#30373d');m.fillStyle=g;m.fillRect(x,fy,w,dh);   /* one smooth dressed-stone ledge, darker than the cobbled slabs on top */
+      m.fillStyle='rgba(255,255,255,.1)';m.fillRect(x,fy+2.5,w,1);m.fillStyle='rgba(0,0,0,.28)';m.fillRect(x,fy+dh-2,w,2);
+      m.strokeStyle='rgba(15,18,22,.55)';m.lineWidth=1.2;for(let jx=x+(i%2?14:30);jx<x+w-4;jx+=34){m.beginPath();m.moveTo(jx,fy+3.5);m.lineTo(jx,fy+dh-2);m.stroke()}}
     m.fillStyle='rgba(255,240,220,.12)';m.fillRect(x,fy,w,1.5);m.beginPath();m.moveTo(x,fy);m.lineTo(x+w,fy);strokeOut(m,2.2)}
   // posts
   for(let i=0;i<FLOORS;i++){
@@ -2310,9 +2312,9 @@ function drawFootprints(c){if(T<printT-.5)PRINTS.length=0;printT=T;   // a repla
   /* walkers: the cats, and the dogs (bigger prints, spaced wider). Landing from a jump leaves a pair of prints side by side */
   const walk=(o,air,p,f,cc,dog)=>{let st=PRINT_STATE.get(o);let seen=true;try{seen=!!fogAt(f,cc).disc}catch(e){}
     if(!st||air||Math.abs(p.y-st.y)>3){const was=!!st&&st.air;PRINT_STATE.set(o,{x:p.x,y:p.y,n:st?st.n:0,air});
-      if(was&&!air&&seen){const g=dog?5:3.6;PRINTS.push({x:p.x-g,y:p.y-3+1.5,d:(o.face||1),t:T,dog},{x:p.x+g,y:p.y-3-1.5,d:(o.face||1),t:T,dog})}   /* touch-down: both front paws at once */
+      if(was&&!air&&seen)PRINTS.push({x:p.x,y:p.y-2,d:(o.face||1),t:T,dog,land:true,s:Math.random()});   /* touch-down: a landing scuff */
       return}
-    if(st.air){st.air=false;if(seen){const g=dog?5:3.6;PRINTS.push({x:p.x-g,y:p.y-3+1.5,d:(o.face||1),t:T,dog},{x:p.x+g,y:p.y-3-1.5,d:(o.face||1),t:T,dog})}}
+    if(st.air){st.air=false;if(seen)PRINTS.push({x:p.x,y:p.y-2,d:(o.face||1),t:T,dog,land:true,s:Math.random()})}
     const SP=dog?17:13;for(let k=0;k<8&&Math.abs(p.x-st.x)>=SP;k++){const dir=Math.sign(p.x-st.x);st.x+=dir*SP;st.n++;if(seen)PRINTS.push({x:st.x,y:p.y-3+(st.n%2?3:-2)*(dog?1.2:1),d:dir,t:T,dog})}
     if(Math.abs(p.x-st.x)>=SP)st.x=p.x;while(PRINTS.length>260)PRINTS.shift()};
   for(const ct of cats){if(!ct.cell||ct.dragging||ct.escape||isOut(ct))continue;const m=ct.mv;
@@ -2321,6 +2323,12 @@ function drawFootprints(c){if(T<printT-.5)PRINTS.length=0;printT=T;   // a repla
   const LIFE=7;while(PRINTS.length&&T-PRINTS[0].t>LIFE)PRINTS.shift();
   c.save();c.fillStyle='#1f1208';
   for(const q of PRINTS){const age=T-q.t,a=Math.min(1,age*6)*(1-age/LIFE);if(a<=.01)continue;c.globalAlpha=a*.42;
+    if(q.land){const S=q.dog?1.4:1,k=Math.min(1,age/.2),e=1-(1-k)*(1-k);   /* landing mark: a dusty dent where it hit, ringed by a broken scuff, with a few specks kicked out */
+      c.globalAlpha=a*.32;c.beginPath();c.ellipse(q.x,q.y,5.5*S,1.8*S,0,0,7);c.fill();
+      c.globalAlpha=a*.5;c.save();c.strokeStyle='#1f1208';c.lineWidth=1.1*S;c.lineCap='round';const rx=(6+5*e)*S,ry=(2+1.4*e)*S;
+      for(let i=0;i<6;i++){const a0=q.s*6.28+i*1.047,a1=a0+.62;c.beginPath();c.ellipse(q.x,q.y,rx,ry,0,a0,a1);c.stroke()}c.restore();
+      c.globalAlpha=a*.45;for(let i=0;i<5;i++){const an=q.s*9+i*1.256,r=(13+((i*7+q.s*10)%4))*S*e;c.beginPath();c.arc(q.x+Math.cos(an)*r,q.y+Math.sin(an)*r*.3,.75*S,0,7);c.fill()}
+      continue}
     if(q.dog){c.beginPath();c.ellipse(q.x,q.y,4.4,2.7,0,0,7);c.fill();   // the dog's broad pad
       for(const [tx,ty] of [[4.6,-3.4],[6.2,-1.1],[6.2,1.1],[4.6,3.4]]){c.beginPath();c.ellipse(q.x+q.d*tx,q.y+ty*.62,1.5,1.15,0,0,7);c.fill();c.fillRect(q.x+q.d*(tx+1.9)-.5,q.y+ty*.62-.4,1,.8)}}   // four toes, each with a claw mark
     else{c.beginPath();c.ellipse(q.x,q.y,3.6,2.1,0,0,7);c.fill();   // the pad
@@ -3199,15 +3207,11 @@ function dogConfRot(t){const up=-.2*easeOut(Math.min(1,t/.25));if(t<1.65){const 
    polished studs down its middle, and a little metal buckle where it fastens */
 function dogCollar(c,x0,y0,qx,qy,x1,y1,w,col,lw,sw,robot){const path=()=>{c.beginPath();c.moveTo(x0,y0);c.quadraticCurveTo(qx,qy,x1,y1)};path();c.lineCap='round';c.lineWidth=w+lw*2;c.strokeStyle=OUT;c.stroke();c.lineWidth=w;c.strokeStyle=col;c.stroke();
   if(robot){c.save();c.setLineDash([w*.4,w*.4]);c.lineWidth=w;c.strokeStyle='#16181a';c.stroke();c.restore();c.lineCap='butt';return}
-  c.lineWidth=w*.42;c.strokeStyle='rgba(255,255,255,.22)';c.stroke();   /* the raised middle catches the light; the edges stay darker */
-  c.save();c.lineWidth=w*.16;c.strokeStyle='rgba(0,0,0,.22)';for(const o of [-1,1]){c.save();const nx=-(y1-y0),ny=x1-x0,L=Math.hypot(nx,ny)||1;c.translate(nx/L*o*w*.36,ny/L*o*w*.36);path();c.stroke();c.restore()}c.restore();c.lineCap='butt';
-  const P=t=>[(1-t)*(1-t)*x0+2*(1-t)*t*qx+t*t*x1,(1-t)*(1-t)*y0+2*(1-t)*t*qy+t*t*y1];
-  for(const t of [.14,.27,.6,.75,.9]){const [sx,sy]=P(t),r=w*.2;c.beginPath();c.arc(sx,sy,r,0,7);const g=c.createRadialGradient(sx-r*.35,sy-r*.35,r*.1,sx,sy,r);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#9aa3b0');c.fillStyle=g;c.fill();c.lineWidth=lw*.55;c.strokeStyle=OUT;c.stroke()}   /* studs */
-  {const [bx,by]=P(.43),[ax,ay]=P(.5),an=Math.atan2(ay-by,ax-bx);c.save();c.translate(bx,by);c.rotate(an);c.beginPath();c.rect(-w*.3,-w*.62,w*.6,w*1.24);c.lineWidth=w*.2;c.strokeStyle=OUT;c.stroke();c.lineWidth=w*.12;c.strokeStyle='#d9dde3';c.stroke();
-    c.beginPath();c.moveTo(-w*.05,-w*.5);c.lineTo(-w*.05,w*.5);c.lineWidth=w*.1;c.strokeStyle='#c2c8d0';c.stroke();c.restore()}}   /* buckle */
+  c.save();c.lineWidth=w*.22;c.strokeStyle='rgba(0,0,0,.24)';const nx=-(y1-y0),ny=x1-x0,L=Math.hypot(nx,ny)||1;c.translate(nx/L*w*.3,ny/L*w*.3);path();c.stroke();c.restore();   /* a shade line along the lower edge, like the bag strap */
+  c.save();path();c.lineCap='round';c.setLineDash([.001,w*.62]);c.lineWidth=w*.26;c.strokeStyle='rgba(255,255,255,.75)';c.stroke();c.restore();c.lineCap='butt'}   /* and the same white dotted print */
 function drawDogAwake(c,x,y,sz,ppu,d){
   const mov=!!d.step||!!d.pursuing,ph=d.walk,nt=d.state==='notice'?d.t:-1,conf=d.state==='search'&&d.outside,sniff=!conf&&d.state==='search'&&d.t<DOG_SEARCH,nodQ=!conf&&d.state==='search'&&d.t>=DOG_SEARCH?(d.t-DOG_SEARCH)/DOG_NOD:-1,wake=1,cr=nt>=0?(nt<.12?.5*nt/.12:nt<.36?.5:nt<.6?0:.65*Math.max(0,1-(nt-.6)/.3)):d.crouch||0;
-  c.save();c.translate(x,y);c.scale(sz*d.face,sz);
+  const T0=d.pin!=null?c.getTransform():null;c.save();c.translate(x,y);c.scale(sz*d.face,sz);
   const PN=d.pin!=null?arBite(d.pin):null;
   if(PN){c.translate(0,-.3);c.rotate(.1+.07*PN.head);c.translate(0,.3)}   // leaning in over the pinned cat, shoving down with each bite
   if(d.air){const k=d.air.k,nose=d.air.up?.32-.55*Math.min(1,k/.85):-.34*Math.sin(Math.min(1,k/.9)*Math.PI*.85),sq=k<.2?1+.08*(1-k/.2):k>.8?1-.06*(k-.8)/.2:1;c.translate(0,-.3);c.rotate(-nose);c.scale(2-sq,sq);c.translate(0,.3)}   // nose up as it leaps, levelling or tipping down toward the landing, stretched at take-off
@@ -3251,7 +3255,7 @@ function drawDogAwake(c,x,y,sz,ppu,d){
   ear(-.08,-.11,-.25);ear(.07,-.12,.2);
   const head=()=>{c.beginPath();c.ellipse(0,0,.17,.145,0,0,7)};head();c.fillStyle=d.base;c.fill();
   c.save();head();c.clip();c.fillStyle=d.belly;c.beginPath();c.ellipse(.08,.08,.12,.08,0,0,7);c.fill();if(d.robot)metalShade(c,-.17,-.145,.34,.29);else catShade(c,-.17,-.145,.34,.29,sz,ppu,.7);c.restore();head();S();
-  const mo=d.mouth||0;
+  const mo=d.mouth||0;if(T0){const m=T0.inverse().multiply(c.getTransform()).transformPoint(new DOMPoint(.15,.09));d._jaw={x:m.x,y:m.y,t:d.t}}   /* where the jaws are, so the scuffle effects land on the bite */
   if(mo>0){c.save();c.translate(.1,.07);c.rotate(.55*mo);c.beginPath();c.ellipse(.07,.02,.075,.035,0,0,7);c.fillStyle=d.belly;c.fill();S();c.restore();
     c.beginPath();c.ellipse(.15,.09+.03*mo,.06,.03*mo,0,0,7);c.fillStyle='#5a1a22';c.fill();c.fillStyle='#fff';for(const tx of [.12,.19]){c.beginPath();c.moveTo(tx,.075);c.lineTo(tx+.012,.1);c.lineTo(tx+.024,.075);c.fill()}}
   c.beginPath();c.ellipse(.16,.04,.085,.055,0,0,7);c.fillStyle=d.belly;c.fill();S();
@@ -3267,17 +3271,17 @@ function drawDogAwake(c,x,y,sz,ppu,d){
 //      after the dog bursts out with a parting swipe ----
 function drawScuffle(c){for(const ct of cats){const a0=ct.arrested;if(!a0||!ct.cell)continue;const a={...a0,x:a0.x+(a0.dx||0)};const t=a.t;if(t>3)continue;const d=DOGS.find(q=>q.prey===ct),k=ct.phantom?phantomCoat(ct.k):ct.k,
     cx=a.x+ct.face*10,cy=a.y-34;
-  if(t>=AR_LAND&&t<AR_CLEAR&&d){const coat=k,kk=t-AR_LAND,B=arBite(kk),bx=a.x-ct.face*4,by=a.y-30;
+  if(t>=AR_LAND&&t<AR_CLEAR&&d){const coat=k,kk=t-AR_LAND,B=arBite(kk),J=d._jaw&&Math.abs(d._jaw.t-d.t)<.1?d._jaw:null,bx=J?J.x:a.x-ct.face*4,by=J?J.y:a.y-30;
     // each bite: an impact burst where the jaws snap shut, with speed lines
-    if(B.u<.45){const q=B.u/.45,ix=bx+ct.face*-6+phHash(B.n,31)*10-5,iy=by-6+phHash(B.n,32)*10;c.save();c.translate(ix,iy);c.rotate(B.n*.7);c.scale(.5+q*.8,.5+q*.8);c.globalAlpha=1-q;
+    if(B.u<.45){const q=B.u/.45,ix=bx+phHash(B.n,31)*6-3,iy=by+phHash(B.n,32)*6-3;c.save();c.translate(ix,iy);c.rotate(B.n*.7);c.scale(.5+q*.8,.5+q*.8);c.globalAlpha=1-q;
       c.beginPath();for(let j=0;j<14;j++){const r=j%2?6:15,an=j*Math.PI/7;c.lineTo(Math.cos(an)*r,Math.sin(an)*r)}c.closePath();c.fillStyle='#fff6c8';c.fill();c.lineWidth=2.2;c.strokeStyle=OUT;c.stroke();c.restore();
       c.save();c.globalAlpha=1-q;c.strokeStyle=OUT;c.lineWidth=2.6;c.lineCap='round';for(let j=0;j<3;j++){const an=-Math.PI/2+(j-1)*.55+(d.face>0?-.35:.35),r0=20+q*10,r1=r0+9;c.beginPath();c.moveTo(ix+Math.cos(an)*r0,iy+Math.sin(an)*r0);c.lineTo(ix+Math.cos(an)*r1,iy+Math.sin(an)*r1);c.stroke()}c.restore()}
     // fur tufts torn loose by every bite, tumbling down
-    for(let n=Math.max(0,B.n-3);n<=B.n;n++){const age=kk-n*AR_BITE-.05;if(age<0||age>.7)continue;for(let i=0;i<3;i++){const vx=(phHash(n*3+i,33)-.5)*130,vy=-90-phHash(n*3+i,34)*70,fx=bx+vx*age,fy2=by-4+vy*age+260*age*age;
+    for(let n=Math.max(0,B.n-3);n<=B.n;n++){const age=kk-n*AR_BITE-.05;if(age<0||age>.7)continue;for(let i=0;i<3;i++){const vx=(phHash(n*3+i,33)-.5)*130,vy=-90-phHash(n*3+i,34)*70,fx=bx+vx*age,fy2=by+vy*age+260*age*age;
       c.save();c.globalAlpha=Math.min(1,(.7-age)/.25);c.translate(fx,fy2);c.rotate(age*9+i);c.beginPath();c.ellipse(0,0,5,2.2,0,0,7);c.fillStyle=i===2?coat.belly:coat.base;c.fill();c.lineWidth=1.2;c.strokeStyle=OUT;c.stroke();c.restore()}}
     // the cat swiping back: claw marks raking toward the guard on every other bite
-    if(B.n%2===1&&B.u>.35&&B.u<.85){const q=(B.u-.35)/.5,sx=bx-ct.face*-2,sy=by-14;c.save();c.globalAlpha=Math.sin(q*Math.PI);c.lineCap='round';
-      for(let j=0;j<3;j++){c.beginPath();const ox=ct.face*-1*(10+j*5),oy=-8+j*7;c.moveTo(sx+ox-ct.face*-8,sy+oy-10);c.quadraticCurveTo(sx+ox+ct.face*-14,sy+oy,sx+ox-ct.face*-4,sy+oy+12);c.lineWidth=4.2;c.strokeStyle=OUT;c.stroke();c.lineWidth=2;c.strokeStyle='#fff';c.stroke()}c.restore()}
+    if(B.n%2===1&&B.u>.35&&B.u<.85){const q=(B.u-.35)/.5,sx=bx,sy=by-4;c.save();c.globalAlpha=Math.sin(q*Math.PI);c.lineCap='round';
+      for(let j=0;j<3;j++){c.beginPath();const ox=ct.face*(j-1)*5,oy=-8+j*7;c.moveTo(sx+ox-ct.face*-8,sy+oy-10);c.quadraticCurveTo(sx+ox+ct.face*-14,sy+oy,sx+ox-ct.face*-4,sy+oy+12);c.lineWidth=4.2;c.strokeStyle=OUT;c.stroke();c.lineWidth=2;c.strokeStyle='#fff';c.stroke()}c.restore()}
     // a growl and a yowl
     const gl=B.n%2?'GRR!':'MRAOW!',gq=B.u;c.save();c.globalAlpha=gq<.8?1:(1-gq)/.2;c.translate(a.x+(B.n%2?d.face*-30:ct.face*-6),a.y-82-gq*8);c.rotate((B.n%2?-1:1)*.12);c.font='900 15px system-ui,-apple-system,sans-serif';c.textAlign='center';c.lineJoin='round';c.restore()}   /* no shouted words over the scuffle */
   // the cloud bursts apart when the dust settles
@@ -3606,16 +3610,21 @@ function drawShrooms(c,list=SHROOMS,all=false){
     c.fillStyle=g;c.beginPath();c.arc(f.x,f.y,f.r,0,7);c.fill()}c.globalAlpha=1}
 /* Kumo (swift): little speed streaks trailing behind him while he's on the move - walking or mid-jump - in a cool blue-white, with a
    puff of dust kicked up each time he sets off (drawing only) */
-const SWIFT=new WeakMap();
-function drawSwiftFx(c){for(const ct of cats){if(!ct.cell||isOut(ct)||ct.escape||psv(ct)!=='swift')continue;const p=catDrawPos(ct);let st=SWIFT.get(ct);
-    if(!st){SWIFT.set(ct,{x:p.x,y:p.y,v:0,vy:0,a:0,t:T,moving:false});continue}const dt=Math.max(1e-3,T-st.t),vx=(p.x-st.x)/dt,vy=(p.y-st.y)/dt;st.t=T;st.x=p.x;st.y=p.y;
-    if(dt>.2){st.v=0;st.a=0;continue}st.v+=(vx-st.v)*Math.min(1,dt*14);st.vy+=(vy-st.vy)*Math.min(1,dt*14);const sp=Math.hypot(st.v,st.vy),mv=!!ct.mv&&sp>40;
-    if(mv&&!st.moving&&Math.abs(st.v)>40){for(let k=0;k<3;k++)puff(p.x-Math.sign(st.v)*8,p.y-3,-Math.sign(st.v)*(20+Math.random()*30),-6-Math.random()*10,1.4+Math.random()*1.2,.25)}st.moving=mv;
-    st.a+=((mv?1:0)-st.a)*Math.min(1,dt*(mv?10:6));if(st.a<.03)continue;
-    const ux=-st.v/(sp||1),uy=-st.vy/(sp||1),nx=-uy,ny=ux,L=Math.min(1,sp/260);c.save();c.lineCap='round';
-    for(let i=0;i<3;i++){const off=(i-1)*CAT_WORLD*.26,fl=.75+.25*Math.sin(T*30+i*2.1),len=(26+i%2*12)*L*fl+8,bx=p.x+nx*off-ux*-CAT_WORLD*.1,by=p.y-CAT_WORLD*.45+ny*off*.9,sx=bx+ux*CAT_WORLD*.32,sy=by+uy*CAT_WORLD*.32;
-      c.beginPath();c.moveTo(sx,sy);c.lineTo(sx+ux*len,sy+uy*len);c.lineWidth=6;c.strokeStyle=`rgba(23,18,14,${.25*st.a})`;c.stroke();c.lineWidth=3.2;c.strokeStyle=`rgba(200,232,255,${.85*st.a})`;c.stroke()}
-    c.restore()}}
+const SWIFT=new WeakMap();let swiftCv=null;
+/* Kumo's speed: fading pale-blue afterimages of him strung out behind as he moves, plus a small dust kick as he sets off (drawing only) */
+function drawSwiftFx(c){for(const ct of cats){if(!ct.cell||isOut(ct)||ct.escape||psv(ct)!=='swift'||ct.flashT>0)continue;const p=catDrawPos(ct);let st=SWIFT.get(ct);
+    if(!st){SWIFT.set(ct,{h:[],a:0,t:T,moving:false,x:p.x});continue}const dt=T-st.t;st.t=T;if(dt<0||dt>.2){st.h.length=0;st.a=0}
+    st.h.push({x:p.x,y:p.y,t:T});while(st.h.length>2&&T-st.h[1].t>.3)st.h.shift();
+    const old=st.h[0],sp=old&&T-old.t>.02?Math.hypot(p.x-old.x,p.y-old.y)/(T-old.t):0,mv=!!ct.mv&&sp>40;
+    if(mv&&!st.moving&&Math.abs(p.x-old.x)>1){const dir=Math.sign(p.x-old.x);for(let k=0;k<3;k++)puff(p.x-dir*8,p.y-3,-dir*(20+Math.random()*30),-6-Math.random()*10,1.4+Math.random()*1.2,.25)}st.moving=mv;
+    st.a+=((mv?1:0)-st.a)*Math.min(1,Math.max(0,dt)*(mv?12:7));if(st.a<.03)continue;
+    const at=tt=>{const H=st.h;for(let k=H.length-1;k>0;k--)if(H[k-1].t<=tt){const A=H[k-1],B=H[k],u=B.t>A.t?(tt-A.t)/(B.t-A.t):1;return{x:A.x+(B.x-A.x)*u,y:A.y+(B.y-A.y)*u}}return H[0]};
+    const z=cam.z,S=CAT_WORLD*1.6,px=Math.ceil(S*z*dpr);if(!swiftCv||swiftCv.width<px)swiftCv=mk(px,px);
+    const m=swiftCv.getContext('2d');m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,swiftCv.width,swiftCv.height);
+    const k=z*dpr;m.setTransform(k,0,0,k,S*.5*k,S*.82*k);const ps=ct.pose,py=(ps.pivY||0)*CAT_WORLD;
+    m.save();m.translate(ps.piv*CAT_WORLD,-py);m.rotate(ps.rot);m.translate(-ps.piv*CAT_WORLD,py);m.scale(ps.sx,ps.sy);drawCat(m,0,0,CAT_WORLD,z,ct,ct.face,ct.moving);m.restore();
+    m.setTransform(1,0,0,1,0,0);m.globalCompositeOperation='source-atop';m.fillStyle='rgba(150,215,255,.78)';m.fillRect(0,0,px,px);m.globalCompositeOperation='source-over';
+    c.save();for(let g=3;g>=1;g--){const q=at(T-g*.075);if(Math.hypot(q.x-p.x,q.y-p.y)<3*g)continue;c.globalAlpha=st.a*(.5-g*.12);c.drawImage(swiftCv,0,0,px,px,q.x-S*.5,q.y-S*.82,S,S)}c.restore()}}
 function drawPassiveFx(c){
   for(const ct of cats){if(!ct.cell||isOut(ct))continue;const p=catWorldPos(ct);
     if(ct.hissT>0){const q=1-ct.hissT/.9,a=Math.min(1,ct.hissT/.25),fc=ct.face,mx=p.x+fc*CAT_WORLD*.42,my=p.y-CAT_WORLD*.6;   /* Mochi's hiss: a blast of air from her mouth */
