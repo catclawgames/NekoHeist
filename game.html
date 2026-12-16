@@ -1620,7 +1620,17 @@ ROOMV[2]=Object.assign({},ROOMV[1],{bamboo:1,lint:'#4a3e1e',wains:'#8c7a42',floo
     sIn:'#0f1a17',sLint:'#4a3e1e',sBar:'#8c7a42',sTie:'#7a2a22',sPanel:'#6f6232',
     plA:'#9aa57e',plB:'#7c8865',wFr:'#b39a5a',wBar:'#7a2a22',wKu:'#8a7440',wLin:'#9a8148',wBd:'#c4ab6c',trBg:'#23301f',trLn:'#a7b67a',
     gl:['rgba(170,225,200,.20)','rgba(110,170,150,.14)','rgba(35,75,65,.30)']});
+/* Burglar League: an autumn manor under maples. Red lacquer, warm plaster, amber lamplight and dusky rose glass; maple leaves in the
+   transoms and on the scrolls, maple shadows on lit paper, a few fallen leaves in the storerooms, red noren over the east balconies */
+ROOMV[3]=Object.assign({},ROOMV[1],{maple:1,lint:'#3a1a12',wains:'#7a3a24',floor:'#8a5a34',pLa:'#ffe2a6',pLb:'#e08a48',barL:'#5a1612',pDa:'#5a4a6e',pDb:'#3e3150',barD:'#2a0e0a',
+    gBg:'#3d1c1e',gRail:'#6a2a1a',tat:'#b09848',tatB:'#8a1e1a',scroll:'#e6d6b0',roller:'#3a0e0a',store:'#4a2418',sWin:'#3a2a48',crA:'#8a5a30',crB:'#74462a',beam:'#3e1a12',beamB:'#8a3a26',
+    sIn:'#170c10',sLint:'#3a1a12',sBar:'#8a2a1e',sTie:'#5a1a12',sPanel:'#5a2a1a',
+    plA:'#b59a7a',plB:'#94785a',wFr:'#8a2e20',wBar:'#5a1612',wKu:'#a04a2a',wLin:'#6a2418',wBd:'#9a5a3a',trBg:'#2a1010',trLn:'#d0703a',
+    gl:['rgba(240,180,160,.20)','rgba(190,110,110,.14)','rgba(80,30,45,.32)']});
 function RVv(){return ROOMV[(SCENE&&SCENE.n)||1]||ROOMV[1]}
+/* a maple leaf: seven pointed lobes on a short stem */
+function mapleLeaf(m,x,y,r,rot,col){m.save();m.translate(x,y);m.rotate(rot||0);m.beginPath();for(let k=0;k<=70;k++){const a=-Math.PI/2+(k/70)*Math.PI*2,lob=Math.abs(Math.cos(a*3.5+Math.PI*1.75)),q=r*(.42+.58*Math.pow(lob,.6))*(a>Math.PI*.3&&a<Math.PI*.7?.55:1);k?m.lineTo(Math.cos(a)*q,Math.sin(a)*q):m.moveTo(Math.cos(a)*q,Math.sin(a)*q)}
+  m.closePath();m.fillStyle=col;m.fill();m.fillRect(-.5,0,1,r*.75);m.restore()}
 /* bamboo nodes across a vertical stalk or slat: a dark ring with a pale lip */
 function bambooNodes(m,x,w,y0,y1,step,ph){for(let y=y0+(ph||0)%step+step*.5;y<y1-3;y+=step){m.fillStyle='rgba(30,25,5,.45)';m.fillRect(x,y,w,1.6);m.fillStyle='rgba(255,250,200,.18)';m.fillRect(x,y+1.6,w,1)}}
 function bambooSprig(m,x,y,h,col){m.fillStyle=col;m.fillRect(x-1.5,y-h,3,h);for(let k=1;k<4;k++)m.fillRect(x-2.3,y-h*k/4,4.6,1.2);
@@ -1675,7 +1685,7 @@ function drawRoom(m,x,y,w,h,type){const v=RVv();
     m.beginPath();m.rect(x,tatY,w,24);strokeOut(m,2.2);
     if(R()<.45){ // hanging scroll
       const sx=x+w*.5-12,sy=y+50;m.fillStyle=v.scroll;m.fillRect(sx,sy,24,52);
-      if(v.bamboo)bambooSprig(m,sx+10,sy+46,38,'rgba(30,40,20,.8)');else{m.strokeStyle='rgba(30,20,10,.75)';m.lineWidth=2;m.beginPath();m.moveTo(sx+12,sy+10);m.bezierCurveTo(sx+4,sy+20,sx+20,sy+28,sx+11,sy+42);m.stroke()}   /* Thief: an ink bamboo */
+      if(v.bamboo)bambooSprig(m,sx+10,sy+46,38,'rgba(30,40,20,.8)');else if(v.maple){m.strokeStyle='rgba(40,25,15,.8)';m.lineWidth=1.4;m.beginPath();m.moveTo(sx+3,sy+12);m.quadraticCurveTo(sx+14,sy+18,sx+20,sy+34);m.stroke();for(const [lx,ly,lr] of [[sx+10,sy+18,5],[sx+17,sy+27,4.5],[sx+7,sy+33,4],[sx+15,sy+41,3.5]])mapleLeaf(m,lx,ly,lr,R()*2,'#b3301e')}else{m.strokeStyle='rgba(30,20,10,.75)';m.lineWidth=2;m.beginPath();m.moveTo(sx+12,sy+10);m.bezierCurveTo(sx+4,sy+20,sx+20,sy+28,sx+11,sy+42);m.stroke()}   /* Thief: an ink bamboo */
       m.beginPath();m.rect(sx,sy,24,52);strokeOut(m,1.8);
       for(const ry of [sy-3,sy+50]){rr(m,sx-3,ry,30,5,2);m.fillStyle=v.roller;m.fill();strokeOut(m,1.4)}
     }
@@ -1689,6 +1699,8 @@ function drawRoom(m,x,y,w,h,type){const v=RVv();
     if(lit)shojiGrid(m,x+4,y+14,w-8,wy-y-16,v.pLa,v.pLb,v.barL,true);
     else shojiGrid(m,x+4,y+14,w-8,wy-y-16,v.pDa,v.pDb,v.barD,false);
     if(lit&&v.bamboo&&R()<.6){for(let k=0,bx0=x+w*(.12+R()*.5);k<2+(R()<.5?1:0);k++)bambooSprig(m,bx0+k*(13+R()*6),wy-2,(wy-y)*(.55+R()*.3),'rgba(55,70,25,.38)')}   /* Thief: bamboo shadows on the paper */
+    else if(lit&&v.maple&&R()<.6){const bx0=x+w*(.15+R()*.3),by0=y+16;m.strokeStyle='rgba(90,35,10,.32)';m.lineWidth=2;m.beginPath();m.moveTo(bx0-30,by0);m.quadraticCurveTo(bx0,by0+12,bx0+40,by0+30);m.stroke();   /* Burglar: a maple branch's shadow on the paper */
+      for(let k=0;k<6;k++)mapleLeaf(m,bx0-20+k*12+R()*6,by0+4+k*4.5+R()*8,5+R()*3,R()*6,'rgba(110,35,10,.3)')}
     else if(lit&&R()<.5){ // silhouette of a vase behind paper
       const vx=x+w*(.25+R()*.5),vy=wy-2;m.fillStyle='rgba(70,40,15,.45)';m.beginPath();
       m.moveTo(vx-5,vy-34);m.quadraticCurveTo(vx-16,vy-14,vx-8,vy);m.lineTo(vx+8,vy);m.quadraticCurveTo(vx+16,vy-14,vx+5,vy-34);m.closePath();m.fill();
@@ -1704,6 +1716,7 @@ function drawRoom(m,x,y,w,h,type){const v=RVv();
     m.fillStyle=v.roller;for(let k=1;k<6;k++)m.fillRect(wx+k*68/6-2,wy,4,44);
     m.beginPath();m.rect(wx,wy,68,44);strokeOut(m,3);
     // crates
+    if(v.maple)for(let k=0;k<5;k++)mapleLeaf(m,x+12+R()*(w-24),y+h-fl-2-R()*3,3+R()*1.5,R()*6,R()<.5?'#a8321e':'#c4682a');   /* Burglar: a few fallen leaves */
     const by=y+h-fl;let bx=x+10;
     for(let k=0;k<3&&bx<x+w-40;k++){const bw=30+R()*20,bh=24+R()*18;
       wood(m,bx,by-bh,bw,bh,v.crA,'h');m.beginPath();m.rect(bx,by-bh,bw,bh);strokeOut(m,2.4);
@@ -1820,6 +1833,9 @@ function sealedBalcony(m,x,y,w,h){const v=RVv();
     for(let yy=y+15;yy<split-4;yy+=2.4){m.fillStyle=((yy-y)|0)%5<2?'rgba(210,190,120,.92)':'rgba(170,150,85,.92)';m.fillRect(x+3,yy,w-6,1.8)}
     for(const tx of [x+w*.28,x+w*.72]){m.fillStyle=v.sTie;m.fillRect(tx-1.5,y+14,3,split-y-18);m.beginPath();m.arc(tx,split-12,3,0,7);m.fill()}
     const sg=m.createLinearGradient(0,y+14,0,split);sg.addColorStop(0,'rgba(0,0,0,.25)');sg.addColorStop(1,'rgba(0,0,0,0)');m.fillStyle=sg;m.fillRect(x+3,y+14,w-6,split-y-18)}
+  if(v.maple){   /* Burglar: a red noren hung over the grille, split into panels, with a maple crest */
+    const ny=y+14,nh=(split-y)*.5;m.fillStyle='#8a1e18';m.fillRect(x+2,ny,w-4,nh);m.fillStyle='rgba(0,0,0,.25)';for(const fx of [x+w/3,x+w*2/3])m.fillRect(fx-1,ny+nh*.35,2,nh*.65);
+    m.fillStyle='rgba(255,220,200,.08)';m.fillRect(x+2,ny,w-4,3);m.beginPath();m.rect(x+2,ny,w-4,nh);strokeOut(m,1.6);mapleLeaf(m,x+w/2,ny+nh*.45,7,0,'#f1dcc0')}
   // mid rail
   wood(m,x,split-4,w,9,v.sLint,'h');m.beginPath();m.rect(x,split-4,w,9);strokeOut(m,2.2);
   // solid lower panel with iron straps
@@ -1861,7 +1877,7 @@ function westBalconyRoom(m,i){const v=RVv();const y=floorTop(i),fy=y+FH-11,{x0,x
   m.beginPath();m.rect(gx-5,gy-4,gw+10,gh+9);strokeOut(m,2);
   // transom (ranma) over the window: a carved band of waves (seigaiha) between two rails
   {const rx=gx-5,rw=gw+10,ry=L+3,rh=TR-L-4;m.fillStyle=v.trBg;m.fillRect(rx,ry,rw,rh);m.save();m.beginPath();m.rect(rx,ry,rw,rh);m.clip();
-    if(v.bamboo){m.fillStyle=v.trLn;for(let xx=rx+4,k=0;xx<rx+rw;xx+=11,k++){const yy=ry+rh/2,d=k%2?1:-1;m.beginPath();m.ellipse(xx,yy+d*1.5,5.5,1.6,d*.5,0,7);m.fill();m.beginPath();m.ellipse(xx+4,yy-d*1.2,4.5,1.4,-d*.6,0,7);m.fill()}}else{m.strokeStyle=v.trLn;m.lineWidth=.8;const r=7;for(let row=0,yy=ry+rh+3;yy>ry-r;yy-=r*.6,row++)for(let xx=rx-(row%2?r:0);xx<rx+rw+r;xx+=r*2){for(const k of [1,.62]){m.beginPath();m.arc(xx,yy,r*k,Math.PI,0);m.stroke()}}}m.restore();
+    if(v.maple){for(let xx=rx+7,k=0;xx<rx+rw-2;xx+=13,k++)mapleLeaf(m,xx,ry+rh/2+(k%2?1:-1),4.2,(k%3-1)*.4,v.trLn)}else if(v.bamboo){m.fillStyle=v.trLn;for(let xx=rx+4,k=0;xx<rx+rw;xx+=11,k++){const yy=ry+rh/2,d=k%2?1:-1;m.beginPath();m.ellipse(xx,yy+d*1.5,5.5,1.6,d*.5,0,7);m.fill();m.beginPath();m.ellipse(xx+4,yy-d*1.2,4.5,1.4,-d*.6,0,7);m.fill()}}else{m.strokeStyle=v.trLn;m.lineWidth=.8;const r=7;for(let row=0,yy=ry+rh+3;yy>ry-r;yy-=r*.6,row++)for(let xx=rx-(row%2?r:0);xx<rx+rw+r;xx+=r*2){for(const k of [1,.62]){m.beginPath();m.arc(xx,yy,r*k,Math.PI,0);m.stroke()}}}m.restore();
     m.beginPath();m.rect(rx,ry,rw,rh);strokeOut(m,1.8)}
   // lintel (nageshi) right across, under the eave
   wood(m,x0,y,x1-x0,WB.lin,v.wLin,'h');m.beginPath();m.rect(x0,y,x1-x0,WB.lin);strokeOut(m,2);
