@@ -1271,6 +1271,26 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
         if(o.glide){bp.frequency.setValueAtTime(f*o.glide,t);bp.frequency.exponentialRampToValueAtTime(f,t+.18)}else bp.frequency.value=f;   // a drumhead drops a little in pitch as the strike lets go
         g.gain.value=a*t60*40;eg.connect(bp);bp.connect(g);g.connect(sum)}
       sum.gain.value=v;route(sum,o.pan||0,o.rev==null?.45:o.rev,bus);return sum}
+    /* concert flute: the tone and the breath are one sound - the breath noise is filtered by the tube's own resonances, so the air sits on
+       the note; the upper harmonics bloom in after the lower ones as the note speaks; the vibrato is mostly a pulse in loudness with only a
+       little pitch; and pitch and loudness drift very slightly the whole time, the way a held note never sits perfectly still */
+    function flute(bus,t,m,dur,v,o={}){const f=mtof(m),e=t+dur,lg=o.legIn!=null,os=ac.createOscillator(),tone=ac.createGain(),lp=ac.createBiquadFilter(),out=ac.createGain(),am=ac.createGain(),stop=e+.3;
+      os.setPeriodicWave(wave('fl2',[1,.5,.22,.12,.06,.035,.02,.012]));const st=lg?mtof(o.legIn):f*.985;os.frequency.setValueAtTime(st,t);os.frequency.exponentialRampToValueAtTime(f,t+(lg?.045:.07));
+      const br=Math.min(1,v/.14);lp.type='lowpass';lp.Q.value=.5;lp.frequency.setValueAtTime(f*(lg?2.5:1.3),t);lp.frequency.exponentialRampToValueAtTime(f*(2.6+2.2*br),t+(lg?.04:.11));   // the harmonics bloom in as the note speaks; louder is brighter
+      // drift: slow random wander in pitch and loudness
+      const dn=noiseSrc(t,dur+.4),dl=ac.createBiquadFilter(),dg=ac.createGain(),da=ac.createGain();dl.type='lowpass';dl.frequency.value=4;dg.gain.value=f*.09;da.gain.value=1.6;dn.connect(dl);dl.connect(dg);dg.connect(os.frequency);
+      // vibrato: mostly loudness, a little pitch, easing in after the attack
+      const l=ac.createOscillator(),lpch=ac.createGain(),lamp=ac.createGain(),del=lg?.08:Math.min(.28,dur*.35),rate=4.9+R()*.5;l.frequency.value=rate;
+      lpch.gain.setValueAtTime(0,t);lpch.gain.setValueAtTime(0,t+del);lpch.gain.linearRampToValueAtTime(f*.0028,t+del+.35);lamp.gain.setValueAtTime(0,t);lamp.gain.setValueAtTime(0,t+del);lamp.gain.linearRampToValueAtTime(.11,t+del+.35);
+      l.connect(lpch);lpch.connect(os.frequency);am.gain.value=1;l.connect(lamp);lamp.connect(am.gain);dl.connect(da);da.connect(am.gain);
+      os.connect(lp);lp.connect(tone);tone.gain.value=1;tone.connect(am);
+      // breath: through the tube's resonances (on the note and its overtones), plus a little open air hiss; a 't' of air when the note is tongued
+      const bn=noiseSrc(t,dur+.4),bg=ac.createGain();for(const [r,a,q] of [[1,1,14],[2,.55,16],[3,.3,18],[4,.15,18]]){const bp=ac.createBiquadFilter(),g=ac.createGain();bp.type='bandpass';bp.frequency.value=f*r;bp.Q.value=q;g.gain.value=a*2.2;bn.connect(bp);bp.connect(g);g.connect(bg)}
+      const hp=ac.createBiquadFilter(),hg=ac.createGain();hp.type='bandpass';hp.frequency.value=Math.min(9000,f*6);hp.Q.value=.6;hg.gain.value=.22;bn.connect(hp);hp.connect(hg);hg.connect(bg);
+      const bl=.12+.08*br;bg.gain.setValueAtTime(0,t);bg.gain.linearRampToValueAtTime(lg?bl:bl*3.2,t+.012);bg.gain.exponentialRampToValueAtTime(bl,t+(lg?.03:.09));bg.gain.setValueAtTime(bl,Math.max(t+.1,e-.06));bg.gain.linearRampToValueAtTime(0,e+.1);bg.connect(am);
+      const a=lg?.035:.065,ms=dur>1.1;out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(ms?v*.84:v,t+a);
+      if(ms){out.gain.linearRampToValueAtTime(v*1.1,t+dur*.55);out.gain.linearRampToValueAtTime(v*.86,Math.max(t+a+.02,e-.08))}else out.gain.setValueAtTime(v,Math.max(t+a+.01,e-.08));
+      out.gain.linearRampToValueAtTime(0,e+(o.legOut?.06:.1));am.connect(out);route(out,o.pan||0,o.rev==null?.5:o.rev,bus);os.start(t);l.start(t);os.stop(stop);l.stop(stop)}
     // timpani: the drumhead's modes sit near 1 : 1.5 : 2 : 2.44 : 2.94 above the pitched note, plus a dull low 'thud' mode that dies at once
     function timp(bus,t,m,v){const f=mtof(m),d=1+(R()-.5)*.006,h=1100+R()*500;
       modal(bus,t,[[f*.62,.9,.18],[f*d,1,2.1],[f*1.505*d,.55,1.3],[f*1.995*d,.4,.95],[f*2.44*d,.22,.6],[f*2.94*d,.14,.45],[f*3.42*d,.08,.3]],v*22,{hard:h,contact:.006,glide:1.012,pan:-.15,rev:.5})}
@@ -1319,7 +1339,7 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
         });
         if(name==='intro'){at(b0,(bus,t)=>{gong(bus,t,82.4,.05,7);bdrum(bus,t,.25)});at(b0+4,(bus,t)=>timp(bus,t,45,.22));at(b0+7,(bus,t)=>timp(bus,t,40,.13));at(b0+7.5,(bus,t)=>timp(bus,t,40,.17))}   // tam-tam, then the timpani pickups
         if(name==='A'){at(b0,(bus,t)=>{for(let k=0;k<6;k++)harp(bus,t-.35+k*.06,[57,60,62,64,67,69][k],.07,{pan:.3})});   // a harp glissando up into the flute
-          for(const n of phrased(MEL_A))at(b0+n.b,(bus,t)=>wind(bus,t+(n.legIn!=null?0:hum()),n.m,n.d*RB*(n.legOut?1:.95)+(n.legOut?.05:0),vel(.14)*n.dyn,'fl',{legIn:n.legIn,legOut:n.legOut,pan:.18}))}
+          for(const n of phrased(MEL_A))at(b0+n.b,(bus,t)=>flute(bus,t+(n.legIn!=null?0:hum()),n.m,n.d*RB*(n.legOut?1:.95)+(n.legOut?.05:0),vel(.14)*n.dyn,{legIn:n.legIn,legOut:n.legOut,pan:.18}))}
         if(name==='B'){for(const n of phrased(MEL_B))at(b0+n.b,(bus,t)=>wind(bus,t+(n.legIn!=null?0:hum()),n.m-12,n.d*RB*(n.legOut?1:.96)+(n.legOut?.06:0),vel(.13)*n.dyn*(.9+.025*n.b/4),'hn',{bright:(n.d<=1?.3:.6)*n.dyn,pan:-.2,legIn:n.legIn!=null?n.legIn-12:null,legOut:n.legOut}))}
         if(name==='C'){at(b0,(bus,t)=>{for(let k=0;k<8;k++)harp(bus,t-.4+k*.05,[64,67,69,72,74,76,79,81][k],.07,{pan:-.25})});
           for(const n of phrased(MEL_C))at(b0+n.b,(bus,t)=>strings(bus,t+(n.legIn!=null?0:hum()),n.m,n.d*RB*(n.legOut?1:.95)+(n.legOut?.06:0),vel(.085)*n.dyn*(n.b>=16?1.08:1),{att:n.legIn!=null?.04:n.d>=1?.09:.05,rel:n.legOut?.1:n.d>=1.5?.5:.18,n:5,pan:.15,vdel:n.d>=1?.1:.5,from:n.legIn,glide:.07,messa:n.d>=1.5,smear:.5}));
@@ -1328,7 +1348,7 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
             wind(bus,t+.01,m,d*RB*.98,.05*(b>=16?1.15:1),'hn',{pan:-.28,bright:.4,legIn:prev,legOut:b+d<32})})}   // horns join the cellos on the harmony
           for(const n of phrased(MEL_C))if(n.b>=16)at(b0+n.b,(bus,t)=>wind(bus,t+(n.legIn!=null?0:hum()),n.m,n.d*RB*(n.legOut?1:.95)+(n.legOut?.05:0),vel(.045)*n.dyn,'ob',{pan:.35,legIn:n.legIn,legOut:n.legOut}));   // the oboe joins for the second half
           [[1,76],[5,72]].forEach(([k,m])=>at(b0+k*4+1,(bus,t)=>strings(bus,t,m,3*RB,.035,{att:.4,rel:.4,n:3,pan:-.4,trem:12,swell:true})))}   // a shimmer of tremolo strings
-        if(name==='outro'){at(b0+8,(bus,t)=>wind(bus,t,69,4*RB,.07,'fl',{pan:.18}));at(b0+12,(bus,t)=>[45,52,57,64].forEach((m,k)=>strings(bus,t,m,3*RB,.026,{att:.5,rel:2.4,n:3,pan:(k-1.5)*.3,lp:2600})))}
+        if(name==='outro'){at(b0+8,(bus,t)=>flute(bus,t,69,4*RB,.07,{pan:.18}));at(b0+12,(bus,t)=>[45,52,57,64].forEach((m,k)=>strings(bus,t,m,3*RB,.026,{att:.5,rel:2.4,n:3,pan:(k-1.5)*.3,lp:2600})))}
         bar+=chords.length}
       return{ev:ev.sort((a,b)=>a[0]-b[0]),beats:bar*4,spb:RB}}
     // ---- the player: one bus per piece, crossfaded when the game switches between home and a heist ----
