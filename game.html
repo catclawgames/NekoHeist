@@ -644,7 +644,7 @@ window.NEKO_FIREBASE = null;
   #panel[data-k=fr] .card{background:radial-gradient(circle at 50% 100%,transparent 9px,rgba(255,220,160,.035) 10px 12px,transparent 13px) 0 0/26px 13px,linear-gradient(#4e341b,#2b1d11)}
 
   #panel .skel{display:flex;flex-direction:column;gap:8px;padding:2px 0}#panel .skel p{margin:0 0 2px}
-  #panel .skel i{display:block;height:48px;border-radius:12px;border:2px solid rgba(23,18,14,.55);background:linear-gradient(100deg,transparent 30%,rgba(255,240,210,.13) 50%,transparent 70%) 0 0/300% 100%,rgba(0,0,0,.22);animation:skel 1.3s linear infinite}
+  #panel .skel i{display:block;height:48px;border-radius:12px;border:2px solid rgba(23,18,14,.55);background:linear-gradient(100deg,transparent 30%,rgba(255,240,210,.13) 50%,transparent 70%) 0 0/300% 100% no-repeat,rgba(0,0,0,.22);animation:skel 1.3s linear infinite}   /* no-repeat: the shine starts and ends fully out of view, so the loop is seamless */
   #panel .skel i:nth-child(odd){opacity:.8}
   @keyframes skel{from{background-position:120% 0,0 0}to{background-position:-120% 0,0 0}}
   #panel[data-k=lb] .skel i{background-color:rgba(247,235,205,.2);box-shadow:0 2px 0 rgba(23,18,14,.5)}
@@ -6734,7 +6734,8 @@ async function openFriends(tab){if(tab)frTab=tab;
     if(!hasWon()){openPanel('Friends','<p class="muted">Win your first heist to unlock friends.</p>');return}
     openPanel('Friends','<div class="frBody">'+SKEL(2,'Connecting…')+'</div>');const sq=panel._seq;if(FR.loaded)frRender(sq);   /* show the last copy while the connection comes back */
     const ok=await ensureOnline();if(panel._seq!==sq||panel.style.display!=='flex')return;
-    if(!ok){if(FR.loaded)toast("Can't reach the server right now");else{const bd=panel.querySelector('.body');if(bd)bd.innerHTML='<p class="muted">Can\'t reach the server right now. Friends show up once you\'re online.</p>'}return}}
+    if(!ok){if(FR.loaded)toast("Can't reach the server right now");else{const bd=panel.querySelector('.body');if(bd)bd.innerHTML='<p class="muted">Can\'t reach the server right now. Friends show up once you\'re online.</p>'}
+      const rt=setInterval(async()=>{if(panel._seq!==sq||panel.style.display!=='flex'){clearInterval(rt);return}if(await ensureOnline()){clearInterval(rt);if(panel._seq===sq&&panel.style.display==='flex')openFriends()}},5000);return}}   /* keep trying while the page is open: once the connection is back it fills in and everything works */
   if(!(FR.loaded&&panel.style.display==='flex'&&panel.querySelector('h2').textContent==='Friends'))openPanel('Friends','<div class="frBody">'+SKEL(2)+'</div>');else{panel._seq++;FR._stSeq=panel._seq;panel._entered=panel._seq}   // one page: requests, your friends, then adding a friend by code
   const mySeq=panel._seq,stale=()=>panel._seq!==mySeq||panel.style.display!=='flex';
   panel.querySelectorAll('.frTabs button').forEach(b=>b.onclick=()=>{frTab=b.dataset.t;frRender(mySeq)});
@@ -6787,13 +6788,13 @@ function frRenderList(body,mySeq){const s=frSeen(),fresh=new Set(frPlayedNew()),
     const bt=frEl('div','fcBtns');
     if(rin&&rin.seed!=null&&rin.base){const w=frEl('button','btn sm fcB watch'+(played?' hot':''));w.appendChild(fIcon('play',rin.win?'Watch the raid':'Watch them get caught'));
       if(rin.gv!==GAME_V||!cleanBase(rin.base)){w.disabled=true;w.innerHTML='';w.appendChild(fIcon('play','Old replay'));w.title='Recorded in an older version of the game'}else w.onclick=()=>frWatch(u,rin);bt.appendChild(w)}
-    const tried=!!b&&s.tried[u]===frBaseHash(b),t=frEl('button','btn sm fcB try'+(tried?'':' glow'));t.appendChild(fIcon('paw',tried?'Play again':played?'Rob them back':'Try their manor'));   /* highlighted until you've played their current layout; a new layout makes it fresh again */t.onclick=()=>frTry(u);bt.appendChild(t);card.appendChild(bt);
+    const tried=!!b&&s.tried[u]===frBaseHash(b),t=frEl('button','btn sm fcB try'+(tried?'':' glow'));t.appendChild(fIcon('paw',tried?'Play again':played?'Rob them back':'Try their manor'));   /* highlighted until you've played their current layout; a new layout makes it fresh again */t.onclick=()=>frTry(u);if(ONLINE&&MYID)bt.appendChild(t);card.appendChild(bt);   /* offline: their manor can't be fetched, so no button until we're back */
     body.appendChild(card)}
   body.appendChild(frEl('p','muted small','Friendly heists give no rewards and don\'t affect rank'));
   // seen: new-friend notes clear once shown here; a friend's attempt clears when watched (its row stays marked until then)
   s.notes=[];frSaveSeen(s);updateFrDot()}
 /* adding a friend sits in a fold-out that starts closed: less clutter, and your friend code stays hidden (handy when streaming) */
-function frRenderAdd(outer,mySeq){const hd=frEl('button','frExp'+(FR.addOpen?' open':''));hd.innerHTML=`<span class="pl"><svg viewBox="0 0 12 12" width="12" height="12"><path d="M6 1.5v9M1.5 6h9" stroke="#2a1c10" stroke-width="2.6" stroke-linecap="round"/></svg></span><span class="t">Add a friend</span>${FR.out.length?`<span class="ct">${FR.out.length} sent</span>`:''}<svg class="ch" viewBox="0 0 20 20"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function frRenderAdd(outer,mySeq){if(!(ONLINE&&MYID)){outer.appendChild(frEl('p','muted small frOff',"You're offline. Friends' manors and adding friends come back as soon as you reconnect."));return}const hd=frEl('button','frExp'+(FR.addOpen?' open':''));hd.innerHTML=`<span class="pl"><svg viewBox="0 0 12 12" width="12" height="12"><path d="M6 1.5v9M1.5 6h9" stroke="#2a1c10" stroke-width="2.6" stroke-linecap="round"/></svg></span><span class="t">Add a friend</span>${FR.out.length?`<span class="ct">${FR.out.length} sent</span>`:''}<svg class="ch" viewBox="0 0 20 20"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const body=frEl('div','frExpBody');body.style.display=FR.addOpen?'':'none';
   hd.onclick=()=>{FR.addOpen=!FR.addOpen;hd.classList.toggle('open',FR.addOpen);sfx('tick');if(FR.addOpen){body.style.display='';body.animate([{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'});setTimeout(()=>{try{hd.scrollIntoView({block:'nearest',behavior:'smooth'});body.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}},60)}else body.style.display='none'};
   outer.appendChild(hd);outer.appendChild(body);
