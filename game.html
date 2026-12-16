@@ -818,15 +818,13 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
     nope(){tone(220,.12,{vol:.14,type:'square',f2:180});tone(196,.16,{vol:.12,type:'square',at:.13,f2:150})},
     ttlRun(){VS=2.2;try{P.dogRun()}finally{VS=1}},   /* the title dog's paws: the heist pattering, closer and louder */
     logoWhoosh(){noise(.22,{vol:.12,f:400,f2:5000,q:.9,att:.18,rev:.3});tone(90,.22,{type:'sine',vol:.08,f2:180,att:.15})},   /* the rush of air as the logo flies in */
-    logoSlam(){ /* a movie-title hit: a struck steel plate (inharmonic partials ringing out, a bright clank on top), a sub boom under it,
-       a low brass swell for size, and the whole thing echoing off the hills, each repeat further off and darker */
-      const plate=(f0,v,at,rv,lp)=>{for(const [r,a,d] of [[1,1,2.4],[2.76,.8,1.8],[5.4,.6,1.2],[8.93,.4,.8],[13.34,.25,.45]]){if(f0*r>lp)continue;tone(f0*r,d,{type:'sine',vol:v*a,at,att:.002,rev:rv})}};
-      plate(196,.07,0,.7,9000);plate(207,.04,0,.7,9000);   /* two plates a little out of tune with each other: that shimmering, metallic beat */
-      noise(.09,{vol:.32,f:3200,q:1.6,att:.0005,rev:.6});noise(.03,{vol:.25,f:6500,q:.8,att:.0005});
-      tone(58,1.8,{type:'sine',vol:.6,f2:29,att:.002,rev:.3});noise(.35,{vol:.45,f:200,type:'lowpass',f2:70,att:.001,rev:.3});
-      for(const [f,v] of [[73.4,.04],[110,.03],[146.8,.022],[220,.012]])tone(f,2.6,{type:'sawtooth',vol:v,att:.06,rev:.8});
-      noise(2.2,{vol:.035,f:5000,type:'highpass',att:.05,rev:1});
-      for(let k=1;k<=3;k++){const at=.38*k,v=Math.pow(.45,k);plate(196,.06*v,at,.9,2600/k);tone(58,.9,{type:'sine',vol:.4*v,f2:32,at,att:.004,rev:.8});noise(.2,{vol:.3*v,f:500/k,type:'lowpass',at,att:.002,rev:.9})}},
+    logoSlam(){ /* one big BAM: a heavy steel block struck by steel. A hard bright crack, a short ringing clang (detuned plate partials that
+       die away fast so it reads as one hit, not a bell), a punchy low body and sub drop underneath, and a wide hall tail */
+      noise(.025,{vol:.45,f:5200,q:.9,att:.0004,rev:.5});noise(.06,{vol:.35,f:2400,q:1.4,att:.0006,rev:.6});   /* the crack of contact */
+      for(const [f0,v] of [[310,.075],[327,.05]])for(const [r,a,d] of [[1,1,.9],[2.76,.75,.65],[5.4,.5,.45],[8.93,.32,.3],[13.34,.2,.2]])tone(f0*r,d,{type:'sine',vol:v*a,att:.001,rev:.75});
+      tone(150,.35,{type:'triangle',vol:.32,f2:70,att:.001,rev:.3});noise(.22,{vol:.5,f:260,type:'lowpass',f2:90,att:.0008,rev:.35});   /* the weight of it */
+      tone(55,1.1,{type:'sine',vol:.5,f2:30,att:.002,rev:.25});   /* sub drop */
+      noise(1.3,{vol:.05,f:3500,type:'highpass',f2:1500,att:.01,rev:1})},   /* the room ringing out */
     slam(){tone(90,.3,{type:'sine',vol:.55,f2:40});noise(.25,{vol:.35,f:300,q:.5});noise(.6,{vol:.08,f:900,q:.4,at:.05,rev:.4})},
     clank(){for(let i=0;i<7;i++){const f=900+sr()*1800;tone(f,.25+sr()*.2,{type:'square',vol:.05,at:i*.045+sr()*.03,rev:.3});tone(f*1.47,.15,{type:'sine',vol:.04,at:i*.045})}noise(.2,{vol:.1,f:4000,q:3})},
     ouch(){tone(700,.09,{type:'sawtooth',vol:.07,f2:420});noise(.05,{vol:.08,f:3000,q:4})},
