@@ -2435,10 +2435,15 @@ function drawCatShadow(c,ct,p){const sh=(y,k)=>{if(k<=.02)return;c.globalAlpha=k
   sh(a.y,1-k);sh(b.y,k)}
 /* cats sharing a room shuffle over to make space: on screen they slide to their new spot (drawing only; the game's positions don't change) */
 const CAT_VX=new WeakMap();
-function catDrawPos(ct){const p=catWorldPos(ct);let v=CAT_VX.get(ct);const rest=!ct.mv&&!ct.act&&!ct.fainted&&!ct.arrested&&!ct.dragging;
-  if(!v||!rest||Math.abs(v.y-p.y)>2){CAT_VX.set(ct,{x:p.x,y:p.y,t:T});return p}
-  const dt=Math.max(0,Math.min(.1,T-v.t));v.t=T;const d=p.x-v.x;if(Math.abs(d)>ROOM*.8){v.x=p.x;return p}
-  v.x+=d*(1-Math.exp(-dt*11));if(Math.abs(p.x-v.x)<.3)v.x=p.x;return{x:v.x,y:p.y}}
+/* drawing only: a cat's spot in a room depends on who else is in it (one in the middle, two side by side), so when a roommate comes, goes
+   or starts moving, its spot - and a walk's start or end - can jump. Whenever the cat switches what it's doing (starts or ends a move, an action,
+   or its resting spot shifts), any jump is kept on screen and glided away over a moment instead of snapping; real movement is never smoothed */
+function catDrawPos(ct){const p=catWorldPos(ct);let v=CAT_VX.get(ct);const k=ct.mv||ct.act||(ct.arrested?'a':ct.fainted?'f':ct.dragging?'d':'r');
+  if(!v||ct.dragging||ct.arrested||ct.fainted){CAT_VX.set(ct,{rx:p.x,ox:0,k,t:T});return p}
+  const dt=Math.max(0,Math.min(.1,T-v.t));v.t=T;
+  if(v.k!==k||k==='r'){const jump=p.x-v.rx;if(jump)v.ox-=jump;v.k=k}   /* a new move/action, or the resting spot moved: keep the cat where it was drawn */
+  v.rx=p.x;if(Math.abs(v.ox)>ROOM*.8)v.ox=0;
+  v.ox*=Math.exp(-dt*11);if(Math.abs(v.ox)<.3)v.ox=0;return v.ox?{x:p.x+v.ox,y:p.y}:p}
 function drawManorCat2(c,ct,z,caged){const p=catDrawPos(ct);
     if(ct.act&&ct.act.type==='crack'&&!ct.mv){const t=ct.act.t,up=t<.18?easeOut(t/.18):t<1.15?1:1-easeIO(Math.min(1,(t-1.15)/.2)),f=ct.face||1,tx=cellX0(VC)+V_CX-f*CAT_WORLD*.17;p.x+=(tx-p.x)*up}   // steps up to the dial while cracking (drawing only)   // drawing only: the rejected-move scoot / hop (the cat's real spot is unchanged)
     if(!caged)drawCatShadow(c,ct,p);
@@ -2450,7 +2455,7 @@ function drawManorCat2(c,ct,z,caged){const p=catDrawPos(ct);
     const ps=ct.pose,py=(ps.pivY||0)*CAT_WORLD;c.save();c.translate(p.x+ps.piv*CAT_WORLD,p.y-py);c.rotate(ps.rot);c.translate(-ps.piv*CAT_WORLD,py);c.scale(ps.sx,ps.sy);drawCat(c,0,0,CAT_WORLD,z,ct,ct.face,ct.moving);c.restore();}
     drawPhantomAura(c,ct,p,true);drawReadyAura(c,ct,p,true);
     if(ct===selCat)marker(c,p.x+(ct.face||1)*8,p.y-CAT_WORLD*1.08,16);   /* over the head, whichever way it faces */
-    if(ct.loot)lootIcon(c,p.x-22,p.y-CAT_WORLD*1.1+Math.sin(T*3)*2,9);drawBumpFx(c,ct,p);drawSlipImpact(c,ct,p)}
+    if(ct.loot)lootIcon(c,p.x-22*(ct.face||1),p.y-CAT_WORLD*1.1+Math.sin(T*3)*2,9);drawBumpFx(c,ct,p);drawSlipImpact(c,ct,p)}
 const hpCol=h=>h>.6?['#9cf06a','#4fae35']:h>.3?['#ffd45a','#e0972a']:['#ff7a5a','#d23a2a'];
 let flashCv=null;
 function drawCatFlash(c,ct,p,z){ // draw the cat to a scratch canvas, tint it red, stamp it back
@@ -4935,10 +4940,15 @@ function drawLureRibbon(c,d,p,lt){const grow=easeOut(Math.min(1,lt/.55)),ax=p.x,
     const hx=nx-d.face*14,hy=ny-6;for(let k=0;k<3;k++){const an=T*3.2+k*2.09;drawFirefly(c,hx+Math.cos(an)*26,hy+Math.sin(an)*9-6,.5+.5*ffBlink(T,k*.33),.9)}}}
 /* one pulse of firefly light off the guard the moment a glowing cat pulls it off its route: a bright flash, two rings racing out
    along the floor and a burst of sparks, so it's clear exactly when (and which) guard went off track */
-function drawLurePulse(c,d,lt){const q=lt/.75,cx=d.x,fy=floorBottom(d.cell.f)-7,cy=fy-34-(d.hop||0),
+/* the pulse is its own short effect: placed and sized once, where the guard was alerted, and always played to the end - even if the
+   guard pounces or loses the lure a moment later (it used to vanish mid-ring, and grow or shrink as the guard moved) */
+const LPULSE=[];
+function lurePulseStart(d){const cx=d.x,fy=floorBottom(d.cell.f)-7,cy=fy-34-(d.hop||0),
     /* everything is sized to fit inside the guard's room (measured from wherever the guard stands), so nothing gets sliced off at a wall */
     rc=Math.max(1,Math.min(NC-2,Math.floor((d.x-BAL)/ROOM)+1)),x0=cellX0(rc)+8-(rc>1&&cx-cellX0(rc)<40?ROOM:0),x1=cellX0(rc)+ROOM-8+(rc<NC-2&&cellX0(rc)+ROOM-cx<40?ROOM:0),room=Math.max(30,Math.min(cx-x0,x1-cx)),rT=Math.min(120,room-4)/120,fR=Math.min(70,room+16);   /* the room it's standing in (mid-step its cell is already the next one), and the next room too when it's in a doorway */
-  c.save();c.beginPath();c.rect(x0,floorTop(d.cell.f),x1-x0,FH);c.clip();c.globalCompositeOperation='lighter';   /* stays inside the guard's room */
+  LPULSE.push({T0:T,f:d.cell.f,cx,fy,cy,x0,x1,rT,fR})}
+function drawLurePulse(c,P,lt){const q=lt/.75,{cx,fy,cy,x0,x1,rT,fR}=P;
+  c.save();c.beginPath();c.rect(x0,floorTop(P.f),x1-x0,FH);c.clip();c.globalCompositeOperation='lighter';   /* stays inside the guard's room */
   const fl=Math.max(0,1-lt/.28);if(fl>0){const g=c.createRadialGradient(cx,cy,2,cx,cy,fR);g.addColorStop(0,`rgba(225,255,160,${.75*fl})`);g.addColorStop(.45,`rgba(150,255,80,${.35*fl})`);g.addColorStop(1,'rgba(120,255,60,0)');c.fillStyle=g;c.beginPath();c.arc(cx,cy,fR,0,7);c.fill()}
   for(const [dl,w] of [[0,4],[.14,2.5]]){const u=(q-dl)/(1-dl);if(u<=0||u>=1)continue;const e=easeOut(u),r=(24+e*96)*rT/1.1,a=(1-u)*(1-u);
     c.lineWidth=w+6*(1-u);c.strokeStyle=`rgba(150,255,90,${.35*a})`;c.beginPath();c.ellipse(cx,cy,r,r*.72,0,0,7);c.stroke();
@@ -4946,7 +4956,8 @@ function drawLurePulse(c,d,lt){const q=lt/.75,cx=d.x,fy=floorBottom(d.cell.f)-7,
     c.lineWidth=2;c.strokeStyle=`rgba(190,255,120,${.5*a})`;c.beginPath();c.ellipse(cx,fy,r*1.1,r*.16,0,0,7);c.stroke()}
   const n=10;for(let k=0;k<n;k++){const an=k/n*6.283+.3,e=easeOut(Math.min(1,q*1.15)),r=(20+e*70)*rT;drawFirefly(c,cx+Math.cos(an)*r,cy+Math.sin(an)*r*.72,Math.max(0,1-q)*(.6+.4*Math.sin(k*1.7+T*12)),.9)}
   c.restore()}
-function drawFireflyLures(c){for(const d of DOGS){if(d.state==='notice'&&d.t>.1&&d.t<.5&&fogAt(d.cell.f,d.cell.c).disc){const q=(d.t-.1)/.4,hx=d.x+d.face*22,hy=floorBottom(d.cell.f)-7-78*.72-(d.hop||0);   // surprise lines popping off the head
+function drawFireflyLures(c){for(let i=LPULSE.length-1;i>=0;i--){const P=LPULSE[i],lt=T-P.T0;if(lt<0||lt>=.75){LPULSE.splice(i,1);continue}drawLurePulse(c,P,lt)}
+  for(const d of DOGS){if(d.state==='notice'&&d.t>.1&&d.t<.5&&fogAt(d.cell.f,d.cell.c).disc){const q=(d.t-.1)/.4,hx=d.x+d.face*22,hy=floorBottom(d.cell.f)-7-78*.72-(d.hop||0);   // surprise lines popping off the head
       c.save();c.lineCap='round';c.strokeStyle=OUT;c.lineWidth=3;c.globalAlpha=q<.7?1:(1-q)/.3;for(const a of [-1.9,-1.4,-.9]){const an=d.face>0?a:-Math.PI-a,r0=14+q*6,r1=r0+8;c.beginPath();c.moveTo(hx+Math.cos(an)*r0,hy+Math.sin(an)*r0);c.lineTo(hx+Math.cos(an)*r1,hy+Math.sin(an)*r1);c.stroke()}c.restore()}
   {const ls=d.lastSeen;if(ls&&!d.lure&&!d.gone&&fogAt(d.cell.f,d.cell.c).disc&&((d.state==='chase'&&d.target&&d.target.f===ls.f&&d.target.c===ls.c)||(d.state==='search'&&d.cell.f===ls.f&&d.cell.c===ls.c&&d.t<1.2))&&fogAt(ls.f,ls.c).disc)drawLastSeen(c,d,ls)}
   let ct=d.lure,held=false;
@@ -4954,7 +4965,7 @@ function drawFireflyLures(c){for(const d of DOGS){if(d.state==='notice'&&d.t>.1&
   if(!ct||d.gone||!ct.cell||isOut(ct)||d.state==='sleep')continue;if(!fogAt(d.cell.f,d.cell.c).disc)continue;
   {const m=ct.mv;if(m&&m.fromCell&&m.fromCell.f===d.cell.f&&ct.cell.f!==d.cell.f){if(fogAt(m.fromCell.f,m.fromCell.c).disc)drawLastSeen(c,d,{f:m.fromCell.f,c:m.fromCell.c,cat:ct});continue}}   /* the cat is already leaving the floor: show where it was last seen instead of holding the lock on it */   /* a guard still hidden in an undiscovered room isn't given away */
   const p=catWorldPos(ct),fy=floorBottom(d.cell.f)-12,x0=d.x,x1=p.x,dir=Math.sign(x1-x0)||1,L=Math.abs(x1-x0),lt=held?9:d.lureT||0,grow=Math.min(1,lt/.5);
-  if(d.lureFresh&&lt<.75)drawLurePulse(c,d,lt);
+  if(d.lureFresh&&lt<.2&&d._pulseFor!==d.lure){d._pulseFor=d.lure;lurePulseStart(d)}if(!d.lureFresh)d._pulseFor=null;
   drawLureRibbon(c,d,p,lt);
   const hx=d.x+d.face*6,hy=floorBottom(d.cell.f)-7-78*.82-(d.hop||0),pop=lt<.2?easeOut(lt/.2)*1.25:lt<.32?1.25-.25*(lt-.2)/.12:lt<1.2?1:Math.max(0,1-(lt-1.2)/.25),bob=Math.sin(T*6)*2;
   if(pop>0){c.save();c.translate(hx,hy+bob);c.scale(pop,pop);c.globalCompositeOperation='lighter';const g=c.createRadialGradient(0,0,2,0,0,22);g.addColorStop(0,'rgba(190,255,110,.55)');g.addColorStop(1,'rgba(120,255,60,0)');c.fillStyle=g;c.beginPath();c.arc(0,0,22,0,7);c.fill();c.globalCompositeOperation='source-over';
@@ -7728,11 +7739,11 @@ const rrange=a=>a[0]+Math.random()*(a[1]-a[0]);
   if(n1>n0){const dep=cats.filter(k=>k.cell).length>d0;if(dep)S.idle=false;let d=rrange(dep?H.offBalc:H.react);if(Math.random()<H.hes)d+=rrange(H.hesT);S.until=T+d}}}   /* every input needs a reaction time; now and then a longer think */
 /* difficulty by league: reaction times (seconds), pauses, how often it hesitates or jumps the gun, and how much it misjudges rooms (jit) */
 const BOT_DIFF=[   /* care: how seriously it takes traps, guards and noise; blunder: chance of a careless step per decision */
-  {human:{first:[2,4],react:[.7,1.5],offBalc:[.8,1.8],deploy:[1.8,3.6],hes:.14,hesT:[.8,2.2],slop:.3,blunder:.1},jit:1.2,care:.35,lanPat:0},
-  {human:{first:[1.6,3.2],react:[.55,1.15],offBalc:[.6,1.4],deploy:[1.4,3],hes:.11,hesT:[.6,1.8],slop:.2,blunder:.07},jit:.9,care:.5,lanPat:.2},
-  {human:{first:[1.3,2.6],react:[.4,.85],offBalc:[.5,1.1],deploy:[1.1,2.4],hes:.08,hesT:[.5,1.4],slop:.12,blunder:.045},jit:.6,care:.65,lanPat:.45},
-  {human:{first:[1,2.2],react:[.3,.65],offBalc:[.4,.9],deploy:[.9,2],hes:.06,hesT:[.4,1.1],slop:.06,blunder:.025},jit:.35,care:.82,lanPat:.7},
-  {human:{first:[.8,1.8],react:[.22,.48],offBalc:[.3,.7],deploy:[.7,1.6],hes:.04,hesT:[.3,.9],slop:.02,blunder:.01},jit:.15,care:1,lanPat:.9}];
+  {human:{first:[3.5,6],react:[.7,1.5],offBalc:[.8,1.8],deploy:[3,5.5],hes:.14,hesT:[.8,2.2],slop:.3,blunder:.1},jit:1.2,care:.35,lanPat:0},
+  {human:{first:[3,5.5],react:[.55,1.15],offBalc:[.6,1.4],deploy:[2.6,5],hes:.11,hesT:[.6,1.8],slop:.2,blunder:.07},jit:.9,care:.5,lanPat:.2},
+  {human:{first:[2.6,5],react:[.4,.85],offBalc:[.5,1.1],deploy:[2.3,4.5],hes:.08,hesT:[.5,1.4],slop:.12,blunder:.045},jit:.6,care:.65,lanPat:.45},
+  {human:{first:[2.3,4.5],react:[.3,.65],offBalc:[.4,.9],deploy:[2,4],hes:.06,hesT:[.4,1.1],slop:.06,blunder:.025},jit:.35,care:.82,lanPat:.7},
+  {human:{first:[2,4],react:[.22,.48],offBalc:[.3,.7],deploy:[1.8,3.6],hes:.04,hesT:[.3,.9],slop:.02,blunder:.01},jit:.15,care:1,lanPat:.9}];
 const BOTS=[
   {name:'Pawsuke',league:1,rank:110,team:['Mochi','Kumo'],idx:3},
   {name:'MidnightMiso',league:2,rank:320,team:['Mochi','Kumo','Hana'],idx:5},
