@@ -1972,9 +1972,9 @@ function drawCat(c,x,y,sz,ppu,cat,face,mov){
   // --- head
   const hx=.19+sneak*.05+cr*.02,hy=bodyY-.32+sneak*.03;
   c.save();c.translate(hx,hy);c.rotate((mov?Math.sin(ph*2)*.025:Math.sin(tt*.6)*.03)+(P.headRot||0)+tilt*.5);
-  const fl=Math.sin(tt*2.2)*.04+Math.max(-.1,Math.min(.1,(P.headRot||0)*.4));
+  const fl=Math.sin(tt*2.2)*.04;c.save();c.translate(-.24,.01);c.rotate(-Math.max(-.5,Math.min(.5,(P.headRot||0)))*.75);c.translate(.24,-.01);   /* the knot's tails keep hanging the same way when the head tips (they used to stretch to follow it) */
   c.beginPath();c.moveTo(-.24,-.03);c.quadraticCurveTo(-.36,-.08+fl,-.46,-.02+fl*1.5);c.lineTo(-.43,.045+fl*1.5);c.quadraticCurveTo(-.34,.01+fl*.5,-.24,.04);c.closePath();c.fillStyle=k.mask;c.fill();S();
-  c.beginPath();c.moveTo(-.24,0);c.quadraticCurveTo(-.32,.06-fl,-.4,.1-fl);c.lineTo(-.35,.14-fl);c.quadraticCurveTo(-.3,.08,-.23,.05);c.closePath();c.fillStyle=k.mask;c.fill();S();
+  c.beginPath();c.moveTo(-.24,0);c.quadraticCurveTo(-.32,.06-fl,-.4,.1-fl);c.lineTo(-.35,.14-fl);c.quadraticCurveTo(-.3,.08,-.23,.05);c.closePath();c.fillStyle=k.mask;c.fill();S();c.restore();
   const W=Math.max(0,1-(cat.hp==null?1:cat.hp));
   const earBack=sneak*.25-(P.earUp||0)*.35+(P.earsBack||0)*.55+(W>.5?.35:0)+(cat.earT>0?Math.sin(cat.earT*30)*.12:0);
   const ear=(bx,by,ang,inner)=>{c.save();c.translate(bx,by);c.rotate(ang-earBack);
