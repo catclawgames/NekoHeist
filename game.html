@@ -6562,7 +6562,7 @@ function showRaidCard(o,done){const held=o.delta>=0,list=o.list||[],nm=r=>escHtm
     A('.rd',(()=>{const K=[{transform:'translate(-16px,8px) rotate(0deg) scaleX(-1)',opacity:1,easing:'ease-in'}];   /* runs into the shield, then one clean knock-back: a single smooth arc up and away, no stop at the top */
       for(let i=0;i<=10;i++){const u=i/10,x=12-36*u,y=26-92*u+136*u*u,r=10-390*u;K.push({transform:`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${r.toFixed(0)}deg) scaleX(-1)`,opacity:u<.6?1:1-(u-.6)/.4,offset:.38+.62*u,easing:'linear'})}return K})(),{duration:1000,delay:650,fill:'both'});
     A('.sp',[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'scale(1)',offset:.3},{opacity:0,transform:'scale(1.2)'}],{duration:420,delay:1000,fill:'both'});
-    setTimeout(()=>{if(!gone)sfx('bonk')},1020);setTimeout(()=>{try{hubCatsReact('cheer')}catch(e){}},1150)}
+    setTimeout(()=>{if(!gone)sfx('bonk')},1020)}
   else{const wh=el.querySelector('.wh');if(wh){wh.style.transformBox='fill-box';wh.style.transformOrigin='center'}
     A('.wh',[{transform:'rotate(0deg)'},{transform:'rotate(-560deg)'}],{duration:520,delay:260,easing:'cubic-bezier(.4,0,.2,1)',fill:'both'});
     A('.dr',[{transform:'rotateY(0deg)'},{transform:'rotateY(0deg) translateX(.6px)',offset:.38},{transform:'rotateY(-4deg)',offset:.44},{transform:'rotateY(-2deg)',offset:.48},{transform:'rotateY(-128deg)',offset:.85},{transform:'rotateY(-112deg)',offset:.93},{transform:'rotateY(-118deg)'}],{duration:1150,delay:260,easing:'ease-out',fill:'both'});
