@@ -1644,6 +1644,12 @@ ROOMV[5]=Object.assign({},ROOMV[1],{celest:1,lint:'#15121e',wains:'#1d1a2b',floo
     plA:'#26306e',plB:'#161d4a',wFr:'#1c1826',wBar:'#d4ac52',wKu:'#d4ac52',wLin:'#15121e',wBd:'#211c30',trBg:'#0b0c22',trLn:'#e8c466',
     gl:['rgba(150,255,220,.12)','rgba(120,140,255,.12)','rgba(40,20,90,.30)']});
 function RVv(){return ROOMV[(SCENE&&SCENE.n)||1]||ROOMV[1]}
+/* outside: the roof's bracket band, ridge and gable infill, the stone base and the balcony slabs, per league */
+Object.assign(ROOMV[1],{band:'#2f2012',brk:'#5f4122',ridge:'#1c2546',infill:'#6a4b28',crest:'#4a3119',baseSt:'#6d787d',capSt:'#8a9498',slab:'#7c868b'});
+Object.assign(ROOMV[2],{band:'#3e361a',brk:'#8c7a42',ridge:'#2c4426',infill:'#9a8448',crest:'#2e4a20',baseSt:'#66705a',capSt:'#848f72',slab:'#77806a'});
+Object.assign(ROOMV[3],{band:'#4a1410',brk:'#c9a24a',ridge:'#4a1212',infill:'#6a2418',crest:'#8a1e14',baseSt:'#7a6a62',capSt:'#9a8478',slab:'#8a7a70'});
+Object.assign(ROOMV[4],{band:'#24222c',brk:'#4a4656',ridge:'#24222c',infill:'#3a3646',crest:'#2a2833',baseSt:'#55535f',capSt:'#6a6876',slab:'#6a6874'});
+Object.assign(ROOMV[5],{band:'#15121e',brk:'#c9a24a',ridge:'#121a48',infill:'#121a48',crest:'#c9a24a',baseSt:'#3a3a56',capSt:'#4e4e70',slab:'#4a4a68'});
 /* gold leaf flecks and fine gold lines (kinpaku) */
 function goldFlecks(m,x,y,w,h,n){for(let k=0;k<n;k++){m.fillStyle=`rgba(${230+R()*25|0},${190+R()*30|0},${90+R()*40|0},${.25+R()*.45})`;const s=.8+R()*2.2;m.fillRect(x+R()*w,y+R()*h,s,s*(.6+R()*.8))}}
 /* stars: specks and a few four-point glints */
@@ -1810,22 +1816,47 @@ function tiles(m,pathFn,x0,x1,y0,y1){
   for(let y=y0+8;y<y1;y+=13){m.beginPath();for(let x=x0;x<x1;x+=16){m.moveTo(x,y);m.quadraticCurveTo(x+8,y+5,x+16,y)}m.stroke()}
   m.strokeStyle='rgba(170,195,255,.14)';m.lineWidth=1;
   for(let y=y0+9.5;y<y1;y+=13){m.beginPath();for(let x=x0;x<x1;x+=16){m.moveTo(x+2,y);m.quadraticCurveTo(x+8,y+4,x+14,y)}m.stroke()}
+  {const v=RVv(),A=(x1-x0)*(y1-y0),n=Math.max(1,Math.round(A/5000));
+    if(v.bamboo)for(let k=0;k<n*2;k++){const px=x0+R()*(x1-x0),py=y0+(y1-y0)*(.4+R()*.6);m.fillStyle=`rgba(90,${130+R()*40|0},60,${.25+R()*.2})`;m.beginPath();m.ellipse(px,py,6+R()*12,3+R()*4,0,0,7);m.fill()}   /* Thief: moss on the tiles */
+    if(v.maple)for(let k=0;k<n*2;k++)mapleLeaf(m,x0+R()*(x1-x0),y0+(y1-y0)*(.2+R()*.8),3+R()*2,R()*6,R()<.5?'#b8341e':'#d8702a');   /* Burglar: fallen leaves on the roof */
+    if(v.ghost)for(let k=0;k<n;k++){const gx=x0+Math.floor(R()*(x1-x0)/16)*16,gy=y0+8+Math.floor(R()*(y1-y0-16)/13)*13;m.fillStyle='#0b0a12';m.fillRect(gx,gy-13,16*(1+(R()<.4?1:0)),13);m.fillStyle='rgba(110,100,120,.55)';m.fillRect(gx+2,gy-13,2,13);m.fillRect(gx+10,gy-13,2,13)}   /* Phantom: missing tiles, rafters showing */
+    if(v.celest){for(let k=0;k<n*5;k++){m.fillStyle=`rgba(255,${210+R()*40|0},${120+R()*60|0},${.25+R()*.5})`;m.fillRect(x0+R()*(x1-x0),y0+R()*(y1-y0),1.4,1.4)}m.strokeStyle='rgba(255,210,110,.18)';m.lineWidth=1;for(let y=y0+8;y<y1;y+=26){m.beginPath();for(let x=x0;x<x1;x+=16){m.moveTo(x,y);m.quadraticCurveTo(x+8,y+5,x+16,y)}m.stroke()}}}   /* Legend: gold dust and gold-edged courses */
   m.restore();pathFn();strokeOut(m,3.4);
 }
-function eaveEdge(m,x0,x1,yb){
-  wood(m,x0,yb-3,x1-x0,10,'#3e2a16','h');m.beginPath();m.rect(x0,yb-3,x1-x0,10);strokeOut(m,2.4);
+function eaveEdge(m,x0,x1,yb,deco){const v=RVv();
+  if(deco)eaveDeco(m,x0,x1,yb,v);
+  wood(m,x0,yb-3,x1-x0,10,v.celest?'#15121e':'#3e2a16','h');if(v.celest){m.fillStyle='#d4ac52';m.fillRect(x0,yb+4,x1-x0,2)}m.beginPath();m.rect(x0,yb-3,x1-x0,10);strokeOut(m,2.4);
   for(let x=x0+8;x<=x1-6;x+=15){m.beginPath();m.arc(x,yb-6,6.5,0,7);m.fillStyle=TH.cap;m.fill();strokeOut(m,2);
     m.beginPath();m.arc(x-2,yb-8,2,0,7);m.fillStyle='rgba(200,215,255,.35)';m.fill()}
 }
+/* what hangs under the main eave: a bamboo gutter (Thief), red lanterns (Burglar), tattered paper streamers (Phantom), gold chains with star charms (Legend) */
+function eaveDeco(m,x0,x1,yb,v){
+  if(v.bamboo){wood(m,x0+20,yb+8,x1-x0-40,6,'#9a8448','h');m.beginPath();m.rect(x0+20,yb+8,x1-x0-40,6);strokeOut(m,1.6);for(let x=x0+60;x<x1-30;x+=44){m.fillStyle='rgba(40,30,5,.5)';m.fillRect(x,yb+8,1.6,6)}
+    for(const x of [x0+60,x1-60]){wood(m,x-3,yb+14,6,30,'#9a8448','v');m.beginPath();m.rect(x-3,yb+14,6,30);strokeOut(m,1.4)}}   /* a bamboo gutter and its downpipes */
+  if(v.maple)for(let x=x0+90;x<x1-60;x+=160){m.strokeStyle='rgba(20,10,5,.8)';m.lineWidth=1.2;m.beginPath();m.moveTo(x,yb+6);m.lineTo(x,yb+14);m.stroke();
+    const g=m.createLinearGradient(x-8,0,x+8,0);g.addColorStop(0,'#7a1410');g.addColorStop(.45,'#d8402a');g.addColorStop(1,'#7a1410');m.fillStyle=g;m.beginPath();m.ellipse(x,yb+24,8,11,0,0,7);m.fill();strokeOut(m,1.6);
+    m.strokeStyle='rgba(30,10,5,.45)';m.lineWidth=.8;for(const dy of [-6,-2,2,6]){m.beginPath();m.ellipse(x,yb+24+dy,7.6*Math.sqrt(1-dy*dy/121),1,0,0,Math.PI);m.stroke()}
+    m.fillStyle='#2a1208';m.fillRect(x-4.5,yb+12,9,3);m.fillRect(x-4.5,yb+34,9,3);m.fillStyle='#c9a24a';m.fillRect(x-1,yb+37,2,6)}   /* red paper lanterns */
+  if(v.ghost)for(let x=x0+70;x<x1-40;x+=96){const L=14+R()*16;m.fillStyle='rgba(225,222,210,.8)';m.beginPath();m.moveTo(x-3,yb+7);for(let k=0;k<4;k++){m.lineTo(x+(k%2?3:-3),yb+7+L*(k+1)/4)}m.lineTo(x+(R()-.5)*4,yb+7+L+4);m.lineTo(x+3,yb+7);m.closePath();m.fill();m.lineWidth=.8;m.strokeStyle='rgba(20,18,25,.6)';m.stroke()}   /* torn paper streamers */
+  if(v.celest)for(let x=x0+70;x<x1-40;x+=110){const L=10+((x/110|0)%3)*6;m.strokeStyle='#d4ac52';m.lineWidth=1;m.setLineDash([1.6,1.4]);m.beginPath();m.moveTo(x,yb+6);m.lineTo(x,yb+6+L);m.stroke();m.setLineDash([]);
+    const cy=yb+12+L;m.fillStyle='#ffd76a';m.beginPath();for(let q=0;q<10;q++){const a=-Math.PI/2+q*Math.PI/5,r=q%2?2.4:6;q?m.lineTo(x+Math.cos(a)*r,cy+Math.sin(a)*r):m.moveTo(x+Math.cos(a)*r,cy+Math.sin(a)*r)}m.closePath();m.fill();m.lineWidth=1.1;m.strokeStyle=OUT;m.stroke()}}   /* gold star charms */
 function goldTip(m,x,y,r){const g=m.createRadialGradient(x-r*.3,y-r*.3,1,x,y,r);g.addColorStop(0,'#fff0a0');g.addColorStop(1,'#a8761e');
   m.beginPath();m.arc(x,y,r,0,7);m.fillStyle=g;m.fill();strokeOut(m,2)}
 function finial(m,x,y,flip){ // original flame-orb ornament
-  m.save();m.translate(x,y);if(flip)m.scale(-1,1);
-  rr(m,-10,-8,20,10,3);m.fillStyle='#1c2546';m.fill();strokeOut(m,2.4);
+  const v=RVv();m.save();m.translate(x,y);if(flip)m.scale(-1,1);
+  rr(m,-10,-8,20,10,3);m.fillStyle=v.ridge;m.fill();strokeOut(m,2.4);
+  if(v.ghost){   /* Phantom: a blue spirit flame burns where the gold orb would sit */
+    m.beginPath();m.moveTo(-5.5,-7);m.lineTo(-3.5,-15);m.lineTo(3.5,-15);m.lineTo(5.5,-7);m.closePath();m.fillStyle='#4a4656';m.fill();strokeOut(m,2);
+    const gl=m.createRadialGradient(0,-30,2,0,-30,30);gl.addColorStop(0,'rgba(150,190,255,.45)');gl.addColorStop(1,'rgba(150,190,255,0)');m.fillStyle=gl;m.beginPath();m.arc(0,-30,30,0,7);m.fill();
+    const g=m.createLinearGradient(0,-58,0,-14);g.addColorStop(0,'#eef6ff');g.addColorStop(.5,'#9ab8ff');g.addColorStop(1,'#4a5cb0');m.beginPath();m.moveTo(2,-60);m.bezierCurveTo(-4,-46,14,-40,11,-26);m.bezierCurveTo(9,-14,-11,-14,-12,-26);m.bezierCurveTo(-13,-38,-2,-40,2,-60);m.closePath();m.fillStyle=g;m.fill();m.lineWidth=2;m.strokeStyle='rgba(20,25,60,.7)';m.stroke();m.restore();return}
+  if(v.celest){   /* Legend: a gold crescent moon on a stem, a star above it */
+    m.beginPath();m.moveTo(-5.5,-7);m.lineTo(-3,-22);m.lineTo(3,-22);m.lineTo(5.5,-7);m.closePath();m.fillStyle='#b98226';m.fill();strokeOut(m,2.2);
+    const g=m.createLinearGradient(-14,-50,14,-20);g.addColorStop(0,'#fff3b0');g.addColorStop(.5,'#e9b546');g.addColorStop(1,'#8e5f14');m.beginPath();m.arc(0,-34,14,Math.PI*.3,Math.PI*1.7,false);m.arc(5,-36,10.5,Math.PI*1.62,Math.PI*.38,true);m.closePath();m.fillStyle=g;m.fill();strokeOut(m,2.6);
+    m.beginPath();for(let q=0;q<10;q++){const a=-Math.PI/2+q*Math.PI/5,r=q%2?3:7.5;q?m.lineTo(6+Math.cos(a)*r,-56+Math.sin(a)*r):m.moveTo(6+Math.cos(a)*r,-56+Math.sin(a)*r)}m.closePath();m.fillStyle='#fff0a0';m.fill();strokeOut(m,2);m.restore();return}
   // a gold stem and collar seat the orb on its base, so it doesn't float
   m.beginPath();m.moveTo(-5.5,-7);m.lineTo(-3.5,-19);m.lineTo(3.5,-19);m.lineTo(5.5,-7);m.closePath();m.fillStyle='#b98226';m.fill();strokeOut(m,2.2);
   m.beginPath();m.ellipse(0,-9.5,8,3,0,0,7);m.fillStyle='#d9a540';m.fill();strokeOut(m,2.2);
-  const g=m.createLinearGradient(-12,-50,12,-8);g.addColorStop(0,'#fff1a6');g.addColorStop(.5,'#e9b546');g.addColorStop(1,'#8e5f14');
+  const g=m.createLinearGradient(-12,-50,12,-8);if(v.bamboo){g.addColorStop(0,'#d8f4e0');g.addColorStop(.5,'#5fae8e');g.addColorStop(1,'#1e5a48')}else if(v.maple){g.addColorStop(0,'#ffe2a0');g.addColorStop(.5,'#e0602a');g.addColorStop(1,'#7a1e10')}else{g.addColorStop(0,'#fff1a6');g.addColorStop(.5,'#e9b546');g.addColorStop(1,'#8e5f14')}   /* Thief: bronze gone green; Burglar: a red-gold flame */
   m.beginPath();m.moveTo(0,-54);m.bezierCurveTo(4,-44,16,-38,14,-24);m.bezierCurveTo(12,-12,-12,-12,-14,-24);m.bezierCurveTo(-15,-36,-6,-40,0,-54);m.closePath();
   m.fillStyle=g;m.fill();strokeOut(m,3);
   m.beginPath();m.moveTo(-3,-40);m.quadraticCurveTo(-9,-30,-4,-20);m.strokeStyle='rgba(255,255,230,.7)';m.lineWidth=2.4;m.stroke();
@@ -1836,29 +1867,39 @@ function gable(m,cx,yb,h,sc){
   const gp=()=>{m.beginPath();m.moveTo(cx-125,yb-26);m.quadraticCurveTo(cx-40,yb-80,cx,yb-h+4);m.quadraticCurveTo(cx+40,yb-80,cx+125,yb-26);m.closePath()};
   tiles(m,gp,cx-130,cx+130,yb-h,yb-20);
   m.save();m.beginPath();m.moveTo(cx-92,yb-36);m.quadraticCurveTo(cx-30,yb-82,cx,yb-h+34);m.quadraticCurveTo(cx+30,yb-82,cx+92,yb-36);m.closePath();
-  m.fillStyle='#6a4b28';m.fill();m.clip();
+  const v=RVv();m.fillStyle=v.infill;m.fill();m.clip();if(v.celest){m.save();goldFlecks(m,cx-92,yb-h,184,h,30);starField(m,cx-92,yb-h+30,184,h-40,16,'rgba(255,225,150,A)');m.restore()}
   m.strokeStyle='rgba(20,10,0,.6)';m.lineWidth=2;for(let x=cx-92;x<cx+92;x+=9){m.beginPath();m.moveTo(x,yb-h);m.lineTo(x,yb);m.stroke()}
   m.restore();m.beginPath();m.moveTo(cx-92,yb-36);m.quadraticCurveTo(cx-30,yb-82,cx,yb-h+34);m.quadraticCurveTo(cx+30,yb-82,cx+92,yb-36);m.closePath();strokeOut(m,3);
   eaveEdge(m,cx-112,cx+112,yb-30);
+  if(v.ghost){cobweb(m,cx-92,yb-36,26,1,.45);cobweb(m,cx+92,yb-36,20,-1,.4)}
   // crest (original mon: three-petal)
-  const my=yb-82;m.beginPath();m.arc(cx,my,16,0,7);const cg=m.createRadialGradient(cx-5,my-5,2,cx,my,16);cg.addColorStop(0,'#fff0a0');cg.addColorStop(1,'#a8761e');m.fillStyle=cg;m.fill();strokeOut(m,2.6);
-  m.fillStyle='#4a3119';for(let k=0;k<3;k++){const a=k*2.094-1.571;m.beginPath();m.ellipse(cx+Math.cos(a)*6,my+Math.sin(a)*6,4,6.5,a+1.571,0,7);m.fill()}
+  const my=yb-82;m.beginPath();m.arc(cx,my,16,0,7);const cg=m.createRadialGradient(cx-5,my-5,2,cx,my,16);if(v.ghost){cg.addColorStop(0,'#b8b6c4');cg.addColorStop(1,'#55526a')}else{cg.addColorStop(0,'#fff0a0');cg.addColorStop(1,'#a8761e')}m.fillStyle=cg;m.fill();strokeOut(m,2.6);
+  if(v.bamboo){m.fillStyle=v.crest;for(let k=0;k<3;k++){const a=k*2.094-1.571;m.save();m.translate(cx,my);m.rotate(a+1.571);m.beginPath();m.ellipse(0,-6.5,2.6,8,0,0,7);m.fill();m.restore()}}   /* bamboo-leaf crest */
+  else if(v.maple)mapleLeaf(m,cx,my,10,0,v.crest);   /* maple crest */
+  else if(v.celest){m.beginPath();m.arc(cx,my,13,0,7);m.fillStyle='#121a48';m.fill();crescent(m,cx-2,my+1,8,'#ffd76a','#121a48');m.fillStyle='#fff0a0';m.beginPath();for(let q=0;q<10;q++){const a=-Math.PI/2+q*Math.PI/5,r=q%2?1.6:4;q?m.lineTo(cx+6+Math.cos(a)*r,my-6+Math.sin(a)*r):m.moveTo(cx+6+Math.cos(a)*r,my-6+Math.sin(a)*r)}m.fill()}   /* moon and star crest */
+  else{m.fillStyle=v.crest;for(let k=0;k<3;k++){const a=k*2.094-1.571;m.beginPath();m.ellipse(cx+Math.cos(a)*6,my+Math.sin(a)*6,4,6.5,a+1.571,0,7);m.fill()}
+    if(v.ghost){m.strokeStyle='rgba(20,15,25,.9)';m.lineWidth=1.4;m.beginPath();m.moveTo(cx-4,my-15);m.lineTo(cx+1,my-5);m.lineTo(cx-2,my+3);m.lineTo(cx+5,my+14);m.stroke()}}   /* Phantom: the crest is cracked */
   m.restore();
 }
 function drawRoof(m){
   // bracket band
-  const by=TOP-24;wood(m,-8,by,W+16,24,'#2f2012','h');
-  for(let x=0;x<W;x+=24){rr(m,x+4,by+5,14,13,2);m.fillStyle='#5f4122';m.fill();strokeOut(m,1.6)}
+  const v=RVv(),by=TOP-24;wood(m,-8,by,W+16,24,v.band,'h');
+  for(let x=0;x<W;x+=24){rr(m,x+4,by+5,14,13,2);m.fillStyle=v.brk;m.fill();strokeOut(m,1.6)}
   m.beginPath();m.rect(-8,by,W+16,24);strokeOut(m,2.6);
   const x0=-20,x1=W+20,yb=ROOF_YB,h=ROOF_H,fl=72;
   tiles(m,()=>roofPath(m,x0,x1,yb,h,fl),x0-fl-5,x1+fl+5,yb-h-5,yb+5);
-  eaveEdge(m,x0-fl+38,x1+fl-38,yb);
+  eaveEdge(m,x0-fl+38,x1+fl-38,yb,true);
   goldTip(m,x0-fl+2,yb-18,6);goldTip(m,x1+fl-2,yb-18,6);
   gable(m,W/2,yb,h,1);gable(m,W*.2,yb,h*.78,.8);gable(m,W*.8,yb,h*.78,.8);
   // ridge
   const rx0=x0+h*.8,rx1=x1-h*.8,ry=yb-h;
-  rr(m,rx0-26,ry-14,rx1-rx0+52,24,9);m.fillStyle='#1c2546';m.fill();strokeOut(m,3.2);
-  m.fillStyle='rgba(150,180,250,.22)';m.fillRect(rx0-18,ry-10,rx1-rx0+36,4);
+  rr(m,rx0-26,ry-14,rx1-rx0+52,24,9);m.fillStyle=v.ridge;m.fill();strokeOut(m,3.2);
+  m.fillStyle=v.maple?'rgba(255,170,140,.2)':v.bamboo?'rgba(190,230,170,.2)':'rgba(150,180,250,.22)';m.fillRect(rx0-18,ry-10,rx1-rx0+36,4);
+  if(v.bamboo){for(let x=rx0-20;x<rx1+20;x+=7){m.strokeStyle=`rgba(${90+R()*40|0},${150+R()*50|0},70,.85)`;m.lineWidth=1.3;m.beginPath();m.moveTo(x,ry-12);m.lineTo(x+(R()-.5)*5,ry-17-R()*6);m.stroke()}}   /* grass growing on a mossy ridge */
+  if(v.maple){for(const ex of [rx0-26,rx1+12]){m.fillStyle='#c9a24a';m.fillRect(ex,ry-14,14,24);m.beginPath();m.rect(ex,ry-14,14,24);strokeOut(m,2)}for(let x=rx0+40;x<rx1-30;x+=80){m.fillStyle='#c9a24a';m.beginPath();m.arc(x,ry-2,3,0,7);m.fill()}}   /* gold end caps and studs */
+  if(v.celest){m.fillStyle='#d4ac52';m.fillRect(rx0-26,ry-4,rx1-rx0+52,3);for(let x=rx0;x<rx1;x+=46){m.fillStyle='#ffe08a';m.beginPath();for(let q=0;q<10;q++){const a=-Math.PI/2+q*Math.PI/5,r=q%2?1.8:4.5;q?m.lineTo(x+Math.cos(a)*r,ry-8+Math.sin(a)*r):m.moveTo(x+Math.cos(a)*r,ry-8+Math.sin(a)*r)}m.fill()}}   /* a gold band set with stars */
+  if(v.ghost){m.fillStyle='#0b0a12';m.beginPath();m.moveTo(W*.36,ry-14);m.lineTo(W*.38,ry-4);m.lineTo(W*.4,ry-14);m.fill();   /* a chipped ridge, and crows keeping watch */
+    for(const [cx2,s2,d] of [[W*.3,1,1],[W*.62,.85,-1],[W*.67,.9,1]]){m.save();m.translate(cx2,ry-14);m.scale(s2*d,s2);m.fillStyle='#0e0d14';m.beginPath();m.ellipse(0,-7,7,5,-.2,0,7);m.fill();m.beginPath();m.arc(6,-12,3.6,0,7);m.fill();m.beginPath();m.moveTo(9,-12.5);m.lineTo(14,-11.5);m.lineTo(9,-10.5);m.fill();m.beginPath();m.moveTo(-6,-6);m.lineTo(-14,-2);m.lineTo(-6,-3);m.fill();m.fillRect(-1,-3,1.2,4);m.fillRect(2,-3,1.2,4);m.fillStyle='#e0d060';m.fillRect(6.5,-13,1.2,1.2);m.restore()}}
   finial(m,rx0-16,ry-12,false);finial(m,rx1+16,ry-12,true);
 }
 function balconyEave(m,i,side){ // small tiled awning over the balcony
@@ -1869,6 +1910,11 @@ function balconyEave(m,i,side){ // small tiled awning over the balcony
   m.beginPath();m.arc(-28,bb+3,5.5,0,7);m.arc(-14,bb+2,5.5,0,7);m.fillStyle=TH.cap;m.fill();
   m.beginPath();m.arc(-28,bb+3,5.5,0,7);strokeOut(m,1.8);m.beginPath();m.arc(-14,bb+2,5.5,0,7);strokeOut(m,1.8);
   goldTip(m,-56,bb-6,4.5);
+  {const v=RVv();
+    if(v.bamboo)for(let k=0;k<6;k++){m.strokeStyle=`rgba(${90+R()*40|0},${150+R()*50|0},70,.85)`;m.lineWidth=1.2;const x=-40+k*8+R()*4;m.beginPath();m.moveTo(x,bt-9+k*1.2);m.lineTo(x+(R()-.5)*4,bt-15+k*1.2-R()*4);m.stroke()}   /* a tuft of grass on the awning */
+    if(v.maple){m.strokeStyle='rgba(20,10,5,.8)';m.lineWidth=1;m.beginPath();m.moveTo(-40,bb+6);m.lineTo(-40,bb+12);m.stroke();m.fillStyle='#c8341e';m.beginPath();m.ellipse(-40,bb+19,5,7,0,0,7);m.fill();strokeOut(m,1.3);m.fillStyle='#2a1208';m.fillRect(-43,bb+11,6,2);m.fillRect(-43,bb+25,6,2)}   /* a small red lantern */
+    if(v.ghost){m.fillStyle='rgba(225,222,210,.8)';m.beginPath();m.moveTo(-36,bb+7);m.lineTo(-33,bb+12);m.lineTo(-37,bb+17);m.lineTo(-33,bb+22);m.lineTo(-35,bb+27);m.lineTo(-31,bb+7);m.closePath();m.fill()}   /* a torn streamer */
+    if(v.celest){m.strokeStyle='#d4ac52';m.lineWidth=.9;m.beginPath();m.moveTo(-42,bb+6);m.lineTo(-42,bb+16);m.stroke();m.fillStyle='#ffd76a';m.beginPath();for(let q=0;q<10;q++){const a=-Math.PI/2+q*Math.PI/5,r=q%2?1.8:4.6;q?m.lineTo(-42+Math.cos(a)*r,bb+21+Math.sin(a)*r):m.moveTo(-42+Math.cos(a)*r,bb+21+Math.sin(a)*r)}m.fill();m.lineWidth=.9;m.strokeStyle=OUT;m.stroke()}}   /* a hanging star */
   m.restore();
 }
 
@@ -1965,6 +2011,24 @@ function glassWarp(c,vx0,vx1){if(vx0>BAL||vx1<0)return;const tf=c.getTransform()
     if(RVv().ghost){const per=11+i*2.3,u=((T+i*4.1)%per)/per;if(u<.55){const q=u/.55,px=ax+aw*(1.1-q*1.25),py=ay+ah*(.35+.18*Math.sin(q*6+i))+Math.sin(T*3+i)*ah*.04,rr=ah*.16,al=Math.sin(q*Math.PI)*.55;   /* Phantom: now and then a wisp drifts past outside */
       for(let k=5;k>=0;k--){const tx=px+k*rr*.55,ty=py-Math.sin(q*6+i-k*.4)*ah*.03,g=c.createRadialGradient(tx,ty,0,tx,ty,rr*(1-k*.1));g.addColorStop(0,`rgba(210,220,255,${al*(1-k/6)})`);g.addColorStop(1,'rgba(160,170,255,0)');c.fillStyle=g;c.beginPath();c.arc(tx,ty,rr*(1-k*.1),0,7);c.fill()}}}
     c.restore()}}
+/* Legend: polished dark marble in large dressed blocks, with gold seams */
+function marbleBase(m){const x0=-50,x1=W+50,y0=-BASE_H-2,h=BASE_H+4,g=m.createLinearGradient(0,y0,0,y0+h);g.addColorStop(0,'#2c2e58');g.addColorStop(1,'#14152e');m.fillStyle=g;m.fillRect(x0,y0,x1-x0,h);
+  const RH=26;for(let r=0,y=y0+2;y<y0+h;y+=RH,r++){for(let x=x0-(r%2?45:0);x<x1;x+=90){const sg=m.createLinearGradient(x,y,x+90,y+RH);sg.addColorStop(0,'rgba(140,150,230,.16)');sg.addColorStop(.5,'rgba(255,255,255,0)');sg.addColorStop(1,'rgba(0,0,10,.25)');m.fillStyle=sg;m.fillRect(x,y,90,RH);
+      m.strokeStyle='rgba(212,172,82,.55)';m.lineWidth=1.2;m.strokeRect(x+.6,y+.6,90-1.2,RH-1.2)}}}
+/* the stone base, dressed per league (drawn inside its clip, over the stones) */
+function baseDeco(m,v){const x0=-50,x1=W+50,y0=-BASE_H,y1=0;
+  if(v.bamboo){for(let k=0;k<150;k++){const px=x0+R()*(x1-x0),py=y0+R()*BASE_H*(R()<.6?.4:1);m.fillStyle=`rgba(${70+R()*40|0},${125+R()*55|0},55,${.35+R()*.3})`;m.beginPath();m.ellipse(px,py,6+R()*16,3+R()*6,0,0,7);m.fill()}   /* moss on the stones */
+    for(let x=x0+30;x<x1;x+=50+R()*50){const h=20+R()*18;for(let k=-3;k<=3;k++){m.strokeStyle=`rgba(${60+R()*30|0},${120+R()*40|0},55,.9)`;m.lineWidth=1.6;m.beginPath();m.moveTo(x,y1);m.quadraticCurveTo(x+k*4,y1-h*.6,x+k*7,y1-h*(1-Math.abs(k)*.12));m.stroke()}}}   /* ferns at the foot */
+  if(v.maple){const g=m.createLinearGradient(0,y0,0,y1);g.addColorStop(0,'rgba(150,60,30,.12)');g.addColorStop(1,'rgba(150,60,30,.28)');m.fillStyle=g;m.fillRect(x0,y0,x1-x0,BASE_H);
+    for(let k=0;k<220;k++)mapleLeaf(m,x0+R()*(x1-x0),y1-2-R()*R()*R()*70,4+R()*3,R()*6,['#b8341e','#d8702a','#e8a030'][R()*3|0])}   /* leaves drifted against the wall */
+  if(v.ghost){for(let k=0;k<40;k++){m.fillStyle=`rgba(${30+R()*20|0},${45+R()*20|0},35,${.25+R()*.25})`;m.beginPath();m.ellipse(x0+R()*(x1-x0),y0+R()*BASE_H,6+R()*14,3+R()*6,0,0,7);m.fill()}   /* dark moss */
+    m.strokeStyle='rgba(8,6,12,.9)';m.lineWidth=1.7;for(let k=0;k<28;k++){let px=x0+R()*(x1-x0),py=y0+R()*BASE_H*.6;m.beginPath();m.moveTo(px,py);for(let q=0;q<4;q++){px+=(R()-.5)*14;py+=6+R()*10;m.lineTo(px,py)}m.stroke()}   /* cracks */
+    for(let x=x0+40;x<x1;x+=80+R()*70){m.strokeStyle='rgba(40,38,30,.95)';m.lineWidth=2;let px=x,py=y0+4;m.beginPath();m.moveTo(px,py);for(let q=0;q<8;q++){px+=(R()-.5)*16;py+=10+R()*6;m.lineTo(px,py)}m.stroke();   /* dead vines with withered leaves */
+      for(let q=0;q<8;q++){m.fillStyle='rgba(80,70,55,.9)';m.beginPath();m.ellipse(x+(R()-.5)*22,y0+10+q*14,4,2,R()*3,0,7);m.fill()}}
+    for(const fx of [.08,.3,.47,.66,.88])ofuda(m,x0+(x1-x0)*fx,y0+40+R()*20,26,(R()-.5)*.3)}   /* talismans on the base */
+  if(v.celest){const g=m.createLinearGradient(0,y0,0,y1);g.addColorStop(0,'rgba(40,40,90,.35)');g.addColorStop(1,'rgba(5,5,20,.45)');m.fillStyle=g;m.fillRect(x0,y0,x1-x0,BASE_H);
+    m.lineCap='round';for(let k=0;k<40;k++){let px=x0+R()*(x1-x0),py=y0+R()*BASE_H;m.strokeStyle=`rgba(235,195,105,${.4+R()*.4})`;m.lineWidth=.6+R()*.9;m.beginPath();m.moveTo(px,py);for(let q=0;q<5;q++){px+=(R()-.3)*30;py+=(R()-.5)*14;m.lineTo(px,py)}m.stroke()}   /* gold veins in dark marble */
+    for(let x=BAL+ROOM/2;x<W-BAL;x+=ROOM){const cy=y0+BASE_H*.5;{const gg=m.createRadialGradient(x,cy,0,x,cy,30);gg.addColorStop(0,'rgba(255,215,110,.25)');gg.addColorStop(1,'rgba(255,215,110,0)');m.fillStyle=gg;m.fillRect(x-30,cy-30,60,60)}m.fillStyle='rgba(255,215,110,.95)';m.beginPath();for(let q=0;q<16;q++){const a=-Math.PI/2+q*Math.PI/8,r=q%2?4:(q%4?10:17);q?m.lineTo(x+Math.cos(a)*r,cy+Math.sin(a)*r):m.moveTo(x+Math.cos(a)*r,cy+Math.sin(a)*r)}m.closePath();m.fill();m.lineWidth=1;m.strokeStyle='rgba(60,40,10,.8)';m.stroke()}}}   /* inlaid gold compass stars */
 /* ============ BUILD MANOR BITMAP ============ */
 let RES=2, manor=null, rooms=[];
 // the full manor bitmap is bigger than many GPUs' texture limit, which forces a slow software path when it's drawn zoomed in:
@@ -1994,11 +2058,11 @@ function buildManor(){
   m.setTransform(RES,0,0,RES,-BX0*RES,-BY0*RES);m.lineCap='round';
   // stone base
   m.save();m.beginPath();m.moveTo(-44,0);m.lineTo(-16,-BASE_H);m.lineTo(W+16,-BASE_H);m.lineTo(W+44,0);m.closePath();m.clip();
-  stones(m,-50,-BASE_H-2,W+100,BASE_H+4,'#6d787d',15,12);
+  const V=RVv();if(V.celest)marbleBase(m);else stones(m,-50,-BASE_H-2,W+100,BASE_H+4,V.baseSt,15,12);baseDeco(m,V);
   const bg=m.createLinearGradient(0,-BASE_H,0,0);bg.addColorStop(0,'rgba(0,0,0,0)');bg.addColorStop(1,'rgba(10,15,35,.45)');m.fillStyle=bg;m.fillRect(-50,-BASE_H,W+100,BASE_H);
   m.restore();m.beginPath();m.moveTo(-44,0);m.lineTo(-16,-BASE_H);m.lineTo(W+16,-BASE_H);m.lineTo(W+44,0);strokeOut(m,3.4);
   // base cap ledge
-  m.save();rr(m,-22,-BASE_H,W+44,14,3);m.clip();stones(m,-22,-BASE_H,W+44,14,'#8a9498',14,0);m.restore();rr(m,-22,-BASE_H,W+44,14,3);strokeOut(m,3);
+  m.save();rr(m,-22,-BASE_H,W+44,14,3);m.clip();stones(m,-22,-BASE_H,W+44,14,V.capSt,14,0);if(V.celest){m.fillStyle='rgba(212,172,82,.85)';m.fillRect(-22,-BASE_H,W+44,2.5);m.fillRect(-22,-BASE_H+11,W+44,2)}if(V.maple){m.fillStyle='#6a1a12';m.fillRect(-22,-BASE_H,W+44,14);m.fillStyle='rgba(255,200,150,.12)';m.fillRect(-22,-BASE_H+1,W+44,2);for(let x=0;x<W;x+=ROOM/2){m.fillStyle='#c9a24a';m.beginPath();m.arc(x+BAL/2,-BASE_H+7,2.4,0,7);m.fill()}}m.restore();rr(m,-22,-BASE_H,W+44,14,3);strokeOut(m,3);
   // rooms
   rooms=[];const RL=roomLayout();
   for(let i=0;i<FLOORS;i++)for(let c=0;c<NR;c++){const [t,sd]=RL[i*NR+c];seed=sd;
@@ -2010,7 +2074,7 @@ function buildManor(){
     const y=floorTop(i)-BEAM;
     beamWood(m,BAL-10,y,W-2*BAL+20,BEAM);
     for(const [sx,ex] of [[-10,BAL-8],[W-BAL+8,W+10]]){
-      m.save();rr(m,sx,y,ex-sx,BEAM,2);m.clip();stones(m,sx,y,ex-sx,BEAM,'#7c868b',9,0);m.restore();rr(m,sx,y,ex-sx,BEAM,2);strokeOut(m,2.8);
+      m.save();rr(m,sx,y,ex-sx,BEAM,2);m.clip();stones(m,sx,y,ex-sx,BEAM,RVv().slab,9,0);m.restore();rr(m,sx,y,ex-sx,BEAM,2);strokeOut(m,2.8);
     }
   }
   // east balconies: enclosed, closed-off look
