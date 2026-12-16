@@ -2994,8 +2994,7 @@ function drawDog(c,x,y,sz,ppu,d,lp){
   // front paws stretched out
   for(const px of [.34,.47]){c.beginPath();c.ellipse(px,-.035,.08,.04,0,0,7);c.fillStyle=d.robot?'#22262a':d.belly;c.fill();S()}
   // collar
-  c.beginPath();c.moveTo(.16,-.32);c.quadraticCurveTo(.22,-.16,.26,-.06);c.lineWidth=.06+lw*2;c.strokeStyle=OUT;c.stroke();c.lineWidth=.06;c.strokeStyle=d.collar;c.stroke();
-  for(const q of [.25,.55,.85]){const cx=.16+.1*q,cy=-.32+.26*q;c.beginPath();c.arc(cx,cy,.014,0,7);c.fillStyle='#e8e8ee';c.fill()}
+  dogCollar(c,.16,-.32,.22,-.16,.26,-.06,.058,d.collar,lw,.15,d.robot,.12);   /* asleep: the tag sits up at the back of the neck, where the resting head doesn't hide it */
   // head resting on the paws
   c.save();c.translate(.36-.04*hu,-.17-.15*hu);c.rotate(.08-.32*hu+Math.sin(T*1.6+d.ph)*.02*(1-hu));
   const ear=(ex,ey,a)=>{c.save();c.translate(ex,ey);c.rotate(a);c.beginPath();c.moveTo(-.07,0);c.quadraticCurveTo(-.06,-.16,.02,-.17);c.quadraticCurveTo(.08,-.1,.07,0);c.closePath();c.fillStyle=d.dark;c.fill();S();c.restore()};
@@ -3185,6 +3184,17 @@ function dogStepSfx(d){const w=d.walk||0,pw=d._pw==null?w:d._pw;d._pw=w;if(w===p
 function dogConfFace(t){return t>=.85&&t<1.65?-1:1}
 function dogConfRot(t){const up=-.2*easeOut(Math.min(1,t/.25));if(t<1.65){const turn=Math.abs(t-.85)<.12?Math.sin((t-.73)/.24*Math.PI)*.08:0;return up+Math.sin(t*11)*.025+turn}
   const q=easeOut(Math.min(1,(t-1.65)/.25));return up*(1-q)+q*(.3+Math.sin((t-1.65)*5)*.04)}
+/* the dogs' collar, the same awake or asleep: a padded band in the dog's colour with a stitched seam along it, and a round gold name tag
+   hanging from a little ring at the front (it swings as the dog moves) */
+function dogCollar(c,x0,y0,qx,qy,x1,y1,w,col,lw,sw,robot,tt){c.beginPath();c.moveTo(x0,y0);c.quadraticCurveTo(qx,qy,x1,y1);c.lineCap='round';c.lineWidth=w+lw*2;c.strokeStyle=OUT;c.stroke();c.lineWidth=w;c.strokeStyle=col;c.stroke();
+  if(robot){c.save();c.setLineDash([w*.4,w*.4]);c.lineWidth=w;c.strokeStyle='#16181a';c.stroke();c.restore();c.lineCap='butt';return}
+  c.save();c.lineWidth=w*.3;c.strokeStyle='rgba(0,0,0,.18)';c.translate(0,w*.18);c.stroke();c.restore();
+  c.save();c.setLineDash([w*.28,w*.24]);c.lineWidth=w*.11;c.strokeStyle='rgba(255,255,255,.6)';c.stroke();c.restore();c.lineCap='butt';
+  const t=tt==null?.62:tt,bx=(1-t)*(1-t)*x0+2*(1-t)*t*qx+t*t*x1,by=(1-t)*(1-t)*y0+2*(1-t)*t*qy+t*t*y1,r=w*.62;
+  c.save();c.translate(bx,by);c.rotate(sw||0);c.beginPath();c.arc(0,w*.42,w*.24,0,7);c.lineWidth=lw*.8;c.strokeStyle='#8a6a1e';c.stroke();
+  c.beginPath();c.arc(0,w*.42+r*.95,r,0,7);const g=c.createRadialGradient(-r*.35,w*.42+r*.6,r*.1,0,w*.42+r*.95,r);g.addColorStop(0,'#fff2a8');g.addColorStop(1,'#d79a24');c.fillStyle=g;c.fill();c.lineWidth=lw*.9;c.strokeStyle=OUT;c.stroke();
+  c.fillStyle='rgba(120,80,10,.75)';const py=w*.42+r*1.02;c.beginPath();c.ellipse(0,py+r*.15,r*.28,r*.22,0,0,7);c.fill();for(const [dx,dy] of [[-.32,-.18],[0,-.32],[.32,-.18]]){c.beginPath();c.arc(dx*r,py+dy*r,r*.11,0,7);c.fill()}   /* a little paw print stamped on it */
+  c.restore()}
 function drawDogAwake(c,x,y,sz,ppu,d){
   const mov=!!d.step||!!d.pursuing,ph=d.walk,nt=d.state==='notice'?d.t:-1,conf=d.state==='search'&&d.outside,sniff=!conf&&d.state==='search'&&d.t<DOG_SEARCH,nodQ=!conf&&d.state==='search'&&d.t>=DOG_SEARCH?(d.t-DOG_SEARCH)/DOG_NOD:-1,wake=1,cr=nt>=0?(nt<.12?.5*nt/.12:nt<.36?.5:nt<.6?0:.65*Math.max(0,1-(nt-.6)/.3)):d.crouch||0;
   c.save();c.translate(x,y);c.scale(sz*d.face,sz);
@@ -3218,8 +3228,7 @@ function drawDogAwake(c,x,y,sz,ppu,d){
   if(d.robot)robotBody(c,0,bodyY,.36,.16,lw);else catShade(c,-.36,bodyY-.16,.72,.32,sz,ppu,.9);c.restore();body();S();
   leg(-.14,ph,d.base);leg(.28,ph+Math.PI,d.base);
   // collar
-  c.beginPath();c.moveTo(.2,bodyY-.14);c.quadraticCurveTo(.27,bodyY,.3,bodyY+.08);c.lineWidth=.055+lw*2;c.strokeStyle=OUT;c.stroke();c.lineWidth=.055;c.strokeStyle=d.collar;c.stroke();
-  if(d.robot){c.save();c.setLineDash([.022,.022]);c.lineWidth=.055;c.strokeStyle='#16181a';c.stroke();c.restore()}
+  dogCollar(c,.2,bodyY-.14,.27,bodyY,.3,bodyY+.08,.058,d.collar,lw,-.25+Math.sin((d.walk||0)*.5)*.22,d.robot);
   // head (lowered + bobbing when sniffing)
   const nod=nodQ>=0?Math.sin(nodQ*Math.PI*2)*Math.sin(nodQ*Math.PI):0,hx=.33+(sniff?.08:0)+(d.headDx||0),hy=bodyY-.2+(sniff?.18+Math.sin(T*9)*.02:0)+cr*.04+Math.max(0,nod)*.025;
   const lk=d.step&&d.step.v?d.look||0:0,cf=conf?dogConfRot(d.t):0;c.save();c.translate(hx+Math.abs(lk)*.015,hy+lk*.035+(conf?Math.min(0,cf)*.05:0));c.rotate((d.headRot||0)+(PN?.12+.5*PN.head:nt>=0?(nt<.1?0:nt<.2?-.45*(nt-.1)/.1+Math.sin(nt*60)*.04:nt<.36?-.45+Math.sin(nt*40)*.03:nt<.6?-.2:-.05+Math.sin(nt*30)*.02*(nt<.9?1:0)):conf?cf:sniff?.35:lk?lk*.38:mov?Math.sin(ph*2)*.03:nod*.1));c.scale(1.12,1.1);  // same head size as the sleeping pose
