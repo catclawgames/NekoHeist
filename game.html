@@ -889,7 +889,12 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
       tone(60,.15,{type:'sine',vol:.2,f2:40,at:.16,att:.002});
       noise(.012,{vol:.25,f:3800,q:2,at:.5,att:.001});tone(2100,.05,{type:'square',vol:.03,at:.5,att:.001});noise(.012,{vol:.18,f:2600,q:2,at:.53,att:.001})},
 
-    hiss(){noise(.7,{vol:.3,f:4500,q:1.2,att:.03})},
+    hiss(){ /* Mochi's hiss, with some oomph: a sharp spit to start it, the hiss itself sweeping up through the breathy formants of a cat's
+       open mouth, a low snarl rumbling under it, and a punchy thump as the dog gets blown back */
+      noise(.05,{vol:.35,f:2600,q:1.4,att:.001});noise(.03,{vol:.25,f:6000,q:1,att:.0005});
+      noise(.75,{vol:.32,f:3200,f2:5600,q:1.6,att:.02});noise(.7,{vol:.16,f:7800,q:.9,att:.03});noise(.55,{vol:.1,f:1700,q:3,att:.04});
+      tone(95,.5,{type:'sawtooth',vol:.035,f2:80,att:.02});tone(140,.45,{type:'triangle',vol:.05,f2:110,att:.02});
+      tone(110,.22,{type:'sine',vol:.35,f2:55,at:.04,att:.002});noise(.14,{vol:.18,f:300,type:'lowpass',at:.04,att:.002})},
     faint(){[523,440,349,262].forEach((f,i)=>tone(f,.25,{vol:.12,type:'triangle',at:i*.12,f2:f*.85}))},
     click(){tone(2400,.03,{type:'square',vol:.1});noise(.03,{vol:.12,f:5000,q:5})},
     robbed(){ /* your vault after a break-in: the heavy door's bolt clunks, the hinges groan as it swings, it echoes hollow inside (empty),
@@ -3601,9 +3606,17 @@ function drawShrooms(c,list=SHROOMS,all=false){
     c.fillStyle=g;c.beginPath();c.arc(f.x,f.y,f.r,0,7);c.fill()}c.globalAlpha=1}
 function drawPassiveFx(c){
   for(const ct of cats){if(!ct.cell||isOut(ct))continue;const p=catWorldPos(ct);
-    if(ct.hissT>0){const q=1-ct.hissT/.9,a=Math.min(1,ct.hissT/.25);c.save();c.translate(p.x+ct.face*34,p.y-CAT_WORLD*1.05-q*14);c.rotate(-.12*ct.face);c.scale(.8+q*.5,.8+q*.5);c.globalAlpha=a;
-      c.font='900 20px system-ui,-apple-system,sans-serif';c.textAlign='center';c.lineJoin='round';c.lineWidth=6;c.strokeStyle=OUT;c.strokeText('HISS!',0,0);c.fillStyle='#ffd45a';c.fillText('HISS!',0,0);c.restore();c.globalAlpha=1
-      c.lineCap='round';for(let i=0;i<3;i++){const an=(i-1)*.35,r0=CAT_WORLD*.55+q*20;c.beginPath();c.arc(p.x+ct.face*12,p.y-CAT_WORLD*.55,r0+i*6,an-.25+(ct.face<0?Math.PI:0),an+.25+(ct.face<0?Math.PI:0));c.lineWidth=3;c.strokeStyle=`rgba(255,240,200,${a*.8})`;c.stroke()}}
+    if(ct.hissT>0){const q=1-ct.hissT/.9,a=Math.min(1,ct.hissT/.25),fc=ct.face,mx=p.x+fc*CAT_WORLD*.42,my=p.y-CAT_WORLD*.6;   /* Mochi's hiss: a blast of air from her mouth */
+      c.save();c.lineCap='round';c.lineJoin='round';
+      {const r=24+easeOut(Math.min(1,q/.6))*120,ga=a*.32*(1-Math.min(1,q/.7));if(ga>.01){const g=c.createRadialGradient(mx,my,4,mx,my,r);g.addColorStop(0,`rgba(255,235,170,${ga})`);g.addColorStop(1,'rgba(255,160,70,0)');c.fillStyle=g;
+        c.beginPath();c.moveTo(mx,my);c.arc(mx,my,r,(fc<0?Math.PI:0)-.55,(fc<0?Math.PI:0)+.55);c.closePath();c.fill()}}   /* the cone of breath */
+      for(let i=0;i<3;i++){const qi=Math.max(0,Math.min(1,(q-i*.08)/.55));if(qi<=0||qi>=1)continue;const r0=18+easeOut(qi)*95,ai=a*(1-qi),sp=.45-.08*i,an0=fc<0?Math.PI:0;
+        c.beginPath();c.arc(mx,my,r0,an0-sp,an0+sp);c.lineWidth=8-i*1.5;c.strokeStyle=`rgba(23,18,14,${ai*.45})`;c.stroke();c.lineWidth=4.5-i;c.strokeStyle=`rgba(255,${238-i*25},${190-i*40},${ai})`;c.stroke()}   /* shock rings blasting toward the dog */
+      if(q<.35){const k=q/.35;for(let i=0;i<7;i++){const an=(fc<0?Math.PI:0)+(i-3)*.28,r1=10+k*16,r2=r1+12*(1-k);c.beginPath();c.moveTo(mx+Math.cos(an)*r1,my+Math.sin(an)*r1);c.lineTo(mx+Math.cos(an)*r2,my+Math.sin(an)*r2);c.lineWidth=3;c.strokeStyle=`rgba(255,250,225,${1-k})`;c.stroke()}}   /* a spit burst at the mouth */
+      const pop=q<.12?1.35*easeOut(q/.12):1.35-.3*Math.min(1,(q-.12)/.18),jx=q<.25?(Math.sin(q*140)*2.5*(1-q/.25)):0;
+      c.translate(p.x+fc*30+jx,p.y-CAT_WORLD*1.08-q*16);c.rotate(-.14*fc);c.scale(pop,pop);c.globalAlpha=a;
+      c.font='italic 900 24px system-ui,-apple-system,sans-serif';c.textAlign='center';c.lineWidth=7;c.strokeStyle=OUT;c.strokeText('HISS!',0,0);
+      const tg=c.createLinearGradient(0,-18,0,4);tg.addColorStop(0,'#fff4b0');tg.addColorStop(1,'#ff7a3a');c.fillStyle=tg;c.fillText('HISS!',0,0);c.restore();c.globalAlpha=1}
     if(ct.shieldT>0&&!ct.escape){const a=ct.shieldT/.35,cx=p.x,cy=p.y-CAT_WORLD*.45,r=CAT_WORLD*.62;c.save();c.globalAlpha=a;c.beginPath();
       for(let i=0;i<6;i++){const an=i*Math.PI/3+Math.PI/6;c.lineTo(cx+Math.cos(an)*r,cy+Math.sin(an)*r)}c.closePath();c.fillStyle='rgba(140,210,255,.18)';c.fill();c.lineWidth=3;c.strokeStyle='rgba(170,230,255,.9)';c.stroke();
       c.lineWidth=1.2;c.strokeStyle='rgba(255,255,255,.8)';c.stroke();c.fillStyle='#fff';for(let i=0;i<3;i++){const an=T*5+i*2.1;c.beginPath();c.arc(cx+Math.cos(an)*r*.85,cy+Math.sin(an)*r*.85,1.8,0,7);c.fill()}c.restore()}}}
