@@ -2196,7 +2196,7 @@ function drawCat(c,x,y,sz,ppu,cat,face,mov){
 const FAINT_DZ=.7; // seconds of dizzy wobbling before the collapse
 // cat passives: Mochi hisses one dog away, Kumo moves fast, Hana shrugs off half of trap damage
 const PASSIVE={Mochi:'hiss',Kumo:'swift',Hana:'tough',Shadow:'silent',Miru:'sight',Tinker:'disarm',Kagi:'pick'};
-const psv=ct=>ct.phantom?null:PASSIVE[ct.k.name];   // a possessed cat (Phantom trap) has no skill left
+const psv=ct=>ct.phantom||NOSK?null:PASSIVE[ct.k.name];let NOSK=false;   // a possessed cat (Phantom trap) has no skill left
 const CAT_INFO={
   Mochi:{title:'The Bold One',bio:'An orange tabby with more nerve than sense. Mochi has talked her way out of more trouble than most cats ever get into.',
     skill:'Hiss',type:'Once per heist',desc:'The first time a guard dog catches Mochi, she puffs up and hisses instead. The dog gets spooked and runs back to its bed.'},
@@ -7527,7 +7527,7 @@ function drawEscaper(c,ct,z){const e=ct.escape,p0=escPos(ct),ps=escPose(ct);ct.p
    weights (the AI Lab tunes them) */
 var AI_BASE;   /* hoisted: the boot applies a base before this line runs */
 const AI_DEF={trap:{cans:6,caltrops:5,shroom:5,windup:4,light:2,banana:6,jar:20,apple:4,hornet:40,ice:6,tatami:6,laser:3,net:8,phantom:6,haunter:9,lantern:6,balloon:7,bomber:10,drum:8,alarm:12},
-  dogSame:80,dogAdj:25,dog2:6,dogSleep:1.732,dogSleepAdj:1.128,vert:0.633,pick:8.38,wait:1.2,flee:1,revisit:2.5,laserJump:36.163,jumpWake:30,abortCrack:1,noiseWake:41.906,noiseLure:4.333,landOn:298.872,scout:34.933,scoutW:0.26,lanWait:7,lanSafe:1.691,dogHit:400.058,dogNear:3.969,waitC:0.666,ffAwake:60,hpW:132.175,parkC:10.456,occTol:0.15,noBack:1,waitEarly:0.25,lieFix:0,fair:1,unk:6,noiseUnk:3,fogLand:0};
+  dogSame:80,dogAdj:25,dog2:6,dogSleep:1.732,dogSleepAdj:1.128,vert:0.633,pick:8.38,wait:1.2,flee:1,revisit:2.5,laserJump:36.163,jumpWake:30,abortCrack:1,noiseWake:41.906,noiseLure:4.333,landOn:298.872,scout:34.933,scoutW:0.26,lanWait:7,lanSafe:1.691,dogHit:400.058,dogNear:3.969,waitC:0.666,ffAwake:60,hpW:132.175,parkC:10.456,occTol:0.15,noBack:1,waitEarly:0.25,lieFix:1,decoy:1,lure:1,fair:1,unk:6,noiseUnk:3,fogLand:0};
 const AI_NOISY={cans:1,lantern:1,net:1,balloon:1,drum:1,alarm:1,banana:1};   /* traps that make a noise the moment a cat walks in */
 const AIBOT={on:false,lanWait:0,P:JSON.parse(JSON.stringify(AI_DEF)),blk:new Map(),waitT:0,last:null,visits:new Map(),vcat:null,
   awake:d=>!(d.state==='sleep'||d.state==='lie'||d.state==='catch')&&!d.gone&&!d.dead,
@@ -7553,8 +7553,9 @@ const AIBOT={on:false,lanWait:0,P:JSON.parse(JSON.stringify(AI_DEF)),blk:new Map
   /* where each awake guard will be over the next seconds. Guards don't see cats (unless one glows with fireflies): they run to a noise, sniff around,
      retrace their steps home, lie down and fall asleep, all on fixed timings, so their rooms can be played forward. [{t0,t1,f,c}] per awake guard */
   predict(){if(this._prS===SIMSTEP&&this._prR===REC&&this._pr)return this._pr;this._prR=REC;const out=[];
+    this._catchAt=g=>cats.some(k=>k.cell&&!isOut(k)&&!k.escape&&k.cell.f===g.f&&k.cell.c===g.c);
     for(const d of this.dogs())if(this.awake(d)){const seg=this.dogRun(d,0,d.state,d.step?0:d.t,d.target,d.order,d.trail,d.step,d.cell);out.push({d,seg,end:seg.length?seg[seg.length-1].t1:0})}
-    this._prS=SIMSTEP;this._pr=out;this._wk=new Map();this._oc=new Map();this._wkf=new Map();this._pf=null;return out},
+    this._catchAt=null;this._prS=SIMSTEP;this._pr=out;this._wk=new Map();this._oc=new Map();this._wkf=new Map();this._pf=null;return out},
   /* plays one guard forward from a state, starting tw seconds from now */
   dogRun(d,tw,state,el,target,order,trail,st,from){const R=d.robot,run=DOG_RUN*(R?.55:1),walk=(d.spooked?DOG_RUN*.8:DOG_WALK)*(R?.6:1),vd=DV_DUR*(R?.7:1)+DV_LOOK;
     const seg=[];let t=tw,cell={f:from.f,c:from.c};const push=(dt,f,c)=>{if(dt>0){seg.push({t0:t,t1:t+dt,f,c});t+=dt}};const path=[];
@@ -7565,7 +7566,7 @@ const AIBOT={on:false,lanWait:0,P:JSON.parse(JSON.stringify(AI_DEF)),blk:new Map
     for(let g=0;g<6&&t<tw+30;g++){
       if(state==='wake'){push(Math.max(.05,DOG_WAKE-el),cell.f,cell.c);state='chase';el=0}
       else if(state==='notice'){push(Math.max(.05,NOTICE_T-el),cell.f,cell.c);state='chase';el=0}
-      else if(state==='chase'){if(target)go(target,order,run,true);state='search';el=0}
+      else if(state==='chase'){if(target)go(target,order,run,true);state=target&&this._catchAt&&this._catchAt(target)?'catch':'search';el=0}   /* a cat waiting where the guard is headed gets caught there: a shorter stop than a search */
       else if(state==='search'){push(Math.max(.05,DOG_SEARCH+DOG_NOD-el),cell.f,cell.c);state='return';el=0}
       else if(state==='catch'){push(Math.max(.05,1.8-el),cell.f,cell.c);state='return';el=0}
       else if(state==='return'){const tr=(trail||[]).concat(path);while(tr.length&&tr[tr.length-1].f===cell.f&&tr[tr.length-1].c===cell.c)tr.pop();while(tr.length)go(tr.pop(),'h',walk);go(home,'h',walk);state='lie';el=0}
@@ -7640,24 +7641,62 @@ const AIBOT={on:false,lanWait:0,P:JSON.parse(JSON.stringify(AI_DEF)),blk:new Map
       while(Q.length){Q.sort((a,b)=>a[0]-b[0]);const [d0,f,c]=Q.shift();if(d0>D.get(f*64+c))continue;if(isExitCol(c)){exitDmg=d0;break}
         for(const [dc,df] of DIRS){const nf=f+df,nc=c+dc;if(!this.edgeOk(f,c,nf,nc,ct,false))continue;const nd=d0+(this.hasTrap('caltrops',nf,nc)?CAL_DPS*DM*hd:0);if(nd<(D.has(nf*64+nc)?D.get(nf*64+nc):1e9)){D.set(nf*64+nc,nd);Q.push([nd,nf,nc])}}}
       if(exitDmg>=1e9)exitDmg=0}
-    const k0=key(S.f,S.c,u0,0,0,0);dist.set(k0,0);hpush([hOf(S.f,S.c,u0),S.f,S.c,u0,0,k0,0,0]);let n=0;
+    const wk0=timed?this.pendWake(ct):0,k0=key(S.f,S.c,u0,0,0,0,wk0);dist.set(k0,0);hpush([hOf(S.f,S.c,u0),S.f,S.c,u0,0,k0,wk0,0]);let n=0;
     while(H.length&&n++<(timed?(this.P.cap||20000):60000)){const [,f,c,u,t,kk,wk,hs]=hpop();const d=dist.get(kk);if(H._done&&H._done.has(kk))continue;(H._done||(H._done=new Set())).add(kk);
       if(goal(f,c)&&(!goal.vault||this._gamble||hp0-hs-exitDmg>.04)&&(!timed||!dwell||this.occ(f,c,t,t+dwell,wk)<P.dogHit)){   /* no point reaching the vault without the health to get back out */const path=[];let k=kk;while(prev.has(k)){const pr=prev.get(k);path.unshift(pr.st);k=pr.k}this._timed=false;return{cost:d,path}}
       for(let m=0;m<(timed?5:4);m++){let w,nu=u,dur,nwk=wk,nf=f,nc=c,dmg=0;const wait=m===4;
         if(wait){if(t>=TB*DT)continue;dur=DT;w=P.waitC*(1+P.waitEarly*(1-t/(TB*DT)))+this.occ(f,c,t,t+DT,wk);dmg=this.hasTrap('caltrops',f,c)?CAL_DPS*DM*DT:0}   /* waiting is the cheapest way to pass time (cheaper than pacing about), and early waits cost a touch more so it doesn't put things off */   /* wait here a moment (e.g. for a guard to walk by) */
         else{const e=E(f,c,u,DIRS[m][0],DIRS[m][1]);if(!e)continue;nf=e.nf;nc=e.nc;nu=e.nu;w=timed?e.wq:e.w;dur=e.dur;dmg=e.dmg;
-          if(timed){const tn=t+e.dur0*.6,D=this.dogs(),a=wk%16384,b=Math.floor(wk/16384),wid=[a,b].filter(x=>x),wokeIdx=new Set(wid.map(x=>((x-1)/64/49)|0)),PR=this.predict();
+          if(timed){const tn=t+(DIRS[m][1]?J_WIND+J_LEAP:e.dur0*.5),D=this.dogs(),a=wk%16384,b=Math.floor(wk/16384),wid=[a,b].filter(x=>x),wokeIdx=new Set(wid.map(x=>((x-1)/64/49)|0)),PR=this.predict();
             /* is guard i awake at time tn: an awake guard until its prediction ends; a sleeping one only once this route has woken it */
             const quietAt=sg=>{const L=sg.length?sg[sg.length-1]:null;return L?(L.lie?L.t0:L.t1):0};   /* once a guard is back at its post and lying down, a noise wakes it like a sleeping one */
             const awakeAt=i=>{const d=D[i];const p=PR.find(q=>q.d===d);if(p)return P.lieFix?d.state!=='lie'&&tn<quietAt(p.seg):tn<p.end;if(wokeIdx.has(i)){const sg=this.wkSeg(wid.find(x=>(((x-1)/64/49)|0)===i));return !sg.length||tn<quietAt(sg)}return false};
             if(e.noise){w+=this.noiseFog(P.fogLand?e.noise:e.tz);const wl=[];D.forEach((d,i)=>{if(!e.noise.some(q=>q.f===d.cell.f&&q.c===d.cell.c))return;if(awakeAt(i))w+=P.noiseLure;else{w+=P.noiseWake;if(!wokeIdx.has(i))wl.push(i)}});
               if(wl.length&&!b){wl.sort((x,y)=>(Math.abs(D[x].cell.f-nf)*3+Math.abs(D[x].cell.c-nc))-(Math.abs(D[y].cell.f-nf)*3+Math.abs(D[y].cell.c-nc)));   /* nearest first */
-                const id=i=>1+(i*49+Math.min(48,Math.round(tn/DT)))*64+nf*11+nc;nwk=a?a+id(wl[0])*16384:wl.length>1?id(wl[0])+id(wl[1])*16384:id(wl[0])}}   /* the guards this wakes run to the noise: follow them in the plan (up to two) */
+                const id=i=>1+(i*49+Math.min(48,Math.round(tn/DT)))*64+nf*11+nc;nwk=a?a+id(wl[0])*16384:wl.length>1?id(wl[0])+id(wl[1])*16384:id(wl[0])}
+              const lost=wl.length-(b?0:a?1:2);if(lost>0)w+=lost*P.dogHit*.6}   /* a third guard woken can't be followed in the plan: it could be anywhere, so a route that does that is no route */   /* the guards this wakes run to the noise: follow them in the plan (up to two) */
             w+=this.occ(f,c,t,t+(DIRS[m][1]?J_WIND+.05:e.dur0*.6),wk)+this.occ(nf,nc,t+e.dur0*.4,t+dur+.3,nwk);   /* a jumping cat is out of reach once it leaves the floor */   /* the windows overlap at the doorway, so a cat and a guard swapping rooms counts as a meeting */
-            for(const p of PR)if(p.end<=t+dur&&nf===p.d.f&&nc===p.d.c)w+=DIRS[m][1]?P.landOn:P.dogSleep}}   /* a guard back home and asleep by then is a sleeping guard again */   /* a guard back home and asleep by then is a sleeping guard again */
+            for(const p of PR)if((P.lieFix?quietAt(p.seg):p.end)<=t+dur&&nf===p.d.f&&nc===p.d.c)w+=DIRS[m][1]?P.landOn:P.dogSleep}}   /* a guard back home and asleep by then is a sleeping guard again */   /* a guard back home and asleep by then is a sleeping guard again */
         const hs2=hs+dmg;if(hs2>=hp0-.03&&!this._gamble)continue;w+=dmg*P.hpW;const hb=Math.min(31,Math.floor(hs2*HPB));   /* a route that would empty the cat's health is no route */
         const t2=t+dur,nb=bOf(t2),nd=d+w,k=key(nf,nc,nu,nb,nwk,hb);if(nd<(dist.has(k)?dist.get(k):1e9)){dist.set(k,nd);prev.set(k,{k:kk,st:{f:nf,c:nc,wait}});hpush([nd+hOf(nf,nc,nu),nf,nc,nu,timed?t2:0,k,nwk,hs2])}}}
     this._timed=false;return null},
+  /* a move still under way makes its noise later (a walk sets off a trap at the doorway, a jump thuds on landing): the guards it will wake are part of the plan from the start */
+  pendWake(ct){const m=ct.mv,S=ct.cell;if(!m||!S)return 0;let left,cells=[];
+    if(m.type==='walk'){if(m.crossed)return 0;left=Math.max(0,(H_DUR/catSpeed(ct))*.5-m.t)}else if(m.type==='jump'){if(m.landed)return 0;left=Math.max(0,J_WIND+J_LEAP-m.t);if(psv(ct)!=='silent')cells.push({f:S.f,c:S.c-1},{f:S.f,c:S.c},{f:S.f,c:S.c+1})}else return 0;
+    const tn=this.liveTraps().find(o=>o.f===S.f&&o.c===S.c&&(AI_NOISY[o.type]&&o.type!=='lantern'||o.type==='lantern'&&(L=>L&&lanternOn(L))(LANTERNS.find(l=>l.f===S.f&&l.c===S.c))));if(tn)cells.push(...noiseFootprint(tn.type,S.f,S.c));
+    if(!cells.length)return 0;const D=this.dogs(),wl=[];D.forEach((d,i)=>{if(!this.awake(d)&&d.state!=='catch'&&cells.some(q=>q.f===d.cell.f&&q.c===d.cell.c))wl.push(i)});if(!wl.length)return 0;
+    wl.sort((x,y)=>(Math.abs(D[x].cell.f-S.f)*3+Math.abs(D[x].cell.c-S.c))-(Math.abs(D[y].cell.f-S.f)*3+Math.abs(D[y].cell.c-S.c)));
+    const id=i=>1+(i*49+Math.min(48,Math.round(left/.5)))*64+S.f*11+S.c;return wl.length>1?id(wl[0])+id(wl[1])*16384:id(wl[0])},
+  /* no route past a sleeping guard without a catch: a noisy room on the way would wake it and bring it straight to the cat. A player sends a teammate
+     to set the noise off instead, while this cat waits a room back, then follows the guard in once it is up (its moves are known from then on) */
+  decoyFor(ct,r){const plain=this.plan(ct,this.goalFor(ct),false);if(!plain)return false;let pv=ct.cell,tr=null;
+    for(const st of plain.path){if(st.wait)continue;const tn=this.liveTraps().find(o=>o.f===st.f&&o.c===st.c&&AI_NOISY[o.type]&&o.type!=='lantern');
+      if(tn&&this.wakes(noiseFootprint(tn.type,st.f,st.c)).length){tr={f:st.f,c:st.c,pf:pv.f,pc:pv.c};break}pv=st}
+    if(!tr||!(tr.pf===ct.cell.f&&tr.pc===ct.cell.c))return false;   /* only from the room right before it */
+    if(this.occ(ct.cell.f,ct.cell.c,0,20)>=this.P.dogHit||this.trig(ct.cell.f,ct.cell.c))return false;
+    if(!cats.some(k=>k!==ct&&(k.cell&&!isOut(k)&&!k.escape||!k.cell&&!isOut(k)&&!k.ret&&!k.dragging)))return false;
+    this.decoy={fol:ct,f:tr.f,c:tr.c,t0:T};this.decoyN=(this.decoyN||0)+1;(this.parked||(this.parked=new Set())).add(ct);this.cur=null;return true},
+  /* the lure: a noisy room T with one sleeping guard right behind it (in G, the next room on the way). Step into T and straight back out:
+     the guard wakes, runs to T, sniffs about and walks home, and a guard on its way home ignores noise. Go in the moment it turns for home,
+     a room behind it: through T while it walks, into G while it lies down (a lying or sleeping guard catches no one, and walking is silent) */
+  lureFor(ct){const plain=this.plan(ct,this.goalFor(ct),false);if(!plain)return false;const p=plain.path.filter(st=>!st.wait),S=ct.cell,t=p[0],g=p[1];
+    if(!t||!g||t.f!==S.f||g.f!==S.f||Math.abs(t.c-S.c)!==1||g.c-t.c!==t.c-S.c||isBal(t.c)||isBal(g.c))return false;
+    this.liveTraps();const ty=this._lti.get(t.f*64+t.c)||[];if(!ty.length||ty.some(x=>!AI_NOISY[x]||x==='lantern'))return false;
+    const cells=[];for(const x of ty)cells.push(...noiseFootprint(x,t.f,t.c));const wk=this.wakes(cells),D=this.dogs();if(wk.length!==1)return false;const d=D[wk[0]];
+    if(d.robot||d.cell.f!==g.f||d.cell.c!==g.c||this.occ(S.f,S.c,0,12)>=this.P.dogHit)return false;
+    this.lure={ct,S:{f:S.f,c:S.c},t:{f:t.f,c:t.c},g:{f:g.f,c:g.c},d,ph:'in',t0:T};this.lureN=(this.lureN||0)+1;this.cur=null;return true},
+  lureStep(ct){const L=this.lure,d=L.d,at=q=>ct.cell&&ct.cell.f===q.f&&ct.cell.c===q.c,go=q=>moveCat(ct,q.c-ct.cell.c,q.f-ct.cell.f,'k'),stop=()=>{this.lure=null;this.cur=null;return false};
+    if(!ct.cell||isOut(ct)||ct.loot||d.gone||d.dead||T>L.t0+30)return stop();
+    if(L.ph==='in'){if(ct.mv)return true;if(!at(L.S)||this.awake(d))return stop();go(L.t);L.ph='back';return true}
+    if(L.ph==='back'){if(!at(L.t))return true;const m=ct.mv;if(m){const left=H_DUR/catSpeed(ct)-m.t;if(left>.18||ct.queued)return true}go(L.S);L.ph='wait';return true}   /* turn straight round at the far end: the turn is pressed just before the walk ends */
+    if(L.ph==='wait'){if(ct.mv)return true;if(!at(L.S))return stop();
+      if(d.state==='sleep'||d.state==='lie'||d.state==='catch')return stop();
+      const back=d.state==='return'||(d.state==='search'&&T>=T+Math.max(0,DOG_SEARCH+DOG_NOD-d.t)-H_DUR/catSpeed(ct)*.5+.15&&DOG_SEARCH+DOG_NOD-d.t<=H_DUR/catSpeed(ct)*.5-.15);
+      if(!back)return true;if(!(d.cell.f===L.t.f&&(d.cell.c===L.t.c||d.cell.c===L.g.c)))return stop();go(L.t);L.ph='f1';return true}   /* time it so the cat crosses into T just after the guard turns for home */
+    if(L.ph==='f1'){if(!at(L.t))return true;if(ct.mv)return true;if(this.awake(d)&&d.state!=='return')return stop();go(L.g);L.ph='f2';return true}
+    if(L.ph==='f2'){if(ct.mv&&at(L.g))return true;return stop()}
+    return stop()},
+  wakeStep(st){if(!st||st.wait)return false;const tn=this.liveTraps().find(o=>o.f===st.f&&o.c===st.c&&AI_NOISY[o.type]&&o.type!=='lantern');return !!tn&&this.wakes(noiseFootprint(tn.type,st.f,st.c)).length>0},
   /* what a cat standing where it is holds for the others: a haunter latched onto it (while it stays in that room), a traffic light it keeps green */
   holdsFor(p){const H=[];if(!p||!p.cell)return H;const v=p.cell;
     for(const h of HAUNTERS)if(h.state==='follow'&&h.cat===p&&h.f===v.f&&h.c===v.c)H.push(h.f*64+h.c);
@@ -7695,7 +7734,8 @@ const AIBOT={on:false,lanWait:0,P:JSON.parse(JSON.stringify(AI_DEF)),blk:new Map
         const sc=oc+this.P.scoutW*te[0];if(base-oc>=this.P.scout&&(!best||sc<best.sc))best={sc,f:o.f,c:o.c,te}}
       if(best){this.scout={ct:tk.k,f:best.f,c:best.c};return{k:tk.k,f:best.te[1]}}}
     return{k:opts[0].k,f:opts[0].e[1]}},
-  goalFor(ct){if(!ct.loot&&!lootDrop&&!this.known(VF,VC)){const g=(f,c)=>this.known(f,c)&&!isBal(c)&&[[0,1],[0,-1],[1,0],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]].some(([a,b])=>{const ff=f+a,cc=c+b;return ff>=0&&ff<FLOORS&&cc>=0&&cc<NC&&!this.known(ff,cc)});
+  goalFor(ct){const dk=this.decoy;if(dk&&ct!==dk.fol&&!ct.loot){const g=(f,c)=>f===dk.f&&c===dk.c;return g}   /* the decoy's errand: set off the noise that wakes the guard */
+    if(!ct.loot&&!lootDrop&&!this.known(VF,VC)){const g=(f,c)=>this.known(f,c)&&!isBal(c)&&[[0,1],[0,-1],[1,0],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]].some(([a,b])=>{const ff=f+a,cc=c+b;return ff>=0&&ff<FLOORS&&cc>=0&&cc<NC&&!this.known(ff,cc)});
       const t=this.scoutTarget(ct);if(t)return(f,c)=>f===t.f&&c===t.c;return g}   /* vault not found yet: head for the room that would show the most of the manor (a cat sees the 3x3 around it), not just the nearest edge */
     const sc=this.scout;if(sc&&sc.ct===ct&&!ct.disarmUsed&&!ct.loot)return(f,c)=>f===sc.f&&c===sc.c;if(ct.loot)return(f,c)=>isExitCol(c);if(lootDrop)return(f,c)=>f===lootDrop.f&&c===lootDrop.c;const g=(f,c)=>isVault(f,c);g.dwell=1.6;g.vault=true;return g},
   /* where to look next while the vault is still hidden: every room scored by how many unseen rooms it would reveal (its 3x3), against how far and
@@ -7714,6 +7754,7 @@ const AIBOT={on:false,lanWait:0,P:JSON.parse(JSON.stringify(AI_DEF)),blk:new Map
   tick(){if(!this.on||MODE!=='heist'||gameOver||REPLAY||trans&&trans.phase==='close')return;   /* the game runs under the opening card too, so the bot plays from the very first step, exactly as in its rehearsal */
     if(this.relayBack())return;
     const park=this.parked||(this.parked=new Set()),live=k=>k.cell&&!isOut(k)&&!k.escape;for(const k of [...park])if(!live(k))park.delete(k);
+    {const dk=this.decoy;if(dk){const A=dk.fol;if(!live(A)){this.decoy=null}else if(this.dogs().some(d=>this.awake(d)&&d.cell.f===dk.f)||T>dk.t0+60||!cats.some(k=>k!==A&&(live(k)||!k.cell&&!isOut(k)&&!k.ret))){park.delete(A);this.decoy=null;this.cur=null;if(selCat!==A)selectCat(A);this.holdT=0}}}   /* the guard is up (or the decoy can't happen): the waiting cat goes on, following the guard's known moves */
     let ct=selCat&&live(selCat)&&!park.has(selCat)?selCat:cats.find(k=>live(k)&&!park.has(k));
     if(!ct){if(cats.some(k=>k.escape))return;
       const rl=this.relay;if(rl&&rl.phase==='send'){const nx=cats.find(k=>!k.cell&&!isOut(k)&&!k.ret&&!k.dragging);if(nx){deployCat(nx,rl.f);rl.b=nx;rl.phase='wait';this.cur=null;return}this.relay=null}
@@ -7723,6 +7764,7 @@ const AIBOT={on:false,lanWait:0,P:JSON.parse(JSON.stringify(AI_DEF)),blk:new Map
     if(ct.netted){netTap(ct);return}
     if(ct.bump&&this.last&&this.last.ct===ct){this.blk.set(this.last.k,T+3);this.last=null}
     if(ct.act&&ct.act.type==='crack'&&!ct.act.fired&&this.P.abortCrack&&this.occ(ct.cell.f,ct.cell.c,0,Math.max(.1,ct.act.dur-ct.act.t))>=this.P.dogHit){this.flee(ct);return}   // a guard woke up mid-crack: get out
+    if(this.lure&&this.lure.ct===ct&&this.lureStep(ct))return;
     if(!this.ready(ct))return;
     if(this.holdT&&T<this.holdT&&this.holdCat===ct)return;this.holdCat=ct;this.holdT=0;
     if(this.relayStep(ct))return;
@@ -7734,10 +7776,12 @@ const AIBOT={on:false,lanWait:0,P:JSON.parse(JSON.stringify(AI_DEF)),blk:new Map
     const sc=this.scout,scouting=sc&&sc.ct===ct&&!ct.disarmUsed&&!ct.loot;
     /* keep following the current plan until something it didn't expect happens: a guard changes state or room, a trap goes off, a skill is lost, the treasure moves */
     const sig=DOGS.map(d=>d.state[0]+d.cell.f+d.cell.c).join('')+'|'+this.liveTraps().length+'|'+(ct.disarmUsed?1:0)+(ct.phantom?1:0)+(ct.loot?1:0)+'|'+(lootDrop?lootDrop.f+','+lootDrop.c:'')+(vault.looted?1:0)+'|'+ct.cell.f+','+ct.cell.c+'|'+(this.scout?1:0);
-    let r=null;const cur=this.cur;if(cur&&cur.ct===ct&&cur.sig===sig&&cur.path.length)r={path:cur.path,cost:0};
+    let r=null;const cur=this.cur;if(cur&&cur.ct===ct&&cur.sig===sig&&cur.path.length&&!this.wakeStep(cur.path[0]))r={path:cur.path,cost:cur.cost||0};   /* about to set off a noise by a sleeping guard: look again first, from right here */
     else{if(scouting)this._freeAt=sc.f*64+sc.c;r=this.plan(ct,this.goalFor(ct),true);if(!r){r=this.plan(ct,this.goalFor(ct),false);if(!r){this._gamble=true;r=this.plan(ct,this.goalFor(ct),false);this._gamble=false}this.holdT=T+.5;this.holdCat=ct}this._freeAt=null}   /* nothing survivable: the least bad route beats standing still */   /* no safe timing found: take the plain route for now, and look again in a moment */
-    let pend=null;const keep=r&&r.path.length?{ct,path:r.path,sig}:null;this.cur=keep;   /* until a move actually starts, the plan stays as it is */
-    if(r&&r.path.length){const st0=r.path[0],ex=st0.wait?ct.cell:st0;pend={ct,path:r.path.slice(1),sig:sig.replace(/\|[0-9]+,[0-9]+\|/,'|'+ex.f+','+ex.c+'|')}}
+    if(this.P.lure&&!this.lure&&!this.decoy&&!ct.loot&&!lootDrop&&r&&r.path.length&&r.cost>=this.P.dogHit&&!this.predict().length&&(this.lureN||0)<3&&this.lureFor(ct)){this.lureStep(ct);return}
+    if(this.P.decoy&&!this.decoy&&!ct.loot&&!lootDrop&&r&&r.path.length&&r.cost>=this.P.dogHit&&!this.predict().length&&(this.decoyN||0)<2&&this.decoyFor(ct,r))return;
+    let pend=null;const keep=r&&r.path.length?{ct,path:r.path,sig,cost:r.cost}:null;this.cur=keep;   /* until a move actually starts, the plan stays as it is */
+    if(r&&r.path.length){const st0=r.path[0],ex=st0.wait?ct.cell:st0;pend={ct,path:r.path.slice(1),cost:r.cost,sig:sig.replace(/\|[0-9]+,[0-9]+\|/,'|'+ex.f+','+ex.c+'|')}}
     const here=this.danger(ct.cell.f,ct.cell.c);
     let step=r&&r.path[0];
     if(this.P.noBack&&step&&!step.wait&&step.f===ct.cell.f&&!this.trig(step.f,step.c)&&r.path[1]&&!r.path[1].wait&&r.path[1].f===ct.cell.f&&r.path[1].c===ct.cell.c&&!(this.hasTrap('caltrops',ct.cell.f,ct.cell.c))&&this.occ(ct.cell.f,ct.cell.c,0,3.2)<this.P.dogHit)step={f:ct.cell.f,c:ct.cell.c,wait:true};   /* a quiet walk out and straight back is only marking time: stand still instead (a jump or a trap there could be a lure, so those stay) */
@@ -8477,7 +8521,7 @@ if(location.hash==='#replay'&&!REPLAY){location.hash='home';location.reload()}  
 else if(REPLAY){team.splice(0,team.length,...REPLAY.team.filter(n=>COATS.some(k=>k.name===n)));startHeist(true);trans={t:0,phase:'hold',retry:true,short:true,hold:.55}}
 else if(location.hash==='#heist'&&!TEST_HEIST&&prog.get('heistInProgress',null)){location.hash='home';location.reload()}   // refreshed mid-heist: back home (the penalty is applied there), not a free restart
 else if(AISIM){try{const tm=JSON.parse(SS.getItem('aiTeam')||'null');if(tm)team.splice(0,team.length,...tm.filter(n=>COATS.some(k=>k.name===n)))}catch(e){}
-  try{const pp=JSON.parse(SS.getItem('aiP')||'null');if(pp)AIBOT.P=Object.assign(JSON.parse(JSON.stringify(AI_DEF)),pp)}catch(e){}
+  try{const pp=JSON.parse(SS.getItem('aiP')||'null');NOSK=!!(pp&&pp.noSk);if(pp)AIBOT.P=Object.assign(JSON.parse(JSON.stringify(AI_DEF)),pp)}catch(e){}
   startHeist(true);trans=null;document.documentElement.className='';const res=AIBOT.runNow();res.rec=REC?{seed:REC.seed,ev:REC.ev,dt:SIM_DT,team:cats.map(c=>c.k.name)}:null;window.__aiResult=res}   /* a raid bot's heist: play it out at once and leave the result for the page that asked */
 else if(location.hash==='#heist'||TEST_HEIST){startHeist(true);trans={t:0,phase:'hold',retry:true,short:true,hold:TEST_HEIST?.55:.8}}   // a real heist lingers on "Robbing X's manor" a moment longer
 if(location.hash==='#home'&&!SS.getItem('openRaidLog')&&!SS.getItem('openFriends'))SS.removeItem('listFocus');
