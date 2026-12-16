@@ -6514,7 +6514,7 @@ function shakeEl(el){el.classList.remove('nope');void el.offsetWidth;el.classLis
 /* ---- on-screen notification queue: cards that take the stage one at a time, only on a calm hub (no popup, no gold
    flying in, no daily chest, no scene change). Each card calls done() when it has left; the next one waits a beat ---- */
 var rankShow=null;const NQ=[];let nqBusy=false,nqTimer=0;
-function nqCalm(){try{const H=document.documentElement;return!H.classList.contains('uiPre')&&!H.classList.contains('uiBuild')&&MODE==='hub'&&!notifyHold&&!modalOpen&&!goldAnimOn&&!goldPend()&&!trans&&!finding&&!titleCovers&&!document.getElementById('title')&&getComputedStyle(document.getElementById('endScreen')).display==='none'&&(typeof BOOT==='undefined'||BOOT.done)}catch(e){return false}}
+function nqCalm(){try{const H=document.documentElement;return!H.classList.contains('uiPre')&&!H.classList.contains('uiBuild')&&MODE==='hub'&&!notifyHold&&!modalOpen&&!goldAnimOn&&!goldPend()&&performance.now()-goldEndT>700&&!trans&&!finding&&!titleCovers&&!document.getElementById('title')&&getComputedStyle(document.getElementById('endScreen')).display==='none'&&(typeof BOOT==='undefined'||BOOT.done)}catch(e){return false}}
 function queueCard(show){NQ.push(show);pumpNQ()}
 function pumpNQ(){clearTimeout(nqTimer);if(nqBusy||!NQ.length)return;if(!nqCalm()){nqTimer=setTimeout(pumpNQ,100);return}
   nqBusy=true;const f=NQ.shift();let over=false;const done=()=>{if(over)return;over=true;nqBusy=false;nqTimer=setTimeout(pumpNQ,450)};try{f(done)}catch(e){done()}}
@@ -6627,7 +6627,8 @@ async function checkDaily(){if(dailyStarted)return;dailyStarted=true;window.__da
   try{if(MODE!=='hub'||!prog.get('firstRunDone',false)||(prog.get('dailyDay',-1)|0)>=dayOf(Date.now()+864e5*0)&&SS.getItem('srvOff')!=null){releaseNotify();return}
     if((prog.get('dailyDay',-1)|0)>=dayOf(Date.now()))releaseNotify();   /* today's chest is already open by this device's clock: let the raid cards and other notices through now; the server's date is still checked below and the chest shows if it's really a new day */
     const now=await serverNow();
-    if(now==null||MODE!=='hub'){releaseNotify();return}const day=dayOf(now);if((prog.get('dailyDay',-1)|0)>=day){releaseNotify();return}showDaily(day)}catch(e){releaseNotify()}}
+    if(now==null||MODE!=='hub'){releaseNotify();return}const day=dayOf(now);if((prog.get('dailyDay',-1)|0)>=day){releaseNotify();return}
+    {const go=()=>{if(nqBusy||modalOpen)return setTimeout(go,150);notifyHold=true;showDaily(day)};go()}}catch(e){releaseNotify()}}   /* this device's clock said the chest was open but the server says it's a new day: let a card already on screen finish, hold the rest, chest first */
 /* daily streak: days in a row (1-7, then it starts over); each day pays a bit more and day 7 pays triple. Missing a day just starts again at day 1 */
 function showDaily(day){const last=prog.get('dailyDay',-1)|0,st=last===day-1?((prog.get('dailyStreak',0)|0)%7)+1:1,base=DAILY_GOLD[LEAGUE.n-1]||40,gold=st===7?base*3:Math.round(base*(1+(st-1)*.1));prog.set('dailyStreak',st);prog.set('dailyDay',day);setEbal(COINS);COINS+=gold;SS.setItem('goldPend',String(goldPend()+gold));saveProg();
   result={win:true,daily:true,gold,t:0,opened:false};modalOpen=true;const ov=document.getElementById('endScreen');ov.classList.remove('lose');ov.querySelector('.card').classList.add('win');ov.style.display='flex';requestAnimationFrame(()=>ov.classList.add('show'));
@@ -6643,7 +6644,7 @@ function dailyDone(){const ov=document.getElementById('endScreen');ov.querySelec
     document.documentElement.classList.add('uiInfo');try{refreshLeagueUI()}catch(e){}goldFrom=from;const go=()=>{if(goldAnimOn)return setTimeout(go,150);try{runGoldCollect(from)}catch(e){}};setTimeout(go,90);ov.classList.remove('show');   /* if the gold from a win is still flying in, the chest's gold follows it, still bursting from this button */setTimeout(()=>{ov.style.display='none';ov.querySelectorAll('.streak').forEach(e=>e.remove())},350);result=null;modalOpen=false;releaseNotify()};row.appendChild(b)}
 function goldPend(){return Math.max(0,+SS.getItem('goldPend')||0)}
 // back home after a win (and/or a daily chest): once every popup is done, the gold bursts out and streams into the coin counter
-let goldAnimOn=false;
+let goldAnimOn=false,goldEndT=0;
 let goldFrom=null;
 function runGoldCollect(from){const amt=goldPend();if(!amt||goldAnimOn)return;goldAnimOn=true;from=from||goldFrom;goldFrom=null;const pill=document.getElementById('coinPill'),pr=pill.getBoundingClientRect(),ci=pill.querySelector('.coin'),cr=ci?ci.getBoundingClientRect():null,tx=cr&&cr.width?cr.left+cr.width/2:pr.left+16,ty=cr&&cr.height?cr.top+cr.height/2:pr.top+pr.height/2;   /* aim at the coin icon itself */
   /* a compact version that pops up just under the gold counter (not in the middle of the screen) */
@@ -6667,7 +6668,7 @@ function runGoldCollect(from){const amt=goldPend();if(!amt||goldAnimOn)return;go
     const an=c.animate(K,{duration:1150,delay:300+i*55,easing:'linear',fill:'both'});
     an.onfinish=()=>{c.remove();got++;const n=document.getElementById('coinN');if(n)n.textContent=base+Math.round(amt*got/N);if(got%2===0||got===N)sfx('coinAt',0);pill.style.transformOrigin=`${tx-pr.left}px 50%`;pill.animate([{transform:'scale(1)',filter:'brightness(1)'},{transform:'scale(1.16)',filter:'brightness(1.35)'},{transform:'scale(1)',filter:'brightness(1)'}],{duration:180});
       const st=document.createElement('div');st.className='gSpark';st.style.left=tx+'px';st.style.top=ty+'px';document.body.appendChild(st);st.animate([{transform:'scale(.3) rotate(0deg)',opacity:1},{transform:'scale(1.4) rotate(45deg)',opacity:0}],{duration:320,easing:'ease-out'}).onfinish=()=>st.remove();
-      if(got===N){SS.removeItem('goldPend');goldAnimOn=false;try{refreshLeagueUI()}catch(e){}}}}}
+      if(got===N){SS.removeItem('goldPend');goldAnimOn=false;goldEndT=performance.now();try{refreshLeagueUI()}catch(e){}}}}}
 setInterval(()=>{if(goldPend()>0&&!goldAnimOn&&MODE==='hub'&&typeof BOOT!=='undefined'&&BOOT.title&&!titleCovers&&(BOOT.done||Date.now()-BOOT.t0>250)&&!modalOpen&&!trans&&!finding&&getComputedStyle(document.getElementById('endScreen')).display==='none')runGoldCollect()},300);
 function setEbal(v){document.querySelector('#endScreen .ebal').innerHTML=`<i class="coin"></i><span id="ebalN">${v}</span>`}
 // rank only fully counts online against real players: offline heists are practice (no rank, half coins); a computer manor used as a
