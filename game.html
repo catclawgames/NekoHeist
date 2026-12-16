@@ -1749,6 +1749,9 @@ function buildManor(){
   }
   // east balconies: enclosed, closed-off look
   for(let i=0;i<FLOORS;i++)sealedBalcony(m,W-BAL+10,floorTop(i),BAL-13,FH);
+  // west balconies: a shallow stone floor (the same stone as the balcony slabs), thinner than the rooms' plank floors
+  for(let i=0;i<FLOORS;i++){const x=2,w=BAL-4,dh=11,fy=floorTop(i)+FH-dh;m.save();m.beginPath();m.rect(x,fy,w,dh);m.clip();stones(m,x,fy,w,dh,'#737d82',7,0);m.fillStyle='rgba(10,14,30,.16)';m.fillRect(x,fy,w,dh);m.restore();
+    m.fillStyle='rgba(255,240,220,.12)';m.fillRect(x,fy,w,1.5);m.beginPath();m.moveTo(x,fy);m.lineTo(x+w,fy);strokeOut(m,2.2)}
   // posts
   for(let i=0;i<FLOORS;i++){
     const y0=floorTop(i)-1,y1=floorBottom(i)+(i===0?2:1);
@@ -2299,17 +2302,24 @@ function drawSlipImpact(c,ct,p){const a=ct.act;if(!a||a.type!=='slip'||a.t<SLIP_
    A print every ~13px of walking, alternating left and right paws; none while leaping, falling or sliding on ice */
 const PRINTS=[],PRINT_STATE=new WeakMap();let printT=0;
 function drawFootprints(c){if(T<printT-.5)PRINTS.length=0;printT=T;   // a replay jumped back: start the trail over
+  /* walkers: the cats, and the dogs (bigger prints, spaced wider). Landing from a jump leaves a pair of prints side by side */
+  const walk=(o,air,p,f,cc,dog)=>{let st=PRINT_STATE.get(o);let seen=true;try{seen=!!fogAt(f,cc).disc}catch(e){}
+    if(!st||air||Math.abs(p.y-st.y)>3){const was=!!st&&st.air;PRINT_STATE.set(o,{x:p.x,y:p.y,n:st?st.n:0,air});
+      if(was&&!air&&seen){const g=dog?5:3.6;PRINTS.push({x:p.x-g,y:p.y-3+1.5,d:(o.face||1),t:T,dog},{x:p.x+g,y:p.y-3-1.5,d:(o.face||1),t:T,dog})}   /* touch-down: both front paws at once */
+      return}
+    if(st.air){st.air=false;if(seen){const g=dog?5:3.6;PRINTS.push({x:p.x-g,y:p.y-3+1.5,d:(o.face||1),t:T,dog},{x:p.x+g,y:p.y-3-1.5,d:(o.face||1),t:T,dog})}}
+    const SP=dog?17:13;for(let k=0;k<8&&Math.abs(p.x-st.x)>=SP;k++){const dir=Math.sign(p.x-st.x);st.x+=dir*SP;st.n++;if(seen)PRINTS.push({x:st.x,y:p.y-3+(st.n%2?3:-2)*(dog?1.2:1),d:dir,t:T,dog})}
+    if(Math.abs(p.x-st.x)>=SP)st.x=p.x;while(PRINTS.length>260)PRINTS.shift()};
   for(const ct of cats){if(!ct.cell||ct.dragging||ct.escape||isOut(ct))continue;const m=ct.mv;
-    const air=m&&(m.type==='jump'||m.type==='fall'||m.type==='flung'||m.type==='slide')||ct.stun||ct.land;let st=PRINT_STATE.get(ct);const p=catDrawPos(ct);
-    if(!st||air||Math.abs(p.y-st.y)>3){PRINT_STATE.set(ct,{x:p.x,y:p.y,n:st?st.n:0});continue}
-    let seen=true;try{seen=!!fogAt(ct.cell.f,ct.cell.c).disc}catch(e){}
-    for(let k=0;k<8&&Math.abs(p.x-st.x)>=13;k++){const dir=Math.sign(p.x-st.x);st.x+=dir*13;st.n++;if(seen)PRINTS.push({x:st.x,y:p.y-3+(st.n%2?3:-2),d:dir,t:T})}
-    if(Math.abs(p.x-st.x)>=13)st.x=p.x;while(PRINTS.length>220)PRINTS.shift()}
+    const air=m&&(m.type==='jump'||m.type==='fall'||m.type==='flung'||m.type==='slide')||ct.stun||ct.land;walk(ct,!!air,catDrawPos(ct),ct.cell.f,ct.cell.c,false)}
+  for(const d of DOGS){if(d.robot||!d.cell||d.state==='sleep'||d.state==='caught')continue;const air=!!(d.step&&d.step.v)||!!d.air;walk(d,air,{x:d.x,y:dogVisY(d)},d.cell.f,d.cell.c,true)}
   const LIFE=7;while(PRINTS.length&&T-PRINTS[0].t>LIFE)PRINTS.shift();
   c.save();c.fillStyle='#1f1208';
   for(const q of PRINTS){const age=T-q.t,a=Math.min(1,age*6)*(1-age/LIFE);if(a<=.01)continue;c.globalAlpha=a*.42;
-    c.beginPath();c.ellipse(q.x,q.y,3.6,2.1,0,0,7);c.fill();   // the pad
-    for(const [tx,ty] of [[4.1,-2.3],[4.9,0],[4.1,2.3]]){c.beginPath();c.ellipse(q.x+q.d*tx,q.y+ty*.62,1.35,1,0,0,7);c.fill()}}   // three toes, pointing the way it walked
+    if(q.dog){c.beginPath();c.ellipse(q.x,q.y,4.4,2.7,0,0,7);c.fill();   // the dog's broad pad
+      for(const [tx,ty] of [[4.6,-3.4],[6.2,-1.1],[6.2,1.1],[4.6,3.4]]){c.beginPath();c.ellipse(q.x+q.d*tx,q.y+ty*.62,1.5,1.15,0,0,7);c.fill();c.fillRect(q.x+q.d*(tx+1.9)-.5,q.y+ty*.62-.4,1,.8)}}   // four toes, each with a claw mark
+    else{c.beginPath();c.ellipse(q.x,q.y,3.6,2.1,0,0,7);c.fill();   // the pad
+      for(const [tx,ty] of [[4.1,-2.3],[4.9,0],[4.1,2.3]]){c.beginPath();c.ellipse(q.x+q.d*tx,q.y+ty*.62,1.35,1,0,0,7);c.fill()}}}   // three toes, pointing the way it walked
   c.restore()}
 /* the cat's floor shadow. Changing floors, the shadow on the floor it left shrinks and fades as it leaps, while one grows in on the
    floor it's heading for (instead of the shadow jumping from one floor to the other) */
@@ -2891,10 +2901,6 @@ function drawVault(c,all,pos){
   else if(vault.popT!=null&&vault.popT<.6){const q=vault.popT/.6;c.save();c.translate(dcx+q*30,dcy-Math.sin(q*Math.PI)*40+q*q*30);c.rotate(q*8);c.globalAlpha=1-q;c.beginPath();c.arc(0,0,11,0,7);c.fillStyle='#e0ab45';c.fill();c.lineWidth=2.4;c.strokeStyle=OUT;c.stroke();c.restore();c.globalAlpha=1}
   if(vault.clicks)for(const k of vault.clicks){if(k.t>.6)continue;const q=k.t/.6;c.globalAlpha=1-q;c.font='900 11px system-ui,sans-serif';c.textAlign='center';c.lineWidth=3.5;c.strokeStyle=OUT;
     const tx=dcx+18+(k.k*40%14),ty=dcy-16-q*16;c.strokeText('click',tx,ty);c.fillStyle='#fff3c4';c.fillText('click',tx,ty);c.globalAlpha=1}
-  // prompt above the doors when a cat can interact here
-  const a=isPOV()?vaultAction(selCat):null;
-  if(a){const bx=cx,by=y0+V_TOP-26+Math.sin(T*4)*3;rr(c,bx-13,by-13,26,26,13);c.fillStyle='#fff3d6';c.fill();c.lineWidth=2;c.strokeStyle=OUT;c.stroke();
-    c.fillStyle='#4a3119';for(const [px,py,r] of [[0,3,5],[-6,-3,2],[-2,-7,2],[2,-7,2],[6,-3,2]]){c.beginPath();c.arc(bx+px,by+py,r,0,7);c.fill()}}
 }
 // until a player's first win: after grabbing the treasure, arrows lead to the balcony exit; a dropped treasure gets marked to pick back up
 let tutOn=null;
@@ -2994,7 +3000,7 @@ function drawDog(c,x,y,sz,ppu,d,lp){
   // front paws stretched out
   for(const px of [.34,.47]){c.beginPath();c.ellipse(px,-.035,.08,.04,0,0,7);c.fillStyle=d.robot?'#22262a':d.belly;c.fill();S()}
   // collar
-  dogCollar(c,.16,-.32,.22,-.16,.26,-.06,.058,d.collar,lw,.15,d.robot,.12);   /* asleep: the tag sits up at the back of the neck, where the resting head doesn't hide it */
+  dogCollar(c,.16,-.32,.22,-.16,.26,-.06,.058,d.collar,lw,0,d.robot);
   // head resting on the paws
   c.save();c.translate(.36-.04*hu,-.17-.15*hu);c.rotate(.08-.32*hu+Math.sin(T*1.6+d.ph)*.02*(1-hu));
   const ear=(ex,ey,a)=>{c.save();c.translate(ex,ey);c.rotate(a);c.beginPath();c.moveTo(-.07,0);c.quadraticCurveTo(-.06,-.16,.02,-.17);c.quadraticCurveTo(.08,-.1,.07,0);c.closePath();c.fillStyle=d.dark;c.fill();S();c.restore()};
@@ -3184,17 +3190,16 @@ function dogStepSfx(d){const w=d.walk||0,pw=d._pw==null?w:d._pw;d._pw=w;if(w===p
 function dogConfFace(t){return t>=.85&&t<1.65?-1:1}
 function dogConfRot(t){const up=-.2*easeOut(Math.min(1,t/.25));if(t<1.65){const turn=Math.abs(t-.85)<.12?Math.sin((t-.73)/.24*Math.PI)*.08:0;return up+Math.sin(t*11)*.025+turn}
   const q=easeOut(Math.min(1,(t-1.65)/.25));return up*(1-q)+q*(.3+Math.sin((t-1.65)*5)*.04)}
-/* the dogs' collar, the same awake or asleep: a padded band in the dog's colour with a stitched seam along it, and a round gold name tag
-   hanging from a little ring at the front (it swings as the dog moves) */
-function dogCollar(c,x0,y0,qx,qy,x1,y1,w,col,lw,sw,robot,tt){c.beginPath();c.moveTo(x0,y0);c.quadraticCurveTo(qx,qy,x1,y1);c.lineCap='round';c.lineWidth=w+lw*2;c.strokeStyle=OUT;c.stroke();c.lineWidth=w;c.strokeStyle=col;c.stroke();
+/* the dogs' collar, the same awake or asleep: a leather band in the dog's colour with a darker rolled edge on each side, a row of
+   polished studs down its middle, and a little metal buckle where it fastens */
+function dogCollar(c,x0,y0,qx,qy,x1,y1,w,col,lw,sw,robot){const path=()=>{c.beginPath();c.moveTo(x0,y0);c.quadraticCurveTo(qx,qy,x1,y1)};path();c.lineCap='round';c.lineWidth=w+lw*2;c.strokeStyle=OUT;c.stroke();c.lineWidth=w;c.strokeStyle=col;c.stroke();
   if(robot){c.save();c.setLineDash([w*.4,w*.4]);c.lineWidth=w;c.strokeStyle='#16181a';c.stroke();c.restore();c.lineCap='butt';return}
-  c.save();c.lineWidth=w*.3;c.strokeStyle='rgba(0,0,0,.18)';c.translate(0,w*.18);c.stroke();c.restore();
-  c.save();c.setLineDash([w*.28,w*.24]);c.lineWidth=w*.11;c.strokeStyle='rgba(255,255,255,.6)';c.stroke();c.restore();c.lineCap='butt';
-  const t=tt==null?.62:tt,bx=(1-t)*(1-t)*x0+2*(1-t)*t*qx+t*t*x1,by=(1-t)*(1-t)*y0+2*(1-t)*t*qy+t*t*y1,r=w*.62;
-  c.save();c.translate(bx,by);c.rotate(sw||0);c.beginPath();c.arc(0,w*.42,w*.24,0,7);c.lineWidth=lw*.8;c.strokeStyle='#8a6a1e';c.stroke();
-  c.beginPath();c.arc(0,w*.42+r*.95,r,0,7);const g=c.createRadialGradient(-r*.35,w*.42+r*.6,r*.1,0,w*.42+r*.95,r);g.addColorStop(0,'#fff2a8');g.addColorStop(1,'#d79a24');c.fillStyle=g;c.fill();c.lineWidth=lw*.9;c.strokeStyle=OUT;c.stroke();
-  c.fillStyle='rgba(120,80,10,.75)';const py=w*.42+r*1.02;c.beginPath();c.ellipse(0,py+r*.15,r*.28,r*.22,0,0,7);c.fill();for(const [dx,dy] of [[-.32,-.18],[0,-.32],[.32,-.18]]){c.beginPath();c.arc(dx*r,py+dy*r,r*.11,0,7);c.fill()}   /* a little paw print stamped on it */
-  c.restore()}
+  c.lineWidth=w*.42;c.strokeStyle='rgba(255,255,255,.22)';c.stroke();   /* the raised middle catches the light; the edges stay darker */
+  c.save();c.lineWidth=w*.16;c.strokeStyle='rgba(0,0,0,.22)';for(const o of [-1,1]){c.save();const nx=-(y1-y0),ny=x1-x0,L=Math.hypot(nx,ny)||1;c.translate(nx/L*o*w*.36,ny/L*o*w*.36);path();c.stroke();c.restore()}c.restore();c.lineCap='butt';
+  const P=t=>[(1-t)*(1-t)*x0+2*(1-t)*t*qx+t*t*x1,(1-t)*(1-t)*y0+2*(1-t)*t*qy+t*t*y1];
+  for(const t of [.14,.27,.6,.75,.9]){const [sx,sy]=P(t),r=w*.2;c.beginPath();c.arc(sx,sy,r,0,7);const g=c.createRadialGradient(sx-r*.35,sy-r*.35,r*.1,sx,sy,r);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#9aa3b0');c.fillStyle=g;c.fill();c.lineWidth=lw*.55;c.strokeStyle=OUT;c.stroke()}   /* studs */
+  {const [bx,by]=P(.43),[ax,ay]=P(.5),an=Math.atan2(ay-by,ax-bx);c.save();c.translate(bx,by);c.rotate(an);c.beginPath();c.rect(-w*.3,-w*.62,w*.6,w*1.24);c.lineWidth=w*.2;c.strokeStyle=OUT;c.stroke();c.lineWidth=w*.12;c.strokeStyle='#d9dde3';c.stroke();
+    c.beginPath();c.moveTo(-w*.05,-w*.5);c.lineTo(-w*.05,w*.5);c.lineWidth=w*.1;c.strokeStyle='#c2c8d0';c.stroke();c.restore()}}   /* buckle */
 function drawDogAwake(c,x,y,sz,ppu,d){
   const mov=!!d.step||!!d.pursuing,ph=d.walk,nt=d.state==='notice'?d.t:-1,conf=d.state==='search'&&d.outside,sniff=!conf&&d.state==='search'&&d.t<DOG_SEARCH,nodQ=!conf&&d.state==='search'&&d.t>=DOG_SEARCH?(d.t-DOG_SEARCH)/DOG_NOD:-1,wake=1,cr=nt>=0?(nt<.12?.5*nt/.12:nt<.36?.5:nt<.6?0:.65*Math.max(0,1-(nt-.6)/.3)):d.crouch||0;
   c.save();c.translate(x,y);c.scale(sz*d.face,sz);
@@ -3228,7 +3233,7 @@ function drawDogAwake(c,x,y,sz,ppu,d){
   if(d.robot)robotBody(c,0,bodyY,.36,.16,lw);else catShade(c,-.36,bodyY-.16,.72,.32,sz,ppu,.9);c.restore();body();S();
   leg(-.14,ph,d.base);leg(.28,ph+Math.PI,d.base);
   // collar
-  dogCollar(c,.2,bodyY-.14,.27,bodyY,.3,bodyY+.08,.058,d.collar,lw,-.25+Math.sin((d.walk||0)*.5)*.22,d.robot);
+  dogCollar(c,.2,bodyY-.14,.27,bodyY,.3,bodyY+.08,.058,d.collar,lw,0,d.robot);
   // head (lowered + bobbing when sniffing)
   const nod=nodQ>=0?Math.sin(nodQ*Math.PI*2)*Math.sin(nodQ*Math.PI):0,hx=.33+(sniff?.08:0)+(d.headDx||0),hy=bodyY-.2+(sniff?.18+Math.sin(T*9)*.02:0)+cr*.04+Math.max(0,nod)*.025;
   const lk=d.step&&d.step.v?d.look||0:0,cf=conf?dogConfRot(d.t):0;c.save();c.translate(hx+Math.abs(lk)*.015,hy+lk*.035+(conf?Math.min(0,cf)*.05:0));c.rotate((d.headRot||0)+(PN?.12+.5*PN.head:nt>=0?(nt<.1?0:nt<.2?-.45*(nt-.1)/.1+Math.sin(nt*60)*.04:nt<.36?-.45+Math.sin(nt*40)*.03:nt<.6?-.2:-.05+Math.sin(nt*30)*.02*(nt<.9?1:0)):conf?cf:sniff?.35:lk?lk*.38:mov?Math.sin(ph*2)*.03:nod*.1));c.scale(1.12,1.1);  // same head size as the sleeping pose
