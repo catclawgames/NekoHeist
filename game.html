@@ -7506,7 +7506,7 @@ const AIBOT={on:false,lanWait:0,P:JSON.parse(JSON.stringify(AI_DEF)),blk:new Map
   hasTrap(type,f,c){const k=f*64+c;if(this.off(k))return false;this.liveTraps();const a=this._lti.get(k);return !!a&&a.includes(type)},
   trapCost(f,c,quiet){const P=this.P;let k=0;if(this.off(f*64+c))return 0;
     if(this._lti&&(this.liveTraps(),this._lti.get(f*64+c)||[]).includes('jar')&&(this.dogs().some(d=>this.awake(d)&&d.cell.f===f)||(this.noisyAt&&this.noisyAt[f]>T-8)))k+=P.ffAwake;   /* fireflies make a cat glow and an awake guard on the floor homes in: don't pick them up with one about (or just after making a noise there) */   /* planning as if a scout had already disarmed this one */
-    for(const o of this.liveTraps())if(o.f===f&&o.c===c){if(o.type==='lantern'){const L=LANTERNS.find(l=>l.f===f&&l.c===c);k+=L&&!lanternOn(L)?1:P.trap.lantern+(quiet?0:this.noiseHit(noiseFootprint('lantern',f,c)))}else{k+=P.trap[o.type]||4;if(AI_NOISY[o.type]&&!quiet)k+=this.noiseHit(noiseFootprint(o.type,f,c))}}
+    for(const o of this.liveTraps())if(o.f===f&&o.c===c){if(o.type==='lantern'){const L=LANTERNS.find(l=>l.f===f&&l.c===c);k+=L&&!lanternOn(L)?1:(P.lanPat||0)*(1+Math.max(0,LAN_ON-((T+L.ph)%LAN_P))*1.2)+(1-(P.lanPat||0))*(P.trap.lantern+(quiet?0:this.noiseHit(noiseFootprint('lantern',f,c))))}else{k+=P.trap[o.type]||4;if(AI_NOISY[o.type]&&!quiet)k+=this.noiseHit(noiseFootprint(o.type,f,c))}}
     return k},
   /* where each awake guard will be over the next seconds. Guards don't see cats (unless one glows with fireflies): they run to a noise, sniff around,
      retrace their steps home, lie down and fall asleep, all on fixed timings, so their rooms can be played forward. [{t0,t1,f,c}] per awake guard */
@@ -7710,6 +7710,13 @@ const AIBOT={on:false,lanWait:0,P:JSON.parse(JSON.stringify(AI_DEF)),blk:new Map
 const rrange=a=>a[0]+Math.random()*(a[1]-a[0]);
 {const t0=AIBOT.tick;AIBOT.tick=function(){const H=this.P&&this.P.human;if(!H||!this.on||MODE!=='heist'||gameOver||REPLAY)return t0.call(this);
   const S=this.hs||(this.hs={until:T+rrange(H.first),idle:false,started:false});if(T<S.until)return;
+  {const sc=selCat,m=sc&&sc.mv,cu=this.cur;   /* a player presses the next direction while the cat is still walking, so it flows straight on: do the same when the next room is plainly safe (no guard, nothing awake near, no live trap) - otherwise stop and look as before */
+    if(H.lead!==false&&m&&(m.type==='walk'||m.type==='jump')&&!sc.queued&&!sc.loot&&cu&&cu.ct===sc&&cu.path.length&&!cu.path[0].wait&&m.fromCell){const dur=m.type==='walk'?H_DUR:J_WIND+J_LEAP+J_LAND,left=dur-m.t;
+      if(left>0&&left<(S.lead||(S.lead=.05+Math.random()*.17))){const st=cu.path[0],df0=m.df||0,dc0=m.dc||0,dest={f:m.fromCell.f+df0,c:m.fromCell.c+dc0},dc=st.c-dest.c,df=st.f-dest.f;
+        if(Math.abs(dc)+Math.abs(df)===1&&!DOGS.some(d=>d.cell&&!d.gone&&!d.dead&&d.cell.f===st.f&&d.cell.c===st.c)&&this.danger(st.f,st.c)<1&&!this.liveTraps().some(o=>o.f===st.f&&o.c===st.c&&(AI_NOISY[o.type]||o.type==='lantern'||o.type==='laser'))){
+          moveCat(sc,dc,df,'k');cu.path=cu.path.slice(1);S.lead=0;S.until=T+rrange(H.react);return}}}
+    /* it didn't press ahead: the cat stops, so make it a real look around (never a one-frame stop) before the next move */
+    if(sc&&sc.cell&&!isOut(sc)){if(sc.mv)S.mvCat=sc;else if(S.mvCat===sc&&!sc.queued){S.mvCat=null;S.until=T+rrange([H.react[0]*.6,H.react[1]*.8]);return}}}
   const live=cats.some(k=>k.cell&&!isOut(k)&&!k.escape),waiting=cats.some(k=>!k.cell&&!isOut(k)&&!k.escape&&!k.ret);
   if(S.started&&!live&&waiting&&!S.idle){S.idle=true;S.until=T+rrange(H.deploy);return}   /* the last cat is done: look the manor over again before sending the next */
   S.started=true;const n0=REC?REC.ev.length:0,d0=cats.filter(k=>k.cell).length;
@@ -7721,18 +7728,18 @@ const rrange=a=>a[0]+Math.random()*(a[1]-a[0]);
   if(n1>n0){const dep=cats.filter(k=>k.cell).length>d0;if(dep)S.idle=false;let d=rrange(dep?H.offBalc:H.react);if(Math.random()<H.hes)d+=rrange(H.hesT);S.until=T+d}}}   /* every input needs a reaction time; now and then a longer think */
 /* difficulty by league: reaction times (seconds), pauses, how often it hesitates or jumps the gun, and how much it misjudges rooms (jit) */
 const BOT_DIFF=[   /* care: how seriously it takes traps, guards and noise; blunder: chance of a careless step per decision */
-  {human:{first:[2,4],react:[.7,1.5],offBalc:[.8,1.8],deploy:[1.8,3.6],hes:.14,hesT:[.8,2.2],slop:.3,blunder:.1},jit:1.2,care:.35},
-  {human:{first:[1.6,3.2],react:[.55,1.15],offBalc:[.6,1.4],deploy:[1.4,3],hes:.11,hesT:[.6,1.8],slop:.2,blunder:.07},jit:.9,care:.5},
-  {human:{first:[1.3,2.6],react:[.4,.85],offBalc:[.5,1.1],deploy:[1.1,2.4],hes:.08,hesT:[.5,1.4],slop:.12,blunder:.045},jit:.6,care:.65},
-  {human:{first:[1,2.2],react:[.3,.65],offBalc:[.4,.9],deploy:[.9,2],hes:.06,hesT:[.4,1.1],slop:.06,blunder:.025},jit:.35,care:.82},
-  {human:{first:[.8,1.8],react:[.22,.48],offBalc:[.3,.7],deploy:[.7,1.6],hes:.04,hesT:[.3,.9],slop:.02,blunder:.01},jit:.15,care:1}];
+  {human:{first:[2,4],react:[.7,1.5],offBalc:[.8,1.8],deploy:[1.8,3.6],hes:.14,hesT:[.8,2.2],slop:.3,blunder:.1},jit:1.2,care:.35,lanPat:0},
+  {human:{first:[1.6,3.2],react:[.55,1.15],offBalc:[.6,1.4],deploy:[1.4,3],hes:.11,hesT:[.6,1.8],slop:.2,blunder:.07},jit:.9,care:.5,lanPat:.2},
+  {human:{first:[1.3,2.6],react:[.4,.85],offBalc:[.5,1.1],deploy:[1.1,2.4],hes:.08,hesT:[.5,1.4],slop:.12,blunder:.045},jit:.6,care:.65,lanPat:.45},
+  {human:{first:[1,2.2],react:[.3,.65],offBalc:[.4,.9],deploy:[.9,2],hes:.06,hesT:[.4,1.1],slop:.06,blunder:.025},jit:.35,care:.82,lanPat:.7},
+  {human:{first:[.8,1.8],react:[.22,.48],offBalc:[.3,.7],deploy:[.7,1.6],hes:.04,hesT:[.3,.9],slop:.02,blunder:.01},jit:.15,care:1,lanPat:.9}];
 const BOTS=[
   {name:'Pawsuke',league:1,rank:110,team:['Mochi','Kumo'],idx:3},
   {name:'MidnightMiso',league:2,rank:320,team:['Mochi','Kumo','Hana'],idx:5},
   {name:'Kagero',league:3,rank:590,team:['Hana','Shadow','Mochi'],idx:7},
   {name:'Ronin_Rin',league:4,rank:920,team:['Shadow','Tinker','Kagi'],idx:2},
   {name:'Tsukimaru',league:5,rank:1260,team:['Kagi','Miru','Shadow'],idx:8}];
-function botP(i,ov){const D=Object.assign({},BOT_DIFF[i],ov||{}),c=D.care==null?1:D.care,P={human:Object.assign({},D.human,ov&&ov.human||{}),jit:D.jit,jseed:(Math.random()*1e4)|0};
+function botP(i,ov){const D=Object.assign({},BOT_DIFF[i],ov||{}),c=D.care==null?1:D.care,P={human:Object.assign({},D.human,ov&&ov.human||{}),jit:D.jit,jseed:(Math.random()*1e4)|0,lanPat:D.lanPat||0};
   if(c!==1){P.trap={};for(const k in AI_DEF.trap)P.trap[k]=AI_DEF.trap[k]*c;for(const k of ['dogSame','dogAdj','dog2','noiseWake','landOn','laserJump','jumpWake'])P[k]=AI_DEF[k]*c}   /* a less careful player: rates traps, guards and noise as less of a threat */
   return P}
 function botBase(i){const B=BOTS[i],b=cleanBase(cpuLayout(B.league,B.idx));if(b)b.vault.d=Math.min(VD_N-1,B.league-1);return b}   /* a manor sized for its league (the same generator as the computer manors) */
