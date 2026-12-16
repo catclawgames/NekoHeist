@@ -1814,7 +1814,7 @@ function sealedBalcony(m,x,y,w,h){
 /* the west balcony as a little Japanese room: a lintel, a kumiko transom, a wide glass window on the open side (the sky shows through it,
    tinted and wavy like old glass: see glassWarp), a round window behind the shutter's track, a plaster band and a board wainscot that
    matches the shutter's lower boards. The window's bottom rail sits level with the shutter's own mid rail */
-const WB={x0:21,x1:BAL-10,xs:BAL-10-SH_W,lin:10,tr:21,wb:84,ws:88,gx0:28,gx1:BAL-17,gy0:25,gy1:79,mr:19};
+const WB={x0:21,x1:BAL-10,xs:BAL-10-SH_W,lin:10,tr:21,wb:108,ws:112,gx0:28,gx1:BAL-17,gy0:25,gy1:103,mr:19};
 function wbGlass(m,gx,gy,gw,gh,clipFn){m.save();clipFn();m.clip();
   const g=m.createLinearGradient(gx,gy,gx+gw*.4,gy+gh);g.addColorStop(0,'rgba(170,215,235,.20)');g.addColorStop(.5,'rgba(110,160,190,.14)');g.addColorStop(1,'rgba(40,70,95,.30)');m.fillStyle=g;m.fillRect(gx,gy,gw,gh);   /* a cool tint, a little darker low down */
   m.fillStyle='rgba(235,245,255,.10)';for(const [a,b] of [[.08,.2],[.3,.36],[.58,.66]]){m.beginPath();m.moveTo(gx+gw*a,gy+gh);m.lineTo(gx+gw*a+gh*.55,gy);m.lineTo(gx+gw*b+gh*.55,gy);m.lineTo(gx+gw*b,gy+gh);m.closePath();m.fill()}   /* soft reflections slanting across */
@@ -1828,10 +1828,10 @@ function westBalconyRoom(m,i){const y=floorTop(i),fy=y+FH-11,{x0,x1,xs}=WB,L=y+W
   // the glass window (left of the shutter's track): leave the plaster off and lay a tinted pane
   const gx=WB.gx0,gy=y+WB.gy0,gw=WB.gx1-WB.gx0,gh=WB.gy1-WB.gy0;m.clearRect(gx,gy,gw,gh);wbGlass(m,gx,gy,gw,gh,()=>{m.beginPath();m.rect(gx,gy,gw,gh)});
   // its frame: a deep outer frame, a centre stile, one glazing bar, and a kumiko strip along the top of the panes
-  const fw=(fx,fy2,w2,h2,dir)=>{wood(m,fx,fy2,w2,h2,'#5a3d1f',dir);m.beginPath();m.rect(fx,fy2,w2,h2);m.lineWidth=1.3;m.strokeStyle='rgba(15,8,0,.85)';m.stroke()};
+  const fw=(fx,fy2,w2,h2,dir)=>{wood(m,fx,fy2,w2,h2,'#8a6a40',dir);m.beginPath();m.rect(fx,fy2,w2,h2);m.lineWidth=1.3;m.strokeStyle='rgba(15,8,0,.85)';m.stroke()};
   fw(gx-5,gy-4,gw+10,4,'h');fw(gx-5,gy+gh,gw+10,5,'h');fw(gx-5,gy-4,5,gh+9,'v');fw(gx+gw,gy-4,5,gh+9,'v');fw(gx+gw/2-2,gy,4,gh,'v');
-  m.fillStyle='#3e2a14';for(const yy of [gy+gh*.62])m.fillRect(gx,yy-1,gw,2.2);
-  {const ky=gy,kh=9;m.strokeStyle='#4a321a';m.lineWidth=1.3;for(const hx of [gx,gx+gw/2+2]){const hw=gw/2-2;m.beginPath();m.moveTo(hx,ky+kh);m.lineTo(hx+hw,ky+kh);for(let k=0;k<=hw;k+=hw/6){m.moveTo(hx+k,ky);m.lineTo(hx+k,ky+kh)}
+  m.fillStyle='#6b4f2c';for(const yy of [gy+gh*.62])m.fillRect(gx,yy-1,gw,2.2);
+  {const ky=gy,kh=9;m.strokeStyle='#7a5a33';m.lineWidth=1.3;for(const hx of [gx,gx+gw/2+2]){const hw=gw/2-2;m.beginPath();m.moveTo(hx,ky+kh);m.lineTo(hx+hw,ky+kh);for(let k=0;k<=hw;k+=hw/6){m.moveTo(hx+k,ky);m.lineTo(hx+k,ky+kh)}
     for(let k=0;k<hw;k+=hw/6){m.moveTo(hx+k,ky+kh);m.lineTo(hx+k+hw/12,ky+kh*.35);m.lineTo(hx+k+hw/6,ky+kh)}m.stroke()}}   /* a little kumiko frieze */
   m.beginPath();m.rect(gx-5,gy-4,gw+10,gh+9);strokeOut(m,2);
   // transom (ranma) over the window: a carved band of waves (seigaiha) between two rails
@@ -1839,11 +1839,11 @@ function westBalconyRoom(m,i){const y=floorTop(i),fy=y+FH-11,{x0,x1,xs}=WB,L=y+W
     m.strokeStyle='#9c7a48';m.lineWidth=.8;const r=7;for(let row=0,yy=ry+rh+3;yy>ry-r;yy-=r*.6,row++)for(let xx=rx-(row%2?r:0);xx<rx+rw+r;xx+=r*2){for(const k of [1,.62]){m.beginPath();m.arc(xx,yy,r*k,Math.PI,0);m.stroke()}}m.restore();
     m.beginPath();m.rect(rx,ry,rw,rh);strokeOut(m,1.8)}
   // lintel (nageshi) right across, under the eave
-  wood(m,x0,y,x1-x0,WB.lin,'#3a2812','h');m.beginPath();m.rect(x0,y,x1-x0,WB.lin);strokeOut(m,2);
+  wood(m,x0,y,x1-x0,WB.lin,'#7a5a34','h');m.beginPath();m.rect(x0,y,x1-x0,WB.lin);strokeOut(m,2);
   // plaster band rail and the board wainscot (koshi-ita), the same boards as the shutter's lower half
-  wood(m,x0,WS-4,x1-x0,5,'#3e2a14','h');m.beginPath();m.rect(x0,WS-4,x1-x0,5);strokeOut(m,1.6);
-  wood(m,x0,WS+1,x1-x0,fy-WS-1,'#6e4f27','v');m.strokeStyle='rgba(15,8,0,.55)';m.lineWidth=1.4;for(let k=1;k<9;k++){const bx=x0+(x1-x0)*k/9;m.beginPath();m.moveTo(bx,WS+1);m.lineTo(bx,fy);m.stroke()}
-  {const g=m.createLinearGradient(0,WS,0,fy);g.addColorStop(0,'rgba(0,0,0,.32)');g.addColorStop(.35,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.25)');m.fillStyle=g;m.fillRect(x0,WS+1,x1-x0,fy-WS-1)}
+  wood(m,x0,WS-4,x1-x0,5,'#7a5a34','h');m.beginPath();m.rect(x0,WS-4,x1-x0,5);strokeOut(m,1.6);
+  wood(m,x0,WS+1,x1-x0,fy-WS-1,'#a9835a','v');m.strokeStyle='rgba(40,22,5,.5)';m.lineWidth=1.3;for(let k=1;k<9;k++){const bx=x0+(x1-x0)*k/9;m.beginPath();m.moveTo(bx,WS+1);m.lineTo(bx,fy);m.stroke()}
+  {const g=m.createLinearGradient(0,WS,0,fy);g.addColorStop(0,'rgba(0,0,0,.24)');g.addColorStop(.35,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.18)');m.fillStyle=g;m.fillRect(x0,WS+1,x1-x0,fy-WS-1)}
   m.beginPath();m.rect(x0,y,x1-x0,fy-y);strokeOut(m,1.6)}
 /* old glass: the sky behind the west balcony's windows, redrawn in slightly shifted bands so it ripples as the view moves.
    Drawn after the backdrop and before the manor, whose tinted panes and frames then sit on top */
