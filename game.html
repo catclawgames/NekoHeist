@@ -7764,11 +7764,11 @@ async function openBots(){if(!isRS())return;openPanel('Raid bots','<p class="mut
   const msg=t=>{const e=document.getElementById('botMsg');if(e)e.textContent=t},list=()=>document.getElementById('botList');
   let ids=[];try{for(let i=0;i<BOTS.length;i++)ids.push(await botPublish(i))}catch(e){msg('Could not sign the bots in: '+(e&&e.message||e));return}
   msg('Loading players active in the last 7 days…');let rows=[];
-  try{const r=await ONLINE.collection('bases').where('updated','>',Date.now()-7*864e5).limit(500).get();rows=(r.docs||[]).map(d=>({id:d.id,data:d.data()})).filter(x=>x.data&&x.id!==MYID&&!ids.includes(x.id))}catch(e){msg('Could not load players: '+(e&&e.message||e));return}
-  rows.sort((a,b)=>(+b.data.updated||0)-(+a.data.updated||0));const rec=prog.get('botRec',{});msg((rows.length?`${rows.length} active player${rows.length>1?'s':''}`:'No other players active in the last 7 days')+' · '+BOTS.map(b=>{const r=rec[b.name];return b.name+' ('+LEAGUES[b.league-1].name.split(' ')[0]+(r?`, ${r.w}–${r.l}`:'')+')'}).join(', '));
+  try{const r=await ONLINE.collection('bases').where('updated','>',Date.now()-7*864e5).limit(500).get();rows=(r.docs||[]).map(d=>({id:d.id,data:d.data()})).filter(x=>x.data&&!ids.includes(x.id))}catch(e){msg('Could not load players: '+(e&&e.message||e));return}
+  rows.sort((a,b)=>(b.id===MYID)-(a.id===MYID)||(+b.data.updated||0)-(+a.data.updated||0));const rec=prog.get('botRec',{});msg((rows.length?`${rows.length} active player${rows.length>1?'s':''}`:'No other players active in the last 7 days')+' · '+BOTS.map(b=>{const r=rec[b.name];return b.name+' ('+LEAGUES[b.league-1].name.split(' ')[0]+(r?`, ${r.w}–${r.l}`:'')+')'}).join(', '));
   const L=list();if(!L)return;L.style.cssText='display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow:auto';
   for(const x of rows){const d=x.data,lg=leagueOf(d.rank|0),row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:rgba(0,0,0,.22)';
-    const nm=String(d.name||'Player').replace(/[<>&"]/g,'').slice(0,16);
+    const nm=String(d.name||'Player').replace(/[<>&"]/g,'').slice(0,16)+(x.id===MYID?' (you)':'');
     row.innerHTML=`<div style="flex:1;min-width:0"><b>${nm}</b><div class="muted" style="font-size:12px">${lg.name} · ${d.rank|0} · seen ${agoTxt(+d.updated||0)}</div></div>`;
     const sel=document.createElement('select');sel.style.cssText='font:700 13px system-ui;border-radius:8px;padding:4px';BOTS.forEach((b,i)=>{const o=document.createElement('option');o.value=i;o.textContent=b.name;if(b.league===lg.n)o.selected=true;sel.appendChild(o)});
     const go=document.createElement('button');go.className='btn sm';go.textContent='Raid';const out=document.createElement('div');out.className='muted';out.style.cssText='font-size:12px;min-width:84px;text-align:right';
