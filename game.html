@@ -1081,7 +1081,7 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
 // ---- music: two synthesized pieces (no audio files) ----
   //  home: "Night Garden" - slow and atmospheric in D major pentatonic: soft pads, a low bell, wind, and guzheng / flute phrases that
   //        are picked afresh every time round, so it never repeats exactly
-  //  (replay: "Caught on Camera", further down)
+  //  (replay: "Moonlight Caper", further down)
   //  raid: "Moonlit Rooftops" - a 90 s piece in A minor pentatonic (80 bpm, 30 bars): bamboo flute, erhu and guzheng take the melody
   //        in turn over strings, bass and light taiko; intro, three 8-bar sections and an outro that leads back into the intro
   function MUSIC(ac,dest,revDest,rnd){
@@ -1195,12 +1195,12 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
       if(R()<.55){const b=36+Math.floor(R()*12);let k=3+Math.floor(R()*3);for(let j=0;j<3;j++){const m=DP[Math.max(0,Math.min(DP.length-1,k))],d=[3,2,4][j];at(b+[0,3,5][j],(bus,t)=>dizi(bus,t,m,d*HB,.055,{slide:j?1:0,pan:.25}));k+=R()<.6?-1:1}}
       for(let j=0;j<3;j++)if(R()<.5)at(Math.floor(R()*60),(bus,t)=>chime(bus,t,DP[5+Math.floor(R()*5)]+12,.016,(R()-.5)*.8));
       return{ev:ev.sort((a,b)=>a[0]-b[0]),beats:64,spb:HB}}
-    // ---- replay: "Caught on Camera" - an upbeat 104 bpm groove in D major (the home piece's key, so the two crossfade smoothly), 38 bars, about 88 s.
-    //      New voices for it: a bright shamisen for the hook, marimba off-beats, a slap bass, hand claps and a shaker, with the flute
-    //      and taiko from the heist piece. Soft intro and outro on the home chords, a groove, a flute section, the groove again,
-    //      a playful break that builds back up, and a tag that winds down into the intro
-    const RB2=60/104;
-    // shamisen: a short, bright, buzzy pluck (its own Karplus-Strong buffers: plucked hard right at the bridge, quick to die away), with a bachi click
+    // ---- replay: "Moonlight Caper" - a warm, jazzy 100 bpm tune in D major (the home piece's key, so the two crossfade smoothly), 40 bars,
+    //      about 96 s. A small band of real-sounding instruments: an electric piano (FM, Rhodes-style) comping 7th and 9th chords, a plucked
+    //      upright bass, a brushed drum kit with swung hats, and Japanese voices on the tunes - bamboo flute (dizi) on the main melody,
+    //      koto on the second theme and fills, shamisen on the bridge. Intro, A theme, B theme, A again (with koto harmony), a bridge, and a
+    //      short outro that turns back into the intro
+    const RB2=60/100;
     const shCache={};
     function shBuf(m){if(shCache[m])return shCache[m];const sr=ac.sampleRate,f=mtof(m),N=Math.max(2,Math.round(sr/f)),T60=Math.min(1.1,Math.max(.45,.9*Math.pow(330/f,.3))),len=Math.floor(sr*(T60+.1));
       const b=ac.createBuffer(1,len,sr),d=b.getChannelData(0),dec=Math.pow(10,-3/(sr/N*T60));
@@ -1213,68 +1213,79 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
       const end=t+Math.min(k.len,o.dur||k.len);g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,end-.05);g.gain.linearRampToValueAtTime(0,end);
       s.connect(pk);pk.connect(lp);lp.connect(g);route(g,o.pan==null?.22:o.pan,o.rev==null?.25:o.rev,bus);s.start(t);s.stop(end+.02);
       const n=noiseSrc(t,.02),bp=ac.createBiquadFilter(),ng=ac.createGain();bp.type='bandpass';bp.frequency.value=3200;bp.Q.value=2;ng.gain.setValueAtTime(v*.5,t);ng.gain.exponentialRampToValueAtTime(.001,t+.018);n.connect(bp);bp.connect(ng);route(ng,o.pan==null?.22:o.pan,.1,bus)}
-    // marimba: a round wooden bar (fundamental plus the bright 4th partial that dies fast)
-    function marim(bus,t,m,v,pan){const f=mtof(m);for(const [r,a,d] of [[1,1,.55],[3.93,.28,.09],[9.8,.06,.03]]){const os=ac.createOscillator(),g=ac.createGain();os.type='sine';os.frequency.value=f*r;
-        g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*a,t+.004);g.gain.exponentialRampToValueAtTime(.0005,t+d);os.connect(g);route(g,pan||0,.3,bus);os.start(t);os.stop(t+d+.03)}}
-    // slap bass: a quick bright 'thwack' that closes down to a round note
-    function slap(bus,t,m,dur,v){const f=mtof(m),os=ac.createOscillator(),o2=ac.createOscillator(),lp=ac.createBiquadFilter(),g=ac.createGain();os.type='square';o2.type='sine';os.frequency.value=f;o2.frequency.value=f;
-      lp.type='lowpass';lp.Q.value=4;lp.frequency.setValueAtTime(2600,t);lp.frequency.exponentialRampToValueAtTime(380,t+.12);
-      const e=t+Math.max(.08,dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.005);g.gain.exponentialRampToValueAtTime(v*.5,t+.14);g.gain.setValueAtTime(v*.5,Math.max(t+.15,e-.05));g.gain.linearRampToValueAtTime(0,e+.04);
-      const sg=ac.createGain();sg.gain.value=.25;os.connect(sg);sg.connect(lp);o2.connect(lp);lp.connect(g);route(g,0,.08,bus);os.start(t);o2.start(t);os.stop(e+.06);o2.stop(e+.06)}
-    // hand clap: a few quick bursts of noise smeared into one
-    function clap(bus,t,v,pan){for(const [dt,a,d] of [[0,.7,.012],[.011,.8,.012],[.022,1,.13]]){const n=noiseSrc(t+dt,d+.02),bp=ac.createBiquadFilter(),g=ac.createGain();bp.type='bandpass';bp.frequency.value=1250;bp.Q.value=.9;
-        g.gain.setValueAtTime(v*a,t+dt);g.gain.exponentialRampToValueAtTime(.001,t+dt+d);n.connect(bp);bp.connect(g);route(g,pan||-.08,.32,bus)}}
-    function shaker(bus,t,v,pan){const n=noiseSrc(t,.07),hp=ac.createBiquadFilter(),g=ac.createGain();hp.type='highpass';hp.frequency.value=6500;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.018);g.gain.exponentialRampToValueAtTime(.0005,t+.065);n.connect(hp);hp.connect(g);route(g,pan||.35,.12,bus)}
-    const kick=(bus,t,v)=>taiko(bus,t,v,{f:72});
-    Object.assign(CH,{Fsm7:{p:[54,57,61,64],b:42},Dm9:{p:[50,54,57,64],b:38}});
-    const RSECT=[['intro',['Dmaj9','Dmaj9','Bm7','A6s']],['A',['Dmaj9','Bm7','Gmaj7','A6s','Dmaj9','Bm7','Gmaj7','A6s']],['B',['Gmaj7','A6s','Fsm7','Bm7','Gmaj7','A6s','Em','A6s']],
-      ['A2',['Dmaj9','Bm7','Gmaj7','A6s','Dmaj9','Bm7','Gmaj7','A6s']],['brk',['Bm7','Bm7','Gmaj7','Gmaj7','A6s','A6s']],['outro',['Dmaj9','Bm7','Gmaj7','Dmaj9']]];
-    const HOOK=seq('A4 .5 D5 .5 R .5 F#5 .5 E5 .5 D5 .5 B4 1  D5 .75 B4 .75 A4 .5 B4 1 R 1  R .5 B4 .5 D5 .5 E5 .5 F#5 .5 A5 1 F#5 .5  E5 1.5 D5 .5 E5 1 R 1'+
-      '  A4 .5 D5 .5 R .5 F#5 .5 A5 .5 F#5 .5 E5 .5 D5 .5  F#5 .75 E5 .75 D5 .5 B4 1.5 R .5  G5 .5 F#5 .5 E5 .5 D5 .5 B4 .5 D5 .5 E5 1  E5 .5 F#5 .5 E5 .5 C#5 .5 A4 1 R 1');
-    const RFLUTE=seq('B5 2 A5 1 F#5 1  E5 3 R 1  F#5 1.5 A5 .5 F#5 1 E5 1  D5 4  B5 1 D6 1 B5 1 A5 1  E5 2 F#5 2  G5 1.5 F#5 .5 E5 1 D5 1  E5 4');
-    const ANS=[seq('D5 .25 E5 .25 F#5 .5 A5 1'),seq('B5 .25 A5 .25 F#5 .5 E5 1'),seq('A5 .25 B5 .25 D6 .5 B5 1')];   // shamisen answers in the flute section
-    const lowB=c=>c.b<38?c.b+12:c.b;
-    function replayEvents(){const ev=[],at=(b,fn)=>ev.push([b,fn]),hum=()=>(R()-.5)*.008,vel=v=>v*(.9+R()*.2);let bar=0;
-      for(const [name,chords] of RSECT){const b0=bar*4,groove=name==='A'||name==='A2'||name==='B';
-        chords.forEach((cn,i)=>{const c=CH[cn],b=(bar+i)*4,last=i===chords.length-1,bn=lowB(c);
-          // pad: the home piece's soft strings in the intro and outro, brighter and shorter in the groove
-          at(b,(bus,t)=>pad(bus,t,c.p,4*RB2+.05,name==='intro'||name==='outro'?.014:name==='brk'?.012:.011,{att:name==='intro'&&i===0?1.6:.5,rel:name==='outro'&&last?3:1,lp:groove?1300:850}));
-          // bass
-          if(groove||(name==='intro'&&i>=2)||(name==='outro'&&i<3)){const pat=name==='intro'?[[0,0,1.5],[2.5,0,.5],[3,12,.5]]:[[0,0,.45],[.75,12,.2],[1.5,0,.45],[2.5,7,.45],[3,12,.3],[3.5,10,.3]];
-            for(const [o,dm,d] of pat){if(name==='outro'&&i===2&&o>1)continue;at(b+o,(bus,t)=>slap(bus,t,bn+dm,d*RB2,vel(o===0?.14:.1)))}}
-          if(name==='brk'){if(i<4)at(b,(bus,t)=>slap(bus,t,bn,1.5*RB2,.15));else for(let k=0;k<8;k++)at(b+k*.5,(bus,t)=>slap(bus,t,bn+(k%2?12:0),.4*RB2,.1+k*.006+(i-4)*.03))}
-          // marimba off-beats
-          if(groove){const nts=[c.p[1]+12,c.p[2]+12,c.p[3]+12];[.5,1.5,2.5,3.5].forEach((o,j)=>{if(name==='B'&&j%2)return;at(b+o,(bus,t)=>{marim(bus,t+hum(),nts[j%3],vel(.05),-.25);marim(bus,t+hum(),nts[(j+1)%3],vel(.04),-.25)})})}
-          if(name==='intro'&&i>=1)[0,1,2,3,4,5,6,7].forEach(j=>{if(i<3&&j%2)return;at(b+j*.5,(bus,t)=>marim(bus,t,[c.p[1],c.p[2],c.p[3]][j%3]+12,vel(.028+i*.006),-.2))});
-          if(name==='brk'&&i<4)for(let j=0;j<16;j++)at(b+j*.25,(bus,t)=>marim(bus,t,[c.p[1],c.p[2],c.p[3],c.p[2]][j%4]+24,.012+.022*(j%4===0)+.006*i,(j%2?.3:-.3)));   // twinkly 16ths over the break
-          // drums
-          if(groove){at(b,(bus,t)=>kick(bus,t,vel(.36)));at(b+1.75,(bus,t)=>kick(bus,t,vel(.2)));at(b+2.5,(bus,t)=>kick(bus,t,vel(.28)));
-            at(b+1,(bus,t)=>clap(bus,t,vel(.11)));at(b+3,(bus,t)=>clap(bus,t,vel(.12)));
-            for(let k=0;k<8;k++)at(b+k*.5,(bus,t)=>shaker(bus,t,vel(k%2?.045:.022)));
-            if(name==='B'&&i%2===0)at(b,(bus,t)=>taiko(bus,t,vel(.3)));
-            if(last){for(let k=0;k<4;k++)at(b+3+k*.25,(bus,t)=>drum(bus,t,.04+k*.015,(k%2?.3:-.1)))}}
-          if(name==='intro'){if(i>=1)for(let k=0;k<8;k++)at(b+k*.5,(bus,t)=>shaker(bus,t,(k%2?.03:.014)*(i/3)));
-            if(last){at(b+2,(bus,t)=>clap(bus,t,.08));at(b+2.5,(bus,t)=>clap(bus,t,.06));at(b+3,(bus,t)=>taiko(bus,t,.2,{f:118}));at(b+3.5,(bus,t)=>taiko(bus,t,.26,{f:118}))}}
-          if(name==='brk'){if(i<2){at(b,(bus,t)=>taiko(bus,t,vel(.34)));at(b+2,(bus,t)=>taiko(bus,t,vel(.22),{f:118}))}
-            else if(i<4){at(b,(bus,t)=>kick(bus,t,.32));at(b+2.5,(bus,t)=>kick(bus,t,.24));at(b+1,(bus,t)=>clap(bus,t,.1));at(b+3,(bus,t)=>clap(bus,t,.1));for(let k=0;k<8;k++)at(b+k*.5,(bus,t)=>shaker(bus,t,k%2?.04:.02))}
-            else{const n=i===4?4:8;for(let k=0;k<n*2;k++)at(b+k*(4/(n*2)),(bus,t)=>drum(bus,t,.03+.05*(k/(n*2))+(i-4)*.03,(k%2?.3:-.1)));if(i===4)at(b,(bus,t)=>cymbal(bus,t,8*RB2,.03,true))}}
-          if(name==='outro'&&i<2){at(b,(bus,t)=>kick(bus,t,.3));at(b+2.5,(bus,t)=>kick(bus,t,.2));at(b+1,(bus,t)=>clap(bus,t,.08));at(b+3,(bus,t)=>clap(bus,t,.08));for(let k=0;k<8;k++)at(b+k*.5,(bus,t)=>shaker(bus,t,(k%2?.035:.016)*(1-i*.35)))}
-        });
-        // lead lines
-        if(name==='intro')at(b0,(bus,t)=>chime(bus,t,81,.014,.3));
-        if(name==='A'||name==='A2'){at(b0,(bus,t)=>cymbal(bus,t,1.2,name==='A'?.03:.035,false));
-          for(const [b,m,d] of HOOK)at(b0+b,(bus,t)=>shami(bus,t+hum(),m,vel(.13),{dur:Math.min(d*RB2+.25,1)}));
-          if(name==='A2')for(const [b,m,d] of HOOK)if(b>=16)at(b0+b,(bus,t)=>marim(bus,t+hum(),m+12,vel(.03),.3));   // the marimba doubles the hook an octave up the second time
-          if(name==='A2')for(const [b,m,d] of HOOK)if(b<16&&d>=1)at(b0+b,(bus,t)=>dizi(bus,t,m+12,d*RB2*.9,.035,{pan:.3}))}
-        if(name==='B'){let pv=null;for(const [b,m,d] of RFLUTE){const prev=pv;pv=m;at(b0+b,(bus,t)=>dizi(bus,t+hum(),m,d*RB2*.96,vel(.11),{slide:prev!=null&&m-prev>=3?1.5:0}))}
-          [1,3,5].forEach((k,j)=>{for(const [b,m] of ANS[j])at(b0+k*4+2+b,(bus,t)=>shami(bus,t+hum(),m,vel(.1),{pan:-.25,dur:.5}))})}
-        if(name==='brk'){const run=[86,83,81,78,76,74,71,69];[0,1].forEach(k=>run.forEach((m,j)=>at(b0+k*4+2+j*.25,(bus,t)=>shami(bus,t,m-(k?0:12),.09-.005*j,{pan:k?.3:-.3,dur:.3}))));   /* a tumbling run, like things going wrong */
-          at(b0+8,(bus,t)=>dizi(bus,t,81,2*RB2,.06,{slide:2,pan:.2}));at(b0+12,(bus,t)=>dizi(bus,t,83,2*RB2,.06,{slide:2,pan:.2}));
-          for(let j=0;j<8;j++)at(b0+16+j*.5,(bus,t)=>shami(bus,t,[69,71,73,74,76,78,81,83][j],.06+j*.01,{dur:.35}))}
-        if(name==='outro'){for(const [b,m,d] of HOOK)if(b>=24&&b<28)at(b0+b-24,(bus,t)=>shami(bus,t+hum(),m,vel(.1),{dur:Math.min(d*RB2+.25,1)}));
-          at(b0+4,(bus,t)=>shami(bus,t,74,.09,{dur:.9}));at(b0+12,(bus,t)=>{chime(bus,t,86,.014,-.2);dizi(bus,t,81,3.5*RB2,.045,{pan:.25})})}
-        bar+=chords.length}
-      return{ev:ev.sort((a,b)=>a[0]-b[0]),beats:bar*4,spb:RB2}}
+    // electric piano: FM like the classic Rhodes patch - a sine 'tine' modulated at 1:1 for the warm bark, plus a quick high partial for the ding
+    function ep(bus,t,m,dur,v,pan){const f=mtof(m),c=ac.createOscillator(),md=ac.createOscillator(),mg=ac.createGain(),tn=ac.createOscillator(),tg=ac.createGain(),lp=ac.createBiquadFilter(),g=ac.createGain();
+      c.frequency.value=f;md.frequency.value=f;mg.gain.setValueAtTime(f*(.9+v*14),t);mg.gain.setTargetAtTime(f*.1,t,.35);md.connect(mg);mg.connect(c.frequency);
+      tn.frequency.value=f*14;tg.gain.setValueAtTime(f*.7,t);tg.gain.setTargetAtTime(0,t,.03);tn.connect(tg);tg.connect(c.frequency);
+      const e=t+dur;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.setTargetAtTime(v*.32,t+.01,.6);g.gain.setTargetAtTime(0,e,.09);
+      lp.type='lowpass';lp.frequency.value=3200;c.connect(lp);lp.connect(g);route(g,pan||0,.3,bus);for(const o of [c,md,tn]){o.start(t);o.stop(e+.6)}}
+    // upright bass: a plucked-string model with a round, dark tone (plucked mid-string by a finger) and the thump of the finger on the wood
+    const ubCache={};
+    function ubBuf(m){if(ubCache[m])return ubCache[m];const sr=ac.sampleRate,f=mtof(m),N=Math.max(2,Math.round(sr/f)),T60=1.5,len=Math.floor(sr*(T60+.1)),b=ac.createBuffer(1,len,sr),d=b.getChannelData(0),dec=Math.pow(10,-3/(sr/N*T60));
+      let pv=0;for(let i=0;i<N;i++){pv=pv*.8+(R()*2-1)*.2;d[i]=pv}const pk=Math.max(1,Math.round(N*.42));for(let i=N-1;i>=pk;i--)d[i]-=d[i-pk]*.85;
+      for(let i=N;i<len;i++)d[i]=dec*(.5*d[i-N]+.5*(i>N?d[i-N-1]:0));let mx=0;for(let i=0;i<len;i++)mx=Math.max(mx,Math.abs(d[i]));if(mx)for(let i=0;i<len;i++)d[i]/=mx;return ubCache[m]={b,rate:f/(sr/N),len:len/sr}}
+    function ubass(bus,t,m,dur,v){const k=ubBuf(m),s=ac.createBufferSource(),lp=ac.createBiquadFilter(),g=ac.createGain();s.buffer=k.b;s.playbackRate.value=k.rate;lp.type='lowpass';lp.frequency.value=900;
+      const e=t+Math.min(k.len,dur);g.gain.setValueAtTime(v,t);g.gain.setTargetAtTime(0,e,.06);s.connect(lp);lp.connect(g);route(g,-.05,.1,bus);s.start(t);s.stop(e+.4);
+      const n=noiseSrc(t,.06),nl=ac.createBiquadFilter(),ng=ac.createGain();nl.type='lowpass';nl.frequency.value=240;ng.gain.setValueAtTime(v*.9,t);ng.gain.exponentialRampToValueAtTime(.001,t+.05);n.connect(nl);nl.connect(ng);route(ng,0,0,bus)}
+    // a brushed jazz kit
+    function kickB(bus,t,v){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(98,t);o.frequency.exponentialRampToValueAtTime(46,t+.16);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.32);o.connect(g);route(g,0,.05,bus);o.start(t);o.stop(t+.35);
+      const n=noiseSrc(t,.03),lp=ac.createBiquadFilter(),ng=ac.createGain();lp.type='lowpass';lp.frequency.value=1600;ng.gain.setValueAtTime(v*.25,t);ng.gain.exponentialRampToValueAtTime(.001,t+.015);n.connect(lp);lp.connect(ng);route(ng,0,0,bus)}
+    function brush(bus,t,v,len){const n=noiseSrc(t,(len||.18)+.1),bp=ac.createBiquadFilter(),g=ac.createGain();bp.type='bandpass';bp.frequency.value=2300;bp.Q.value=.6;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.setTargetAtTime(0,t+.01,(len||.18)/3);n.connect(bp);bp.connect(g);route(g,-.15,.25,bus)}
+    function swish(bus,t,dur,v){const n=noiseSrc(t,dur+.1),bp=ac.createBiquadFilter(),g=ac.createGain();bp.type='bandpass';bp.frequency.setValueAtTime(2600,t);bp.frequency.linearRampToValueAtTime(3800,t+dur);bp.Q.value=.5;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+dur*.6);g.gain.linearRampToValueAtTime(0,t+dur);n.connect(bp);bp.connect(g);route(g,-.15,.2,bus)}
+    function hat(bus,t,v,open){const n=noiseSrc(t,.3),hp=ac.createBiquadFilter(),g=ac.createGain();hp.type='highpass';hp.frequency.value=7200;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+(open?.22:.045));n.connect(hp);hp.connect(g);route(g,.3,.12,bus)}
+    // the chords: rootless jazz voicings for the piano, roots for the bass, and whether the third is minor
+    const RV={Dmaj9:{v:[54,57,61,64],b:38},Bm9:{v:[50,54,57,61],b:35,m:1},Em9:{v:[55,59,62,66],b:40,m:1},A13:{v:[55,59,61,66],b:45},Gmaj7:{v:[54,57,59,62],b:43},Fsm7:{v:[52,57,61,64],b:42,m:1},
+      Em7:{v:[55,59,62,64],b:40,m:1},Dmaj7:{v:[54,57,61,62],b:38},E9:{v:[56,59,62,66],b:40},A7sus:{v:[55,59,62,64],b:45},A7:{v:[55,61,64,66],b:45},Bm7:{v:[50,54,57,62],b:35,m:1},
+      Csm7b5:{v:[55,59,61,64],b:37,m:1},Fs7:{v:[52,58,61,64],b:42}};
+    const RSECT=[['intro',['Gmaj7','Fsm7','Em7','A13']],['A',['Dmaj9','Bm9','Em9','A13','Dmaj9','Bm9','Em9','A13']],['B',['Gmaj7','Fsm7','Em7','Dmaj7','Gmaj7','Fsm7','E9',['A7sus','A7']]],
+      ['A2',['Dmaj9','Bm9','Em9','A13','Dmaj9','Bm9','Em9','A13']],['BR',['Bm7','Em7','A7','Dmaj7','Gmaj7','Csm7b5','Fs7','Bm7']],['outro',['Gmaj7','Fsm7','Em7',['A7sus','A7']]]];
+    const RM_A=seq('R .5 A4 .5 D5 .5 E5 .5 F#5 1 E5 .5 D5 .5  C#5 1 D5 .5 B4 1 A4 1 R .5  R .5 G4 .5 B4 .5 D5 .5 F#5 1.5 E5 .5  E5 1 D5 .5 C#5 .5 A4 2  R .5 A4 .5 D5 .5 E5 .5 F#5 .5 A5 1 F#5 .5  B5 1.5 A5 .5 F#5 1 D5 1  E5 .5 F#5 .5 G5 1 F#5 .5 E5 .5 D5 1  C#5 .5 D5 .5 E5 3'),
+      RM_A2=RM_A.filter(n=>n[0]<28).concat(seq('C#5 .5 D5 .5 E5 1 A5 2').map(n=>[n[0]+28,n[1],n[2]])),
+      RM_B=seq('B5 1 A5 .5 F#5 .5 D5 1 B4 1  C#5 1.5 E5 .5 A5 1.5 R .5  G5 1 F#5 .5 E5 .5 B4 1 D5 1  F#5 3 R 1  B5 .5 D6 .5 B5 .5 A5 .5 F#5 1 A5 1  E5 .5 F#5 .5 A5 .5 C#6 .5 B5 2  G#5 1 F#5 .5 E5 .5 D5 1 B4 1  D5 1 E5 1 C#5 2'),
+      RM_BR=seq('F#5 .5 E5 .5 D5 .5 B4 .5 D5 1 F#5 1  G5 .5 F#5 .5 E5 .5 B4 .5 E5 2  C#5 .5 E5 .5 G5 .5 A5 .5 G5 1 E5 1  F#5 2 A5 2  B5 1 A5 .5 G5 .5 F#5 1 D5 1  E5 1 G5 1 B5 1 G5 1  A#5 1 C#6 1 A#5 .5 F#5 .5 E5 1  D5 1 B4 1 F#5 2'),
+      RM_OUT=seq('B5 2 A5 2  A5 2 F#5 2  G5 1 F#5 1 E5 2  E5 4');
+    const DSC=[2,4,6,7,9,11,1],third=m=>{let x=m,c=0;while(c<2){x--;if(DSC.includes(((x%12)+12)%12))c++}return x};   // a third below, in the key
+    function replayEvents(){const ev=[],at=(b,fn)=>ev.push([b,fn]),hum=()=>(R()-.5)*.006,vel=v=>v*(.88+R()*.24),sw=b=>b+((b*2)%2===1?.07:0);let bar=0;
+      const flat=[];for(const [nm,cs] of RSECT)cs.forEach(c=>flat.push([nm,c]));
+      const rootOf=c=>Array.isArray(c)?RV[c[0]]:RV[c];
+      flat.forEach(([name,cn],bi)=>{const b=bi*4,split=Array.isArray(cn),cA=split?RV[cn[0]]:RV[cn],cB=split?RV[cn[1]]:cA,nx=rootOf(flat[(bi+1)%flat.length][1]);
+        const lowR=r=>r>45?r-12:r<33?r+12:r,app=(bi%2?1:-1),nr=lowR(nx.b),inSec=flat.slice(0,bi).filter(x=>x[0]===name).length,lastOfSec=!flat[bi+1]||flat[bi+1][0]!==name;
+        // piano
+        const comp=name==='intro'||name==='outro'&&inSec>=2?(split?[[0,1.9,.03],[2,1.9,.03]]:[[0,3.9,.032]]):split?[[0,1.4,.03],[1.5,.4,.02],[2,1.4,.03],[3.5,.4,.02]]:[[0,1.3,.032],[1.5,.4,.022],[2.5,1.1,.03],[3.5,.4,.02]];
+        for(const [o,d,v] of comp){const ch=o<2?cA:cB;ch.v.forEach((m,k)=>at(b+sw(o),(bus,t)=>ep(bus,t+k*.007+hum(),m,d*RB2,vel(v),(k-1.5)*.18)))}
+        // bass
+        if(name!=='intro'||inSec>=1){const r1=lowR(cA.b),r2=lowR(cB.b);let pat;
+          if(name==='BR')pat=[[0,r1,.9],[1,r1+(cA.m?3:4),.9],[2,r1+7,.9],[3,nr+app,.9]];
+          else if(split)pat=[[0,r1,1.8],[2,r2,1.4],[3.5,nr+app,.45]];
+          else if(name==='intro')pat=[[0,r1,3.6]];
+          else if(name==='outro'&&inSec>=2)pat=[[0,r1,3.8]];
+          else pat=[[0,r1,1.4],[2,r1+7,1.2],[3.5,nr+app,.45]];
+          for(const [o,m,d] of pat)at(b+sw(o),(bus,t)=>ubass(bus,t+hum(),m,d*RB2,vel(o===0?.3:.25)))}
+        // drums
+        const full=name==='A'||name==='B'||name==='A2'||name==='BR'||(name==='outro'&&inSec<2);
+        if(full){at(b,(bus,t)=>kickB(bus,t,vel(.34)));at(b+2.5,(bus,t)=>kickB(bus,t,vel(.2)));if(name==='BR')at(b+1.5,(bus,t)=>kickB(bus,t,vel(.22)));
+          at(b+1,(bus,t)=>brush(bus,t,vel(.14)));at(b+3,(bus,t)=>brush(bus,t,vel(.15)));at(b,(bus,t)=>swish(bus,t,2*RB2,.022));at(b+2,(bus,t)=>swish(bus,t,2*RB2,.022));
+          for(let k=0;k<8;k++)at(b+sw(k*.5),(bus,t)=>hat(bus,t,vel(k%2?.045:.024),k===7&&name==='B'));
+          if(lastOfSec&&bi<flat.length-1)for(let k=0;k<4;k++)at(b+3+k*.25,(bus,t)=>brush(bus,t,.05+k*.025,.1))}
+        if(name==='intro'&&inSec>=2){for(let k=0;k<8;k++)at(b+sw(k*.5),(bus,t)=>hat(bus,t,(k%2?.026:.012)*(inSec-1)/2));if(inSec===3){at(b+2,(bus,t)=>swish(bus,t,2*RB2,.025));for(let k=0;k<4;k++)at(b+3+k*.25,(bus,t)=>brush(bus,t,.04+k*.02,.1))}}
+        if(inSec===0&&(name==='A'||name==='A2'||name==='BR'))at(b,(bus,t)=>cymbal(bus,t,1.1,.012,false));
+        // strings under the second theme and the bridge
+        if(name==='B'||name==='BR')at(b,(bus,t)=>pad(bus,t,cA.v.map(m=>m+12),4*RB2,.0065,{att:.8,rel:1,lp:1100}));
+      });
+      const secStart=n=>{let k=0;for(const [nm,cs] of RSECT){if(nm===n)return k*4;k+=cs.length}return 0};
+      // the tunes
+      const flute=(b0,mel,v)=>{let pv=null;for(const [b,m,d] of mel){const prev=pv;pv=m;at(b0+b,(bus,t)=>dizi(bus,t+hum(),m,d*RB2*.95,vel(v),{slide:prev!=null&&m-prev>=3?1.5:0,pan:.12}))}};
+      flute(secStart('A'),RM_A,.125);flute(secStart('A2'),RM_A2,.13);flute(secStart('outro'),RM_OUT,.1);
+      for(const [b,m,d] of RM_B)at(secStart('B')+b,(bus,t)=>guz(bus,t+hum(),m,vel(.2),{pan:-.12,vib:d>=1.5,dur:Math.max(.4,d*RB2+.4)}));
+      for(const [b,m,d] of RM_A2)if(d>=1)at(secStart('A2')+b,(bus,t)=>guz(bus,t+hum(),third(m),vel(.075),{pan:-.3,dur:d*RB2+.3}));   // koto a third under the flute's long notes
+      for(const [b,m,d] of RM_BR)at(secStart('BR')+b,(bus,t)=>shami(bus,t+hum(),m,vel(.15),{pan:.15,dur:Math.min(.9,d*RB2+.2)}));
+      at(secStart('BR')+28,(bus,t)=>dizi(bus,t,78,2.2*RB2,.07,{slide:2,pan:.12}));
+      // koto fills in the gaps of the main tune, a lick to end the intro, and a final arpeggio in the outro
+      for(const s0 of [secStart('A'),secStart('A2')]){[[12+2,69],[12+2.5,73],[12+3,76],[12+3.5,81]].forEach(([o,m])=>at(s0+o,(bus,t)=>guz(bus,t,m,.07,{pan:-.25,dur:.6})));
+        [[28+1.5,76],[28+2,81],[28+2.5,85],[28+3,88]].forEach(([o,m])=>at(s0+o,(bus,t)=>guz(bus,t,m,.06,{pan:-.25,dur:.6})))}
+      [[14,81],[14.5,78],[15,76],[15.5,74]].forEach(([o,m])=>at(secStart('intro')+o,(bus,t)=>guz(bus,t,m,.08,{pan:-.2,dur:.7})));
+      [[12,69],[12.5,74],[13,76],[13.5,78],[14,81],[14.5,85]].forEach(([o,m])=>at(secStart('outro')+o,(bus,t)=>guz(bus,t,m,.07,{pan:-.2,dur:1.2})));
+      return{ev:ev.sort((a,b)=>a[0]-b[0]),beats:flat.length*4,spb:RB2}}
     // ---- the player: one bus per piece, crossfaded when the game switches between home and a heist ----
     const mkBus=()=>{const g=ac.createGain(),r=ac.createGain();g.gain.value=0;r.gain.value=0;g.connect(dest);r.connect(revDest);return{g,r,on:false}};
     const T={home:{bus:mkBus(),make:homeEvents,lvl:1.8},raid:{bus:mkBus(),make:raidEvents,lvl:1},replay:{bus:mkBus(),make:replayEvents,lvl:1}};let cur=null;
@@ -1294,7 +1305,7 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
   let M=null;
   function startMusic(){if(!ac||musicOn)return;musicOn=true;setInterval(schedule,100)}
   function schedule(){if(!ac)return;if(!M||M.ac!==ac){M=MUSIC(ac,musG,musRev,sr);M.ac=ac}const heist=(typeof MODE!=='undefined'?MODE:(gs()||{}).mode)==='heist';let ttl=false;try{ttl=typeof titleCovers!=='undefined'?!!titleCovers:!!(gs()||{}).title}catch(e){}   /* nothing plays under the title screen: the music starts once you tap through */
-    const RP_MUSIC=false;   /* replays play the heist piece for now; set true to give them "Caught on Camera" */
+    const RP_MUSIC=true;   /* replays get their own piece, "Moonlight Caper" */
     let rp=false;if(RP_MUSIC)try{rp=typeof REPLAY!=='undefined'?!!REPLAY:!!(gs()||{}).replay}catch(e){}let want=ttl?null:heist?(rp?'replay':'raid'):'home';if(force&&Date.now()<force.until)want=force.k;try{M.tick(want,.6)}catch(e){}}
   let force=null;function musicTo(k,ms){force={k,until:Date.now()+(ms||5000)}}   // start the crossfade to the next scene's piece before the scene has even loaded
   // fade the music out (used when the scene is about to reload, so the restart isn't heard as a cut)
@@ -5399,7 +5410,7 @@ function updateTrans(dt){if(!trans)return;if(trans.phase==='hold'&&frameHidden()
        reverse of starting a heist) and the riff plays on over the new scene, so there's no long wait on the closed screen */
     if(trans.home&&MODE==='heist'&&!TEST_HEIST){trans.homeTxt=true;try{SS.setItem('homeFrom','1')}catch(e){}}
     else if(trans.home&&TEST_HEIST&&(()=>{try{return SS.getItem('openSecurity')}catch(e){}})()){trans.homeTxt='edit';try{SS.setItem('homeFrom','edit')}catch(e){}}   // test heist → back to editing the base
-    if(inShell()){if(trans.home)trans.quick=true;try{SFX.musicTo(trans.home?'home':'raid')}catch(e){}}   // setting off too: the music crossfades into the heist piece, no dip in volume
+    if(inShell()){if(trans.home)trans.quick=true;try{SFX.musicTo(trans.home?'home':trans.replay?'replay':'raid')}catch(e){}}   // setting off too: the music crossfades into the heist piece, no dip in volume
     else try{SFX.fadeMusic(T_CLOSE+(trans.home?HOME_HOLD:0))}catch(e){}
     if(trans.riff)sfx(trans.riff)}
   if(trans.phase==='close'&&!trans.home&&!trans.league&&!trans.riffed){trans.riffed=true;sfx(trans.replay?'replayRiff':trans.test?'practiceRiff':'heistRiff')}   // setting off: a riff for a real heist, a lighter one for a replay or test
