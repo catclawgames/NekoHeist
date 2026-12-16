@@ -102,7 +102,7 @@ window.NEKO_FIREBASE = null;
   #welcome .wdots{display:flex;gap:6px;justify-content:center;margin:12px 0 12px}#welcome .wdots i{width:8px;height:8px;border-radius:50%;background:rgba(74,52,32,.25);transition:transform .25s,background .25s}#welcome .wdots i.on{background:#b8321f;transform:scale(1.25)}
   #welcome .wnext{font:900 18px system-ui;padding:11px 34px;margin-bottom:16px;border:3px solid #17120e;border-radius:14px;background:linear-gradient(#ffe38a,#e8a83a);color:#2a1c10;box-shadow:0 4px 0 #17120e;cursor:pointer}
   #welcome .wnext:active{transform:translateY(3px);box-shadow:0 1px 0 #17120e}
-  #panel .card{position:relative;width:min(340px,100%);max-height:74vh;overflow:auto;background:linear-gradient(#4e341b,#2b1d11);border:4px solid #17120e;border-radius:18px;box-shadow:inset 0 3px 0 rgba(255,220,160,.25),0 8px 0 #17120e;
+  #panel .card{position:relative;width:min(340px,100%);max-height:74vh;overflow:auto;background:linear-gradient(var(--wA,#4e341b),var(--wB,#2b1d11));border:4px solid #17120e;border-radius:18px;box-shadow:inset 0 3px 0 rgba(255,220,160,.25),0 8px 0 #17120e;
     padding:16px 18px 18px;color:#f3e2b8;font-family:system-ui,-apple-system,sans-serif;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
   #panel h2{margin:4px 0 12px;font:900 22px system-ui,-apple-system,sans-serif;color:#ffd45a;text-shadow:0 3px 0 #17120e;text-align:center}
   #panel .row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(0,0,0,.25);border:2px solid #17120e;border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:14px;font-weight:700}
@@ -266,9 +266,9 @@ window.NEKO_FIREBASE = null;
   .sideBtn svg{width:28px;height:28px}
   .sideBtn:active{transform:translateY(4px);box-shadow:0 2px 0 #17120e}
   #secBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--st,0px) + 10px);display:none;align-items:center;gap:10px;z-index:5;
-    background:linear-gradient(#4e341b,#2b1d11);border:3px solid #17120e;border-radius:14px;padding:8px 10px;box-shadow:0 4px 0 #17120e;color:#f3e2b8;font-family:system-ui,-apple-system,sans-serif;width:min(440px,calc(100% - 24px));box-sizing:border-box}
+    background:linear-gradient(var(--wA,#4e341b),var(--wB,#2b1d11));border:3px solid #17120e;border-radius:14px;padding:8px 10px;box-shadow:0 4px 0 #17120e;color:#f3e2b8;font-family:system-ui,-apple-system,sans-serif;width:min(440px,calc(100% - 24px));box-sizing:border-box}
   #endScreen .testNote{margin:10px auto 2px;font:800 12px system-ui;color:#d9c08a;background:rgba(0,0,0,.3);border:2px solid #17120e;border-radius:10px;padding:6px 10px;display:inline-block}
-  .pillBtn{position:fixed;right:10px;top:10px;z-index:6;display:none;align-items:center;gap:6px;font:900 13px system-ui;color:#f3e2b8;background:linear-gradient(#5a3e20,#3a2715);border:3px solid #17120e;border-radius:12px;padding:7px 11px;box-shadow:0 3px 0 #17120e;cursor:pointer}
+  .pillBtn{position:fixed;right:10px;top:10px;z-index:6;display:none;align-items:center;gap:6px;font:900 13px system-ui;color:#f3e2b8;background:linear-gradient(var(--wA2,#5a3e20),var(--wC,#3a2715));border:3px solid #17120e;border-radius:12px;padding:7px 11px;box-shadow:0 3px 0 #17120e;cursor:pointer}
   #testEdit,#replayBar{transition:transform .38s cubic-bezier(.2,.9,.3,1.15),opacity .25s}#testEdit.off,#replayBar.off{transform:translateX(calc(100% + 40px));opacity:0;pointer-events:none}
   #replayBar button.on{background:#9fe0a8}
   #replayBar .rpDot{animation:rpRec 2.2s ease-in-out infinite}   /* the 'recording' light: a gentle glow that breathes in and out */
@@ -301,12 +301,12 @@ window.NEKO_FIREBASE = null;
   #secBar .val{font-weight:800;font-size:13px;min-width:46px;text-align:right}
   #secBar button{font:800 13px system-ui;padding:7px 14px;border:3px solid #17120e;border-radius:10px;background:#ffd45a;color:#2a1c10;box-shadow:0 3px 0 #17120e}
   #secTray{position:fixed;left:0;right:0;bottom:0;display:none;flex-direction:column;align-items:center;gap:6px;z-index:5;padding:8px 10px calc(var(--hb,20px) + 4px);
-    background:linear-gradient(rgba(43,29,17,.92),#20150a);border-top:3px solid #17120e;box-shadow:inset 0 3px 0 rgba(255,220,160,.12);font-family:system-ui,-apple-system,sans-serif;touch-action:none}
+    background:linear-gradient(var(--tA,rgba(43,29,17,.92)),var(--tB,#20150a));border-top:3px solid #17120e;box-shadow:inset 0 3px 0 rgba(255,220,160,.12);font-family:system-ui,-apple-system,sans-serif;touch-action:none}
   #secTray.dragging{background:linear-gradient(rgba(120,40,30,.85),#3a1510)}
   #secTray .hintTxt{color:#d9c08a;font-size:11px;font-weight:600;opacity:.85;text-align:center}
   #secTray .items{display:flex;gap:10px;overflow-x:auto;max-width:100%;padding:12px 10px 6px;touch-action:none;scrollbar-width:none}#secTray .items::-webkit-scrollbar{display:none}
   #secTray .items::before,#secTray .items::after{content:'';flex:0 0 6px}   /* breathing room at both ends, so reaching the end of the list reads as the end */
-  #secTray .ti{position:relative;flex:none;width:86px;border:3px solid #17120e;border-radius:12px;background:linear-gradient(#5a3e20,#3a2715);padding:4px 4px 20px;cursor:grab;box-shadow:0 3px 0 #17120e}
+  #secTray .ti{position:relative;flex:none;width:86px;border:3px solid #17120e;border-radius:12px;background:linear-gradient(var(--wA2,#5a3e20),var(--wC,#3a2715));padding:4px 4px 20px;cursor:grab;box-shadow:0 3px 0 #17120e}
   #secTray .ti canvas{width:100%;aspect-ratio:1;display:block;border-radius:8px;background:radial-gradient(#4a3a28,#2a1d11)}
   #secTray .ti .nm{position:absolute;left:0;right:0;bottom:3px;text-align:center;font:800 10.5px system-ui;color:#f3e2b8}
   /* security points: a little gold shield, like the Security button */
@@ -354,7 +354,7 @@ window.NEKO_FIREBASE = null;
   #marketBtn,#secBtn{position:relative}#marketBtn.nudge::after,#secBtn.nudge::after{content:'';position:absolute;top:-7px;right:-7px;width:16px;height:16px;border-radius:50%;background:#e8483c;border:3px solid #17120e;animation:pulse 1s infinite alternate;z-index:2}
   /* raid result card: drops in under the top bar when someone broke into (or bounced off) your manor while you were away */
   #raidCard{position:fixed;left:50%;z-index:8;width:min(340px,calc(100vw - 24px));box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:12px 12px 12px 10px;
-    background:linear-gradient(#5a3e20,#3a2715);border:3px solid #17120e;border-radius:16px;box-shadow:inset 0 2px 0 rgba(255,220,160,.2),0 5px 0 #17120e,0 10px 24px rgba(0,0,0,.35);
+    background:linear-gradient(var(--wA2,#5a3e20),var(--wC,#3a2715));border:3px solid #17120e;border-radius:16px;box-shadow:inset 0 2px 0 rgba(255,220,160,.2),0 5px 0 #17120e,0 10px 24px rgba(0,0,0,.35);
     color:#f3e2b8;font-family:system-ui,-apple-system,sans-serif;cursor:pointer;transform:translateX(-50%);-webkit-tap-highlight-color:transparent}
   #raidCard .rib{position:absolute;top:-12px;left:14px;font:900 10.5px system-ui;letter-spacing:1.2px;padding:3px 9px 2px;border:2.5px solid #17120e;border-radius:8px;box-shadow:0 2px 0 #17120e;color:#fff}
   #raidCard.held .rib{background:#3fbf6a}#raidCard.robbed .rib{background:#e8483c}
@@ -367,7 +367,7 @@ window.NEKO_FIREBASE = null;
   #raidCard.held .dl{background:linear-gradient(#9be27f,#3fbf6a);color:#10301a}#raidCard.robbed .dl{background:linear-gradient(#ff9a7a,#e3482a);color:#3a0c06}
   /* halfway-to-the-next-league card (shown once, in the quiet middle of the Sneak League climb) */
   #climbTip{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:rgba(8,10,24,.55);padding:16px}
-  #climbTip .cc{position:relative;width:min(330px,100%);box-sizing:border-box;padding:18px 16px 16px;text-align:center;background:linear-gradient(#5a3e20,#3a2715);border:3px solid #17120e;border-radius:18px;box-shadow:inset 0 2px 0 rgba(255,220,160,.2),0 6px 0 #17120e;color:#f3e2b8;font-family:system-ui,-apple-system,sans-serif}
+  #climbTip .cc{position:relative;width:min(330px,100%);box-sizing:border-box;padding:18px 16px 16px;text-align:center;background:linear-gradient(var(--wA2,#5a3e20),var(--wC,#3a2715));border:3px solid #17120e;border-radius:18px;box-shadow:inset 0 2px 0 rgba(255,220,160,.2),0 6px 0 #17120e;color:#f3e2b8;font-family:system-ui,-apple-system,sans-serif}
   #climbTip h3{margin:0;font:900 20px/1.15 system-ui;color:#ffd45a}#climbTip .s{font:600 12.5px/1.35 system-ui;opacity:.9;margin:4px 0 12px}
   #climbTip .trk{display:flex;align-items:center;gap:8px;margin:0 2px 14px}#climbTip .trk .lbadge{flex:none}
   #climbTip .tb{position:relative;flex:1;height:16px;border:2.5px solid #17120e;border-radius:9px;background:#120c06}
@@ -424,7 +424,7 @@ window.NEKO_FIREBASE = null;
   #teamChips{display:flex;gap:4px;padding:4px 6px;border-radius:20px;background:rgba(15,10,6,.55);border:2px solid #17120e}
   #teamChips canvas{width:34px;height:34px;border-radius:50%;border:3px solid #17120e;background:#2b1d11}
   #vaultUp{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(8,10,24,.55);z-index:12;padding:20px}
-  #vaultUp .card{position:relative;width:min(340px,100%);background:linear-gradient(#4e341b,#2b1d11);border:4px solid #17120e;border-radius:18px;box-shadow:inset 0 3px 0 rgba(255,220,160,.25),0 8px 0 #17120e;padding:16px 14px 16px;color:#f3e2b8;font-family:system-ui,-apple-system,sans-serif;text-align:center;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+  #vaultUp .card{position:relative;width:min(340px,100%);background:linear-gradient(var(--wA,#4e341b),var(--wB,#2b1d11));border:4px solid #17120e;border-radius:18px;box-shadow:inset 0 3px 0 rgba(255,220,160,.25),0 8px 0 #17120e;padding:16px 14px 16px;color:#f3e2b8;font-family:system-ui,-apple-system,sans-serif;text-align:center;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
   #vaultUp h2{margin:2px 0 2px;font:900 24px system-ui,-apple-system,sans-serif;color:#ffd45a;text-shadow:0 3px 0 #17120e}
   #vaultUp .vprev{display:flex;align-items:center;gap:6px;margin:12px 0 8px}
   #vaultUp canvas{flex:1;min-width:0;width:100%;aspect-ratio:440/320;border-radius:12px;border:3px solid #17120e;touch-action:pan-y}
@@ -436,7 +436,7 @@ window.NEKO_FIREBASE = null;
   #vaultUp .vbuy.own{background:#3a2715;color:#d9c08a;box-shadow:none}#vaultUp .vbuy.locked{background:#3a2715;color:#a8916a;box-shadow:none;font-size:13px}#vaultUp .vbuy.poor{filter:saturate(.4) brightness(.85)}
   #vaultUp .vstate{font:700 12px system-ui;opacity:.8;margin-top:9px;min-height:15px;display:flex;align-items:center;justify-content:center;gap:5px}
   #catInfo,#teamPick{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(8,10,24,.55);z-index:12;padding:20px}
-  #catInfo .card,#teamPick .card{position:relative;width:min(320px,100%);background:linear-gradient(#4e341b,#2b1d11);border:4px solid #17120e;border-radius:18px;box-shadow:inset 0 3px 0 rgba(255,220,160,.25),0 8px 0 #17120e;
+  #catInfo .card,#teamPick .card{position:relative;width:min(320px,100%);background:linear-gradient(var(--wA,#4e341b),var(--wB,#2b1d11));border:4px solid #17120e;border-radius:18px;box-shadow:inset 0 3px 0 rgba(255,220,160,.25),0 8px 0 #17120e;
     padding:16px 18px 18px;color:#f3e2b8;font-family:system-ui,-apple-system,sans-serif;text-align:center;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
   @keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
   #catInfo canvas{width:120px;height:120px;border-radius:14px;border:3px solid #17120e;background:radial-gradient(#3a4f7a,#141a33)}#catInfo.trapInfo canvas{background:radial-gradient(#4a3a28,#2a1d11)}
@@ -513,7 +513,7 @@ window.NEKO_FIREBASE = null;
   #teamPick canvas.sk{position:absolute;right:-6px;top:-6px;width:24px;height:24px;aspect-ratio:auto;background:none;border-radius:50%}
   /* the team picker is the crew board in the hideout: polaroids on a corkboard in a wooden frame; the chosen cats get a red pin,
      a number and red string joining them in order */
-  #teamPick .card{background:linear-gradient(#5e3f20,#3b2713);padding-top:14px}
+  #teamPick .card{background:linear-gradient(var(--wA2,#5e3f20),var(--wB2,#3b2713));padding-top:14px}
   #teamPick .tpLabel{display:inline-block;position:relative;margin:4px auto 0;padding:4px 18px 6px;background:#f3ead8;border:2px solid #17120e;border-radius:4px;transform:rotate(-2deg);box-shadow:0 3px 0 #17120e}
   #teamPick .tpLabel::before,#teamPick .tpLabel::after{content:'';position:absolute;top:-8px;width:34px;height:14px;background:rgba(240,225,170,.75);border:1px solid rgba(0,0,0,.12)}#teamPick .tpLabel::before{left:-10px;transform:rotate(-24deg)}#teamPick .tpLabel::after{right:-10px;transform:rotate(22deg)}
   #teamPick .tpLabel h2{margin:0;color:#2a1c10;text-shadow:none;font-size:22px;letter-spacing:.5px}
@@ -540,11 +540,11 @@ window.NEKO_FIREBASE = null;
   #endScreen button.home{background:#8a6237;color:#f3e2b8}
   #endScreen{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(8,10,24,0);transition:background .6s;z-index:10}
   #endScreen.show{background:rgba(8,10,24,.6)}
-  #endScreen .card{transform:scale(.7);opacity:0;transition:transform .5s cubic-bezier(.2,1.6,.4,1),opacity .4s;background:linear-gradient(#4e341b,#2b1d11);border:4px solid #17120e;border-radius:18px;
+  #endScreen .card{transform:scale(.7);opacity:0;transition:transform .5s cubic-bezier(.2,1.6,.4,1),opacity .4s;background:linear-gradient(var(--wA,#4e341b),var(--wB,#2b1d11));border:4px solid #17120e;border-radius:18px;
     box-shadow:inset 0 3px 0 rgba(255,220,160,.25),0 8px 0 #17120e;padding:22px 26px 20px;text-align:center;min-width:240px;color:#f3e2b8}
   #endScreen.show .card{transform:scale(1);opacity:1}
   /* a solid base colour under the gradient and a pre-made layer: while the browser is still painting the popping card, it shows this dark colour instead of a white flash */
-  #endScreen .card,.card{background-color:#3a2715}#endScreen .card{will-change:transform,opacity;backface-visibility:hidden}#endScreen.show .card{will-change:auto;backface-visibility:visible}   /* once it's up, drop the layer hint: resizing the window could clip the card's glow in and out */
+  #endScreen .card,.card{background-color:var(--wC,#3a2715)}#endScreen .card{will-change:transform,opacity;backface-visibility:hidden}#endScreen.show .card{will-change:auto;backface-visibility:visible}   /* once it's up, drop the layer hint: resizing the window could clip the card's glow in and out */
   #endScreen h2{margin:6px 0 6px;font:900 26px system-ui,-apple-system,sans-serif;color:#ffd45a;text-shadow:0 3px 0 #17120e}
   /* ==== result window, restyled: lacquered dark wood with a fine gold inlay just inside the edge and a soft glow behind the title ==== */
   #endScreen .card{background:radial-gradient(ellipse at 50% 0,rgba(255,200,110,.22),transparent 55%),linear-gradient(#55381d,#2a1b0f)!important;
@@ -581,7 +581,7 @@ window.NEKO_FIREBASE = null;
   /* the first-heist guide: a small wooden card that walks a new player through it (get a cat in, how to move, go find the vault),
      then bows out. It sits over the cat portraits for the first step and under the map after that */
   #tut{position:fixed;left:50%;z-index:6;width:min(330px,calc(100vw - 28px));transform:translateX(-50%);pointer-events:none;display:none;
-    background:linear-gradient(#57391d,#2f2012);border:3px solid #17120e;border-radius:16px;box-shadow:inset 0 2px 0 rgba(255,220,160,.22),0 5px 0 #17120e,0 10px 24px rgba(0,0,0,.35);padding:11px 13px 9px;transition:top .45s cubic-bezier(.3,1.3,.5,1),transform .38s cubic-bezier(.3,1.2,.5,1),opacity .3s}
+    background:linear-gradient(var(--wA2,#57391d),var(--wB,#2f2012));border:3px solid #17120e;border-radius:16px;box-shadow:inset 0 2px 0 rgba(255,220,160,.22),0 5px 0 #17120e,0 10px 24px rgba(0,0,0,.35);padding:11px 13px 9px;transition:top .45s cubic-bezier(.3,1.3,.5,1),transform .38s cubic-bezier(.3,1.2,.5,1),opacity .3s}
   #tut.away{transform:translateX(-50%) translateY(calc(100% + 170px));opacity:0}
   #tut.below::after{content:'';position:absolute;left:50%;bottom:-13px;width:18px;height:18px;margin-left:-9px;background:#2f2012;border:3px solid #17120e;border-top:0;border-left:0;transform:rotate(45deg);border-radius:0 0 4px 0;animation:tutNudge 1s ease-in-out infinite}
   @keyframes tutNudge{50%{bottom:-18px}}
@@ -596,7 +596,7 @@ window.NEKO_FIREBASE = null;
   .tutSwipe{animation:tutSwipe 1.8s ease-in-out infinite}@keyframes tutSwipe{0%{transform:translateX(-11px);opacity:0}15%{opacity:1}65%{transform:translateX(11px);opacity:1}85%,100%{transform:translateX(11px);opacity:0}}
   .tutTrail{animation:tutTrail 1.8s ease-in-out infinite}@keyframes tutTrail{0%,15%{stroke-dashoffset:24}65%{stroke-dashoffset:0}85%,100%{stroke-dashoffset:0;opacity:0}}
   #sgPop{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(8,10,24,0);transition:background .3s}#sgPop.show{background:rgba(8,10,24,.6)}
-  #sgPop .sgCard{width:min(330px,100%);text-align:center;background:linear-gradient(#57391d,#2f2012);border:4px solid #17120e;border-radius:20px;box-shadow:inset 0 3px 0 rgba(255,220,160,.25),0 8px 0 #17120e,0 16px 40px rgba(0,0,0,.45);padding:14px 18px 16px;color:#f3e2b8;font-family:system-ui,-apple-system,sans-serif;
+  #sgPop .sgCard{width:min(330px,100%);text-align:center;background:linear-gradient(var(--wA2,#57391d),var(--wB,#2f2012));border:4px solid #17120e;border-radius:20px;box-shadow:inset 0 3px 0 rgba(255,220,160,.25),0 8px 0 #17120e,0 16px 40px rgba(0,0,0,.45);padding:14px 18px 16px;color:#f3e2b8;font-family:system-ui,-apple-system,sans-serif;
     transform:scale(.8) translateY(14px);opacity:0;transition:transform .38s cubic-bezier(.2,1.5,.4,1),opacity .25s}
   #sgPop.show .sgCard{transform:none;opacity:1}
   #sgPop .sgTop{font:900 11px system-ui;letter-spacing:2px;text-transform:uppercase;color:#d9a848;margin-bottom:8px}
@@ -636,6 +636,16 @@ window.NEKO_FIREBASE = null;
       linear-gradient(105deg,transparent 42%,rgba(255,255,255,.55) 50%,transparent 58%) -150% 0/250% 100% no-repeat,linear-gradient(#fff0b0,#ffd45a 38%,#e3a21f);animation:glintH 6s ease-in-out infinite;padding-left:34px;padding-right:34px}
   @keyframes glintH{0%,72%{background-position:13px 50%,calc(100% - 13px) 50%,-150% 0,0 0}90%,100%{background-position:13px 50%,calc(100% - 13px) 50%,150% 0,0 0}}
   #heistBtn.hl,#heistBtn.hl2{animation:hlPulse 1.2s ease-in-out infinite,glintH 6s ease-in-out infinite}
+  /* windows and panels take the base colour of your league (their own gradients, patterns and details stay) */
+  html[data-lg="2"]{--wA:#2e4c32;--wB:#16281a;--wA2:#36593c;--wB2:#1e3424;--wC:#1f3a26;--tA:rgba(22,40,26,.92);--tB:#0e1a10}
+  html[data-lg="3"]{--wA:#601e15;--wB:#33100c;--wA2:#70241a;--wB2:#3e140e;--wC:#4a1612;--tA:rgba(52,16,12,.92);--tB:#240a08}
+  html[data-lg="4"]{--wA:#403d52;--wB:#22202e;--wA2:#48455c;--wB2:#2a2838;--wC:#2c2a3a;--tA:rgba(34,32,46,.92);--tB:#16151f}
+  html[data-lg="5"]{--wA:#282e76;--wB:#12153e;--wA2:#2e3684;--wB2:#161a4a;--wC:#171c4a;--tA:rgba(18,21,62,.92);--tB:#0a0c2a}
+  /* the trap tray in the editor, per league (like the Market shelves) */
+  html[data-lg="2"] #secTray{border-top-color:#0e1a10;box-shadow:inset 0 3px 0 rgba(160,230,170,.14)}html[data-lg="2"] #secTray .ti{background:repeating-linear-gradient(0deg,rgba(0,0,0,0) 0 22px,rgba(40,30,5,.35) 22px 24px),linear-gradient(#a8925a,#6e5e30)}html[data-lg="2"] #secTray .ti canvas{background:radial-gradient(#3e6a4a,#142a1a)}
+  html[data-lg="3"] #secTray{box-shadow:inset 0 3px 0 rgba(232,184,74,.35)}html[data-lg="3"] #secTray .ti{background:linear-gradient(#9a3a24,#5a1a10);box-shadow:inset 0 0 0 2px rgba(220,170,80,.55),0 3px 0 #17120e}html[data-lg="3"] #secTray .ti canvas{background:radial-gradient(#6a3a48,#2a1020)}
+  html[data-lg="4"] #secTray{box-shadow:inset 0 3px 0 rgba(180,190,255,.18),0 -4px 14px rgba(150,160,255,.15)}html[data-lg="4"] #secTray .ti{background:linear-gradient(#5e5a6a,#36333f);box-shadow:inset 0 0 10px rgba(170,180,255,.25),0 3px 0 #17120e}html[data-lg="4"] #secTray .ti canvas{background:radial-gradient(#3e4270,#12121e)}
+  html[data-lg="5"] #secTray{box-shadow:inset 0 3px 0 #d4ac52}html[data-lg="5"] #secTray .ti{background:linear-gradient(#24213a,#13111f);box-shadow:inset 0 0 0 2px rgba(212,172,82,.7),0 3px 0 #17120e}html[data-lg="5"] #secTray .ti canvas{background:radial-gradient(#2e3a90,#0c0f30)}html[data-lg="5"] #secTray .ti .nm{color:#ffe08a}
   /* the home screen's wood buttons, the profile card and the progress bars, dressed for your league (Sneak keeps the wood) */
   html[data-lg="2"] .topBtn,html[data-lg="2"] .sideBtn,html[data-lg="2"] .pillBtn,html[data-lg="2"] #teamBtn{background:repeating-linear-gradient(90deg,rgba(0,0,0,0) 0 10px,rgba(40,30,5,.25) 10px 11.5px),linear-gradient(#9a8650,#5a4a24);color:#f6eec8}
   html[data-lg="3"] .topBtn,html[data-lg="3"] .sideBtn,html[data-lg="3"] .pillBtn,html[data-lg="3"] #teamBtn{background:linear-gradient(#a0301f,#5a140e);color:#ffe8c0;box-shadow:inset 0 0 0 1.5px #c9a24a,inset 0 3px 0 rgba(255,220,160,.25),0 5px 0 #17120e}
@@ -691,7 +701,7 @@ window.NEKO_FIREBASE = null;
   #panel[data-k=log] .row.raid.lost .rk{color:#c22e2a}#panel[data-k=log] .row.raid.held .rk{color:#258a43;transform:rotate(6deg)}
   #panel[data-k=log] .muted{color:#7a5a36;opacity:1}
   /* Friends: an indigo noren curtain for the title, two paper lanterns, and a faint wave pattern on the wood */
-  #panel[data-k=fr] .card{background:radial-gradient(circle at 50% 100%,transparent 9px,rgba(255,220,160,.035) 10px 12px,transparent 13px) 0 0/26px 13px,linear-gradient(#4e341b,#2b1d11)}
+  #panel[data-k=fr] .card{background:radial-gradient(circle at 50% 100%,transparent 9px,rgba(255,220,160,.035) 10px 12px,transparent 13px) 0 0/26px 13px,linear-gradient(var(--wA,#4e341b),var(--wB,#2b1d11))}
 
   #panel .skel{display:flex;flex-direction:column;gap:8px;padding:2px 0}#panel .skel p{margin:0 0 2px}
   #panel .skel i{display:block;height:48px;border-radius:12px;border:2px solid rgba(23,18,14,.55);background:linear-gradient(100deg,transparent 30%,rgba(255,240,210,.13) 50%,transparent 70%) 0 0/300% 100% no-repeat,rgba(0,0,0,.22);animation:skel 1.3s linear infinite}   /* no-repeat: the shine starts and ends fully out of view, so the loop is seamless */
@@ -1575,7 +1585,7 @@ const AISIM=location.hash==='#aisim';   // a hidden copy that plays a raid bot's
 const TEST_HEIST=location.hash==='#test'||AISIM; // a practice run against your own base: no rewards, no rank
 let RANK=prog.get('rank',0),BEST=prog.get('bestRank',0),COINS=prog.get('coins',100);
 const leagueOf=r=>{let L=LEAGUES[0];for(const l of LEAGUES)if(r>=l.min)L=l;return L};
-let LEAGUE=leagueOf(RANK);
+let LEAGUE=leagueOf(RANK);try{document.documentElement.dataset.lg=String(LEAGUE.n)}catch(e){}
 /* the league whose look the manor and its surroundings take: your own at home (and for test heists and replays of your manor), but
    on a heist it's the league of the manor you're robbing, friend or stranger */
 let SCENE=LEAGUE;try{if(location.hash==='#heist'){const o=JSON.parse(SS.getItem('opp')||'null');if(o&&typeof o.rank==='number')SCENE=leagueOf(Math.max(0,o.rank))}
@@ -3526,9 +3536,12 @@ function drawDogRooms(c,z,list=DOGS,all=false){if(list===DOGS)drawDeadDocks(c);
     const V=RVv();
     /* the bed, per league: a round cushion (Sneak), a woven straw mat (Thief), a red silk cushion with gold tassels (Burglar), a patched,
        sagging futon (Phantom), an indigo velvet bed with gold trim and stars (Legend) */
-    if(V.bamboo){rr(c,cx-54,fy-9,108,11,3);c.fillStyle='#b8a45c';c.fill();c.lineWidth=2.4;c.strokeStyle=OUT;c.stroke();c.save();c.beginPath();c.rect(cx-52,fy-8,104,9);c.clip();c.strokeStyle='rgba(90,70,20,.45)';c.lineWidth=1;for(let x=cx-52;x<cx+52;x+=3){c.beginPath();c.moveTo(x,fy-8);c.lineTo(x+1.5,fy+1);c.stroke()}c.restore();c.fillStyle='#2e5a2a';c.fillRect(cx-54,fy-9,5,11);c.fillRect(cx+49,fy-9,5,11)}
+    if(V.bamboo){   /* a round woven straw basket with a bamboo rim and a sage cushion printed with bamboo leaves */
+      c.beginPath();c.ellipse(cx,fy-2,52,13,0,0,7);c.fillStyle='#a89050';c.fill();c.save();c.clip();c.strokeStyle='rgba(90,66,20,.5)';c.lineWidth=1.1;for(let x=cx-60;x<cx+60;x+=4.5){c.beginPath();c.moveTo(x,fy-16);c.lineTo(x+6,fy+12);c.stroke()}for(let y=fy-12;y<fy+12;y+=4){c.strokeStyle='rgba(255,240,190,.18)';c.beginPath();c.moveTo(cx-60,y);c.lineTo(cx+60,y);c.stroke()}c.restore();
+      c.beginPath();c.ellipse(cx,fy-2,52,13,0,0,7);c.lineWidth=2.6;c.strokeStyle=OUT;c.stroke();c.beginPath();c.ellipse(cx,fy-4,47,9.5,0,0,7);c.lineWidth=3.4;c.strokeStyle='#c8b070';c.stroke();c.lineWidth=1;c.strokeStyle='rgba(60,45,10,.7)';c.stroke();
+      c.beginPath();c.ellipse(cx,fy-5,40,7.5,0,0,7);c.fillStyle='#7aa874';c.fill();c.lineWidth=1.4;c.strokeStyle=OUT;c.stroke();c.fillStyle='rgba(40,80,40,.55)';for(const [lx,ly,a] of [[-18,-6,-.4],[-4,-4,.3],[12,-6,-.2],[24,-4,.5]]){c.beginPath();c.ellipse(cx+lx,fy+ly,5,1.6,a,0,7);c.fill()}}
     else if(V.maple){c.beginPath();c.ellipse(cx,fy-2,52,13,0,0,7);c.fillStyle='#8a1a18';c.fill();c.lineWidth=2.6;c.strokeStyle=OUT;c.stroke();c.beginPath();c.ellipse(cx,fy-5,40,8,0,0,7);const sg=c.createLinearGradient(cx-40,0,cx+40,0);sg.addColorStop(0,'#b0302a');sg.addColorStop(.5,'#e05a44');sg.addColorStop(1,'#b0302a');c.fillStyle=sg;c.fill();c.lineWidth=1.4;c.stroke();
-      c.strokeStyle='#e8b84a';c.lineWidth=1.4;c.beginPath();c.ellipse(cx,fy-2,49,11,0,0,7);c.stroke();for(const s2 of [-1,1]){c.fillStyle='#e8b84a';c.fillRect(cx+s2*52-1.5,fy-6,3,9);c.beginPath();c.arc(cx+s2*52,fy+4,2.4,0,7);c.fill()}mapleLeaf(c,cx+14,fy-6,4,.3,'rgba(255,215,150,.7)')}
+      c.strokeStyle='#e8b84a';c.lineWidth=1.4;c.beginPath();c.ellipse(cx,fy-2,49,11,0,0,7);c.stroke();for(const s2 of [-1,1]){const tx=cx+s2*40,ty=fy+7;c.fillStyle='#e8b84a';c.beginPath();c.arc(tx,ty,2.2,0,7);c.fill();c.lineWidth=1;c.strokeStyle=OUT;c.stroke();c.beginPath();c.moveTo(tx-2.4,ty+1.5);c.lineTo(tx+2.4,ty+1.5);c.lineTo(tx+3,ty+8);c.lineTo(tx-3,ty+8);c.closePath();c.fillStyle='#d9a83c';c.fill();c.stroke();c.strokeStyle='rgba(120,80,10,.6)';c.lineWidth=.6;for(const dx of [-1.4,0,1.4]){c.beginPath();c.moveTo(tx+dx,ty+3);c.lineTo(tx+dx*1.2,ty+7.6);c.stroke()}}   /* gold tassels tied to the front of the cushion */mapleLeaf(c,cx+14,fy-6,4,.3,'rgba(255,215,150,.7)')}
     else if(V.ghost){c.beginPath();c.moveTo(cx-54,fy+1);c.quadraticCurveTo(cx-50,fy-12,cx-20,fy-10);c.quadraticCurveTo(cx,fy-6,cx+22,fy-11);c.quadraticCurveTo(cx+52,fy-12,cx+54,fy+1);c.closePath();c.fillStyle='#6a6676';c.fill();c.lineWidth=2.4;c.strokeStyle=OUT;c.stroke();
       c.fillStyle='#8a7a6a';c.fillRect(cx-30,fy-9,16,8);c.fillStyle='#4a5a6a';c.fillRect(cx+12,fy-10,14,7);c.strokeStyle='rgba(20,18,25,.6)';c.lineWidth=.8;c.setLineDash([2,2]);c.strokeRect(cx-30,fy-9,16,8);c.strokeRect(cx+12,fy-10,14,7);c.setLineDash([]);
       c.strokeStyle='rgba(225,225,245,.35)';c.lineWidth=.7;c.beginPath();c.moveTo(cx+40,fy-8);c.lineTo(cx+50,fy-20);c.moveTo(cx+44,fy-9);c.lineTo(cx+56,fy-16);c.stroke()}
