@@ -1048,11 +1048,30 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
     botBoom(){P.boom();for(let i=0;i<5;i++)noise(.03,{vol:.09,f:3000+sr()*3000,q:6,at:.05+i*.07+sr()*.03});tone(1400,.5,{type:'square',vol:.03,f2:60,at:.05})},   // the boom plus shorting sparks and a dying whine
     zip(){tone(700,.5,{type:'sawtooth',vol:.04,f2:1400})},
     squeakToy(){tone(1800,.08,{type:'sine',vol:.14,f2:2600});tone(2200,.1,{type:'sine',vol:.1,at:.09,f2:1500})},
-    phantomOpen(){ // a groaning hinge, the doors banging open, a rush of cold air and a far-off ghostly choir
-      tone(180,.34,{type:'sawtooth',vol:.03,f2:92});tone(247,.3,{type:'sawtooth',vol:.018,f2:128,at:.03});
-      tone(110,.45,{type:'sine',vol:.36,f2:42,at:.12,rev:.3});noise(.32,{vol:.22,f:380,q:.7,at:.12,rev:.45});noise(.1,{vol:.1,f:2300,q:1.4,at:.13});
-      noise(1.1,{vol:.08,f:280,f2:2600,q:.6,at:.14,type:'lowpass',att:.25,rev:.6});
-      for(const [f,d] of [[311,0],[370,.05],[466,.1],[554,.03]])tone(f,1.5,{type:'sine',vol:.03,at:.2+d,att:.4,rev:.95,f2:f*.93})},
+    phantomOpen(){ /* the spirit gate: a groaning hinge, then the doors burst open with a deep boom that shakes the floor and a cold rush of air,
+       and a ghostly choir swells in a dissonant cluster that wavers and sinks - all thrown into a dark, slow echo and a long hollow hall */
+      if(!ac)return;const t=ac.currentTime+LA,v=VS;
+      if(!P._bellIR){const sr0=ac.sampleRate,n=Math.floor(sr0*4.2),ir=ac.createBuffer(2,n,sr0);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);let lp=0,lp2=0;for(let k=0;k<n;k++){lp+=((Math.random()*2-1)-lp)*.06;lp2+=(lp-lp2)*.2;d[k]=lp2*Math.pow(1-k/n,2.2)*(k<sr0*.03?k/(sr0*.03):1)}let e=0;for(let k=0;k<n;k++)e+=d[k]*d[k];const sc=1/Math.sqrt(e||1);for(let k=0;k<n;k++)d[k]*=sc}P._bellIR=ir}
+      const out=ac.createGain();out.gain.value=v*.2;out.connect(sfxG);const src=ac.createGain();src.connect(out);const dry=ac.createGain();dry.connect(out);
+      const dl=ac.createDelay(1),fb=ac.createGain(),dlp=ac.createBiquadFilter(),eg=ac.createGain();dl.delayTime.value=.43;fb.gain.value=.4;dlp.type='lowpass';dlp.frequency.value=900;eg.gain.value=.42;
+      src.connect(dl);dl.connect(dlp);dlp.connect(fb);fb.connect(dl);dlp.connect(eg);eg.connect(out);   /* the echo: each repeat darker */
+      const hall=ac.createConvolver();hall.buffer=P._bellIR;const hg=ac.createGain();hg.gain.value=.55;src.connect(hall);hall.connect(hg);hg.connect(out);
+      const env=(g,at,pk,a,d)=>{g.gain.setValueAtTime(0,t+at);g.gain.linearRampToValueAtTime(pk,t+at+a);g.gain.exponentialRampToValueAtTime(.0004,t+at+a+d)};
+      const nz=(at,dur,g0,f0,f1,type,q,to)=>{const sN=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();sN.buffer=noiseBuf;sN.loop=true;f.type=type||'lowpass';f.Q.value=q||.7;f.frequency.setValueAtTime(f0,t+at);f.frequency.exponentialRampToValueAtTime(f1,t+at+dur);
+        env(g,at,g0,Math.min(.03,dur*.2),dur);sN.connect(f);f.connect(g);g.connect(to||src);sN.start(t+at,Math.random()*.5);sN.stop(t+at+dur+.1)};
+      const osc=(at,type,f0,f1,fd,pk,a,d,to)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t+at);o.frequency.exponentialRampToValueAtTime(f1,t+at+fd);env(g,at,pk,a,d);o.connect(g);g.connect(to||src);o.start(t+at);o.stop(t+at+a+d+.05);return o};
+      // the hinge groans
+      {const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=620;f.Q.value=3;f.connect(src);osc(0,'sawtooth',178,92,.36,.07,.06,.32,f);osc(.03,'sawtooth',246,126,.32,.04,.05,.28,f)}
+      // the boom: a soft-clipped sub drop and a low drum body, a rumbling floor, a hard crack as the doors hit
+      {const sh=ac.createWaveShaper(),cv=new Float32Array(1024);for(let k=0;k<1024;k++){const x=k/511.5-1;cv[k]=Math.tanh(x*2.6)}sh.curve=cv;const bg=ac.createGain();bg.gain.value=.9;sh.connect(bg);bg.connect(dry);bg.connect(src);
+        osc(.12,'sine',72,28,1.4,.55,.008,1.9,sh);osc(.12,'triangle',130,46,.35,.3,.005,.55,sh)}
+      nz(.12,1.2,.45,240,45,'lowpass',.8);nz(.12,.05,.22,2600,1200,'highpass',.7,dry);nz(.13,.4,.18,700,180,'bandpass',1.2);
+      nz(.16,1.3,.11,260,2800,'lowpass',.6);   /* a cold rush of air */
+      // the choir: a dissonant cluster that swells, wavers and sinks
+      {const lfo=ac.createOscillator(),lg=ac.createGain();lfo.frequency.value=4.6;lg.gain.value=3.2;lfo.connect(lg);lfo.start(t);lfo.stop(t+3.6);
+        for(const [f,d,pk] of [[220,0,.034],[233,.08,.03],[311,.15,.026],[330,.05,.022],[466,.22,.014]]){const o=osc(.28+d,'sine',f,f*.9,2.6,pk,.7,2.2);lg.connect(o.frequency)}
+        osc(.5,'sine',1480,1050,1.8,.012,.5,1.5)}   /* a thin whistle sliding down */
+    },
     spirits(){ // the spirits wail and whisper as they swoop out and circle the cat
       for(let i=0;i<4;i++){const f=480+i*85,a=.16+i*.1;tone(f,.5,{type:'sine',vol:.03,at:a,f2:f*1.55,att:.12,rev:.85});tone(f*1.55,.45,{type:'sine',vol:.022,at:a+.32,f2:f*.75,rev:.85})}
       noise(.8,{vol:.045,f:3600,f2:1300,q:2.2,at:.15,att:.25,rev:.7})},
