@@ -229,6 +229,21 @@ window.NEKO_FIREBASE = null;
   #market .shelf{background:rgba(20,12,6,.45);border:2px solid #17120e;border-radius:14px;padding:8px;margin-bottom:10px;box-shadow:inset 0 -8px 0 #3a2715}
   #market .nextNote{text-align:center;font:800 12px system-ui;color:#d9c08a;opacity:.8;padding:8px 0 4px}
   #market .shelf.locked{filter:saturate(.35) brightness(.7)}
+  /* each league's shelf in the Market dressed in that league's look (Sneak keeps the plain wood) */
+  #market .shelf.lg2{background:repeating-linear-gradient(90deg,rgba(0,0,0,0) 0 26px,rgba(20,50,25,.35) 26px 28px),linear-gradient(#2c4a30,#18301c);border-color:#0e1a10;box-shadow:inset 0 -8px 0 #3e5a2a,inset 0 0 0 2px rgba(160,220,150,.12)}
+  #market .shelf.lg2 .sh-head b{color:#d6f4c8;text-shadow:0 1px 0 #0e1a10}#market .shelf.lg2 .sh-head{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cg fill='%235aa86a' opacity='.5'%3E%3Cellipse rx='2.6' ry='8' transform='rotate%28-28%29'/%3E%3Cellipse rx='2.4' ry='7' transform='rotate%2832%29 translate%281 1%29'/%3E%3C/g%3E%3C/svg%3E") right 4px center/22px no-repeat}
+  #market .shelf.lg2 .good{background:repeating-linear-gradient(0deg,rgba(0,0,0,0) 0 22px,rgba(40,30,5,.35) 22px 24px),linear-gradient(#a8925a,#6e5e30)}#market .shelf.lg2 .good canvas{background:radial-gradient(#3e6a4a,#142a1a)}
+  #market .shelf.lg3{background:linear-gradient(#5a1612,#320c0a);border-color:#1a0605;box-shadow:inset 0 -8px 0 #7a1e14,inset 0 0 0 2px #c9a24a}
+  #market .shelf.lg3 .sh-head b{color:#ffe2b0;text-shadow:0 1px 0 #1a0605}#market .shelf.lg3 .sh-head{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cpath d='M0-9 2-4 6-6 5-1 9 0 5 2 6 6 2 4 0 9-2 4-6 6-5 2-9 0-5-1-6-6-2-4Z' fill='%23c8341e' opacity='.55'/%3E%3C/svg%3E") right 4px center/22px no-repeat}
+  #market .shelf.lg3 .good{background:linear-gradient(#9a3a24,#5a1a10);box-shadow:inset 0 0 0 2px rgba(220,170,80,.55)}#market .shelf.lg3 .good canvas{background:radial-gradient(#6a3a48,#2a1020)}
+  #market .shelf.lg4{background:radial-gradient(120% 80% at 50% 0%,rgba(170,180,255,.18),transparent 60%),linear-gradient(#34324a,#1c1b2a);border-color:#0c0b14;box-shadow:inset 0 -8px 0 #3a3848,0 0 14px rgba(150,160,255,.25)}
+  #market .shelf.lg4 .sh-head b{color:#e6eaff;text-shadow:0 0 8px rgba(170,190,255,.8)}#market .shelf.lg4 .sh-head{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cpath d='M1-9C-3-4 6-2 5 3 4 7-5 7-6 2-7-3-1-4 1-9Z' fill='%23b8c0ff' opacity='.4'/%3E%3C/svg%3E") right 4px center/20px no-repeat}
+  #market .shelf.lg4 .good{background:linear-gradient(#5e5a6a,#36333f);box-shadow:inset 0 0 10px rgba(170,180,255,.25)}#market .shelf.lg4 .good canvas{background:radial-gradient(#3e4270,#12121e)}
+  #market .shelf.lg5{background:radial-gradient(1px 1px at 12% 20%,#fff 50%,transparent),radial-gradient(1px 1px at 38% 70%,#ffe6a8 50%,transparent),radial-gradient(1.4px 1.4px at 66% 30%,#fff 50%,transparent),radial-gradient(1px 1px at 84% 80%,#cfe0ff 50%,transparent),radial-gradient(1px 1px at 92% 12%,#fff 50%,transparent),linear-gradient(#232a70,#0f1238);border-color:#0a0a1e;box-shadow:inset 0 -8px 0 #2a2a5a,inset 0 0 0 2px #d4ac52}
+  #market .shelf.lg5 .sh-head b{color:#ffe08a;text-shadow:0 0 8px rgba(255,210,110,.7),0 1px 0 #17120e}#market .shelf.lg5 .sh-head{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cpath d='M0-9 1.8-1.8 9 0 1.8 1.8 0 9-1.8 1.8-9 0-1.8-1.8Z' fill='%23ffd76a' opacity='.8'/%3E%3C/svg%3E") right 4px center/22px no-repeat}
+  #market .shelf.lg5 .good{background:linear-gradient(#24213a,#13111f);box-shadow:inset 0 0 0 2px rgba(212,172,82,.7)}#market .shelf.lg5 .good canvas{background:radial-gradient(#2e3a90,#0c0f30)}
+  #market .shelf.lg5 .gn{color:#ffe08a}
+
   #market .sh-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}#market .sh-head b{font-size:15px;color:#fff}#market .req{margin-left:auto;font-size:11px;font-weight:800;background:#17120e;color:#d9c08a;padding:3px 8px;border-radius:8px}
   #market .goods{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   #market .good{position:relative;border:3px solid #17120e;border-radius:12px;background:linear-gradient(#7a5530,#4e341b);padding:4px 4px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer}
@@ -4769,15 +4784,15 @@ function catFree(ct){return !ct.act&&!ct.netted&&!ct.land&&!ct.stun&&!(ct.mv&&['
 function updateHaunters(dt){for(const h of HAUNTERS){h.t+=dt;const hm=haunterHome(h);
   if(h.state==='home'){h.x=hm.x;h.y=hm.y;const ct=cats.find(k=>k.cell&&!isOut(k)&&!k.escape&&!k.cursedBy&&(()=>{const v=vcellOf(k);return v.f===h.f&&v.c===h.c})());
     if(ct){if(tryDisarm(ct,HAUNTERS,h,'Haunter'))continue;heistEv('trap',ct,'Haunter');h.state='follow';h.t=0;h.cat=ct;h.left=false;ct.cursedBy=h;sfx('ghost')}}
-  else if(h.state==='follow'){const ct=h.cat;if(!ct||!ct.cell||isOut(ct)||ct.escape){if(ct)ct.cursedBy=null;h.state='away';h.t=0;continue}
+  else if(h.state==='follow'){const ct=h.cat;if(!ct||!ct.cell||isOut(ct)||ct.escape){if(ct&&ct.escape&&!isOut(ct)){h.balk={x:h.x,y:h.y,dx:ct.escape.dir<0?BAL:W-BAL,dir:ct.escape.dir};if(heard(h.x,h.y,60))sfx('ghost')}else h.balk=null;if(ct)ct.cursedBy=null;h.state='away';h.t=0;continue}   /* the cat got out with it in tow: it is barred at the door (drawn as h.balk) */
     const p=catWorldPos(ct),tx=p.x-ct.face*34,ty=p.y-CAT_WORLD*1.05+Math.sin(T*3+h.ph)*5;h.x+=(tx-h.x)*Math.min(1,dt*4);h.y+=(ty-h.y)*Math.min(1,dt*4);
     const v=vcellOf(ct);if(v.f!==h.f||v.c!==h.c)h.left=true;
     if(h.left&&catFree(ct)&&!ct.mv)haunterStrike(h)}  // e.g. once a cat trap or slip lets go
   else if(h.state==='strike'){const ct=h.cat;
     if(h.t>=.55){h.state='away';h.t=0;h.hit=false;if(ct)ct.cursedBy=null}}
-  else if(h.state==='away'&&h.t>=HN_BACK+HN_FORM){h.state='home';h.t=0;h.cat=null}
+  else if(h.state==='away'&&h.t>=HN_BACK+HN_FORM){h.state='home';h.t=0;h.cat=null;h.balk=null}
   if(h.state==='away'&&h.t>=HN_BACK&&h.t-dt<HN_BACK&&heard(hm.x,hm.y,40))sfx('ghost')}
-  for(const ct of cats){if(ct.unstun){ct.unstun.t+=dt;if(ct.unstun.t>=UNSTUN||ct.mv||ct.act||isOut(ct))ct.unstun=null}if(!ct.stun)continue;if(!ct.mv)ct.stun.t-=dt;if(ct.stun.t<=0||isOut(ct)){ct.unstun=ct.mv||isOut(ct)?null:{t:US_LAND,h:0};ct.stun=null;unlockQ(ct);if(ct.queued&&!isOut(ct)){const q=ct.queued;ct.queued=null;if(qFresh(q))runQueued(ct,q)}else if(ct===selCat&&isPOV()){const hd=heldDir();if(hd)moveCat(ct,hd[0],hd[1],'k')}}}}
+  for(const ct of cats){if(ct.unstun){ct.unstun.t+=dt;if(ct.unstun.t>=UNSTUN||ct.mv||ct.act||isOut(ct))ct.unstun=null}if(!ct.stun)continue;if(!ct.mv)ct.stun.t-=dt;if(ct.stun.t<=0||isOut(ct)){ct.unstun=ct.mv||isOut(ct)?null:{t:US_LAND,h:0};ct.stun=null;unlockQ(ct);if(ct.escPend&&!isOut(ct)&&ct.loot&&ct.cell&&isExitCol(ct.cell.c)){ct.unstun=null;startEscape(ct);continue}if(ct.queued&&!isOut(ct)){const q=ct.queued;ct.queued=null;if(qFresh(q))runQueued(ct,q)}else if(ct===selCat&&isPOV()){const hd=heldDir();if(hd)moveCat(ct,hd[0],hd[1],'k')}}}}
 function stunPose(ct,P){if(ct.stun.t<US_LAND&&!ct.mv)return unstunPose(ct,P,US_LAND-ct.stun.t);const e=STUN-ct.stun.t,jolt=Math.exp(-e*6);return{...P,sneak:false,crouch:0,scared:1,earsBack:1,puff:1,stretch:.5+.4*jolt,reach:.6+.2*Math.sin(T*23),reach2:.6+.2*Math.sin(T*19+1),
   headRot:-.25*jolt+Math.sin(T*9)*.12,tilt:Math.sin(T*31)*.05,sy:1.1+.08*jolt,sx:.92-.04*jolt+Math.sin(T*47)*.02,tailA:-1.3+Math.sin(T*13)*.15,tailCurl:-.5,pivY:.4,rot:Math.sin(T*6)*.08}}
 function stunHop(ct){if(ct.unstun||ct.mv||isOut(ct)||!ct.stun)return 0;const r=ct.stun.t,f=10+Math.sin(T*4)*4;if(r>=US_LAND)return f;const t=US_LAND-r;if(t>=US_DROP)return 0;
@@ -4809,7 +4824,19 @@ function drawHaunters(c,list=HAUNTERS,all=false){
     if(h.state==='home'){if(!all&&!fogAt(h.f,h.c).disc)continue;y=hm.y+Math.sin(T*2+h.ph)*5;x=hm.x;a=all?.95:.55+.15*Math.sin(T*1.5+h.ph)}
     else if(h.state==='follow'){a=.75;face=h.cat?h.cat.face:1}
     else if(h.state==='strike')continue;   /* drawn by drawHaunting, from where it stopped */
-    else{const RF0=HN_BACK+.4,RF=HN_FORM-.4;if(h.t<RF0||(!all&&!fogAt(h.f,h.c).disc))continue;const q=Math.min(1,(h.t-RF0)/RF),e=easeIO(q),idleY=hm.y+Math.sin(T*2+h.ph)*5,idleA=.55+.15*Math.sin(T*1.5+h.ph),fy=floorBottom(h.f)-12;
+    else{const B=h.balk;if(B&&h.t<1.15){   /* barred at the door: it lunges after the escaping cat, slams into the manor's edge as if into glass,
+        reels back with a wail, then comes apart into wisps that stream home */
+        const q=h.t,d=B.dir,tx=B.dx-d*14,lu=Math.min(1,q/.22),le=1-(1-lu)*(1-lu),rc=q<.22?0:easeOut(Math.min(1,(q-.22)/.3)),dis=q<.5?0:Math.min(1,(q-.5)/.65);
+        let gx=B.x+(tx-B.x)*le-d*rc*34+(q>.22&&q<.6?Math.sin(q*70)*3*(1-rc):0),gy=B.y-Math.sin(rc*Math.PI)*10;
+        if(q>.2&&q<.75){const r=(q-.2)/.55,fy0=floorTop(h.f),fh=FH;c.save();c.globalCompositeOperation='lighter';   /* the barrier lights up where it was struck */
+          for(let k=0;k<3;k++){const rr=r-k*.12;if(rr<=0||rr>=1)continue;c.globalAlpha=(1-rr)*.75;c.strokeStyle='rgba(200,180,255,.9)';c.lineWidth=3*(1-rr)+1;c.beginPath();c.ellipse(B.dx,gy,4+rr*10,14+rr*60,0,0,7);c.stroke()}
+          const g=c.createLinearGradient(B.dx-d*10,0,B.dx+d*4,0);g.addColorStop(0,'rgba(170,140,255,0)');g.addColorStop(1,`rgba(190,170,255,${.35*(1-r)})`);c.globalAlpha=1;c.fillStyle=g;c.fillRect(Math.min(B.dx-d*10,B.dx+d*4),fy0,14,fh);c.restore()}
+        const sq=q>.2&&q<.42?Math.sin((q-.2)/.22*Math.PI):0,a=.85*(1-dis);
+        if(a>.02){c.save();c.translate(gx,gy);c.scale(1-.3*sq,1+.18*sq);c.translate(-gx,-gy);drawGhostDog(c,gx,gy,1+.1*Math.sin(T*9)*(rc>0?1:0),a,d,true);c.restore()}
+        if(dis>0){const hx=hm.x,hy=hm.y;for(let k=0;k<12;k++){const u=Math.min(1,dis*1.15-k*.03);if(u<=0)continue;const e=easeIO(u),wx=gx+(hx-gx)*e+Math.sin(k*2.1+T*4)*12*(1-e),wy=gy+(hy-gy)*e-Math.sin(e*Math.PI)*40+Math.cos(k*1.7)*10*(1-e),al=(1-u)*.8;
+          if(al<=.02)continue;const g=c.createRadialGradient(wx,wy,1,wx,wy,8);g.addColorStop(0,`rgba(225,215,255,${al})`);g.addColorStop(1,'rgba(160,130,255,0)');c.fillStyle=g;c.beginPath();c.arc(wx,wy,8,0,7);c.fill()}}
+        continue}
+      const RF0=HN_BACK+.4,RF=HN_FORM-.4;if(h.t<RF0||(!all&&!fogAt(h.f,h.c).disc))continue;const q=Math.min(1,(h.t-RF0)/RF),e=easeIO(q),idleY=hm.y+Math.sin(T*2+h.ph)*5,idleA=.55+.15*Math.sin(T*1.5+h.ph),fy=floorBottom(h.f)-12;
       // wisps swirl in from the room and gather; the ghost rises out of them, wobbles into shape and settles into its idle bob
       for(let k=0;k<10;k++){const an=k*.628+T*3,rr2=(1-e)*70+6,wx=hm.x+Math.cos(an)*rr2,wy=idleY+Math.sin(an)*rr2*.45+(1-e)*30;c.globalAlpha=Math.sin(q*Math.PI)*.8;
         const g=c.createRadialGradient(wx,wy,1,wx,wy,9);g.addColorStop(0,'rgba(220,210,255,.9)');g.addColorStop(1,'rgba(160,130,255,0)');c.fillStyle=g;c.beginPath();c.arc(wx,wy,9,0,7);c.fill()}
@@ -6255,7 +6282,7 @@ function flushRaids(){if(!ONLINE||!MYID||raidFlushing)return;const q=(prog.get('
   Promise.all(q.map(r=>Promise.resolve().then(()=>ONLINE.doc('raids/'+r.id).set(r.doc)).then(()=>drop(r.id)).catch(e=>{if(e&&e.code==='permission-denied')drop(r.id)})))   // denied = it's already on the server (records can't be overwritten) or was refused: stop retrying
     .finally(()=>{raidFlushing=false})}
 addEventListener('online',()=>{try{flushRaids()}catch(e){}});
-const GAME_V=43; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
+const GAME_V=44; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
 const RAID_KEEP_DAYS=30,RAID_KEEP_MAX=40,REPLAY_KEEP=10;   // the log lists up to 40 break-ins from the last 30 days; only the newest 10 keep a replay (and a copy on the server)
 function raidList(){const h=(prog.get('raidHist',[])||[]).filter(x=>x&&!RAIDS.some(r=>r.id===x.id));return[...RAIDS,...h].sort((a,b)=>b.at-a.at).slice(0,RAID_KEEP_MAX)}
 const DEF_WIN=12,DEF_LOSS=10; // your rank when someone raids you, at equal ranks: + for a base that held, - for a robbery
@@ -6743,7 +6770,7 @@ function openMarket(){mkNew=new Set(marketFresh());if(mkNew.size){prog.set('seen
 function closeMarket(){mkEl.style.display='none';modalOpen=false}
 mkEl.addEventListener('pointerdown',e=>{mkEl._bd=e.target===mkEl;e.stopPropagation()});mkEl.addEventListener('click',e=>{if(e.target.closest('.x')||(e.target===mkEl&&mkEl._bd))closeMarket()});
 function renderMarket(){mkEl.querySelectorAll('.bal').forEach(b=>b.innerHTML=`<i class="coin"></i>${COINS}`);const box=mkEl.querySelector('.shelves');clearEl(box);
-  for(const L of LEAGUES){const unlocked=LEAGUE.n>=L.n;if(!unlocked){if(L.n===LEAGUE.n+1){const nt=document.createElement('div');nt.className='nextNote';nt.textContent=`Reach ${L.min} rank to unlock the ${L.name} shelf`;box.appendChild(nt)}continue}const sec=document.createElement('div');sec.className='shelf'+(unlocked?'':' locked');
+  for(const L of LEAGUES){const unlocked=LEAGUE.n>=L.n;if(!unlocked){if(L.n===LEAGUE.n+1){const nt=document.createElement('div');nt.className='nextNote';nt.textContent=`Reach ${L.min} rank to unlock the ${L.name} shelf`;box.appendChild(nt)}continue}const sec=document.createElement('div');sec.className='shelf lg'+L.n+(unlocked?'':' locked');
     sec.innerHTML=`<div class="sh-head">${leagueBadge(L,26)}<b>${L.name}</b>${unlocked?'':`<span class="req">Reach ${L.min} rank</span>`}</div><div class="goods"></div>`;
     const goods=sec.querySelector('.goods');
     const cats=COATS.filter(k=>CAT_LEAGUE[k.name]===L.n);
@@ -7711,7 +7738,7 @@ refreshLeagueUI();teamNudgeUI();
 const GROUND_CAT_Y=12,ESC_G=1500;
 // escape is a little physics run: keep running across the balcony, leap off the edge with the same momentum,
 // fall in a true arc to the street, land, and sprint away
-function startEscape(ct){const p=catWorldPos(ct),dir=ct.cell&&ct.cell.c===NC-1?1:-1;
+function startEscape(ct){if(ct.stun&&!isOut(ct)){ct.escPend=true;ct.mv=null;ct.queued=null;return}ct.escPend=false;const p=catWorldPos(ct),dir=ct.cell&&ct.cell.c===NC-1?1:-1;   /* stunned on the balcony with the treasure: it gets away once it can move again */
   ct.escape={phase:'run',t:0,pt:0,x:p.x,y:p.y,vx:dir*H_SPEED,vy:0,dir};ct.mv=null;ct.queued=null;ct.face=dir;if(selCat===ct)camFollow=false}
 const H_SPEED=200/1.5; // same pace as the sneak between rooms
 function escPos(ct){return{x:ct.escape.x,y:ct.escape.y}}
