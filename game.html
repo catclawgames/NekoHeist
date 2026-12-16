@@ -2331,7 +2331,7 @@ function drawFootprints(c){if(T<printT-.5)PRINTS.length=0;printT=T;   // a repla
   const LIFE=7;while(PRINTS.length&&T-PRINTS[0].t>LIFE)PRINTS.shift();
   c.save();c.fillStyle='#1f1208';
   for(const q of PRINTS){const age=T-q.t,a=Math.min(1,age*6)*(1-age/LIFE);if(a<=.01)continue;c.globalAlpha=a*.42;
-    if(q.land){const S=q.dog?1.4:1,k=Math.min(1,age/.2),e=1-(1-k)*(1-k);   /* landing mark: a dusty dent where it hit, ringed by a broken scuff, with a few specks kicked out */
+    if(q.land){const S=q.dog?2:1.5,k=Math.min(1,age/.2),e=1-(1-k)*(1-k);   /* landing mark: a dusty dent where it hit, ringed by a broken scuff, with a few specks kicked out */
       c.globalAlpha=a*.32;c.beginPath();c.ellipse(q.x,q.y,5.5*S,1.8*S,0,0,7);c.fill();
       c.globalAlpha=a*.5;c.save();c.strokeStyle='#1f1208';c.lineWidth=1.1*S;c.lineCap='round';const rx=(6+5*e)*S,ry=(2+1.4*e)*S;
       for(let i=0;i<6;i++){const a0=q.s*6.28+i*1.047,a1=a0+.62;c.beginPath();c.ellipse(q.x,q.y,rx,ry,0,a0,a1);c.stroke()}c.restore();
