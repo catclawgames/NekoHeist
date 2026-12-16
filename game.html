@@ -6540,8 +6540,18 @@ function showRaidCard(o,done){const held=o.delta>=0,list=o.list||[],nm=r=>escHtm
   el.innerHTML=`<span class="rib">${held?'DEFENDED':'BREAK-IN'}</span>${icon}<div class="tx"><div class="tt">${held?'Your manor held!':'You were robbed!'}</div><div class="sb">${sub}</div><div class="hn">Tap to watch the replay</div></div><div class="dl"><span>${held?'+':'−'}0</span><small>RANK</small></div>`;
   const tb=document.getElementById('coinPill').getBoundingClientRect();el.style.top=Math.round(tb.bottom+16)+'px';document.body.appendChild(el);
   let gone=false,watch=0;const D=Math.abs(o.delta),num=el.querySelector('.dl span');
-  const leave=(then)=>{if(gone)return;gone=true;clearInterval(watch);clearTimeout(auto);finishBar();
-    el.animate([{transform:'translateX(-50%)',opacity:1},{transform:'translate(-50%,-30px) scale(.96)',opacity:0}],{duration:260,easing:'ease-in',fill:'forwards'}).onfinish=()=>{el.remove();done();then&&then()}};
+  const leave=(then,quick)=>{if(gone)return;gone=true;clearInterval(watch);clearTimeout(auto);finishBar();
+    const tg=document.getElementById('raidBtn'),tb=tg&&tg.getBoundingClientRect(),fin=()=>{el.remove();done();then&&then()};
+    if(quick||!tb||!tb.width){el.animate([{transform:'translateX(-50%)',opacity:1},{transform:'translate(-50%,-30px) scale(.96)',opacity:0}],{duration:260,easing:'ease-in',fill:'forwards'}).onfinish=fin;return}
+    /* tucks itself into the defense log like a window minimising into the dock: the top edge pinches toward the button first, then the rest of the
+       card funnels after it as it slides and shrinks in; the button takes it with a little bounce */
+    const r=el.getBoundingClientRect(),bx=tb.left+tb.width/2,by=tb.top+tb.height/2,nx=Math.max(.06,Math.min(.94,(bx-r.left)/r.width)),np=nx*100,L=-8,R=108,T0=-14,B0=118;
+    const ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)},neck=Math.max(.04,tb.width*.5/r.width);
+    const K=[];for(let i=0;i<=16;i++){const u=i/16,wt=1-(1-neck)*.55*ss(0,.5,u)-(1-neck)*.45*ss(.5,1,u),wb=1-(1-neck)*.25*ss(.2,.7,u)-(1-neck)*.75*ss(.7,1,u),m=Math.pow(ss(.12,1,u),1.25),tw=Math.max(.06,tb.width/r.width),th=Math.max(.06,tb.height/r.height),sx=1-(1-tw)*ss(.08,.8,u),sy=1-(1-th)*ss(.32,1,u);
+      const xl=w=>(np-(np-L)*w).toFixed(1)+'%',xr=w=>(np+(R-np)*w).toFixed(1)+'%';
+      K.push({transform:`translateX(-50%) translate(${((bx-(r.left+nx*r.width))*m).toFixed(1)}px,${((by-r.top)*m).toFixed(1)}px) scale(${sx.toFixed(3)},${sy.toFixed(3)})`,clipPath:`polygon(${xl(wt)} ${T0}%,${xr(wt)} ${T0}%,${xr(wb)} ${B0}%,${xl(wb)} ${B0}%)`,opacity:u<.86?1:1-(u-.86)/.14,offset:u})}
+    el.style.transformOrigin=`${np}% 0%`;try{sfx('hush')}catch(e){}
+    el.animate(K,{duration:620,easing:'linear',fill:'forwards'}).onfinish=()=>{tg.animate([{transform:'scale(1)'},{transform:'scale(1.16)',offset:.35},{transform:'scale(.95)',offset:.7},{transform:'scale(1)'}],{duration:380,easing:'ease-out'});fin()}};
   /* the bar catches up to the real rank however the card ends */
   let barDone=false;const finishBar=()=>{if(barDone)return;barDone=true;rankShow=null;try{refreshLeagueUI()}catch(e){}};
   el.addEventListener('click',()=>leave(()=>{try{openRaidLog()}catch(e){}}));
@@ -6563,12 +6573,14 @@ function showRaidCard(o,done){const held=o.delta>=0,list=o.list||[],nm=r=>escHtm
   const fly=()=>{if(gone)return;const lb=document.getElementById('leagueBar'),a=el.querySelector('.dl').getBoundingClientRect(),b=lb.getBoundingClientRect();
     const f=document.createElement('div');f.className='rankFly';f.style.background=held?'#7fd36a':'#ff7a5a';f.textContent=(held?'+':'−')+D;document.body.appendChild(f);
     const x0=a.left+a.width/2-18,y0=a.top+4,x1=b.right-40,y1=b.top+b.height/2-12;
-    f.animate([{transform:`translate(${x0}px,${y0}px) scale(1)`},{transform:`translate(${(x0+x1)/2}px,${Math.min(y0,y1)-34}px) scale(1.15)`,offset:.5},{transform:`translate(${x1}px,${y1}px) scale(.6)`,opacity:.2}],{duration:560,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>{f.remove();if(barDone)return;
+    const cx=(x0+x1)/2,cy=Math.min(y0,y1)-40,FK=[];for(let i=0;i<=18;i++){const u=i/18,q=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,w=1-q,x=w*w*x0+2*w*q*cx+q*q*x1,y=w*w*y0+2*w*q*cy+q*q*y1,sc=1+.14*Math.sin(Math.min(1,q/.55)*Math.PI/2)-.48*Math.max(0,(q-.55)/.45);
+      FK.push({transform:`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${sc.toFixed(3)})`,opacity:q<.8?1:1-(q-.8)/.2*.75,offset:u})}   /* one smooth eased curve into the bar (no stop at the top of the hop) */
+    f.animate(FK,{duration:680,easing:'linear',fill:'forwards'}).onfinish=()=>{f.remove();if(barDone)return;
       sfx(held?'coinAt':'tick');lb.animate([{boxShadow:'0 0 0 0 rgba(0,0,0,0)'},{boxShadow:`0 0 0 4px ${held?'rgba(127,211,106,.8)':'rgba(255,110,80,.8)'}`},{boxShadow:'0 0 0 0 rgba(0,0,0,0)'}],{duration:700});
       const r0=o.r0,r1=o.r1,t0=performance.now(),C=650;const step=()=>{if(barDone)return;const q=Math.min(1,(performance.now()-t0)/C);rankShow=Math.round(r0+(r1-r0)*(1-Math.pow(1-q,3)));try{refreshLeagueUI()}catch(e){}if(q<1)requestAnimationFrame(step);else finishBar()};step()}};
   const auto=setTimeout(()=>leave(),5200);
   /* step aside at once if anything else takes over the hub (a popup, a heist starting, the editor) */
-  watch=setInterval(()=>{if(MODE!=='hub'||modalOpen||trans||finding)leave()},150)}
+  watch=setInterval(()=>{if(MODE!=='hub'||modalOpen||trans||finding)leave(null,true)},150)}   // something else took over: just step aside
 /* once, in the quiet stretch of the first climb: how far you are to the Thief League, and a peek at what unlocks there */
 function climbTipDue(){try{return MODE==='hub'&&LEAGUE.n===1&&RANK>=100&&leagueOf(Math.max(BEST||0,prog.get('bestRank',0)|0)).n<2&&!store.get('climbTipDone',false)&&!document.querySelector('#hubLeft .hl,#heistBtn.hl,#heistBtn.hl2')}catch(e){return false}}
 let climbQueued=false;setInterval(()=>{if(!climbQueued&&climbTipDue()&&nqCalm()){climbQueued=true;queueCard(showClimbTip)}},1000);
