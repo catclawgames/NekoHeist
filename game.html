@@ -909,9 +909,9 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
       tone(132,.2,{type:'sine',vol:.34,f2:82,att:.002});noise(.12,{vol:.24,f:380,type:'lowpass',att:.001});   /* the chest lands */
       for(const [f,v,d] of [[540,.05,.12],[860,.035,.09],[1320,.02,.06]])tone(f,d,{type:'sine',vol:v,att:.001});noise(.05,{vol:.09,f:900,q:2.2,att:.001});   /* the box's wooden ring */
       noise(.02,{vol:.08,f:3200,q:4,at:.035,att:.001});noise(.018,{vol:.06,f:3600,q:4,at:.075,att:.001});   /* the latch jumps */
-      for(let i=0;i<14;i++){const k=i/14,at=.02+k*.22+sr()*.02,v=.07*(1-k*.6),f=2100+sr()*1600;noise(.014,{vol:v,f:4200+sr()*1500,q:4,at,att:.001});tone(f,.05,{type:'sine',vol:v*.18,at,att:.001})}   /* the hoard shifting inside */
-      const tink=(f,at,v)=>{noise(.01,{vol:v*1.2,f:7200,q:2.5,at,att:.001});for(const [m,d,w] of [[1,.45,1],[2.71,.26,.45],[5.13,.14,.22]])tone(f*m,d,{type:'sine',vol:v*w,at,att:.001,rev:.25})};
-      tink(2320,.2,.05);tink(2760,.29,.045);tink(3110,.37,.05);   /* a few coins ringing out on top: the rewarding bit */
+      for(let i=0;i<14;i++){const k=i/14,at=.02+k*.22+sr()*.02,v=.08*(1-k*.6),f=900+sr()*700;noise(.018,{vol:v,f:1900+sr()*900,q:3,at,att:.001});tone(f,.08,{type:'sine',vol:v*.22,at,att:.001})}   /* the hoard of heavy coins shifting inside */
+      const clunk=(f,at,v)=>{noise(.014,{vol:v*.9,f:2600,q:1.8,at,att:.001});tone(f*.3,.07,{type:'sine',vol:v*.8,f2:f*.22,at,att:.001});for(const [m,d,w] of [[1,.7,1],[2.32,.4,.45],[4.05,.2,.2]])tone(f*m,d,{type:'sine',vol:v*w,at,att:.001,rev:.3})};
+      clunk(780,.2,.06);clunk(910,.29,.055);clunk(1040,.37,.06);   /* a few big, heavy gold coins clunking down on top: the rewarding bit */
       tone(110,.14,{type:'sine',vol:.2,f2:70,at:.42,att:.004});noise(.14,{vol:.1,f:600,type:'lowpass',at:.42,att:.01})},   /* into the bag */
     coin(){ /* two real coins touching: each 'tink' is a quick metallic click and a few bright, slightly out-of-tune partials that ring off */
       const tink=(f,at,v)=>{noise(.012,{vol:v*1.4,f:7500,q:2.5,at,att:.001});for(const [m,d,w] of [[1,.38,1],[2.71,.22,.5],[5.13,.12,.28],[8.6,.07,.14]])tone(f*m,d,{type:'sine',vol:v*w,at,att:.001,rev:.18})};
