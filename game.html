@@ -2159,24 +2159,36 @@ function buildManor(){
 /* ============ SHUTTER SPRITE ============ */
 let shutterImg=null;
 function buildShutter(){
-  seed=99;const w=SH_W,h=FH;shutterImg=mk(w*RES,h*RES);const m=shutterImg.getContext('2d');m.scale(RES,RES);
-  const mid=h*.56;
+  seed=99;const w=SH_W,h=FH,v=RVv();shutterImg=mk(w*RES,h*RES);const m=shutterImg.getContext('2d');m.scale(RES,RES);
+  const mid=h*.56,P=v.celest?{gl:'rgba(150,140,255,.26)',lat:'#c9a24a',bd:'#1d1a2b',fr:'#15121e'}:v.ghost?{gl:'rgba(170,175,230,.16)',lat:'#3a3646',bd:'#4a4752',fr:'#2a2833'}:v.maple?{gl:'rgba(240,170,150,.2)',lat:'#5a1612',bd:'#8a3a24',fr:'#7a1e14'}:v.bamboo?{gl:'rgba(170,225,200,.2)',lat:'#9a8448',bd:'#8c7a42',fr:'#4a3e1e'}:{gl:'rgba(150,175,220,.22)',lat:'#5a3e20',bd:'#6e4f27',fr:'#3a2715'};
+  /* per league: bamboo slats and a red cord (Thief), red lacquer with gold fittings and a maple crest (Burglar), warped grey boards with a broken
+     bar and a talisman (Phantom), black lacquer with a gold lattice, gold stars and a crescent pull (Legend) */
   // lattice upper
-  m.fillStyle='rgba(150,175,220,.22)';m.fillRect(3,3,w-6,mid-3);
-  m.fillStyle='#5a3e20';
-  for(let y=14;y<mid;y+=13){m.fillRect(6,y-2,w-12,4)}
+  m.fillStyle=P.gl;m.fillRect(3,3,w-6,mid-3);
+  m.fillStyle=P.lat;
+  for(let y=14;y<mid;y+=13){if(v.ghost&&y===40){m.fillRect(6,y-2,w*.38,4);m.save();m.translate(w*.62,y);m.rotate(.35);m.fillRect(-6,-2,w*.3,4);m.restore();continue}m.fillRect(6,y-2,w-12,4)}
   for(const fx of [w/3,w*2/3])m.fillRect(fx-2,6,4,mid-6);
   m.strokeStyle='rgba(15,8,0,.7)';m.lineWidth=1;
-  for(let y=14;y<mid;y+=13){m.strokeRect(6,y-2,w-12,4)}
+  for(let y=14;y<mid;y+=13){if(v.ghost&&y===40)continue;m.strokeRect(6,y-2,w-12,4)}
+  if(v.bamboo)for(const fx of [w/3,w*2/3])bambooNodes(m,fx-2,4,6,mid,13,5);
+  if(v.celest){for(let k=0;k<7;k++){m.fillStyle='rgba(255,245,210,.85)';m.fillRect(8+R()*(w-16),6+R()*(mid-12),1.2,1.2)}}
   // lower boards
-  wood(m,6,mid,w-12,h-mid-10,'#6e4f27','v');
-  m.strokeStyle='rgba(15,8,0,.6)';m.lineWidth=1.6;for(const fx of [w/3,w*2/3]){m.beginPath();m.moveTo(fx,mid);m.lineTo(fx,h-10);m.stroke()}
+  wood(m,6,mid,w-12,h-mid-10,P.bd,'v');
+  if(v.bamboo){for(let x=6;x<w-6;x+=6.5){m.fillStyle='rgba(30,25,5,.35)';m.fillRect(x,mid,1,h-mid-10)}for(let k=0;k<7;k++)bambooNodes(m,6+k*6.5,6,mid,h-10,20,k*5)}
+  else{m.strokeStyle='rgba(15,8,0,.6)';m.lineWidth=1.6;for(const fx of [w/3,w*2/3]){m.beginPath();m.moveTo(fx,mid);m.lineTo(fx,h-10);m.stroke()}}
+  if(v.ghost){m.strokeStyle='rgba(10,8,15,.8)';m.lineWidth=1.1;m.beginPath();m.moveTo(w*.3,mid+6);m.lineTo(w*.36,mid+20);m.lineTo(w*.28,mid+34);m.stroke();ofuda(m,w*.62,mid+8,30,.12)}
+  if(v.maple)mapleLeaf(m,w/2,mid+(h-mid-10)*.4,8,0,'rgba(230,180,90,.75)');
+  if(v.celest){m.strokeStyle='rgba(212,172,82,.6)';m.lineWidth=1;m.strokeRect(9,mid+4,w-18,h-mid-18);for(const [sx,sy] of [[.3,.3],[.7,.55],[.4,.75]]){const x=w*sx,y=mid+(h-mid-10)*sy;m.fillStyle='#ffd76a';m.beginPath();for(let q=0;q<10;q++){const a=-Math.PI/2+q*Math.PI/5,r=q%2?1.2:3.2;q?m.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r):m.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}m.fill()}}
   // frame
-  wood(m,0,0,6,h,'#3a2715','v');wood(m,w-6,0,6,h,'#3a2715','v');
-  wood(m,0,0,w,7,'#3a2715','h');wood(m,0,mid-3,w,6,'#3a2715','h');wood(m,0,h-11,w,11,'#3a2715','h');
+  wood(m,0,0,6,h,P.fr,'v');wood(m,w-6,0,6,h,P.fr,'v');
+  wood(m,0,0,w,7,P.fr,'h');wood(m,0,mid-3,w,6,P.fr,'h');wood(m,0,h-11,w,11,P.fr,'h');
   m.lineWidth=1.6;m.strokeStyle=OUT;[[0,0,6,h],[w-6,0,6,h],[0,mid-3,w,6],[0,h-11,w,11]].forEach(r=>m.strokeRect(...r));
-  // iron ring pull
-  m.beginPath();m.arc(w/2,h-24,4,0,7);m.strokeStyle='#1e1a17';m.lineWidth=2;m.stroke();
+  if(v.maple||v.celest){m.fillStyle=v.celest?'#d4ac52':'#c9a24a';for(const [x,y] of [[0,0],[w-8,0],[0,h-11],[w-8,h-11],[0,mid-3],[w-8,mid-3]])m.fillRect(x,y,8,v.celest?3:6)}   /* gold fittings */
+  if(v.celest){m.fillStyle='#d4ac52';m.fillRect(6,6,w-12,1.2);m.fillRect(6,h-11,w-12,1.2)}
+  if(v.bamboo){m.strokeStyle='#a8321e';m.lineWidth=1.6;m.beginPath();m.moveTo(w*.5,mid-3);m.quadraticCurveTo(w*.42,mid+8,w*.5,mid+14);m.stroke()}   /* a red cord */
+  // the pull
+  if(v.celest)crescent(m,w/2,h-24,5,'#ffd76a',P.bd);
+  else{m.beginPath();m.arc(w/2,h-24,4,0,7);m.strokeStyle=v.maple?'#e8b84a':v.bamboo?'#b09858':v.ghost?'#5a4030':'#1e1a17';m.lineWidth=2;m.stroke()}
   m.beginPath();m.rect(1.5,1.5,w-3,h-3);strokeOut(m,3);
   grain(shutterImg,.42,.35);
 }
@@ -3124,6 +3136,12 @@ const VAULT_DESIGNS=[
   {name:'Dragon Hoard',price:7000,wall:'scales',wc:'#221d2c',scale:'#d4a640',pil:'#0d0b12',stud:'#ffd75a',frame:'gold',door:['#463f56','#241f30','#100d17'],dstud:'#ffd75a',dline:'rgba(255,215,90,.85)',lin:'#2fd07a',emblem:'dragon',gem:'#2fd07a',decor:['hoard','gems'],fx:'sparkle',glow:1.4},
   {name:'Celestial Vault',price:12000,wall:'stars',wc:'#151b44',pil:'#0b0f2a',stud:'#cfe0ff',frame:'silver',door:['#eef4ff','#a9b8e8','#56669f'],dstud:'#ffffff',dline:'rgba(30,40,95,.6)',lin:'#9fe8ff',emblem:'star',gem:'#bff4ff',decor:['gems'],fx:'stars',dial:'silver',glow:1.2},
   {name:'Imperial Sakura',price:20000,wall:'sakura',wc:'#f6e7dc',pil:'#7a2e3c',stud:'#ffd9e4',frame:'rose',door:['#fff4ee','#f2c9c0','#c8857a'],dstud:'#fff7d0',dline:'rgba(140,60,60,.6)',lin:'#ff5a8a',emblem:'sakura',gem:'#ff7aa8',decor:['curtains','hoard','gems'],fx:'petals',dial:'rose',glow:1.5}];
+/* the free starter vault (design 0) is dressed for the league of the manor it stands in; the bought designs keep their own look */
+const VAULT_LEAGUE={2:{wall:'marble',wc:'#46644a',vein:'rgba(200,240,200,.28)',pil:'#2c3a1c',stud:'#c8b070',frame:'brass',door:['#dcc890','#9a7a3a','#4e3a18'],dstud:'#f4e2a8',dline:'rgba(40,30,8,.7)',lin:'#5aa86a',emblem:'lattice',dial:'brass',decor:['bamboo']},
+  3:{wall:'lacquer',wc:'#6a1a12',pil:'#1b0f0e',stud:'#e2b04a',frame:'gold',door:['#6a2c1e','#341410','#140806'],dstud:'#e8b84e',dline:'rgba(232,184,78,.85)',lin:'#e8b84e',emblem:'maple',decor:['lanterns','leaves']},
+  4:{wall:'stone',wc:'#4a4856',pil:'#1c1b24',stud:'#6a6878',frame:'iron',door:['#7e7e8c','#4a4a58','#24242e'],dstud:'#a8a6b6',dline:'rgba(10,10,20,.7)',dial:'brass',decor:['chains'],fx:'wisps'},
+  5:{wall:'stars',wc:'#151b44',pil:'#0b0f2a',stud:'#ffd75a',frame:'gold',door:['#343a86','#181c52','#0a0c2a'],dstud:'#ffd75a',dline:'rgba(255,215,90,.8)',lin:'#ffd75a',emblem:'moon',decor:['gems'],fx:'stars',dial:'brass',glow:1.1}};
+function vdDef(i){const n=(SCENE&&SCENE.n)||1;return i===0&&VAULT_LEAGUE[n]?Object.assign({},VAULT_DESIGNS[0],VAULT_LEAGUE[n]):VAULT_DESIGNS[i]}
 const VD_N=VAULT_DESIGNS.length,vdClamp=d=>Number.isInteger(d)&&d>=0&&d<VD_N?d:0;
 let VD=0;   // design of the vault in the manor being shown in a heist
 let vaultLevel=Math.max(0,Math.min(VD_N-1,prog.get('vaultLevel',0)|0)),vaultDesign=Math.min(vaultLevel,Math.max(0,prog.get('vaultDesign',0)|0));
@@ -3131,7 +3149,7 @@ const VFRAME={gold:['#fbe08a','#d9a440','#9a6a1c'],iron:['#a7adb7','#646a74','#3
 let VAULT_IMGS={};
 function vaultBgDraw(c,img,x0,y0,cc){const l=cc===1?10:8,r=cc===NC-2?10:8;c.save();c.beginPath();c.rect(x0+l,y0,ROOM-l-r,FH);c.clip();c.drawImage(img,x0,y0,ROOM,FH);c.restore()}
 function vaultImgs(i){i=vdClamp(i);if(!VAULT_IMGS[i])VAULT_IMGS[i]=buildVaultDesign(i);return VAULT_IMGS[i]}
-function buildVaultDesign(i){const D=VAULT_DESIGNS[i];seed=777+i*101;const w=ROOM,h=FH,fy=h-22,cx=V_CX,x0=cx-V_DW/2,y0=V_TOP,dh=fy-y0;
+function buildVaultDesign(i){const D=vdDef(i);seed=777+i*101;const w=ROOM,h=FH,fy=h-22,cx=V_CX,x0=cx-V_DW/2,y0=V_TOP,dh=fy-y0;
   const bg=mk(w*RES,h*RES);let m=bg.getContext('2d');m.scale(RES,RES);m.lineCap='round';m.lineJoin='round';
   const FR=VFRAME[D.frame]||VFRAME.gold,metal=(x,y,ww,hh,cols)=>{const gg=m.createLinearGradient(x,y,x,y+hh);gg.addColorStop(0,cols[0]);gg.addColorStop(.5,cols[1]);gg.addColorStop(1,cols[2]);m.fillStyle=gg;m.fillRect(x,y,ww,hh);m.beginPath();m.rect(x,y,ww,hh);strokeOut(m,2)};
   const coin=(x,y,r)=>{m.beginPath();m.ellipse(x,y,r,r*.55,0,0,7);m.fillStyle=R()<.5?'#ffd75a':'#f2b93a';m.fill();m.lineWidth=.9;m.strokeStyle='#7a5010';m.stroke()};
@@ -3168,6 +3186,10 @@ function buildVaultDesign(i){const D=VAULT_DESIGNS[i];seed=777+i*101;const w=ROO
   if(dec.includes('lanterns'))for(const lx of [LX,RX]){m.strokeStyle=OUT;m.lineWidth=1.2;m.beginPath();m.moveTo(lx,0);m.lineTo(lx,22);m.stroke();m.beginPath();m.ellipse(lx,34,9,12,0,0,7);const lg=m.createRadialGradient(lx-2,32,1,lx,34,12);lg.addColorStop(0,'#ffcf7a');lg.addColorStop(1,'#c8282e');m.fillStyle=lg;m.fill();strokeOut(m,1.6);
     m.fillStyle='#1b0f0e';m.fillRect(lx-5,21,10,3);m.fillRect(lx-5,45,10,3);m.strokeStyle='rgba(60,10,10,.5)';m.lineWidth=.8;for(const yy of [29,34,39]){m.beginPath();m.moveTo(lx-8,yy);m.lineTo(lx+8,yy);m.stroke()}}
   if(dec.includes('coins')||dec.includes('hoard')){const big=dec.includes('hoard');for(const px of [LX,RX]){const n=big?22:10;for(let k=0;k<n;k++){const row=Math.floor(Math.sqrt(k*(big?.7:1.2)));coin(px+(R()-.5)*(big?30:20)*(1-row*.12),fy-2-row*3.2-R()*1.5,3.4)}}}
+  if(dec.includes('chains'))for(const lx of [LX,RX]){for(let k=0;k<9;k++){const yy=4+k*7;m.beginPath();m.ellipse(lx+(k%2?.6:-.6),yy,k%2?1.6:3,4.2,0,0,7);m.lineWidth=k%2?2.2:1.8;m.strokeStyle='#2a282e';m.stroke();m.lineWidth=.8;m.strokeStyle='rgba(170,165,180,.7)';m.stroke()}
+    rr(m,lx-6,66,12,10,2);m.fillStyle='#5a4a30';m.fill();strokeOut(m,1.4);m.beginPath();m.arc(lx,66,4,Math.PI,0);m.lineWidth=1.8;m.strokeStyle='#2a282e';m.stroke();ofuda(m,lx,80,22,(lx<w/2?-1:1)*.08)}   /* Phantom: chains, padlocks and talismans */
+  if(dec.includes('bamboo'))for(const lx of [LX,RX]){for(const dx of [-6,4]){wood(m,lx+dx-2,0,4,fy,'#9a8448','v');bambooNodes(m,lx+dx-2,4,0,fy,22,dx*3)}m.fillStyle='rgba(80,140,70,.85)';for(let k=0;k<5;k++){m.beginPath();m.ellipse(lx+(k%2?7:-7),14+k*16,7,2,(k%2?1:-1)*.5,0,7);m.fill()}}   /* Thief: bamboo stalks */
+  if(dec.includes('leaves'))for(let k=0;k<12;k++)mapleLeaf(m,14+R()*(w-28),fy-2-R()*4,3+R()*2,R()*6,R()<.5?'#c8341e':'#e07a2a');   /* Burglar: leaves on the floor */
   if(dec.includes('gems'))for(const [px,col] of [[LX-6,D.gem||'#3b6fe0'],[RX+6,'#e0283a'],[LX+7,'#2fd07a'],[RX-7,D.gem||'#bff4ff']])gemAt(px,fy-(dec.includes('hoard')?13:8)-R()*3,3.2,col);
   // alcove behind the doors (treasure sits here)
   m.fillStyle='#160f08';m.fillRect(x0,y0,V_DW,dh);
@@ -3189,6 +3211,7 @@ function buildVaultDesign(i){const D=VAULT_DESIGNS[i];seed=777+i*101;const w=ROO
     m.strokeStyle='rgba(255,255,255,.35)';m.lineWidth=1;m.beginPath();m.moveTo(7,py+ph);m.lineTo(7,py+1);m.lineTo(dw-7,py+1);m.stroke()}
   if(D.emblem==='lattice'){m.save();m.beginPath();m.rect(8,8,dw-16,ph-4);m.clip();m.strokeStyle='#ffe08a';m.lineWidth=1.3;for(let k=-60;k<60;k+=8){m.beginPath();m.moveTo(8+k,8);m.lineTo(8+k+60,8+60);m.moveTo(8+k+60,8);m.lineTo(8+k,8+60);m.stroke()}m.restore()}
   const ex=dw/2,ey=6+ph/2;m.save();m.translate(ex,ey);
+  if(D.emblem==='maple')mapleLeaf(m,0,0,10,0,'#f0c060');
   if(D.emblem==='kamon'){m.beginPath();m.arc(0,0,9,0,7);m.lineWidth=1.8;m.strokeStyle='#e8b84e';m.stroke();for(let k=0;k<3;k++){const a=k*2.094;m.beginPath();m.arc(Math.cos(a)*4,Math.sin(a)*4,3,0,7);m.fillStyle='#e8b84e';m.fill()}}
   else if(D.emblem==='moon'){m.beginPath();m.arc(0,0,9,0,7);m.fillStyle='#f4f7ff';m.fill();m.beginPath();m.arc(4,-3,8,0,7);m.fillStyle=D.door[1];m.fill();m.beginPath();m.arc(0,0,9,0,7);m.lineWidth=1.2;m.strokeStyle='rgba(55,65,95,.6)';m.stroke()}
   else if(D.emblem==='gem'||D.emblem==='star'){if(D.emblem==='star'){m.beginPath();for(let k=0;k<8;k++){const r=k%2?3.5:11,a=k*.785-1.57;m.lineTo(Math.cos(a)*r,Math.sin(a)*r)}m.closePath();m.fillStyle='#ffffff';m.fill();m.lineWidth=1.2;m.strokeStyle='#56669f';m.stroke()}
@@ -3207,12 +3230,13 @@ function drawVaultFx(c,D,x0,y0){if(!D.fx)return;const fy=y0+FH-22;
   if(D.fx==='sparkle'||D.fx==='stars'){const n=D.fx==='stars'?9:6;c.save();c.globalCompositeOperation='lighter';
     for(let k=0;k<n;k++){const ph=(T*.7+k*.37)%1,a=Math.sin(ph*Math.PI),hx=Math.sin(k*91.7)*.5+.5,hy=Math.sin(k*47.3)*.5+.5,x=x0+16+hx*(ROOM-32),y=D.fx==='stars'?y0+6+hy*(FH-40):fy-6-hy*(FH-40)*(k%2?.25:.9),r=(D.fx==='stars'?2.4:3)*a;
       c.fillStyle=D.fx==='stars'?`rgba(200,225,255,${a})`:`rgba(255,240,180,${a})`;c.beginPath();for(let q=0;q<8;q++){const rr2=q%2?r*.25:r*1.6,an=q*.785;c.lineTo(x+Math.cos(an)*rr2,y+Math.sin(an)*rr2)}c.closePath();c.fill()}c.restore()}
+  else if(D.fx==='wisps'){c.save();c.globalCompositeOperation='lighter';for(let k=0;k<4;k++){const ph=(T*.18+k/4)%1,x=x0+30+((Math.sin(k*7.1)*.5+.5)*(ROOM-60))+Math.sin(T*1.1+k)*12,y=y0+FH-30-ph*(FH-50),a=Math.sin(ph*Math.PI)*.6,g=c.createRadialGradient(x,y,1,x,y,10);g.addColorStop(0,`rgba(200,210,255,${a})`);g.addColorStop(1,'rgba(150,160,255,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,10,0,7);c.fill()}c.restore()}   /* Phantom: wisps rising */
   else if(D.fx==='petals'){c.save();c.beginPath();c.rect(x0+12,y0,ROOM-24,FH-22);c.clip();for(let k=0;k<7;k++){const ph=(T*.12+k/7)%1,x=x0+20+((Math.sin(k*13.1)*.5+.5)*(ROOM-40))+Math.sin(T*1.3+k)*10,y=y0-6+ph*(FH-12);
     c.save();c.translate(x,y);c.rotate(T*1.5+k);c.globalAlpha=Math.min(1,(1-ph)*4);c.fillStyle=k%2?'#ffb7cb':'#ff9bb7';c.beginPath();c.ellipse(0,0,3.4,2.2,0,0,7);c.fill();c.restore()}c.restore()}}
 // the dial on the door seam, coloured to match the design
 function vaultDialGrad(c,D){const k=D.dial||D.frame,F=VFRAME[k]||VFRAME.gold,gg=c.createRadialGradient(-3,-3,1,0,0,11);gg.addColorStop(0,F[0]);gg.addColorStop(1,F[2]);return gg}
 // a closed vault, as it stands in your own manor on the hub (and in the upgrade preview)
-function drawVaultStatic(c,f,cc,d,ax,ay){const D=VAULT_DESIGNS[vdClamp(d)],I=vaultImgs(d),x0=ax!=null?ax:cellX0(cc),y0=ay!=null?ay:floorTop(f),cx=x0+V_CX,dw=V_DW/2,dh=FH-22-V_TOP;
+function drawVaultStatic(c,f,cc,d,ax,ay){const D=vdDef(vdClamp(d)),I=vaultImgs(d),x0=ax!=null?ax:cellX0(cc),y0=ay!=null?ay:floorTop(f),cx=x0+V_CX,dw=V_DW/2,dh=FH-22-V_TOP;
   if(ax!=null)c.drawImage(I.bg,x0,y0,ROOM,FH);else vaultBgDraw(c,I.bg,x0,y0,cc);
   if(D.glow){c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.18*D.glow+.05*Math.sin(T*2);c.drawImage(glowW,cx-80,y0+FH-22-120,160,130);c.restore()}
   c.drawImage(I.door,cx-dw,y0+V_TOP,dw,dh);c.save();c.translate(cx+dw,y0+V_TOP);c.scale(-1,1);c.drawImage(I.door,0,0,dw,dh);c.restore();
@@ -3274,7 +3298,7 @@ function drawChest(c,cx,fy,sc,glow){
 function drawVault(c,all,pos){
   if(!all&&!fogAt(VF,VC).disc)return;               // undiscovered: its contents stay hidden
   const x0=cellX0(pos?pos.c:VC),y0=floorTop(pos?pos.f:VF),cx=x0+V_CX,fy=y0+FH-22,dw=V_DW/2,dh=FH-22-V_TOP;
-  const VDD=VAULT_DESIGNS[VD],VI=vaultImgs(VD);vaultBgDraw(c,VI.bg,x0,y0,pos?pos.c:VC);
+  const VDD=vdDef(VD),VI=vaultImgs(VD);vaultBgDraw(c,VI.bg,x0,y0,pos?pos.c:VC);
   if(!vault.looted&&vault.fly<0)drawChest(c,cx,fy,1,0);
   const o=easeIO(vault.open);
   if(o>0&&!vault.looted){c.globalCompositeOperation='lighter';c.globalAlpha=vault.opening?1:.6+.15*Math.sin(T*3);c.drawImage(glowW,cx-70,fy-100,140,120);c.globalAlpha=1;c.globalCompositeOperation='source-over'}
