@@ -6516,7 +6516,7 @@ function shakeEl(el){el.classList.remove('nope');void el.offsetWidth;el.classLis
 var rankShow=null;const NQ=[];let nqBusy=false,nqTimer=0;
 function nqCalm(){try{const H=document.documentElement;return!H.classList.contains('uiPre')&&!H.classList.contains('uiBuild')&&MODE==='hub'&&!notifyHold&&!modalOpen&&!goldAnimOn&&!goldPend()&&!trans&&!finding&&!titleCovers&&!document.getElementById('title')&&getComputedStyle(document.getElementById('endScreen')).display==='none'&&(typeof BOOT==='undefined'||BOOT.done)}catch(e){return false}}
 function queueCard(show){NQ.push(show);pumpNQ()}
-function pumpNQ(){clearTimeout(nqTimer);if(nqBusy||!NQ.length)return;if(!nqCalm()){nqTimer=setTimeout(pumpNQ,300);return}
+function pumpNQ(){clearTimeout(nqTimer);if(nqBusy||!NQ.length)return;if(!nqCalm()){nqTimer=setTimeout(pumpNQ,100);return}
   nqBusy=true;const f=NQ.shift();let over=false;const done=()=>{if(over)return;over=true;nqBusy=false;nqTimer=setTimeout(pumpNQ,450)};try{f(done)}catch(e){done()}}
 /* the raid card: a shield that knocks the raider away (held), or a vault door swinging open with paw prints leaving (robbed);
    the rank change counts up, then hops up into the league bar, which slides to the new rank */
@@ -6624,7 +6624,9 @@ function dayOf(t){return Math.floor((t-new Date().getTimezoneOffset()*6e4)/864e5
 async function serverNow(){if(window.__serverNow)return window.__serverNow();if(BACKEND==='claude')return Date.now();const off=SS.getItem('srvOff');if(off!=null&&isFinite(+off))return Date.now()+(+off);   // already checked with the server this session
   try{const r=await withTimeout(fetch(location.href.split('#')[0],{method:'HEAD',cache:'no-store'}),3000),d=r.headers.get('date'),t=d?Date.parse(d):NaN;if(isFinite(t)){SS.setItem('srvOff',String(t-Date.now()));return t}}catch(e){}return null}
 async function checkDaily(){if(dailyStarted)return;dailyStarted=true;window.__dailyT=Date.now();
-  try{if(MODE!=='hub'||!prog.get('firstRunDone',false)||(prog.get('dailyDay',-1)|0)>=dayOf(Date.now()+864e5*0)&&SS.getItem('srvOff')!=null){releaseNotify();return}const now=await serverNow();
+  try{if(MODE!=='hub'||!prog.get('firstRunDone',false)||(prog.get('dailyDay',-1)|0)>=dayOf(Date.now()+864e5*0)&&SS.getItem('srvOff')!=null){releaseNotify();return}
+    if((prog.get('dailyDay',-1)|0)>=dayOf(Date.now()))releaseNotify();   /* today's chest is already open by this device's clock: let the raid cards and other notices through now; the server's date is still checked below and the chest shows if it's really a new day */
+    const now=await serverNow();
     if(now==null||MODE!=='hub'){releaseNotify();return}const day=dayOf(now);if((prog.get('dailyDay',-1)|0)>=day){releaseNotify();return}showDaily(day)}catch(e){releaseNotify()}}
 /* daily streak: days in a row (1-7, then it starts over); each day pays a bit more and day 7 pays triple. Missing a day just starts again at day 1 */
 function showDaily(day){const last=prog.get('dailyDay',-1)|0,st=last===day-1?((prog.get('dailyStreak',0)|0)%7)+1:1,base=DAILY_GOLD[LEAGUE.n-1]||40,gold=st===7?base*3:Math.round(base*(1+(st-1)*.1));prog.set('dailyStreak',st);prog.set('dailyDay',day);setEbal(COINS);COINS+=gold;SS.setItem('goldPend',String(goldPend()+gold));saveProg();
