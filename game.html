@@ -1459,7 +1459,7 @@ const LEAGUES=[
    th:{roofA:'#3a3a5a',roofB:'#1c1c30',cap:'#8a8ab8',post:'#2a2a3a',inner:'#22222e',wallRoof:'#2c2c44',wallTop:'#1a1a2a',wallCap:'#8a8ab8',sky:['#07080f','#141a2e','#2a3456'],mtn:['#1c2236','#121626'],tree:'ghost',
        chest:{body:'#1c1e2a',lid:'#2a2e40',band:'#d8dcf0',lock:'#ffffff',gem:'#7ad0ff'}}},
   {n:5,name:'Legend League',min:1100,reward:[350,460],retry:150,
-   th:{roofA:'#c8952e',roofB:'#6e4a12',cap:'#ffd45a',post:'#1a1410',inner:'#14100c',wallRoof:'#8a6420',wallTop:'#4a3410',wallCap:'#ffd45a',sky:['#120a1e','#2e1a3e','#6a3a50'],mtn:['#3a2440','#281a2e'],tree:'sakura',
+   th:{roofA:'#2c3c8e',roofB:'#111948',cap:'#ffd45a',post:'#16131f',inner:'#110f19',wallRoof:'#1e2862',wallTop:'#121838',wallCap:'#ffd45a',sky:['#03041a','#121a4e','#35296e'],mtn:['#1b2457','#111a3d'],tree:'starbloom',
        chest:{body:'#f2e6c8',lid:'#fff4dc',band:'#e0ab45',lock:'#ffd45a',gem:'#b46cff'}}}];
 // startup popups (welcome, abandoned-heist notice, defense results / league changes) can arrive a moment after the hub appears:
 // the hub's buttons stay locked until those checks have run, so nothing can be tapped underneath them (gives up after 8s on a slow network)
@@ -1635,7 +1635,24 @@ ROOMV[4]=Object.assign({},ROOMV[1],{ghost:1,lint:'#2a2833',wains:'#4a4752',floor
     sIn:'#08080e',sLint:'#2a2833',sBar:'#3e3b48',sTie:'#2c2a34',sPanel:'#3a3742',
     plA:'#8e8a98',plB:'#6c6878',wFr:'#5a5666',wBar:'#3a3646',wKu:'#6e6a80',wLin:'#4a4656',wBd:'#6a6676',trBg:'#14121c',trLn:'#9a96c8',
     gl:['rgba(190,180,255,.24)','rgba(130,120,200,.18)','rgba(40,30,80,.36)']});
+/* Legend League: a celestial palace. Black lacquer and gold leaf; lit rooms glow gold with constellations traced on the paper, dark rooms are
+   night-sky paper scattered with stars, tatami rooms are midnight blue with gold-brocade borders and a moon scroll, the storerooms are
+   lacquered treasuries, the east balconies have gold star lattices and the west balconies show the aurora through faintly tinted glass */
+ROOMV[5]=Object.assign({},ROOMV[1],{celest:1,lint:'#15121e',wains:'#1d1a2b',floor:'#3a3050',pLa:'#fff3c8',pLb:'#e2b45e',barL:'#17121f',pDa:'#24307a',pDb:'#0f1440',barD:'#0a0814',
+    gBg:'#141a46',gRail:'#c9a24a',tat:'#b8a860',tatB:'#c9a24a',scroll:'#10163e',roller:'#c9a24a',store:'#1a1626',sWin:'#0c1238',crA:'#2a1e3a',crB:'#3a2440',beam:'#17131f',beamB:'#c9a24a',
+    sIn:'#05061a',sLint:'#15121e',sBar:'#d4ac52',sTie:'#a27c2c',sPanel:'#1a1626',
+    plA:'#26306e',plB:'#161d4a',wFr:'#1c1826',wBar:'#d4ac52',wKu:'#d4ac52',wLin:'#15121e',wBd:'#211c30',trBg:'#0b0c22',trLn:'#e8c466',
+    gl:['rgba(150,255,220,.12)','rgba(120,140,255,.12)','rgba(40,20,90,.30)']});
 function RVv(){return ROOMV[(SCENE&&SCENE.n)||1]||ROOMV[1]}
+/* gold leaf flecks and fine gold lines (kinpaku) */
+function goldFlecks(m,x,y,w,h,n){for(let k=0;k<n;k++){m.fillStyle=`rgba(${230+R()*25|0},${190+R()*30|0},${90+R()*40|0},${.25+R()*.45})`;const s=.8+R()*2.2;m.fillRect(x+R()*w,y+R()*h,s,s*(.6+R()*.8))}}
+/* stars: specks and a few four-point glints */
+function starField(m,x,y,w,h,n,col){for(let k=0;k<n;k++){const px=x+R()*w,py=y+R()*h,b=R();m.fillStyle=col.replace('A',(.35+b*.6).toFixed(2));if(b>.9){const r=2.5+R()*2;m.beginPath();m.moveTo(px,py-r);m.lineTo(px+r*.22,py-r*.22);m.lineTo(px+r,py);m.lineTo(px+r*.22,py+r*.22);m.lineTo(px,py+r);m.lineTo(px-r*.22,py+r*.22);m.lineTo(px-r,py);m.lineTo(px-r*.22,py-r*.22);m.closePath();m.fill()}else m.fillRect(px,py,b>.6?1.6:1,b>.6?1.6:1)}}
+/* a constellation: a few stars joined by fine lines */
+function constellation(m,x,y,w,h,col){const N=4+(R()*3|0),P=[];for(let k=0;k<N;k++)P.push([x+w*(.1+.8*k/(N-1))+(R()-.5)*w*.12,y+h*(.15+R()*.7)]);
+  m.strokeStyle=col.replace('A','.55');m.lineWidth=.9;m.beginPath();P.forEach((p,k)=>k?m.lineTo(p[0],p[1]):m.moveTo(p[0],p[1]));if(N>4){m.moveTo(P[1][0],P[1][1]);m.lineTo(P[1][0]+(R()-.5)*w*.2,P[1][1]+h*.25)}m.stroke();
+  for(const p of P){m.fillStyle=col.replace('A','.95');m.beginPath();m.arc(p[0],p[1],1.6,0,7);m.fill()}}
+function crescent(m,x,y,r,col,bg){m.fillStyle=col;m.beginPath();m.arc(x,y,r,0,7);m.fill();m.fillStyle=bg;m.beginPath();m.arc(x+r*.42,y-r*.2,r*.85,0,7);m.fill()}
 /* corner cobweb: dir 1 = top-left corner, -1 = top-right */
 function cobweb(m,cx,cy,r,dir,a){m.save();m.translate(cx,cy);m.scale(dir,1);m.strokeStyle=`rgba(225,225,245,${a||.32})`;m.lineWidth=.7;const N=5,th=k=>k/(N-1)*Math.PI/2;
   for(let k=0;k<N;k++){m.beginPath();m.moveTo(0,0);m.lineTo(Math.cos(th(k))*r,Math.sin(th(k))*r);m.stroke()}
@@ -1708,11 +1725,13 @@ function drawRoom(m,x,y,w,h,type){const v=RVv();
     m.beginPath();m.rect(x,tatY,w,24);strokeOut(m,2.2);
     if(R()<.45){ // hanging scroll
       const sx=x+w*.5-12,sy=y+50;m.fillStyle=v.scroll;m.fillRect(sx,sy,24,52);
-      if(v.bamboo)bambooSprig(m,sx+10,sy+46,38,'rgba(30,40,20,.8)');else if(v.ghost){ghostFigure(m,sx+12,sy+50,40,'rgba(60,62,95,.72)');m.fillStyle='rgba(20,15,30,.7)';m.fillRect(sx+10,sy+11,4,1.2)}   /* Phantom: a ghost painting */
+      if(v.bamboo)bambooSprig(m,sx+10,sy+46,38,'rgba(30,40,20,.8)');else if(v.celest){crescent(m,sx+12,sy+18,7,'#f3d98a',v.scroll);starField(m,sx+2,sy+26,20,22,7,'rgba(240,225,170,A)')}   /* Legend: the moon and stars on midnight silk */
+      else if(v.ghost){ghostFigure(m,sx+12,sy+50,40,'rgba(60,62,95,.72)');m.fillStyle='rgba(20,15,30,.7)';m.fillRect(sx+10,sy+11,4,1.2)}   /* Phantom: a ghost painting */
       else if(v.maple){m.strokeStyle='rgba(40,25,15,.8)';m.lineWidth=1.4;m.beginPath();m.moveTo(sx+3,sy+12);m.quadraticCurveTo(sx+14,sy+18,sx+20,sy+34);m.stroke();for(const [lx,ly,lr] of [[sx+10,sy+18,5],[sx+17,sy+27,4.5],[sx+7,sy+33,4],[sx+15,sy+41,3.5]])mapleLeaf(m,lx,ly,lr,R()*2,'#b3301e')}else{m.strokeStyle='rgba(30,20,10,.75)';m.lineWidth=2;m.beginPath();m.moveTo(sx+12,sy+10);m.bezierCurveTo(sx+4,sy+20,sx+20,sy+28,sx+11,sy+42);m.stroke()}   /* Thief: an ink bamboo */
       m.beginPath();m.rect(sx,sy,24,52);strokeOut(m,1.8);
       for(const ry of [sy-3,sy+50]){rr(m,sx-3,ry,30,5,2);m.fillStyle=v.roller;m.fill();strokeOut(m,1.4)}
     }
+    if(v.celest){goldFlecks(m,x,y+14,w,tatY-y-14,70);starField(m,x+4,y+16,w-8,24,10,'rgba(255,240,200,A)')}
     if(v.ghost){ofuda(m,x+w*.16,y+50,24,-.08);if(R()<.6)ofuda(m,x+w*.84,y+56,22,.1);cobweb(m,x+2,y+14,22,1);if(R()<.5)cobweb(m,x+w-2,y+14,16,-1)}
   }else if(type==='lit'||type==='dark'){
     const lit=type==='lit';
@@ -1723,6 +1742,9 @@ function drawRoom(m,x,y,w,h,type){const v=RVv();
     m.beginPath();m.rect(x,wy,w,32);strokeOut(m,2.2);
     if(lit)shojiGrid(m,x+4,y+14,w-8,wy-y-16,v.pLa,v.pLb,v.barL,true);
     else shojiGrid(m,x+4,y+14,w-8,wy-y-16,v.pDa,v.pDb,v.barD,false);
+    if(v.celest){const pw=w-8,ph=wy-y-16;   /* Legend: gold-leaf paper traced with a constellation, or night-sky paper scattered with stars; gold inlay on the lacquer below */
+      if(lit){goldFlecks(m,x+4,y+14,pw,ph,40);constellation(m,x+10,y+18,pw-12,ph-8,'rgba(150,95,20,A)')}else{starField(m,x+4,y+14,pw,ph,46,'rgba(225,232,255,A)');if(R()<.5)constellation(m,x+10,y+18,pw-12,ph-8,'rgba(200,215,255,A)')}
+      m.strokeStyle='rgba(220,180,80,.55)';m.lineWidth=1;m.strokeRect(x+3,wy+4,w-6,24);for(let k=1;k<6;k++){m.beginPath();m.arc(x+k*w/6,wy+16,2.2,0,7);m.fillStyle='rgba(230,190,90,.7)';m.fill()}}
     if(v.ghost){const pw=w-8,ph=wy-y-16;   /* Phantom: a spirit lamp's cold glow, sometimes a figure behind the screen */
       if(lit){const g=m.createRadialGradient(x+w/2,y+14+ph*.5,4,x+w/2,y+14+ph*.5,pw*.6);g.addColorStop(0,'rgba(200,230,255,.35)');g.addColorStop(1,'rgba(200,230,255,0)');m.fillStyle=g;m.fillRect(x+4,y+14,pw,ph);
         const r0=R();if(r0<.55)ghostFigure(m,x+w*(.3+R()*.4),wy-2,ph*.92,'rgba(30,32,70,.5)');else if(r0<.8){m.fillStyle='rgba(60,30,50,.35)';const hx=x+w*(.25+R()*.5),hy=y+30+R()*ph*.4;m.beginPath();m.ellipse(hx,hy+8,6,7,0,0,7);m.fill();for(let k=0;k<5;k++){m.save();m.translate(hx-6+k*3,hy+3);m.rotate((k-2)*.18);m.fillRect(-1.2,-12+(k===0?6:0),2.4,12-(k===0?4:0));m.restore()}}}   /* a hand pressed on the paper */
@@ -1745,11 +1767,13 @@ function drawRoom(m,x,y,w,h,type){const v=RVv();
     m.fillStyle=v.roller;for(let k=1;k<6;k++)m.fillRect(wx+k*68/6-2,wy,4,44);
     m.beginPath();m.rect(wx,wy,68,44);strokeOut(m,3);
     // crates
+    if(v.celest){for(let xx=x+18;xx<x+w;xx+=18){m.fillStyle='rgba(220,180,80,.3)';m.fillRect(xx-.5,y,1,h)}starField(m,x+w*.5-32,y+24,64,40,14,'rgba(230,235,255,A)')}   /* Legend: gold seams on lacquer, stars in the little window */
     if(v.ghost){cobweb(m,x+2,y+2,30,1,.4);cobweb(m,x+w-2,y+2,22,-1,.35);m.fillStyle='rgba(180,180,210,.07)';m.fillRect(x,y+h-fl-6,w,6)}   /* Phantom: thick webs and dust */
     if(v.maple)for(let k=0;k<5;k++)mapleLeaf(m,x+12+R()*(w-24),y+h-fl-2-R()*3,3+R()*1.5,R()*6,R()<.5?'#a8321e':'#c4682a');   /* Burglar: a few fallen leaves */
     const by=y+h-fl;let bx=x+10;
     for(let k=0;k<3&&bx<x+w-40;k++){const bw=30+R()*20,bh=24+R()*18;
       wood(m,bx,by-bh,bw,bh,v.crA,'h');m.beginPath();m.rect(bx,by-bh,bw,bh);strokeOut(m,2.4);
+      if(v.celest){m.fillStyle='#d4ac52';for(const [cx2,cy2] of [[bx,by-bh],[bx+bw-5,by-bh],[bx,by-5],[bx+bw-5,by-5]])m.fillRect(cx2,cy2,5,5);m.beginPath();m.arc(bx+bw/2,by-bh/2,3,0,7);m.fill()}   /* lacquered chests with gold fittings */
       m.strokeStyle='rgba(20,10,0,.55)';m.lineWidth=2;m.beginPath();m.moveTo(bx+3,by-bh+3);m.lineTo(bx+bw-3,by-3);m.stroke();
       if(R()<.5){const b2=bw*.7;wood(m,bx+4,by-bh-b2*.7,b2,b2*.7,v.crB,'h');m.beginPath();m.rect(bx+4,by-bh-b2*.7,b2,b2*.7);strokeOut(m,2.2)}
       bx+=bw+8+R()*18}
@@ -1871,6 +1895,8 @@ function sealedBalcony(m,x,y,w,h){const v=RVv();
       const ang=Math.atan2(y1-y0,w),len=Math.hypot(w,y1-y0);m.translate(x,y0);m.rotate(ang);wood(m,-4,-th/2,len+8,th,'#5a5462','h');m.beginPath();m.rect(-4,-th/2,len+8,th);strokeOut(m,1.4);
       m.fillStyle='#9a98a8';for(const px of [6,len-6]){m.beginPath();m.arc(px,0,1.3,0,7);m.fill()}m.restore()}
     ofuda(m,x+w*.3,y+18,26,-.12);ofuda(m,x+w*.62,y+22,24,.09);cobweb(m,x,y+14,18,1,.4)}
+  if(v.celest){   /* Legend: stars through a gold lattice, and a gold crest on the lacquer */
+    starField(m,x,y+14,w,split-y-18,30,'rgba(230,235,255,A)');const cy=(y+14+split)/2;m.fillStyle='rgba(255,214,110,.9)';m.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?4:10;k?m.lineTo(x+w/2+Math.cos(a)*r,cy+Math.sin(a)*r):m.moveTo(x+w/2+Math.cos(a)*r,cy+Math.sin(a)*r)}m.closePath();m.fill();m.lineWidth=1.2;m.strokeStyle=OUT;m.stroke()}
   // mid rail
   wood(m,x,split-4,w,9,v.sLint,'h');m.beginPath();m.rect(x,split-4,w,9);strokeOut(m,2.2);
   // solid lower panel with iron straps
@@ -1879,6 +1905,7 @@ function sealedBalcony(m,x,y,w,h){const v=RVv();
   g=m.createLinearGradient(0,py,0,py+ph);g.addColorStop(0,'rgba(0,0,0,.35)');g.addColorStop(.3,'rgba(0,0,0,0)');m.fillStyle=g;m.fillRect(x,py,w,ph);
   for(const sy of [py+10,py+ph-16]){m.fillStyle='#2b2d33';m.fillRect(x,sy,w,7);m.fillStyle='rgba(255,255,255,.12)';m.fillRect(x,sy,w,1.5);m.beginPath();m.rect(x,sy,w,7);strokeOut(m,1.6);
     for(let rx=x+8;rx<x+w-4;rx+=18){m.beginPath();m.arc(rx,sy+3.5,1.9,0,7);m.fillStyle='#8a8f99';m.fill();m.lineWidth=1;m.strokeStyle=OUT;m.stroke()}}
+  if(v.celest){goldFlecks(m,x,py,w,ph,40);crescent(m,x+w*.6,py+ph*.45,8,'#e8c466',v.sPanel);m.beginPath();m.rect(x,y,w,h);strokeOut(m,2.6);return}   /* a gold crescent instead of the paper seal */
   // paper seal (ofuda) across the lower panel
   const sx=x+w*.6,sy2=py+ph*.18;m.save();m.translate(sx,sy2);m.rotate(.06);
   m.fillStyle='#eee3c4';m.fillRect(-7,0,14,ph*.62);m.strokeStyle='rgba(60,40,10,.4)';m.lineWidth=.8;
@@ -1910,10 +1937,11 @@ function westBalconyRoom(m,i){const v=RVv();const y=floorTop(i),fy=y+FH-11,{x0,x
   {const ky=gy,kh=9;m.strokeStyle=v.wKu;m.lineWidth=1.3;for(const hx of [gx,gx+gw/2+2]){const hw=gw/2-2;m.beginPath();m.moveTo(hx,ky+kh);m.lineTo(hx+hw,ky+kh);for(let k=0;k<=hw;k+=hw/6){m.moveTo(hx+k,ky);m.lineTo(hx+k,ky+kh)}
     for(let k=0;k<hw;k+=hw/6){m.moveTo(hx+k,ky+kh);m.lineTo(hx+k+hw/12,ky+kh*.35);m.lineTo(hx+k+hw/6,ky+kh)}m.stroke()}}   /* a little kumiko frieze */
   m.beginPath();m.rect(gx-5,gy-4,gw+10,gh+9);strokeOut(m,2);
+  if(v.celest){goldFlecks(m,x0,L,x1-x0,gy-4-L,24);goldFlecks(m,x0,WS+1,x1-x0,fy-WS-1,50);m.strokeStyle='rgba(230,190,90,.6)';m.lineWidth=1;m.strokeRect(x0+5,WS+5,x1-x0-10,fy-WS-9)}
   if(v.ghost){cobweb(m,gx,gy,20,1,.45);if(i%2)cobweb(m,gx+gw,gy,14,-1,.4)}
   // transom (ranma) over the window: a carved band of waves (seigaiha) between two rails
   {const rx=gx-5,rw=gw+10,ry=L+3,rh=TR-L-4;m.fillStyle=v.trBg;m.fillRect(rx,ry,rw,rh);m.save();m.beginPath();m.rect(rx,ry,rw,rh);m.clip();
-    if(v.ghost){for(let xx=rx+9,k=0;xx<rx+rw-6;xx+=18,k++)hitodama(m,xx,ry+rh/2+(k%2?1.2:-1.2),2.6,v.trLn,k%2?1:-1)}else if(v.maple){for(let xx=rx+7,k=0;xx<rx+rw-2;xx+=13,k++)mapleLeaf(m,xx,ry+rh/2+(k%2?1:-1),4.2,(k%3-1)*.4,v.trLn)}else if(v.bamboo){m.fillStyle=v.trLn;for(let xx=rx+4,k=0;xx<rx+rw;xx+=11,k++){const yy=ry+rh/2,d=k%2?1:-1;m.beginPath();m.ellipse(xx,yy+d*1.5,5.5,1.6,d*.5,0,7);m.fill();m.beginPath();m.ellipse(xx+4,yy-d*1.2,4.5,1.4,-d*.6,0,7);m.fill()}}else{m.strokeStyle=v.trLn;m.lineWidth=.8;const r=7;for(let row=0,yy=ry+rh+3;yy>ry-r;yy-=r*.6,row++)for(let xx=rx-(row%2?r:0);xx<rx+rw+r;xx+=r*2){for(const k of [1,.62]){m.beginPath();m.arc(xx,yy,r*k,Math.PI,0);m.stroke()}}}m.restore();
+    if(v.celest){for(let xx=rx+8,k=0;xx<rx+rw-4;xx+=14,k++){if(k%3===1)crescent(m,xx,ry+rh/2,3.4,v.trLn,v.trBg);else{m.fillStyle=v.trLn;m.beginPath();for(let q=0;q<10;q++){const a=-Math.PI/2+q*Math.PI/5,r=q%2?1.3:3.4;q?m.lineTo(xx+Math.cos(a)*r,ry+rh/2+Math.sin(a)*r):m.moveTo(xx+Math.cos(a)*r,ry+rh/2+Math.sin(a)*r)}m.fill()}}}else if(v.ghost){for(let xx=rx+9,k=0;xx<rx+rw-6;xx+=18,k++)hitodama(m,xx,ry+rh/2+(k%2?1.2:-1.2),2.6,v.trLn,k%2?1:-1)}else if(v.maple){for(let xx=rx+7,k=0;xx<rx+rw-2;xx+=13,k++)mapleLeaf(m,xx,ry+rh/2+(k%2?1:-1),4.2,(k%3-1)*.4,v.trLn)}else if(v.bamboo){m.fillStyle=v.trLn;for(let xx=rx+4,k=0;xx<rx+rw;xx+=11,k++){const yy=ry+rh/2,d=k%2?1:-1;m.beginPath();m.ellipse(xx,yy+d*1.5,5.5,1.6,d*.5,0,7);m.fill();m.beginPath();m.ellipse(xx+4,yy-d*1.2,4.5,1.4,-d*.6,0,7);m.fill()}}else{m.strokeStyle=v.trLn;m.lineWidth=.8;const r=7;for(let row=0,yy=ry+rh+3;yy>ry-r;yy-=r*.6,row++)for(let xx=rx-(row%2?r:0);xx<rx+rw+r;xx+=r*2){for(const k of [1,.62]){m.beginPath();m.arc(xx,yy,r*k,Math.PI,0);m.stroke()}}}m.restore();
     m.beginPath();m.rect(rx,ry,rw,rh);strokeOut(m,1.8)}
   // lintel (nageshi) right across, under the eave
   wood(m,x0,y,x1-x0,WB.lin,v.wLin,'h');m.beginPath();m.rect(x0,y,x1-x0,WB.lin);strokeOut(m,2);
@@ -2083,7 +2111,7 @@ function buildBG(){
   else if(TT==='ghost'){ // gnarled old tree: twisting trunk, bare claw-like branches, a few drooping clumps
     limb([[100,230],[110,190],[96,160],[84,132],[96,100]],13);limb([[96,150],[62,140],[44,112],[34,96],[24,98]],6);limb([[92,124],[128,116],[150,88],[160,70],[176,66]],6);limb([[96,104],[90,70],[104,44],[110,30],[124,22]],5);limb([[118,112],[150,128],[172,124]],4);limb([[60,138],[52,154],[40,160]],3);
     blobs=[[28,100,15],[46,108,12],[168,70,15],[152,84,12],[118,28,15],[100,44,11],[172,128,10],[38,160,9]]}
-  else if(TT==='sakura'){ // cherry: thick split trunk under a wide, low dome with weeping edges
+  else if(TT==='sakura'||TT==='starbloom'){ // cherry: thick split trunk under a wide, low dome with weeping edges
     limb([[96,230],[92,190],[80,160],[66,140],[48,124]],12);limb([[104,230],[110,186],[126,158],[140,140],[158,126]],12);limb([[98,200],[100,150],[100,110]],8);
     blobs=[[100,74,40],[62,84,32],[138,84,32],[30,98,24],[170,98,24],[80,52,28],[120,52,28],[100,38,24],[14,118,14],[186,118,14],[44,116,18],[156,116,18],[100,100,26]]}
   else{m.beginPath();m.moveTo(90,230);m.lineTo(93,150);m.quadraticCurveTo(80,130,70,120);m.lineTo(78,116);m.quadraticCurveTo(92,128,98,132);m.lineTo(104,110);m.lineTo(112,112);m.lineTo(108,140);m.quadraticCurveTo(120,125,132,118);m.lineTo(136,124);m.quadraticCurveTo(116,140,110,160);m.lineTo(112,230);m.closePath();
@@ -2098,7 +2126,7 @@ function buildBG(){
   // leaf clusters
   for(let k=0;k<220;k++){const [bx,by,br]=blobs[Math.floor(R()*blobs.length)];const a=R()*6.28,d=R()*br*.85,px=bx+Math.cos(a)*d,py=by+Math.sin(a)*d;
     m.fillStyle=py<by-br*.2?'rgba(110,160,110,.22)':'rgba(5,15,8,.3)';m.beginPath();m.ellipse(px,py,2.5+R()*2,1.5+R()*1.2,R()*3,0,7);m.fill()}
-  if(TH.tree==='maple')tintTree('#7a2a1e','#a8402a','#d06a3a',canopyCv);else if(TH.tree==='ghost')tintTree('#20283a','#323e56','#4e5c78',canopyCv);else if(TH.tree==='sakura')tintTree('#b0507e','#e286b0','#ffc4dc',canopyCv);
+  if(TH.tree==='maple')tintTree('#7a2a1e','#a8402a','#d06a3a',canopyCv);else if(TH.tree==='ghost')tintTree('#20283a','#323e56','#4e5c78',canopyCv);else if(TH.tree==='sakura')tintTree('#b0507e','#e286b0','#ffc4dc',canopyCv);else if(TH.tree==='starbloom')tintTree('#34449c','#7a90e6','#dce6ff',canopyCv);   /* Legend: moon-blossom trees, pale blue-white */
   m=trunkM;m.drawImage(canopyCv,-30,0,260,230);
   grain(treeImg,.5,.3);
   if(TH.tree==='bamboo')buildBamboo();
@@ -8146,6 +8174,44 @@ function marker(c,x,y,s){const b=Math.sin(T*5)*s*.15;c.save();c.translate(x,y+b)
   c.fillStyle='#ffd45a';c.fill();c.lineWidth=Math.max(1.5,s*.14);c.strokeStyle=OUT;c.lineJoin='round';c.stroke();c.restore()}
 /* ============ LEAGUE BACKDROPS: unique distant scenery and ambient particles for Leagues 3-5 ============ */
 const bgFx=[];let bgSpawn=0;
+/* ===== Legend League sky =====
+   night: a Milky Way band with nebula glow and thousands of faint stars (drawn once per screen size), slow aurora curtains, a ringed
+   planet, bright twinkling stars with glints. Day: the planet hangs pale in the blue, and the sun wears a halo with two sun dogs */
+let CEL=null;
+function celBuild(W,H){const cv=mk(W,H),g=cv.getContext('2d'),sd=seed;seed=4242;
+  g.save();g.translate(W*.5,H*.42);g.rotate(-.42);   /* the band, tilted */
+  for(let k=0;k<9;k++){const gr=g.createRadialGradient(0,0,0,0,0,1);gr.addColorStop(0,['rgba(150,120,255,.20)','rgba(90,170,255,.16)','rgba(255,170,220,.12)'][k%3]);gr.addColorStop(1,'rgba(0,0,0,0)');g.save();g.translate((k/8-.5)*W*1.4,(R()-.5)*H*.08);g.scale(W*(.22+R()*.18),H*(.09+R()*.07));g.fillStyle=gr;g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore()}
+  const band=g.createLinearGradient(0,-H*.16,0,H*.16);band.addColorStop(0,'rgba(200,210,255,0)');band.addColorStop(.5,'rgba(215,220,255,.12)');band.addColorStop(1,'rgba(200,210,255,0)');g.fillStyle=band;g.fillRect(-W,-H*.16,W*2,H*.32);
+  for(let k=0;k<2600;k++){const x=(R()-.5)*W*1.8,y=(R()+R()+R()-1.5)*H*.13,a=.15+R()*.55;g.fillStyle=`rgba(230,235,255,${a})`;g.fillRect(x,y,R()<.93?.8:1.5,R()<.93?.8:1.5)}
+  g.fillStyle='rgba(10,8,30,.35)';for(let k=0;k<14;k++){g.beginPath();g.ellipse((R()-.5)*W*1.4,(R()-.5)*H*.03,W*(.03+R()*.06),H*(.006+R()*.01),R()*.4,0,7);g.fill()}   /* dust lanes */
+  g.restore();
+  for(let k=0;k<700;k++){g.fillStyle=`rgba(225,232,255,${.1+R()*.4})`;g.fillRect(R()*W,R()*H*.8,.9,.9)}
+  const B=[];for(let k=0;k<26;k++)B.push({x:R(),y:R()*.6,s:1.6+R()*2.2,ph:R()*6.3,sp:.6+R()*1.8,col:R()<.3?'255,215,170':R()<.5?'180,205,255':'240,244,255'});
+  const tex=k=>{const t=mk(4,128),tg=t.getContext('2d'),gg=tg.createLinearGradient(0,0,0,128);if(k){gg.addColorStop(0,'rgba(160,90,255,0)');gg.addColorStop(.55,'rgba(200,110,255,.35)');gg.addColorStop(.9,'rgba(255,120,200,.55)');gg.addColorStop(1,'rgba(255,140,210,0)')}
+    else{gg.addColorStop(0,'rgba(120,90,255,0)');gg.addColorStop(.45,'rgba(80,200,255,.30)');gg.addColorStop(.82,'rgba(110,255,190,.75)');gg.addColorStop(.95,'rgba(200,255,220,.9)');gg.addColorStop(1,'rgba(160,255,200,0)')}tg.fillStyle=gg;tg.fillRect(0,0,4,128);return t};
+  seed=sd;return{W,H,cv,B,aur:[tex(0),tex(1)]}}
+function drawCelestialSky(c,NIGHT,off,TOD){if(!CEL||CEL.W!==Math.round(SW)||CEL.H!==Math.round(SHh))CEL=celBuild(Math.round(SW),Math.round(SHh));const N=NIGHT,dy=off*.05;
+  if(N>.02){c.save();c.globalAlpha=N;c.drawImage(CEL.cv,0,dy);c.restore();
+    // aurora: curtains of light, slowly folding, with soft vertical rays. Drawn at quarter width into a small layer, then stretched smooth over the sky
+    {const sx=4,sy=2,aw=Math.ceil(SW/sx),ah=Math.ceil(SHh/sy);if(!CEL.al||CEL.al.width!==aw||CEL.al.height!==ah){CEL.al=mk(aw,ah)}const ag=CEL.al.getContext('2d');ag.clearRect(0,0,aw,ah);ag.globalCompositeOperation='lighter';
+      for(const [k,ti,y0,h0,sp,amp] of [[0,0,.2,.30,.11,1],[1,1,.12,.24,.08,.8],[2,0,.3,.22,.14,.7]]){const tex=CEL.aur[ti];
+        for(let ix=0;ix<aw;ix++){const x=ix*sx,u=x/SW,base=SHh*(y0+.05*Math.sin(u*5.2+T*sp+k*2)+.03*Math.sin(u*11-T*sp*1.7+k))+dy,
+          fold=.5+.5*Math.sin(u*9+T*sp*2+k*1.3),ray=.72+.28*Math.sin(x*.09+T*.6+k*3)*Math.sin(x*.031-T*.3),edge=Math.min(1,Math.min(u+.15,1.15-u)*3),
+          a=N*amp*edge*(.35+.65*fold)*ray;if(a<.02)continue;const hh=SHh*h0*(.7+.5*fold);ag.globalAlpha=Math.min(1,a);ag.drawImage(tex,1,0,2,128,ix,(base-hh)/sy,1,hh/sy)}}
+      ag.globalAlpha=1;c.save();c.globalCompositeOperation='lighter';c.imageSmoothingEnabled=true;c.drawImage(CEL.al,0,0,aw,ah,0,0,aw*sx,ah*sy);c.restore()}
+    for(const b of CEL.B){const x=b.x*SW,y=b.y*SHh+dy,tw=.55+.45*Math.sin(T*b.sp+b.ph),a=N*tw;c.save();c.globalCompositeOperation='lighter';c.fillStyle=`rgba(${b.col},${a})`;c.beginPath();c.arc(x,y,b.s*.55,0,7);c.fill();
+      c.globalAlpha=a*.7;c.fillRect(x-b.s*2.6,y-.4,b.s*5.2,.8);c.fillRect(x-.4,y-b.s*2.6,.8,b.s*5.2);c.restore()}}   /* bright stars with glints */
+  // the ringed planet (by day a pale ghost of itself)
+  {const px=SW*.9,py=SHh*.36+off*.04,r=Math.min(SW,SHh)*.055,a=.35+.65*N;c.save();c.globalAlpha=a;c.translate(px,py);c.rotate(-.35);
+    const ring=(back)=>{c.save();c.beginPath();c.rect(-r*2.6,back?-r*1.2:0,r*5.2,r*1.2);c.clip();c.lineWidth=r*.22;c.strokeStyle='rgba(235,205,150,.55)';c.beginPath();c.ellipse(0,0,r*2,r*.5,0,0,7);c.stroke();c.lineWidth=r*.08;c.strokeStyle='rgba(255,240,210,.5)';c.beginPath();c.ellipse(0,0,r*2.35,r*.6,0,0,7);c.stroke();c.restore()};
+    ring(true);const pg=c.createLinearGradient(-r,-r,r,r);pg.addColorStop(0,'#f1d8a8');pg.addColorStop(.5,'#c98f6a');pg.addColorStop(1,'#5a3a5a');c.fillStyle=pg;c.beginPath();c.arc(0,0,r,0,7);c.fill();
+    c.save();c.clip();for(let k=-3;k<=3;k++){c.fillStyle=k%2?'rgba(120,70,60,.18)':'rgba(255,235,200,.14)';c.fillRect(-r,k*r*.26-r*.08,r*2,r*.16)}const sh=c.createRadialGradient(r*.6,r*.6,r*.2,r*.6,r*.6,r*1.6);sh.addColorStop(0,'rgba(0,0,20,.55)');sh.addColorStop(1,'rgba(0,0,20,0)');c.fillStyle=sh;c.fillRect(-r,-r,r*2,r*2);c.restore();
+    ring(false);c.restore()}
+  // daytime: a 22-degree halo round the sun with two sun dogs
+  if(TOD&&TOD.sun>0&&N<.98){const sx=SW*(.08+.84*TOD.hp),sy=SHh*(.4-.28*TOD.sun)+off*.04,R0=120,a=(1-N)*.6;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=a;
+    c.lineWidth=10;c.strokeStyle='rgba(255,235,210,.12)';c.beginPath();c.arc(sx,sy,R0,0,7);c.stroke();c.lineWidth=3;c.strokeStyle='rgba(255,190,150,.12)';c.beginPath();c.arc(sx,sy,R0-6,0,7);c.stroke();c.strokeStyle='rgba(150,200,255,.12)';c.beginPath();c.arc(sx,sy,R0+6,0,7);c.stroke();
+    for(const d of [-1,1]){const dx=sx+d*R0,g=c.createRadialGradient(dx,sy,1,dx,sy,22);g.addColorStop(0,'rgba(255,250,230,.75)');g.addColorStop(.4,'rgba(255,200,170,.3)');g.addColorStop(1,'rgba(160,200,255,0)');c.fillStyle=g;c.beginPath();c.ellipse(dx,sy,14,22,0,0,7);c.fill()}
+    c.restore()}}
 function silPagoda(c,x,y,s,col){c.save();c.translate(x,y);c.scale(s,s);c.fillStyle=col;
   for(let i=0;i<4;i++){const w=46-i*9,yy=-i*22;c.beginPath();c.moveTo(-w,yy-8);c.quadraticCurveTo(-w*.5,yy-14,0,yy-16);c.quadraticCurveTo(w*.5,yy-14,w,yy-8);c.lineTo(w*.7,yy-6);c.lineTo(-w*.7,yy-6);c.closePath();c.fill();c.fillRect(-w*.42,yy-6,w*.84,10)}
   c.fillRect(-1.5,-110,3,26);c.restore()}
@@ -8164,7 +8230,7 @@ function drawLeagueBack(c,mY,behind){const n=SCENE.n;if(n<3)return;if(behind&&n!
   if(n===5&&behind){ // Legend: snow-capped Fuji rising behind the hills
     const fx=SW*.42,fy=mY+10,h=SHh*.16,w=SW*.5;
     const body=()=>{c.beginPath();c.moveTo(fx-w,fy);c.quadraticCurveTo(fx-w*.32,fy-h*.55,fx-w*.12,fy-h);c.lineTo(fx-w*.05,fy-h*1.012);c.lineTo(fx+w*.035,fy-h*.992);c.lineTo(fx+w*.12,fy-h);c.quadraticCurveTo(fx+w*.32,fy-h*.55,fx+w,fy);c.closePath()};
-    c.save();body();const g=c.createLinearGradient(0,fy-h,0,fy);g.addColorStop(0,'#8e6aa8');g.addColorStop(.6,'#5c3a6c');g.addColorStop(1,'#3e2448');c.fillStyle=g;c.fill();c.clip();
+    c.save();body();const g=c.createLinearGradient(0,fy-h,0,fy);g.addColorStop(0,'#5a6cc0');g.addColorStop(.6,'#2e3a80');g.addColorStop(1,'#1a2152');c.fillStyle=g;c.fill();c.clip();
     // moonlight on the right flank, shadow on the left, and faint ridges running down the slopes
     let lg=c.createLinearGradient(fx,0,fx+w*.8,0);lg.addColorStop(0,'rgba(255,225,255,0)');lg.addColorStop(.25,'rgba(255,225,255,.13)');lg.addColorStop(1,'rgba(255,225,255,.02)');c.fillStyle=lg;c.fillRect(fx,fy-h*1.1,w,h*1.2);
     lg=c.createLinearGradient(fx,0,fx-w*.8,0);lg.addColorStop(0,'rgba(20,8,30,0)');lg.addColorStop(.3,'rgba(20,8,30,.22)');lg.addColorStop(1,'rgba(20,8,30,.08)');c.fillStyle=lg;c.fillRect(fx-w,fy-h*1.1,w,h*1.2);
@@ -8176,20 +8242,20 @@ function drawLeagueBack(c,mY,behind){const n=SCENE.n;if(n<3)return;if(behind&&n!
     c.restore();
     c.save();body();c.lineWidth=2;c.strokeStyle='rgba(255,235,255,.16)';c.beginPath();c.moveTo(fx+w*.12,fy-h);c.quadraticCurveTo(fx+w*.32,fy-h*.55,fx+w,fy);c.stroke();c.restore();   // moonlit rim on the right
     // mist pooling around its base, and a cloud band drifting round its waist
-    {const mg=c.createLinearGradient(0,fy-h*.32,0,fy);mg.addColorStop(0,'rgba(235,205,240,0)');mg.addColorStop(1,'rgba(235,205,240,.22)');c.fillStyle=mg;c.fillRect(fx-w,fy-h*.32,w*2,h*.32)}
-    for(let k=0;k<2;k++){const yy=fy-h*(.44-k*.16),xo=((T*(6+k*3))%(w*2.4))-w*1.2,a=.3-k*.08;c.fillStyle=`rgba(245,232,250,${a})`;for(const dx of [-w*2.4,0]){const cx=fx+xo+dx;c.beginPath();c.ellipse(cx,yy,w*.42,h*.05,0,0,7);c.ellipse(cx-w*.2,yy-h*.03,w*.16,h*.045,0,0,7);c.ellipse(cx+w*.18,yy-h*.025,w*.14,h*.04,0,0,7);c.fill()}}
+    {const mg=c.createLinearGradient(0,fy-h*.32,0,fy);mg.addColorStop(0,'rgba(200,220,255,0)');mg.addColorStop(1,'rgba(200,220,255,.2)');c.fillStyle=mg;c.fillRect(fx-w,fy-h*.32,w*2,h*.32)}
+    for(let k=0;k<2;k++){const yy=fy-h*(.44-k*.16),xo=((T*(6+k*3))%(w*2.4))-w*1.2,a=.3-k*.08;c.fillStyle=`rgba(230,238,255,${a})`;for(const dx of [-w*2.4,0]){const cx=fx+xo+dx;c.beginPath();c.ellipse(cx,yy,w*.42,h*.05,0,0,7);c.ellipse(cx-w*.2,yy-h*.03,w*.16,h*.045,0,0,7);c.ellipse(cx+w*.18,yy-h*.025,w*.14,h*.04,0,0,7);c.fill()}}
     // a soft, hazy line of foothills at Fuji's feet
     {const PS=90,h0=Math.ceil(SW/2/PS)+2,N=h0*2+1,py=k=>fy-h*(.1+.1*phHash(k-h0+50,43)),px=k=>SW/2+(k-h0)*PS,yy=x=>{const u=(x-SW/2)/PS+h0,k=Math.floor(u),f=u-k,e=f*f*(3-2*f);return py(k)+(py(k+1)-py(k))*e};
-      c.beginPath();c.moveTo(px(0),SHh+5);for(let x=px(0);x<=px(N-1);x+=10)c.lineTo(x,yy(x));c.lineTo(px(N-1),SHh+5);c.closePath();c.fillStyle='rgba(92,58,112,.75)';c.fill();
+      c.beginPath();c.moveTo(px(0),SHh+5);for(let x=px(0);x<=px(N-1);x+=10)c.lineTo(x,yy(x));c.lineTo(px(N-1),SHh+5);c.closePath();c.fillStyle='rgba(34,44,104,.78)';c.fill();
       c.beginPath();for(let x=px(0);x<=px(N-1);x+=10)x===px(0)?c.moveTo(x,yy(x)):c.lineTo(x,yy(x));c.lineWidth=1.3;c.strokeStyle='rgba(255,215,245,.12)';c.stroke()}}}
 // Legend League, on the far ridge: a castle keep and blossoming sakura trees with a few lit lanterns
-function drawLegendFront(c,mY){const col='#22122a';c.save();
+function drawLegendFront(c,mY){const col='#0c1030';c.save();
   {const x=SW*.16,y=mY+4,s=1.1;c.fillStyle=col;c.beginPath();c.moveTo(x-34*s,y);c.lineTo(x-28*s,y-16*s);c.lineTo(x+28*s,y-16*s);c.lineTo(x+34*s,y);c.fill();   // stone base
     for(let k=0;k<3;k++){const wy=y-16*s-k*15*s,ww=(30-k*7)*s;c.fillRect(x-ww*.8,wy-10*s,ww*1.6,10*s);c.beginPath();c.moveTo(x-ww-6*s,wy-9*s);c.quadraticCurveTo(x,wy-15*s,x+ww+6*s,wy-9*s);c.lineTo(x+ww,wy-13*s);c.lineTo(x-ww,wy-13*s);c.closePath();c.fill()}
     c.fillRect(x-1*s,y-16*s-45*s-8*s,2*s,8*s);for(const [wx,wy] of [[-10,-22],[10,-22],[-5,-37],[5,-37]]){c.fillStyle=`rgba(255,200,110,${.55+.25*Math.sin(T*1.7+wx)})`;c.fillRect(x+wx*s-1.5*s,y+wy*s,3*s,3.5*s)}c.fillStyle=col}
   const tree=(x,y,s,seed)=>{c.fillStyle=col;c.beginPath();c.moveTo(x-2*s,y);c.lineTo(x-1*s,y-14*s);c.lineTo(x-7*s,y-20*s);c.moveTo(x+1*s,y-14*s);c.lineTo(x+6*s,y-22*s);c.lineTo(x+2*s,y);c.fill();c.fillRect(x-1.5*s,y-15*s,3*s,15*s);
-    const sw=Math.sin(T*.8+seed)*1.5*s;for(let k=0;k<7;k++){const a=k/7*Math.PI*2+seed,r=(7+4*Math.sin(seed*3+k))*s;c.fillStyle=k%2?'rgba(214,132,176,.85)':'rgba(236,160,198,.85)';c.beginPath();c.arc(x+Math.cos(a)*r*1.3+sw,y-24*s+Math.sin(a)*r*.7,(7+2*Math.sin(k+seed))*s,0,7);c.fill()}
-    c.fillStyle='rgba(255,215,235,.5)';c.beginPath();c.arc(x-4*s+sw,y-29*s,4*s,0,7);c.fill()};
+    const sw=Math.sin(T*.8+seed)*1.5*s;for(let k=0;k<7;k++){const a=k/7*Math.PI*2+seed,r=(7+4*Math.sin(seed*3+k))*s;c.fillStyle=k%2?'rgba(130,160,240,.85)':'rgba(190,210,255,.85)';c.beginPath();c.arc(x+Math.cos(a)*r*1.3+sw,y-24*s+Math.sin(a)*r*.7,(7+2*Math.sin(k+seed))*s,0,7);c.fill()}
+    c.fillStyle='rgba(235,242,255,.6)';c.beginPath();c.arc(x-4*s+sw,y-29*s,4*s,0,7);c.fill()};
   for(const [fx,dy,s,seed] of [[.04,4,1.2,1],[.27,6,1,2],[.36,3,1.35,3],[.5,8,.9,4],[.63,5,1.15,5],[.78,7,1,6],[.93,4,1.25,7]])tree(SW*fx,mY+dy+6,s,seed);
   for(const [fx,dy] of [[.22,4],[.45,6],[.7,4],[.86,6]]){const x=SW*fx,y=mY+dy-4,fl=.75+.25*Math.sin(T*6+fx*20);c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(x,y,1,x,y,12);g.addColorStop(0,`rgba(255,180,90,${.6*fl})`);g.addColorStop(1,'rgba(255,140,40,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,12,0,7);c.fill();c.restore();c.fillStyle='#ffcf7a';c.beginPath();c.ellipse(x,y,2.4,3,0,0,7);c.fill()}   // stone lanterns glowing along the ridge
   c.restore()}
@@ -8200,10 +8266,13 @@ function drawLeagueFx(c){const n=SCENE.n;if(n<3)return;const dt=_dt||.016;bgSpaw
     else if(n===4)bgFx.push({k:'wisp',x:R2()*SW,y:SHh*(.25+R2()*.4),vx:(R2()-.5)*16,vy:-4-R2()*6,life:6,max:6,ph:R2()*6,s:4+R2()*4});
     else{if(R2()<.03&&!bgFx.some(q=>q.k==='crane'))bgFx.push({k:'crane',x:-38,y:SHh*(.1+R2()*.16),vx:18+R2()*8,vy:-1-R2()*2,life:110,max:110,ph:R2()*6,s:.5+R2()*.15,n:5+Math.floor(R2()*3)});   // now and then a small flight of cranes crosses the sky
       else if(R2()<.18)bgFx.push({k:'skyl',x:R2()*SW,y:SHh*.75,vx:(R2()-.5)*8,vy:-14-R2()*10,life:14,max:14,ph:R2()*6,s:.7+R2()*.5});
-      else bgFx.push({k:'petal',x:R2()*SW*1.2,y:-20,vx:-25-R2()*30,vy:28+R2()*24,r:R2()*6,vr:(R2()-.5)*4,s:3+R2()*3,ph:R2()*6})}}
+      else if(R2()<.06&&!bgFx.some(q=>q.k==='shoot'))bgFx.push({k:'shoot',x:SW*(.2+R2()*.9),y:SHh*(.02+R2()*.2),vx:-(420+R2()*260),vy:150+R2()*110,life:.9,max:.9,ph:0});   /* a shooting star */
+      else bgFx.push({k:'dust',x:R2()*SW,y:SHh*(.05+R2()*.75),vx:(R2()-.5)*6,vy:-3-R2()*5,life:5+R2()*4,max:9,ph:R2()*6,s:1+R2()*1.6,gold:R2()<.55})}}   /* drifting stardust */
   for(let i=bgFx.length-1;i>=0;i--){const p=bgFx[i];p.x+=(p.vx+Math.sin(T*1.5+p.ph)*12)*dt;p.y+=p.vy*dt;if(p.r!=null)p.r+=p.vr*dt;if(p.life!=null)p.life-=dt;
     if(p.y>SHh+30||p.x<-40||(p.life!=null&&p.life<=0)){bgFx.splice(i,1);continue}
     if(p.k==='leaf'){c.save();c.translate(p.x,p.y);c.rotate(p.r);c.scale(1,.6+.4*Math.sin(T*3+p.ph));c.fillStyle=p.col;c.beginPath();for(let a=0;a<5;a++){const an=a*1.257-1.57;c.lineTo(Math.cos(an)*p.s,Math.sin(an)*p.s);c.lineTo(Math.cos(an+.63)*p.s*.45,Math.sin(an+.63)*p.s*.45)}c.closePath();c.fill();c.restore()}
+    else if(p.k==='shoot'){const a=Math.sin(Math.PI*(1-p.life/p.max)),L=.12;c.save();c.globalCompositeOperation='lighter';const g=c.createLinearGradient(p.x,p.y,p.x-p.vx*L,p.y-p.vy*L);g.addColorStop(0,`rgba(255,255,255,${a})`);g.addColorStop(.3,`rgba(190,220,255,${a*.6})`);g.addColorStop(1,'rgba(150,180,255,0)');c.strokeStyle=g;c.lineWidth=2;c.lineCap='round';c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x-p.vx*L,p.y-p.vy*L);c.stroke();c.fillStyle=`rgba(255,255,255,${a})`;c.beginPath();c.arc(p.x,p.y,1.6,0,7);c.fill();c.restore()}
+    else if(p.k==='dust'){const a=Math.sin(Math.PI*(1-p.life/p.max))*(.45+.55*Math.abs(Math.sin(T*3+p.ph)));c.save();c.globalCompositeOperation='lighter';c.fillStyle=p.gold?`rgba(255,220,130,${a})`:`rgba(200,225,255,${a})`;c.beginPath();c.arc(p.x,p.y,p.s,0,7);c.fill();c.globalAlpha=a*.35;c.beginPath();c.arc(p.x,p.y,p.s*3,0,7);c.fill();c.restore()}
     else if(p.k==='petal'){c.save();c.translate(p.x,p.y);c.rotate(p.r);c.scale(1,.5+.5*Math.abs(Math.sin(T*2.5+p.ph)));c.fillStyle='rgba(255,190,215,.9)';c.beginPath();c.ellipse(0,0,p.s,p.s*.6,0,0,7);c.fill();c.fillStyle='rgba(255,140,180,.6)';c.beginPath();c.ellipse(-p.s*.3,0,p.s*.35,p.s*.25,0,0,7);c.fill();c.restore()}
     else if(p.k==='wisp'){const a=Math.sin(Math.PI*(1-p.life/p.max))*.8;c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(p.x,p.y,1,p.x,p.y,p.s*4);g.addColorStop(0,`rgba(170,210,255,${a})`);g.addColorStop(1,'rgba(90,140,255,0)');c.fillStyle=g;c.beginPath();c.arc(p.x,p.y,p.s*4,0,7);c.fill();
       c.fillStyle=`rgba(230,245,255,${a})`;c.beginPath();c.moveTo(p.x,p.y-p.s*2.2-Math.sin(T*6+p.ph)*2);c.quadraticCurveTo(p.x+p.s,p.y,p.x,p.y+p.s);c.quadraticCurveTo(p.x-p.s,p.y,p.x,p.y-p.s*2.2);c.fill();c.restore()}
@@ -8246,11 +8315,13 @@ function draw(){
     const g=c.createRadialGradient(sx,sy,r*.6,sx,sy,r*4);g.addColorStop(0,`rgba(255,${Math.round(236-70*w)},${Math.round(170-90*w)},.55)`);g.addColorStop(1,'rgba(255,220,150,0)');c.fillStyle=g;c.fillRect(sx-r*4,sy-r*4,r*8,r*8);
     c.beginPath();c.arc(sx,sy,r,0,7);c.fillStyle=w>.5?'#ffb15a':'#fff1b8';c.fill();c.lineWidth=3;c.strokeStyle='rgba(23,18,14,.55)';c.stroke();c.restore()}
   {const mx=SW*.78,my=SHh*.1+off*.04,n=SCENE.n,ms=n===4?150:n===3?125:110;c.save();c.globalAlpha=Math.max(.12,NIGHT);c.drawImage(moonImg,mx-ms/2,my-ms/2,ms,ms);c.restore();
-   if(n===3||n===5){c.save();c.globalCompositeOperation=n===3?'multiply':'soft-light';c.fillStyle=n===3?'rgba(255,90,70,.75)':'rgba(255,200,120,.6)';c.beginPath();c.arc(mx,my,ms*.28,0,7);c.fill();c.restore()}
+   if(n===5){c.save();c.globalCompositeOperation='lighter';c.globalAlpha=Math.max(.15,NIGHT);c.strokeStyle='rgba(200,220,255,.10)';c.lineWidth=9;c.beginPath();c.arc(mx,my,ms*1.15,0,7);c.stroke();c.strokeStyle='rgba(255,220,180,.06)';c.lineWidth=4;c.beginPath();c.arc(mx,my,ms*1.15+6,0,7);c.stroke();c.restore()}   /* Legend: a moon halo ring */
+   if(n===3){c.save();c.globalCompositeOperation='multiply';c.fillStyle=n===3?'rgba(255,90,70,.75)':'rgba(255,200,120,.6)';c.beginPath();c.arc(mx,my,ms*.28,0,7);c.fill();c.restore()}
    if(n===4){c.save();c.globalCompositeOperation='lighter';c.strokeStyle='rgba(190,210,255,.18)';c.lineWidth=6;c.beginPath();c.arc(mx,my,ms*.46,0,7);c.stroke();c.restore()}}
+  if(SCENE.n===5)drawCelestialSky(c,NIGHT,off,TOD);
   for(const k of clouds){k.x+=k.sp*_dt/SW;const img=cloudImgs[k.img];const f=Math.max(.8,Math.min(1.4,z*1.6)),cw=img.width*.62*k.sc*f,ch=img.height*.62*k.sc*f;
     const range=SW+cw*2,x=((k.x*range)%range+range)%range-cw,yr=SHh*1.6,y=((k.y*SHh+off*.3)%yr+yr)%yr-SHh*.3;
-    c.globalAlpha=.95*(.3+.7*NIGHT);c.drawImage(img,x,y,cw,ch);c.globalAlpha=1}   // the night clouds thin out by day
+    c.globalAlpha=.95*(.3+.7*NIGHT)*(SCENE.n===5?1-.55*NIGHT:1);c.drawImage(img,x,y,cw,ch);c.globalAlpha=1}   // the night clouds thin out by day (Legend keeps its night sky clear for the aurora)
   const mY=gY+(SHh*.5-gY)*.78;
   const hg=c.createLinearGradient(0,mY-SHh*.2,0,mY+10);hg.addColorStop(0,'rgba(70,130,140,0)');hg.addColorStop(1,'rgba(70,130,140,.25)');c.fillStyle=hg;c.fillRect(0,mY-SHh*.2,SW,SHh*.2+10);
   drawLeagueBack(c,mY,true);
@@ -8275,7 +8346,7 @@ function draw(){
     c.beginPath();for(let k=0;k<N;k++)k?c.lineTo(px(k),py(k)):c.moveTo(px(k),py(k));c.lineWidth=1.2;c.strokeStyle='rgba(215,228,255,.09)';c.stroke();c.restore()}
   [[TH.mtn[0],SHh*.075,-12],[TH.mtn[1],SHh*.05,8]].forEach(([col,amp,dy],L)=>{const pts=mtn[L],ry=j=>mY+dy-amp*(.6+pts[mIdx(j)]*.5),ridge=()=>{for(let j=-mHalf;j<=mHalf;j++){const x=SW/2+j*MST,y=ry(j);if(j===-mHalf)c.lineTo(x,y);else c.quadraticCurveTo(x-MST/2,ry(j-1),x,y)}};
     c.beginPath();c.moveTo(SW/2-mHalf*MST,SHh+5);ridge();c.lineTo(SW/2+mHalf*MST,SHh+5);c.closePath();c.fillStyle=col;c.fill();
-    if(SCENE.n===5){const top=mY+dy-amp*1.1,sg=c.createLinearGradient(0,top,0,top+SHh*.2);sg.addColorStop(0,'rgba(255,205,240,.09)');sg.addColorStop(1,'rgba(0,0,0,.2)');c.fillStyle=sg;c.fill();c.beginPath();ridge();c.lineWidth=L?1.3:1.6;c.strokeStyle=L?'rgba(255,215,240,.10)':'rgba(255,215,240,.14)';c.stroke()}   // Legend: moonlit crests and shaded slopes
+    if(SCENE.n===5){const top=mY+dy-amp*1.1,sg=c.createLinearGradient(0,top,0,top+SHh*.2);sg.addColorStop(0,'rgba(170,255,225,.08)');sg.addColorStop(1,'rgba(0,0,0,.22)');c.fillStyle=sg;c.fill();c.beginPath();ridge();c.lineWidth=L?1.3:1.6;c.strokeStyle=L?'rgba(170,240,230,.12)':'rgba(190,230,255,.16)';c.stroke()}   // Legend: aurora-lit crests and shaded slopes
     if(MX){const top=mY+dy-amp*1.1,sg=c.createLinearGradient(0,top,0,top+SHh*.18);sg.addColorStop(0,'rgba(200,220,255,.07)');sg.addColorStop(1,'rgba(0,0,0,.16)');c.fillStyle=sg;c.fill();   // lighter where the moon catches the slopes, darker lower down
     if(!FOREST){c.beginPath();ridge();c.lineWidth=L?1.2:1.5;c.strokeStyle=L?'rgba(200,220,255,.06)':'rgba(200,220,255,.09)';c.stroke()}   // moonlit rim along the crest
     c.fillStyle='rgba(0,0,0,.2)';if(FOREST){const xa=SW/2-mHalf*MST,xb=SW/2+mHalf*MST,yf=x=>{const j=Math.floor((x-SW/2)/MST),f=(x-SW/2)/MST-j;return ry(j)+(ry(j+1)-ry(j))*f*f*(3-2*f)+(L?6:5)};
@@ -8285,7 +8356,7 @@ function draw(){
       c.beginPath();for(let x=xa,i=Math.round(xa/53);x<=xb;x+=53,i++){if(phHash(i,99+L)<.55)continue;const cx=x+(phHash(i,101)-.5)*30,h=(L?34:24)*(.8+phHash(i,103)*.5),by=yf(cx)-4;c.moveTo(cx-h*.16,by);c.lineTo(cx,by-h);c.lineTo(cx+h*.16,by)}c.fillStyle=col;c.fill();c.fillStyle='rgba(0,0,0,.12)';c.fill()}   // tall cedars rising above the canopy
     else for(let j=-mHalf;j<=mHalf;j++){if(((j%(L?2:3))+3)%(L?2:3)||phHash(j+50,61+L)<.35)continue;const x=SW/2+j*MST+(phHash(j+50,63)-.5)*MST,y=ry(j)+2,h=(L?13:9)*(.7+phHash(j+50,67)*.6);   // pines dotted along the ridge
       c.beginPath();for(let j=0;j<3;j++){const yy=y-j*h*.3,w=h*(.42-j*.1);c.moveTo(x-w,yy);c.lineTo(x,yy-h*.55);c.lineTo(x+w,yy)}c.fill();c.fillRect(x-1,y-1,2,4)}}
-    if(L===0&&SCENE.n===5){const mg=c.createLinearGradient(0,mY-12,0,mY+18);mg.addColorStop(0,'rgba(235,200,235,0)');mg.addColorStop(.5,'rgba(235,200,235,.13)');mg.addColorStop(1,'rgba(235,200,235,0)');c.fillStyle=mg;c.fillRect(0,mY-12,SW,30)}   // a pink haze between the ridges
+    if(L===0&&SCENE.n===5){const mg=c.createLinearGradient(0,mY-12,0,mY+18);mg.addColorStop(0,'rgba(170,200,255,0)');mg.addColorStop(.5,'rgba(170,200,255,.13)');mg.addColorStop(1,'rgba(170,200,255,0)');c.fillStyle=mg;c.fillRect(0,mY-12,SW,30)}   // a pale blue haze between the ridges
     if(L===0){drawLeagueBack(c,mY);if(FOREST){for(let k=0;k<2;k++){const yy=mY-6+k*20,xo=((T*(5+k*4))%(SW*1.6));const g=c.createLinearGradient(0,yy-14,0,yy+14);g.addColorStop(0,'rgba(190,225,215,0)');g.addColorStop(.5,`rgba(190,225,215,${.10+.04*k})`);g.addColorStop(1,'rgba(190,225,215,0)');c.fillStyle=g;for(const dx of [-SW*1.6,0]){c.beginPath();c.ellipse(xo+dx+SW*.2,yy,SW*.6,14,0,0,7);c.fill()}}}   // slow mist banks drifting through the forest
     else if(MX){const mg=c.createLinearGradient(0,mY-10,0,mY+16);mg.addColorStop(0,'rgba(180,200,230,0)');mg.addColorStop(.5,'rgba(180,200,230,.10)');mg.addColorStop(1,'rgba(180,200,230,0)');c.fillStyle=mg;c.fillRect(0,mY-10,SW,26)}}});   // a thin mist band between the ridges
   if(SCENE.n===5)drawLegendFront(c,mY+8-SHh*.05*.55);   // in front of the near ridge, standing on its lowest dips so nothing floats
