@@ -783,6 +783,10 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
       for(let i=0;i<6;i++){const a=.12+i*.11;tone(900+Math.sin(i*1.7)*180,.1,{type:'sine',vol:.035,at:a,f2:1300+Math.cos(i)*200,att:.01})}
       tone(520,.7,{type:'triangle',vol:.03,at:.1,f2:330,att:.05});tone(523*1.01,.7,{type:'sine',vol:.02,at:.1,f2:350});
       for(const a of [.3,.55,.8])tone(2600,.05,{type:'sine',vol:.022,at:a,f2:3400})},
+    itemPick(){ /* picking up an item to look at it (shop goods, traps in the panel): a crisp wooden tock, a soft card-flip swish and a small bright two-note chime */
+      noise(.03,{vol:.26,f:1900,q:2.4,att:.001});tone(780,.07,{type:'triangle',vol:.14,f2:620,att:.001});
+      noise(.09,{vol:.05,f:3200,q:.7,at:.015,f2:5200,att:.01});
+      tone(1568,.22,{type:'sine',vol:.035,at:.04,att:.004,rev:.3});tone(2093,.26,{type:'sine',vol:.03,at:.1,att:.004,rev:.35});tone(4186,.08,{type:'sine',vol:.008,at:.1})},
     dizzyWobble(){ /* back on its feet but still woozy: a lazy wah-wah warble that wobbles down and back up like a head going round, with a couple of tweets circling */
       const P=[440,370,415,350,395,335,380];for(let i=0;i<P.length;i++)tone(P[i],.19,{type:'sine',vol:.045-i*.003,at:i*.13,f2:P[(i+1)%P.length],att:.03});
       for(let i=0;i<P.length;i++)tone(P[i]*1.5,.17,{type:'triangle',vol:.012,at:i*.13+.02,f2:P[(i+1)%P.length]*1.5,att:.03});
@@ -6185,7 +6189,7 @@ function trayFlingV(p,e){const H=p.hist;if(!H||!H.length)return 0;const now=perf
   const pts=H.filter(q=>now-q.t<=110);if(e&&Math.abs(e.clientX-last.x)<40)pts.push({t:now,x:e.clientX});const a=pts[0],b=pts[pts.length-1],dt=b.t-a.t;return -(b.x-a.x)/Math.max(dt,16)}   /* a very quick flick only gives a couple of samples close together: still counts (timed over at least a frame) */
 addEventListener('pointerup',e=>{const p=trayPend;trayPend=null;if(p&&p.mode==='scroll'){const v=trayFlingV(p,e);if(Math.abs(v)>.06)flingTray(p.box,v*1.1)}
   /* a tap on a trap (finger held almost still, and not a touch that just caught the tray mid-glide) opens its info card on release */
-  else if(p&&!p.mode&&p.d&&!p.stopped&&Math.hypot(e.clientX-p.x0,e.clientY-p.y0)<6&&performance.now()-p.t0<600&&!secDrag){try{sfx('tap')}catch(_){}openTrapInfo(p.d)}},true);
+  else if(p&&!p.mode&&p.d&&!p.stopped&&Math.hypot(e.clientX-p.x0,e.clientY-p.y0)<6&&performance.now()-p.t0<600&&!secDrag){try{sfx('itemPick')}catch(_){}openTrapInfo(p.d)}},true);
 addEventListener('pointercancel',()=>{trayPend=null},true);
 addEventListener('pointercancel',()=>{trayPend=null},true);
 function secCellAt(sx,sy){const p=toWorld(sx,sy);for(let f=0;f<FLOORS;f++){if(p.y<floorTop(f)-(f<FLOORS-1?BEAM:0)||p.y>floorBottom(f)+(f===0?BEAM:0))continue;for(let cc=1;cc<NC-1;cc++)if(p.x>=cellX0(cc)&&p.x<cellX0(cc)+ROOM)return{f,c:cc}}return null}
@@ -6373,14 +6377,14 @@ function renderMarket(){mkEl.querySelectorAll('.bal').forEach(b=>b.innerHTML=`<i
       else if(!unlocked){btn.innerHTML='🔒';btn.disabled=true}
       else{btn.innerHTML=`<i class="coin"></i>${price}`;if(COINS<price)btn.classList.add('poor');btn.onclick=()=>{if(COINS<price){shakeEl(btn);return}const r0=btn.getBoundingClientRect(),b0=COINS;COINS-=price;OWNED.push(k.name);prog.set('ownedCats',OWNED);saveProg();if(team.length<TEAM_MAX&&!team.includes(k.name)){team.push(k.name);saveTeam();try{drawTeamChips()}catch(e){}}else if(!prog.get('teamChanged',false))prog.set('teamNudge',true);teamNudgeUI();
         hubAddCat(k,i);sfx('buy');refreshLeagueUI();renderMarket();spendFly(r0,price,b0);toast(`${k.name} joined your crew!`)}}
-      g.appendChild(btn);g.onclick=e=>{if(e.target===btn)return;openInfo({k,slot:i})};goods.appendChild(g)}
+      g.appendChild(btn);g.onclick=e=>{if(e.target===btn)return;sfx('itemPick');openInfo({k,slot:i})};goods.appendChild(g)}
     const lt=TRAP_DEFS.filter(d=>d.league===L.n);
     if(lt.length){for(const d of lt){const g=document.createElement('div');g.className='good trap';if(!d.unlocked&&mkNew.has('t:'+d.id)){g.classList.add('new');g.insertAdjacentHTML('beforeend','<span class="newTag">NEW</span>')}const cv2=document.createElement('canvas');cv2.width=120;cv2.height=120;g.appendChild(cv2);trapIcon(cv2,d.id);
       g.insertAdjacentHTML('beforeend',`<span class="gn">${d.name}</span><span class="gs">Trap · ${d.cost} pts</span>`);const btn=document.createElement('button');btn.className='buy';
       if(d.unlocked){btn.textContent=d.price?'Owned':'Starter';btn.disabled=true;btn.classList.add('own')}
       else if(!unlocked){btn.innerHTML='🔒';btn.disabled=true}
       else{btn.innerHTML=`<i class="coin"></i>${d.price}`;if(COINS<d.price)btn.classList.add('poor');btn.onclick=()=>{if(COINS<d.price){shakeEl(btn);return}const r0=btn.getBoundingClientRect(),b0=COINS;COINS-=d.price;OWNED_TRAPS.push(d.id);prog.set('ownedTraps',OWNED_TRAPS);prog.set('newTraps',[...prog.get('newTraps',[]),d.id]);saveProg();newsUI();sfx('buy');refreshLeagueUI();renderMarket();spendFly(r0,d.price,b0);toast(`${d.name} unlocked!`)}}
-      g.appendChild(btn);g.onclick=e=>{if(e.target===btn)return;openTrapInfo(d)};goods.appendChild(g)}}
+      g.appendChild(btn);g.onclick=e=>{if(e.target===btn)return;sfx('itemPick');openTrapInfo(d)};goods.appendChild(g)}}
     else{const soon=document.createElement('div');soon.className='good soon';soon.innerHTML=`<span class="q">?</span><span class="gn">New traps</span><span class="gs">Coming soon</span>`;goods.appendChild(soon);
       if(!cats.length){const s2=soon.cloneNode(true);s2.querySelector('.gn').textContent='New cat';goods.prepend(s2)}}
     box.appendChild(sec)}}
