@@ -7695,8 +7695,19 @@ const AIBOT={on:false,lanWait:0,P:JSON.parse(JSON.stringify(AI_DEF)),blk:new Map
         const sc=oc+this.P.scoutW*te[0];if(base-oc>=this.P.scout&&(!best||sc<best.sc))best={sc,f:o.f,c:o.c,te}}
       if(best){this.scout={ct:tk.k,f:best.f,c:best.c};return{k:tk.k,f:best.te[1]}}}
     return{k:opts[0].k,f:opts[0].e[1]}},
-  goalFor(ct){if(!ct.loot&&!lootDrop&&!this.known(VF,VC)){const g=(f,c)=>this.known(f,c)&&!isBal(c)&&[[0,1],[0,-1],[1,0],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]].some(([a,b])=>{const ff=f+a,cc=c+b;return ff>=0&&ff<FLOORS&&cc>=0&&cc<NC&&!this.known(ff,cc)});return g}   /* vault not found yet: explore to the edge of the known rooms */
+  goalFor(ct){if(!ct.loot&&!lootDrop&&!this.known(VF,VC)){const g=(f,c)=>this.known(f,c)&&!isBal(c)&&[[0,1],[0,-1],[1,0],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]].some(([a,b])=>{const ff=f+a,cc=c+b;return ff>=0&&ff<FLOORS&&cc>=0&&cc<NC&&!this.known(ff,cc)});
+      const t=this.scoutTarget(ct);if(t)return(f,c)=>f===t.f&&c===t.c;return g}   /* vault not found yet: head for the room that would show the most of the manor (a cat sees the 3x3 around it), not just the nearest edge */
     const sc=this.scout;if(sc&&sc.ct===ct&&!ct.disarmUsed&&!ct.loot)return(f,c)=>f===sc.f&&c===sc.c;if(ct.loot)return(f,c)=>isExitCol(c);if(lootDrop)return(f,c)=>f===lootDrop.f&&c===lootDrop.c;const g=(f,c)=>isVault(f,c);g.dwell=1.6;g.vault=true;return g},
+  /* where to look next while the vault is still hidden: every room scored by how many unseen rooms it would reveal (its 3x3), against how far and
+     risky it is to reach (room costs as for any route). The pick is kept until it's reached or no longer reveals much, so the cat sweeps in wide
+     passes (one floor in two) instead of edging along row by row */
+  scoutTarget(ct){if(!ct.cell)return null;const unk=(f,c)=>f>=0&&f<FLOORS&&c>=1&&c<=NC-2&&!this.known(f,c),gain=(f,c)=>{let n=0;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if(unk(f+a,c+b))n++;return n};
+    const st=this.scT||(this.scT=new Map()),old=st.get(ct);if(old&&!(old.f===ct.cell.f&&old.c===ct.cell.c)&&gain(old.f,old.c)>=Math.max(2,old.g-2))return old;
+    const D=new Map(),Q=[[0,ct.cell.f,ct.cell.c]];D.set(ct.cell.f*64+ct.cell.c,0);
+    while(Q.length){Q.sort((a,b)=>a[0]-b[0]);const [d,f,c]=Q.shift();if(d>(D.get(f*64+c)??1e9))continue;
+      for(const [dc,df] of [[1,0],[-1,0],[0,1],[0,-1]]){const nf=f+df,nc=c+dc;if(nc<1||nc>NC-2||nf<0||nf>=FLOORS||!this.edgeOk(f,c,nf,nc,ct))continue;const nd=d+this.cellCost(nf,nc,ct)+(df?this.P.vert:0),k=nf*64+nc;if(nd<(D.get(k)??1e9)){D.set(k,nd);Q.push([nd,nf,nc])}}}
+    let best=null,bs=0;for(const [k,d] of D){const f=k>>6,c=k&63;if(f===ct.cell.f&&c===ct.cell.c)continue;const g=gain(f,c);if(g<2)continue;const sc=g/(3+d);if(sc>bs){bs=sc;best={f,c,g}}}
+    if(best)st.set(ct,best);else st.delete(ct);return best},
   ready(ct){return ct.cell&&!isOut(ct)&&!ct.escape&&!ct.mv&&!(ct.land&&ct.land.t<.33)&&!ct.stun&&!(ct.act&&ct.act.type!=='slip'&&ct.act.type!=='free')&&!(ct.act&&(ct.act.type==='slip'&&ct.act.t<SLIP_CTRL||ct.act.type==='free'&&ct.act.t<FREE_CTRL))},
   flee(ct){let bestN=null,bd=this.danger(ct.cell.f,ct.cell.c);for(const [dc,df] of [[1,0],[-1,0],[0,1],[0,-1]]){const nf=ct.cell.f+df,nc=ct.cell.c+dc;if(!this.edgeOk(ct.cell.f,ct.cell.c,nf,nc,ct))continue;const dn=this.danger(nf,nc)+(df?.5:0);if(dn<bd){bd=dn;bestN={f:nf,c:nc}}}if(bestN)moveCat(ct,bestN.c-ct.cell.c,bestN.f-ct.cell.f,'k')},
   danger(f,c){let k=0;for(const d of this.dogs())if(this.awake(d)&&d.cell.f===f)k=Math.max(k,3-Math.abs(d.cell.c-c));return k},
@@ -7757,10 +7768,12 @@ const rrange=a=>a[0]+Math.random()*(a[1]-a[0]);
     return}
   S.pre=false;S.picked=false;S.lead2=0;
   {const sc=selCat,m=sc&&sc.mv,cu=this.cur;   /* a player presses the next direction while the cat is still walking, so it flows straight on: do the same when the next room is plainly safe (no guard, nothing awake near, no live trap) - otherwise stop and look as before */
-    if(H.lead!==false&&m&&(m.type==='walk'||m.type==='jump')&&!sc.queued&&!sc.loot&&cu&&cu.ct===sc&&cu.path.length&&!cu.path[0].wait&&m.fromCell){const dur=m.type==='walk'?H_DUR:J_WIND+J_LEAP+J_LAND,left=dur-m.t;
-      if(left>0&&left<(S.lead||(S.lead=.05+Math.random()*.17))){const st=cu.path[0],df0=m.df||0,dc0=m.dc||0,dest={f:m.fromCell.f+df0,c:m.fromCell.c+dc0},dc=st.c-dest.c,df=st.f-dest.f;
+    if(H.lead!==false&&m&&(m.type==='walk'||m.type==='jump')&&!sc.queued&&!sc.loot&&m.fromCell&&(cu&&cu.ct===sc&&cu.path.length&&!cu.path[0].wait||m.t>=(m.type==='walk'?H_DUR:J_WIND+J_LEAP+J_LAND)-.25)){const dur=m.type==='walk'?H_DUR:J_WIND+J_LEAP+J_LAND,left=dur-m.t;
+      if(left>0&&left<(S.lead||(S.lead=.05+Math.random()*.17))){let pth=cu&&cu.ct===sc&&cu.path.length&&!cu.path[0].wait?cu.path:null;   /* nothing planned past this room (often while scouting): work out the next one now, while still walking - the cat's cell is already the room it's walking into */
+        if(!pth){const r=this.plan(sc,this.goalFor(sc),true);pth=r&&r.path.length&&!r.path[0].wait?r.path:null}
+        if(pth){const st=pth[0],df0=m.df||0,dc0=m.dc||0,dest={f:m.fromCell.f+df0,c:m.fromCell.c+dc0},dc=st.c-dest.c,df=st.f-dest.f;
         if(Math.abs(dc)+Math.abs(df)===1&&!DOGS.some(d=>d.cell&&!d.gone&&!d.dead&&d.cell.f===st.f&&d.cell.c===st.c)&&this.danger(st.f,st.c)<1&&!this.liveTraps().some(o=>o.f===st.f&&o.c===st.c&&(AI_NOISY[o.type]||o.type==='lantern'||o.type==='laser'))){
-          moveCat(sc,dc,df,'k');cu.path=cu.path.slice(1);S.lead=0;S.until=T+rrange(H.react);return}}}
+          moveCat(sc,dc,df,'k');this.cur=null;S.lead=0;S.until=T+rrange(H.react);return}}}}
     /* it didn't press ahead: the cat stops, so make it a real look around (never a one-frame stop) before the next move */
     if(sc&&sc.cell&&!isOut(sc)){if(sc.mv)S.mvCat=sc;else if(S.mvCat===sc&&!sc.queued){S.mvCat=null;S.until=T+rrange([H.react[0]*.6,H.react[1]*.8]);return}}}
   const live=cats.some(k=>k.cell&&!isOut(k)&&!k.escape),waiting=cats.some(k=>!k.cell&&!isOut(k)&&!k.escape&&!k.ret);
