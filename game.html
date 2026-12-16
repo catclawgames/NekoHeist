@@ -903,10 +903,16 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
       noise(.7,{vol:.12,f:260,f2:160,q:9,at:.5,att:.08});noise(.6,{vol:.1,f:300,f2:1400,q:.8,at:.55,att:.12,rev:.4});
       for(let i=0;i<7;i++){const at=.75+i*.07+sr()*.03,f=3200+sr()*2400;tone(f,.25,{type:'sine',vol:.018,at,att:.003,rev:.5});tone(f*1.5,.12,{type:'sine',vol:.008,at,att:.002})}},
     treasure(){VS=2;try{P.treasure0()}finally{VS=1}},
-    treasure0(){ /* scooping the treasure into the bag: a pour of coins clinking over each other, the cloth bag thumping full, and a last little jingle as it's tied */
-      for(let i=0;i<16;i++){const k=i/16,at=k*.42+sr()*.03,v=.13*(1-k*.45),f=2500+sr()*2300;noise(.016,{vol:v,f:6500+sr()*2500,q:5,at,att:.001});tone(f,.06+sr()*.06,{type:'sine',vol:v*.22,at,att:.001});tone(f*1.47,.04,{type:'sine',vol:v*.1,at,att:.001})}
-      noise(.22,{vol:.07,f:1800,q:.6,at:.05,att:.04});tone(150,.16,{type:'sine',vol:.3,f2:85,at:.46,att:.003});noise(.1,{vol:.2,f:420,type:'lowpass',at:.46,att:.002});
-      for(const at of [.6,.66,.71])tone(2900+sr()*700,.1,{type:'sine',vol:.03,at,att:.001})},
+    treasure0(){ /* the cat catching the treasure chest and stowing it: the heavy wooden thunk of the chest landing in its paws, the iron
+       latch rattling, a hoard of coins shifting inside the box (muffled by the wood), a few coins ringing out bright on top, and the bag
+       thumping shut around it */
+      tone(132,.2,{type:'sine',vol:.34,f2:82,att:.002});noise(.12,{vol:.24,f:380,type:'lowpass',att:.001});   /* the chest lands */
+      for(const [f,v,d] of [[540,.05,.12],[860,.035,.09],[1320,.02,.06]])tone(f,d,{type:'sine',vol:v,att:.001});noise(.05,{vol:.09,f:900,q:2.2,att:.001});   /* the box's wooden ring */
+      noise(.02,{vol:.08,f:3200,q:4,at:.035,att:.001});noise(.018,{vol:.06,f:3600,q:4,at:.075,att:.001});   /* the latch jumps */
+      for(let i=0;i<14;i++){const k=i/14,at=.02+k*.22+sr()*.02,v=.07*(1-k*.6),f=2100+sr()*1600;noise(.014,{vol:v,f:4200+sr()*1500,q:4,at,att:.001});tone(f,.05,{type:'sine',vol:v*.18,at,att:.001})}   /* the hoard shifting inside */
+      const tink=(f,at,v)=>{noise(.01,{vol:v*1.2,f:7200,q:2.5,at,att:.001});for(const [m,d,w] of [[1,.45,1],[2.71,.26,.45],[5.13,.14,.22]])tone(f*m,d,{type:'sine',vol:v*w,at,att:.001,rev:.25})};
+      tink(2320,.2,.05);tink(2760,.29,.045);tink(3110,.37,.05);   /* a few coins ringing out on top: the rewarding bit */
+      tone(110,.14,{type:'sine',vol:.2,f2:70,at:.42,att:.004});noise(.14,{vol:.1,f:600,type:'lowpass',at:.42,att:.01})},   /* into the bag */
     coin(){ /* two real coins touching: each 'tink' is a quick metallic click and a few bright, slightly out-of-tune partials that ring off */
       const tink=(f,at,v)=>{noise(.012,{vol:v*1.4,f:7500,q:2.5,at,att:.001});for(const [m,d,w] of [[1,.38,1],[2.71,.22,.5],[5.13,.12,.28],[8.6,.07,.14]])tone(f*m,d,{type:'sine',vol:v*w,at,att:.001,rev:.18})};
       tink(2240+sr()*60,0,.075);tink(2690+sr()*60,.085,.06)},
