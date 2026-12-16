@@ -2028,8 +2028,7 @@ function drawCat(c,x,y,sz,ppu,cat,face,mov){
   c.restore();head();S();
   if(W>.5){ // head bandage
     c.save();c.beginPath();c.moveTo(-.25,-.16);c.quadraticCurveTo(0,-.27,.24,-.15);c.lineWidth=.07+lw*2;c.strokeStyle=OUT;c.stroke();c.lineWidth=.07;c.strokeStyle='#f3efe6';c.stroke();
-    c.beginPath();c.arc(.04,-.215,.022,0,7);c.fillStyle='#c8323c';c.fill();
-    c.beginPath();c.moveTo(-.25,-.16);c.lineTo(-.34,-.1);c.lineTo(-.31,-.2);c.closePath();c.fillStyle='#f3efe6';c.fill();c.lineWidth=lw*.7;c.strokeStyle=OUT;c.stroke();c.restore()}
+    c.beginPath();c.arc(.04,-.215,.022,0,7);c.fillStyle='#c8323c';c.fill();c.restore()}
   if(W>.25){ // band-aid on the cheek
     c.save();c.translate(-.1,.09);c.rotate(-.4);rr(c,-.05,-.017,.1,.034,.015);c.fillStyle='#e8c79a';c.fill();c.lineWidth=lw*.6;c.strokeStyle=OUT;c.stroke();
     c.fillStyle='rgba(120,80,40,.5)';for(const dx of [-.008,.008])for(const dy of [-.006,.006]){c.beginPath();c.arc(dx,dy,.004,0,7);c.fill()}c.restore()}
