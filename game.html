@@ -8251,18 +8251,18 @@ function celBuild(W,H){const cv=mk(W,H),g=cv.getContext('2d'),sd=seed;seed=4242;
   g.restore();
   for(let k=0;k<700;k++){g.fillStyle=`rgba(225,232,255,${.1+R()*.4})`;g.fillRect(R()*W,R()*H*.8,.9,.9)}
   const B=[];for(let k=0;k<26;k++)B.push({x:R(),y:R()*.6,s:1.6+R()*2.2,ph:R()*6.3,sp:.6+R()*1.8,col:R()<.3?'255,215,170':R()<.5?'180,205,255':'240,244,255'});
-  const tex=k=>{const t=mk(4,128),tg=t.getContext('2d'),gg=tg.createLinearGradient(0,0,0,128);if(k){gg.addColorStop(0,'rgba(160,90,255,0)');gg.addColorStop(.55,'rgba(200,110,255,.35)');gg.addColorStop(.9,'rgba(255,120,200,.55)');gg.addColorStop(1,'rgba(255,140,210,0)')}
-    else{gg.addColorStop(0,'rgba(120,90,255,0)');gg.addColorStop(.45,'rgba(80,200,255,.30)');gg.addColorStop(.82,'rgba(110,255,190,.75)');gg.addColorStop(.95,'rgba(200,255,220,.9)');gg.addColorStop(1,'rgba(160,255,200,0)')}tg.fillStyle=gg;tg.fillRect(0,0,4,128);return t};
+  const tex=k=>{const t=mk(4,128),tg=t.getContext('2d'),gg=tg.createLinearGradient(0,0,0,128);if(k){gg.addColorStop(0,'rgba(160,90,255,0)');gg.addColorStop(.5,'rgba(200,110,255,.32)');gg.addColorStop(.78,'rgba(255,120,200,.5)');gg.addColorStop(.9,'rgba(255,130,205,.2)');gg.addColorStop(1,'rgba(255,140,210,0)')}
+    else{gg.addColorStop(0,'rgba(120,90,255,0)');gg.addColorStop(.4,'rgba(80,200,255,.28)');gg.addColorStop(.7,'rgba(110,255,190,.7)');gg.addColorStop(.8,'rgba(190,255,215,.85)');gg.addColorStop(.9,'rgba(150,255,200,.35)');gg.addColorStop(1,'rgba(140,255,200,0)')}   /* a soft lower hem, so the folding edge never shows steps */tg.fillStyle=gg;tg.fillRect(0,0,4,128);return t};
   seed=sd;return{W,H,cv,B,aur:[tex(0),tex(1)]}}
 function drawCelestialSky(c,NIGHT,off,TOD){if(!CEL||CEL.W!==Math.round(SW)||CEL.H!==Math.round(SHh))CEL=celBuild(Math.round(SW),Math.round(SHh));const N=NIGHT,dy=off*.05;
   if(N>.02){c.save();c.globalAlpha=N;c.drawImage(CEL.cv,0,dy);c.restore();
     // aurora: curtains of light, slowly folding, with soft vertical rays. Drawn at quarter width into a small layer, then stretched smooth over the sky
-    {const sx=4,sy=2,aw=Math.ceil(SW/sx),ah=Math.ceil(SHh/sy);if(!CEL.al||CEL.al.width!==aw||CEL.al.height!==ah){CEL.al=mk(aw,ah)}const ag=CEL.al.getContext('2d');ag.clearRect(0,0,aw,ah);ag.globalCompositeOperation='lighter';
+    {const sx=2,sy=1,aw=Math.ceil(SW/sx),ah=Math.ceil(SHh/sy);if(!CEL.al||CEL.al.width!==aw||CEL.al.height!==ah){CEL.al=mk(aw,ah)}const ag=CEL.al.getContext('2d');ag.clearRect(0,0,aw,ah);ag.globalCompositeOperation='lighter';
       for(const [k,ti,y0,h0,sp,amp] of [[0,0,.2,.30,.11,1],[1,1,.12,.24,.08,.8],[2,0,.3,.22,.14,.7]]){const tex=CEL.aur[ti];
         for(let ix=0;ix<aw;ix++){const x=ix*sx,u=x/SW,base=SHh*(y0+.05*Math.sin(u*5.2+T*sp+k*2)+.03*Math.sin(u*11-T*sp*1.7+k))+dy,
           fold=.5+.5*Math.sin(u*9+T*sp*2+k*1.3),ray=.72+.28*Math.sin(x*.09+T*.6+k*3)*Math.sin(x*.031-T*.3),edge=Math.min(1,Math.min(u+.15,1.15-u)*3),
-          a=N*amp*edge*(.35+.65*fold)*ray;if(a<.02)continue;const hh=SHh*h0*(.7+.5*fold);ag.globalAlpha=Math.min(1,a);ag.drawImage(tex,1,0,2,128,ix,(base-hh)/sy,1,hh/sy)}}
-      ag.globalAlpha=1;c.save();c.globalCompositeOperation='lighter';c.imageSmoothingEnabled=true;c.drawImage(CEL.al,0,0,aw,ah,0,0,aw*sx,ah*sy);c.restore()}
+          a=N*amp*edge*(.35+.65*fold)*ray;if(a<.02)continue;const hh=SHh*h0*(.7+.5*fold);ag.globalAlpha=Math.min(1,a);ag.drawImage(tex,1,0,2,128,ix-.25,(base-hh)/sy,1.5,hh/sy)}}
+      ag.globalAlpha=1;c.save();c.globalCompositeOperation='lighter';c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(CEL.al,0,0,aw,ah,0,0,aw*sx,ah*sy);c.restore()}
     for(const b of CEL.B){const x=b.x*SW,y=b.y*SHh+dy,tw=.55+.45*Math.sin(T*b.sp+b.ph),a=N*tw;c.save();c.globalCompositeOperation='lighter';c.fillStyle=`rgba(${b.col},${a})`;c.beginPath();c.arc(x,y,b.s*.55,0,7);c.fill();
       c.globalAlpha=a*.7;c.fillRect(x-b.s*2.6,y-.4,b.s*5.2,.8);c.fillRect(x-.4,y-b.s*2.6,.8,b.s*5.2);c.restore()}}   /* bright stars with glints */
   // the ringed planet (by day a pale ghost of itself)
