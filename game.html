@@ -4848,8 +4848,8 @@ function drawLureRibbon(c,d,p,lt){const grow=easeOut(Math.min(1,lt/.55)),ax=p.x,
    along the floor and a burst of sparks, so it's clear exactly when (and which) guard went off track */
 function drawLurePulse(c,d,lt){const q=lt/.75,cx=d.x,fy=floorBottom(d.cell.f)-7,cy=fy-34-(d.hop||0),
     /* everything is sized to fit inside the guard's room (measured from wherever the guard stands), so nothing gets sliced off at a wall */
-    x0=cellX0(d.cell.c)+8,x1=x0+ROOM-16,room=Math.max(30,Math.min(cx-x0,x1-cx)),rT=Math.min(120,room-4)/120,fR=Math.min(70,room+16);
-  c.save();c.beginPath();c.rect(x0,floorTop(d.cell.f),ROOM-16,FH);c.clip();c.globalCompositeOperation='lighter';   /* stays inside the guard's room */
+    rc=Math.max(1,Math.min(NC-2,Math.floor((d.x-BAL)/ROOM)+1)),x0=cellX0(rc)+8-(rc>1&&cx-cellX0(rc)<40?ROOM:0),x1=cellX0(rc)+ROOM-8+(rc<NC-2&&cellX0(rc)+ROOM-cx<40?ROOM:0),room=Math.max(30,Math.min(cx-x0,x1-cx)),rT=Math.min(120,room-4)/120,fR=Math.min(70,room+16);   /* the room it's standing in (mid-step its cell is already the next one), and the next room too when it's in a doorway */
+  c.save();c.beginPath();c.rect(x0,floorTop(d.cell.f),x1-x0,FH);c.clip();c.globalCompositeOperation='lighter';   /* stays inside the guard's room */
   const fl=Math.max(0,1-lt/.28);if(fl>0){const g=c.createRadialGradient(cx,cy,2,cx,cy,fR);g.addColorStop(0,`rgba(225,255,160,${.75*fl})`);g.addColorStop(.45,`rgba(150,255,80,${.35*fl})`);g.addColorStop(1,'rgba(120,255,60,0)');c.fillStyle=g;c.beginPath();c.arc(cx,cy,fR,0,7);c.fill()}
   for(const [dl,w] of [[0,4],[.14,2.5]]){const u=(q-dl)/(1-dl);if(u<=0||u>=1)continue;const e=easeOut(u),r=(24+e*96)*rT/1.1,a=(1-u)*(1-u);
     c.lineWidth=w+6*(1-u);c.strokeStyle=`rgba(150,255,90,${.35*a})`;c.beginPath();c.ellipse(cx,cy,r,r*.72,0,0,7);c.stroke();
@@ -4861,8 +4861,9 @@ function drawFireflyLures(c){for(const d of DOGS){if(d.state==='notice'&&d.t>.1&
       c.save();c.lineCap='round';c.strokeStyle=OUT;c.lineWidth=3;c.globalAlpha=q<.7?1:(1-q)/.3;for(const a of [-1.9,-1.4,-.9]){const an=d.face>0?a:-Math.PI-a,r0=14+q*6,r1=r0+8;c.beginPath();c.moveTo(hx+Math.cos(an)*r0,hy+Math.sin(an)*r0);c.lineTo(hx+Math.cos(an)*r1,hy+Math.sin(an)*r1);c.stroke()}c.restore()}
   {const ls=d.lastSeen;if(ls&&!d.lure&&!d.gone&&fogAt(d.cell.f,d.cell.c).disc&&((d.state==='chase'&&d.target&&d.target.f===ls.f&&d.target.c===ls.c)||(d.state==='search'&&d.cell.f===ls.f&&d.cell.c===ls.c&&d.t<1.2))&&fogAt(ls.f,ls.c).disc)drawLastSeen(c,d,ls)}
   let ct=d.lure,held=false;
-  if(!ct&&d.noiseGoal&&d.state==='chase'&&d.target&&d.target.f===d.cell.f){ct=cats.find(k=>{if(!k.fireflies||k.ffFree||!k.cell||isOut(k)||k.escape)return false;const v=vcellOf(k);return v.f===d.target.f&&v.c===d.target.c})||null;held=!!ct}   /* heading for the noise the glowing cat itself made: keep the lock drawn on it */
-  if(!ct||d.gone||!ct.cell||isOut(ct)||d.state==='sleep')continue;if(!fogAt(d.cell.f,d.cell.c).disc)continue;   /* a guard still hidden in an undiscovered room isn't given away */
+  /* heading for a noise: no lock until it gets there and the glow pulls it away */
+  if(!ct||d.gone||!ct.cell||isOut(ct)||d.state==='sleep')continue;if(!fogAt(d.cell.f,d.cell.c).disc)continue;
+  {const m=ct.mv;if(m&&m.fromCell&&m.fromCell.f===d.cell.f&&ct.cell.f!==d.cell.f){if(fogAt(m.fromCell.f,m.fromCell.c).disc)drawLastSeen(c,d,{f:m.fromCell.f,c:m.fromCell.c,cat:ct});continue}}   /* the cat is already leaving the floor: show where it was last seen instead of holding the lock on it */   /* a guard still hidden in an undiscovered room isn't given away */
   const p=catWorldPos(ct),fy=floorBottom(d.cell.f)-12,x0=d.x,x1=p.x,dir=Math.sign(x1-x0)||1,L=Math.abs(x1-x0),lt=held?9:d.lureT||0,grow=Math.min(1,lt/.5);
   if(d.lureFresh&&lt<.75)drawLurePulse(c,d,lt);
   drawLureRibbon(c,d,p,lt);
