@@ -523,7 +523,7 @@ window.NEKO_FIREBASE = null;
     box-shadow:inset 0 3px 0 rgba(255,220,160,.25),0 8px 0 #17120e;padding:22px 26px 20px;text-align:center;min-width:240px;color:#f3e2b8}
   #endScreen.show .card{transform:scale(1);opacity:1}
   /* a solid base colour under the gradient and a pre-made layer: while the browser is still painting the popping card, it shows this dark colour instead of a white flash */
-  #endScreen .card,.card{background-color:#3a2715}#endScreen .card{will-change:transform,opacity;backface-visibility:hidden}
+  #endScreen .card,.card{background-color:#3a2715}#endScreen .card{will-change:transform,opacity;backface-visibility:hidden}#endScreen.show .card{will-change:auto;backface-visibility:visible}   /* once it's up, drop the layer hint: resizing the window could clip the card's glow in and out */
   #endScreen h2{margin:6px 0 6px;font:900 26px system-ui,-apple-system,sans-serif;color:#ffd45a;text-shadow:0 3px 0 #17120e}
   /* ==== result window, restyled: lacquered dark wood with a fine gold inlay just inside the edge and a soft glow behind the title ==== */
   #endScreen .card{background:radial-gradient(ellipse at 50% 0,rgba(255,200,110,.22),transparent 55%),linear-gradient(#55381d,#2a1b0f)!important;
@@ -1298,7 +1298,7 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
   // mute everything while the tab/window isn't focused (a quick ramp, so it doesn't click)
   function focusMute(off){if(!ac)return;const t=ac.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(off?0:.8,t+(off?.08:.25))}
   // hidden tab = muted. Losing focus mutes on desktop only: phones often don't report focus coming back until the next tap
-  const coarse=matchMedia('(pointer:coarse)').matches,syncFocus=()=>{if(document.hidden){backFromHidden=true;stuck=null}if(ac&&!document.hidden&&backFromHidden)checkWake();else if(ac&&!document.hidden&&ac.state!=='running'){try{ac.resume()}catch(e){}}focusMute(document.hidden||(!(window.__nekoHold&&Date.now()<window.__nekoHold)&&!coarse&&!document.hasFocus()))};   // __nekoHold: the game is reloading its scene; focus blinks out for a moment, which must not mute a riff that's still playing
+  const EMBED=(()=>{try{return window.top!==window}catch(e){return true}})(),coarse=matchMedia('(pointer:coarse)').matches,syncFocus=()=>{if(document.hidden){backFromHidden=true;stuck=null}if(ac&&!document.hidden&&backFromHidden)checkWake();else if(ac&&!document.hidden&&ac.state!=='running'){try{ac.resume()}catch(e){}}focusMute(document.hidden||(!(window.__nekoHold&&Date.now()<window.__nekoHold)&&!coarse&&!EMBED&&!document.hasFocus()))};   /* EMBED: shown inside another page (a Claude artifact): swapping scenes hands focus to the host page, so focus can't tell us the player left; only hiding the tab mutes */   // __nekoHold: the game is reloading its scene; focus blinks out for a moment, which must not mute a riff that's still playing
   addEventListener('blur',syncFocus);addEventListener('focus',syncFocus);document.addEventListener('visibilitychange',syncFocus);addEventListener('pageshow',syncFocus);
   return{play,apply,unlock,fadeMusic,syncFocus,musicTo,duck}};
 const SFX=(()=>{try{const P=window.parent;if(P!==window&&P.NEKO_SHELL){   // hosted: one audio engine in the shell survives every reload of the game
