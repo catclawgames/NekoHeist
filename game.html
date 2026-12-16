@@ -3614,19 +3614,17 @@ function drawShrooms(c,list=SHROOMS,all=false){
     c.restore();
     // idle spores
     for(let k=0;k<4;k++){const q=((T*.35+k*.25+m.ph)%1),sx=x+Math.sin(q*6+k)*14,sy=fy-60-q*40;c.globalAlpha=Math.sin(q*Math.PI)*.7;c.fillStyle='#d9a8ff';c.beginPath();c.arc(sx,sy,2,0,7);c.fill()}c.globalAlpha=1}
-  for(const f of fumes){const a=Math.min(1,f.life/f.max*1.5)*.5;c.globalAlpha=a;const g=c.createRadialGradient(f.x,f.y,1,f.x,f.y,f.r);g.addColorStop(0,'rgba(170,90,230,1)');g.addColorStop(.6,'rgba(120,200,110,.6)');g.addColorStop(1,'rgba(120,200,110,0)');
-    c.fillStyle=g;c.beginPath();c.arc(f.x,f.y,f.r,0,7);c.fill()}c.globalAlpha=1}
-/* Kumo (swift): little speed streaks trailing behind him while he's on the move - walking or mid-jump - in a cool blue-white, with a
-   puff of dust kicked up each time he sets off (drawing only) */
+  for(const f of fumes){const a=Math.min(1,f.life/f.max*1.5)*.55;c.globalAlpha=a;const fr=f.r*1.35,g=c.createRadialGradient(f.x,f.y,1,f.x,f.y,fr);g.addColorStop(0,'rgba(185,95,240,1)');g.addColorStop(.55,'rgba(140,60,210,.65)');g.addColorStop(1,'rgba(110,40,180,0)');   /* poison gas: all purple, drawn a bit bigger */
+    c.fillStyle=g;c.beginPath();c.arc(f.x,f.y,fr,0,7);c.fill()}c.globalAlpha=1}
 function drawPassiveFx(c){
   for(const ct of cats){if(!ct.cell||isOut(ct))continue;const p=catWorldPos(ct);
     if(ct.hissT>0){const q=1-ct.hissT/.9,a=Math.min(1,ct.hissT/.25),fc=ct.face,mx=p.x+fc*CAT_WORLD*.42,my=p.y-CAT_WORLD*.6;   /* Mochi's hiss: a blast of air from her mouth */
       c.save();c.lineCap='round';c.lineJoin='round';
-      {const r=24+easeOut(Math.min(1,q/.6))*120,ga=a*.32*(1-Math.min(1,q/.7));if(ga>.01){const g=c.createRadialGradient(mx,my,4,mx,my,r);g.addColorStop(0,`rgba(255,235,170,${ga})`);g.addColorStop(1,'rgba(255,160,70,0)');c.fillStyle=g;
+      {const r=24+easeOut(Math.min(1,q/.6))*120,ga=a*.5*(1-Math.min(1,q/.7));if(ga>.01){const g=c.createRadialGradient(mx,my,4,mx,my,r);g.addColorStop(0,`rgba(255,235,170,${ga})`);g.addColorStop(1,'rgba(255,160,70,0)');c.fillStyle=g;
         c.beginPath();c.moveTo(mx,my);c.arc(mx,my,r,(fc<0?Math.PI:0)-.55,(fc<0?Math.PI:0)+.55);c.closePath();c.fill()}}   /* the cone of breath */
       for(let i=0;i<3;i++){const qi=Math.max(0,Math.min(1,(q-i*.08)/.55));if(qi<=0||qi>=1)continue;const r0=18+easeOut(qi)*95,ai=a*(1-qi),sp=.45-.08*i,an0=fc<0?Math.PI:0;
-        c.beginPath();c.arc(mx,my,r0,an0-sp,an0+sp);c.lineWidth=8-i*1.5;c.strokeStyle=`rgba(23,18,14,${ai*.45})`;c.stroke();c.lineWidth=4.5-i;c.strokeStyle=`rgba(255,${238-i*25},${190-i*40},${ai})`;c.stroke()}   /* shock rings blasting toward the dog */
-      if(q<.35){const k=q/.35;for(let i=0;i<7;i++){const an=(fc<0?Math.PI:0)+(i-3)*.28,r1=10+k*16,r2=r1+12*(1-k);c.beginPath();c.moveTo(mx+Math.cos(an)*r1,my+Math.sin(an)*r1);c.lineTo(mx+Math.cos(an)*r2,my+Math.sin(an)*r2);c.lineWidth=3;c.strokeStyle=`rgba(255,250,225,${1-k})`;c.stroke()}}   /* a spit burst at the mouth */
+        c.beginPath();c.arc(mx,my,r0,an0-sp,an0+sp);c.lineWidth=10.5-i*1.5;c.strokeStyle=`rgba(23,18,14,${ai*.65})`;c.stroke();c.lineWidth=6-i;c.strokeStyle=`rgba(255,${244-i*22},${200-i*40},${Math.min(1,ai*1.2)})`;c.stroke()}   /* shock rings blasting toward the dog */
+      if(q<.35){const k=q/.35;for(let i=0;i<7;i++){const an=(fc<0?Math.PI:0)+(i-3)*.28,r1=10+k*16,r2=r1+12*(1-k);c.beginPath();c.moveTo(mx+Math.cos(an)*r1,my+Math.sin(an)*r1);c.lineTo(mx+Math.cos(an)*r2,my+Math.sin(an)*r2);c.lineWidth=6;c.strokeStyle=`rgba(23,18,14,${(1-k)*.5})`;c.stroke();c.lineWidth=3.6;c.strokeStyle=`rgba(255,250,225,${1-k})`;c.stroke()}}   /* a spit burst at the mouth */
       const pop=q<.12?1.35*easeOut(q/.12):1.35-.3*Math.min(1,(q-.12)/.18),jx=q<.25?(Math.sin(q*140)*2.5*(1-q/.25)):0;
       c.translate(p.x+fc*30+jx,p.y-CAT_WORLD*1.08-q*16);c.rotate(-.14*fc);c.scale(pop,pop);c.globalAlpha=a;
       c.font='italic 900 24px system-ui,-apple-system,sans-serif';c.textAlign='center';c.lineWidth=7;c.strokeStyle=OUT;c.strokeText('HISS!',0,0);
@@ -7119,7 +7117,8 @@ function showTitle(){BOOT.title=false;document.documentElement.classList.add('ui
      two comic WOOF!s, a double-take with a wobbling '?', then he winds up and rockets off. The crew springs up from behind the ridge one
      after another with motion trails, each landing with an impact ring, a sparkle and a little camera bump; the logo slams in last with
      a flash, the bars slide away and the prompt fades up. Tapping at any point still starts the game ---- */
-  const TD=(()=>{let i=0;try{i=((+store.get('ttlDog',-1)||0)+1)%DOGS.length;if(!(i>=0))i=0;store.set('ttlDog',i)}catch(e){}const b=DOGS[i]||DOGS[0];   /* a different one of the three dogs each time */return{...b,state:'chase',t:0,step:null,pin:null,air:null,robot:false,face:1,walk:0,pursuing:true,crouch:0,mouth:0,look:0,outside:false}})();
+  const TTLD=DOGS.filter(d=>!d.robot&&d.name!=='Goma');   /* the title dogs (not the dark one) */
+  const TD=(()=>{let i=0;try{i=((+store.get('ttlDog',-1)||0)+1)%TTLD.length;if(!(i>=0))i=0;store.set('ttlDog',i)}catch(e){}const b=TTLD[i]||TTLD[0];   /* a different one of the three dogs each time */return{...b,state:'chase',t:0,step:null,pin:null,air:null,robot:false,face:1,walk:0,pursuing:true,crouch:0,mouth:0,look:0,outside:false}})();
   const I={dogIn:.25,gone:1.5,cat0:1.2,gap:.3,jump:.56,logo:2.7,bars:2.35,end:3.45},J_ORDER=[0,2,1],dust=[],rings=[],sparks=[],woofs=[];
   let shakeA=0;const introOn=()=>t<I.end,catStart=i=>I.cat0+J_ORDER.indexOf(i)*I.gap,eo=q=>1-Math.pow(1-Math.max(0,Math.min(1,q)),3),bump=a=>{shakeA=Math.max(shakeA,a)};
   function puffAt(x,y,n,sp,dir){for(let k=0;k<n;k++){const d=dir||(k%2?1:-1);dust.push({x,y,vx:d*(30+R()*60)*sp,vy:-(8+R()*22)*sp,r:3+R()*4,life:.45+R()*.3,max:.75})}}
