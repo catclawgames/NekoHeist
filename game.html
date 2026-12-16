@@ -866,9 +866,7 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
           g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a*g0*.085,t+.003+r*.0005);g.gain.exponentialRampToValueAtTime(.0003,t+d);o.connect(g);g.connect(bus);o.start(t);o.stop(t+d+.05)}}
       {const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(70,t);o.frequency.exponentialRampToValueAtTime(36,t+1.6);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.42,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+1.9);o.connect(g);g.connect(bus);o.start(t);o.stop(t+2)}   /* sub boom */
       setTimeout(()=>{try{bus.disconnect();comp.disconnect();hall.disconnect()}catch(e){}},8000)},
-    slam(){ /* the balcony's wooden shutter banging shut: a hard wooden clack, the slats rattling as it settles, and a short body knock (not a deep thud, so it can't pass for a landing) */
-      noise(.05,{vol:.32,f:1500,q:1.6,att:.001});tone(260,.07,{type:'triangle',vol:.16,f2:170,att:.001});noise(.09,{vol:.1,f:420,q:.9,att:.002});
-      for(const [a,v] of [[.07,.12],[.12,.08],[.16,.055],[.195,.035]])noise(.025,{vol:v,f:2000+a*3000,q:2.2,at:a,att:.001});noise(.35,{vol:.03,f:1100,q:.5,at:.04,rev:.35})},
+    slam(){tone(90,.3,{type:'sine',vol:.55,f2:40});noise(.25,{vol:.35,f:300,q:.5});noise(.6,{vol:.08,f:900,q:.4,at:.05,rev:.4})},
     clank(){for(let i=0;i<7;i++){const f=900+sr()*1800;tone(f,.25+sr()*.2,{type:'square',vol:.05,at:i*.045+sr()*.03,rev:.3});tone(f*1.47,.15,{type:'sine',vol:.04,at:i*.045})}noise(.2,{vol:.1,f:4000,q:3})},
     ouch(){tone(700,.09,{type:'sawtooth',vol:.07,f2:420});noise(.05,{vol:.08,f:3000,q:4})},
     puff(){noise(.7,{vol:.22,f:700,f2:200,q:.6,att:.05});tone(160,.5,{type:'sine',vol:.08,f2:90})},
