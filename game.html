@@ -1627,7 +1627,7 @@ ROOMV[3]=Object.assign({},ROOMV[1],{maple:1,lint:'#3a1a12',wains:'#7a3a24',floor
     sIn:'#170c10',sLint:'#3a1a12',sBar:'#8a2a1e',sTie:'#5a1a12',sPanel:'#5a2a1a',
     plA:'#b59a7a',plB:'#94785a',wFr:'#8a2e20',wBar:'#5a1612',wKu:'#a04a2a',wLin:'#6a2418',wBd:'#9a5a3a',trBg:'#2a1010',trLn:'#d0703a',
     gl:['rgba(240,180,160,.20)','rgba(190,110,110,.14)','rgba(80,30,45,.32)']});
-/* Phantom League: a haunted manor. Grey weathered wood, cold violet light, torn paper; spirit lamps glow blue-white behind the screens,
+/* Phantom League: a haunted manor. Grey weathered wood, cold violet light; spirit lamps glow blue-white behind the screens,
    a pale figure sometimes stands behind one, cobwebs gather in the corners, talismans are pasted on the walls, the east balconies are
    boarded up, hitodama flames are carved in the west balconies' transoms and a wisp drifts by behind their frosted glass */
 ROOMV[4]=Object.assign({},ROOMV[1],{ghost:1,lint:'#2a2833',wains:'#4a4752',floor:'#5a5660',pLa:'#dfe8ff',pLb:'#7a86c0',barL:'#1c1a26',pDa:'#2e3352',pDb:'#1d2038',barD:'#121018',
@@ -1640,9 +1640,6 @@ function RVv(){return ROOMV[(SCENE&&SCENE.n)||1]||ROOMV[1]}
 function cobweb(m,cx,cy,r,dir,a){m.save();m.translate(cx,cy);m.scale(dir,1);m.strokeStyle=`rgba(225,225,245,${a||.32})`;m.lineWidth=.7;const N=5,th=k=>k/(N-1)*Math.PI/2;
   for(let k=0;k<N;k++){m.beginPath();m.moveTo(0,0);m.lineTo(Math.cos(th(k))*r,Math.sin(th(k))*r);m.stroke()}
   for(let q=.3;q<=1.01;q+=.23){m.beginPath();for(let k=0;k<N;k++){const p=[Math.cos(th(k))*r*q,Math.sin(th(k))*r*q];if(!k)m.moveTo(p[0],p[1]);else{const pp=[Math.cos(th(k-1))*r*q,Math.sin(th(k-1))*r*q];m.quadraticCurveTo((p[0]+pp[0])*.38,(p[1]+pp[1])*.38,p[0],p[1])}}m.stroke()}m.restore()}
-/* a ragged tear in paper, showing the dark behind it */
-function paperTear(m,x,y,r){m.beginPath();for(let k=0;k<=12;k++){const a=k/12*Math.PI*2,q=r*(.55+R()*.55);k?m.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q*.8):m.moveTo(x+Math.cos(a)*q,y+Math.sin(a)*q*.8)}m.closePath();
-  m.fillStyle='#0b0a12';m.fill();m.lineWidth=1.2;m.strokeStyle='rgba(235,235,250,.45)';m.stroke()}
 /* a talisman (ofuda) pasted on a wall */
 function ofuda(m,x,y,h,rot){m.save();m.translate(x,y);m.rotate(rot||0);m.fillStyle='#e9e1c8';m.fillRect(-5,0,10,h);m.fillStyle='#a8261e';m.fillRect(-5,0,10,3);m.beginPath();m.arc(0,h*.7,2.6,0,7);m.fill();
   m.strokeStyle='rgba(30,20,20,.6)';m.lineWidth=.8;for(let k=0;k<4;k++){m.beginPath();m.moveTo(-2.5,6+k*h*.12);m.lineTo(2.5,7.5+k*h*.12);m.stroke()}m.beginPath();m.rect(-5,0,10,h);m.lineWidth=1.1;m.strokeStyle=OUT;m.stroke();m.restore()}
@@ -1726,10 +1723,9 @@ function drawRoom(m,x,y,w,h,type){const v=RVv();
     m.beginPath();m.rect(x,wy,w,32);strokeOut(m,2.2);
     if(lit)shojiGrid(m,x+4,y+14,w-8,wy-y-16,v.pLa,v.pLb,v.barL,true);
     else shojiGrid(m,x+4,y+14,w-8,wy-y-16,v.pDa,v.pDb,v.barD,false);
-    if(v.ghost){const pw=w-8,ph=wy-y-16;   /* Phantom: torn paper, a spirit lamp's cold glow, sometimes a figure behind the screen */
+    if(v.ghost){const pw=w-8,ph=wy-y-16;   /* Phantom: a spirit lamp's cold glow, sometimes a figure behind the screen */
       if(lit){const g=m.createRadialGradient(x+w/2,y+14+ph*.5,4,x+w/2,y+14+ph*.5,pw*.6);g.addColorStop(0,'rgba(200,230,255,.35)');g.addColorStop(1,'rgba(200,230,255,0)');m.fillStyle=g;m.fillRect(x+4,y+14,pw,ph);
         const r0=R();if(r0<.55)ghostFigure(m,x+w*(.3+R()*.4),wy-2,ph*.92,'rgba(30,32,70,.5)');else if(r0<.8){m.fillStyle='rgba(60,30,50,.35)';const hx=x+w*(.25+R()*.5),hy=y+30+R()*ph*.4;m.beginPath();m.ellipse(hx,hy+8,6,7,0,0,7);m.fill();for(let k=0;k<5;k++){m.save();m.translate(hx-6+k*3,hy+3);m.rotate((k-2)*.18);m.fillRect(-1.2,-12+(k===0?6:0),2.4,12-(k===0?4:0));m.restore()}}}   /* a hand pressed on the paper */
-      for(let k=0,n=1+(R()<.6?1:0)+(R()<.3?1:0);k<n;k++)paperTear(m,x+8+R()*(pw-12),y+20+R()*(ph-14),4+R()*6);
       cobweb(m,x+4,y+14,16+R()*10,1,.38);if(R()<.4)cobweb(m,x+w-4,y+14,14,-1,.32)}
     else if(lit&&v.bamboo&&R()<.6){for(let k=0,bx0=x+w*(.12+R()*.5);k<2+(R()<.5?1:0);k++)bambooSprig(m,bx0+k*(13+R()*6),wy-2,(wy-y)*(.55+R()*.3),'rgba(55,70,25,.38)')}   /* Thief: bamboo shadows on the paper */
     else if(lit&&v.maple&&R()<.6){const bx0=x+w*(.15+R()*.3),by0=y+16;m.strokeStyle='rgba(90,35,10,.32)';m.lineWidth=2;m.beginPath();m.moveTo(bx0-30,by0);m.quadraticCurveTo(bx0,by0+12,bx0+40,by0+30);m.stroke();   /* Burglar: a maple branch's shadow on the paper */
