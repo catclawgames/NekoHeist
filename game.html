@@ -6073,9 +6073,9 @@ const TPAT={};function transPat(c,n){if(n<2)return null;if(TPAT[n]!==undefined)r
   return TPAT[n]=c.createPattern(cv,'repeat')}
 function drawTrans(c){if(!trans)return;if(trans.league){drawLeagueWelcome(c);return}const R=Math.hypot(SW,SHh)*.6;let r;
   if(trans.phase==='close')r=R*(1-easeIO(Math.min(1,trans.t/T_CLOSE)));else if(trans.phase==='hold'||trans.phase==='wait')r=0;else r=R*easeIO(Math.min(1,trans.t/T_OPEN));
-  const cx=SW/2,cy=SHh*.48,LN=(SCENE&&SCENE.n)||1;c.save();c.setTransform(dpr,0,0,dpr,0,0);c.beginPath();c.rect(0,0,SW,SHh);if(r>0)c.arc(cx,cy,r,0,Math.PI*2,true);c.fillStyle='#0b0e1e';c.fill('evenodd');{const pt=transPat(c,LN);if(pt){c.fillStyle=pt;c.fill('evenodd')}}
+  const cx=SW/2,cy=SHh*.48,LN=(SCENE&&SCENE.n)||1;c.save();c.setTransform(dpr,0,0,dpr,0,0);c.beginPath();c.rect(0,0,SW,SHh);if(r>0)c.arc(cx,cy,r,0,Math.PI*2,true);c.fillStyle='#0b0e1e';c.fill('evenodd');
   if(trans.keepPanel)panel.style.clipPath=`circle(${Math.max(0,r-3)}px at ${cx}px ${cy}px)`;   /* the window stays as it is; the closing circle takes it away with the scene */
-  if(r>0){c.beginPath();c.arc(cx,cy,r,0,7);c.lineWidth=6;c.strokeStyle=['#d9a848','#d9a848','#6ac08a','#e0603a','#a8b0ff','#ffd76a'][LN];c.stroke();c.lineWidth=2;c.strokeStyle=OUT;c.stroke()}
+  if(r>0){c.beginPath();c.arc(cx,cy,r,0,7);c.lineWidth=6;c.strokeStyle='#d9a848';c.stroke();c.lineWidth=2;c.strokeStyle=OUT;c.stroke()}
   if(trans.phase==='wait'||((trans.home||trans.retry)&&trans.phase==='close'&&trans.t>T_CLOSE*.7)){document.documentElement.classList.add(trans.retry?'tx-heist':'tx-home');document.documentElement.classList.add('booting')}
   if(trans.homeTxt){const ta=trans.phase==='wait'||trans.phase==='hold'?1:trans.phase==='close'?Math.max(0,(trans.t/T_CLOSE-.55)/.45):Math.max(0,1-trans.t/.25);   // HOME, drawn like HEIST!
     if(ta>0){c.globalAlpha=ta;const sc=trans.phase==='hold'?1+.08*Math.sin(Math.min(1,trans.t/.3)*Math.PI):1;c.translate(cx,cy);c.scale(sc,sc);c.textAlign='center';c.lineJoin='round';
@@ -6522,19 +6522,13 @@ function drawMyBase(c,z){
 }
 const _icons={};
 function trapIconCv(id){return _icons[id]||(_icons[id]=(()=>{const cv2=mk(180,180);trapIcon(cv2,id);return cv2})())}
-function guardIconCv(d){const key='g'+d.name;if(_icons[key])return _icons[key];const cv2=mk(180,180),m=cv2.getContext('2d');m.translate(90,98);m.lineJoin='round';m.lineCap='round';
-  const S=(w)=>{m.lineWidth=w;m.strokeStyle=OUT;m.stroke()};
-  for(const sd of [-1,1]){m.beginPath();m.moveTo(sd*22,-22);m.lineTo(sd*52,-66);m.lineTo(sd*58,-10);m.closePath();m.fillStyle=d.dark;m.fill();S(6);
-    m.beginPath();m.moveTo(sd*30,-26);m.lineTo(sd*48,-52);m.lineTo(sd*50,-20);m.closePath();m.fillStyle='#e8939a';m.fill()}
-  m.beginPath();m.ellipse(0,0,56,48,0,0,7);m.fillStyle=d.base;m.fill();S(7);
-  m.save();m.beginPath();m.ellipse(0,0,56,48,0,0,7);m.clip();m.fillStyle='rgba(255,255,255,.18)';m.beginPath();m.ellipse(-16,-22,26,12,-.4,0,7);m.fill();m.restore();
-  m.beginPath();m.ellipse(0,20,30,20,0,0,7);m.fillStyle=d.belly;m.fill();S(4);m.beginPath();m.ellipse(0,10,10,7,0,0,7);m.fillStyle='#1a1416';m.fill();
-  m.beginPath();m.moveTo(0,17);m.lineTo(0,26);m.moveTo(-10,30);m.quadraticCurveTo(0,36,10,30);S(3.5);
-  for(const ex of [-22,22]){m.beginPath();m.ellipse(ex,-8,7,9,0,0,7);m.fillStyle='#1a1416';m.fill();m.beginPath();m.arc(ex-2,-11,2.5,0,7);m.fillStyle='#fff';m.fill();
-    m.beginPath();m.moveTo(ex-10,-22);m.lineTo(ex+10,-18*(ex<0?1:1)-(ex<0?0:0));S(4)}
-  m.beginPath();m.moveTo(-40,40);m.quadraticCurveTo(0,58,40,40);m.lineWidth=12;m.strokeStyle=OUT;m.stroke();m.lineWidth=7;m.strokeStyle=d.collar;m.stroke();
-  m.beginPath();m.arc(0,52,7,0,7);m.fillStyle='#ffd45a';m.fill();S(3);
-  return _icons[key]=cv2}
+/* a dog's face shot for icons: the dog exactly as the game draws it, framed on its head, with its shoulders fading out softly */
+function dogFaceCv(d,px){const cv=mk(px,px),m=cv.getContext('2d'),k=px/90;m.setTransform(k,0,0,k,0,0);m.lineJoin='round';m.lineCap='round';
+  const fake={...d,state:'chase',face:1,walk:0,step:null,pursuing:false,t:9,crouch:0,ph:d.ph||0,cell:{f:0,c:0},blink:0},sz=128;
+  try{drawDogAwake(m,43-.33*sz,50+.55*sz,sz,2*k,fake)}catch(e){}
+  m.setTransform(1,0,0,1,0,0);m.globalCompositeOperation='destination-in';const g=m.createRadialGradient(px*.5,px*.47,px*.34,px*.5,px*.47,px*.5);g.addColorStop(0,'#000');g.addColorStop(1,'rgba(0,0,0,0)');m.fillStyle=g;m.fillRect(0,0,px,px);m.globalCompositeOperation='source-over';
+  return cv}
+function guardIconCv(d){const key='g'+d.name;return _icons[key]||(_icons[key]=dogFaceCv(d,180))}
 // while holding a noisy trap, show which rooms will hear it and which guards it would wake
 function noiseFootprint(type,f,c){const cells=[],add=(ff,cc)=>{if(ff>=0&&ff<FLOORS&&cc>=1&&cc<=NC-2&&!cells.some(q=>q.f===ff&&q.c===cc))cells.push({f:ff,c:cc})};
   if(type==='cans'){for(let d=-2;d<=2;d++)add(f,c+d)}
@@ -6561,7 +6555,7 @@ function secMarker(c,f,cc,kind,icon,oy=.56){const cx=cellX0(cc)+ROOM/2,cy=floorT
   c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(cx+3,cy+R*.95,R*.8,8,0,0,7);c.fill();
   c.beginPath();c.arc(cx,cy,R+5,0,7);c.fillStyle='#d9a848';c.fill();c.lineWidth=3;c.strokeStyle=OUT;c.stroke();
   const g=c.createRadialGradient(cx-12,cy-14,4,cx,cy,R);g.addColorStop(0,col[0]);g.addColorStop(1,col[1]);c.beginPath();c.arc(cx,cy,R,0,7);c.fillStyle=g;c.fill();c.lineWidth=2;c.strokeStyle=OUT;c.stroke();
-  c.save();c.beginPath();c.arc(cx,cy,R-2,0,7);c.clip();const IS=kind==='guard'?R*1.7:R*2.3;c.drawImage(icon,cx-IS/2,cy-IS*(kind==='guard'?.5:oy),IS,IS);c.restore();
+  c.save();c.beginPath();c.arc(cx,cy,R-2,0,7);c.clip();const IS=kind==='guard'?R*2.25:R*2.3;c.drawImage(icon,cx-IS/2,cy-IS*(kind==='guard'?.5:oy),IS,IS);c.restore();
   // small tag in the corner: shield for guards, cost for traps
   const tx=cellX0(cc)+ROOM-30,ty=floorTop(f)+22;c.beginPath();c.arc(tx,ty,13,0,7);c.fillStyle=kind==='guard'?'#3a6fd0':'#ffd45a';c.fill();c.lineWidth=2.5;c.strokeStyle=OUT;c.stroke();
   c.fillStyle=kind==='guard'?'#fff':'#2a1c10';c.font='900 13px system-ui,sans-serif';c.textAlign='center';
@@ -6624,7 +6618,7 @@ function trapIcon(cv2,id){const m=cv2.getContext('2d');m.setTransform(1,0,0,1,0,
     m.save();m.beginPath();m.ellipse(45,53,26,7,0,0,7);m.clip();m.strokeStyle='rgba(255,212,90,.95)';m.lineWidth=3;for(let k=14;k<80;k+=10){m.beginPath();m.moveTo(k,45);m.lineTo(k+6,61);m.stroke()}m.restore();m.beginPath();m.ellipse(45,53,26,7,0,0,7);m.lineWidth=2.4;m.strokeStyle=OUT;m.stroke()}
   else if(id==='drum'){m.save();m.translate(45,86);m.scale(.66,.66);m.translate(-(cellX0(1)+ROOM*.5),-(floorBottom(0)-7));drawDrums(m,[{f:0,c:1,t:9,ph:0}],true);m.restore()}
   else if(id==='lantern'){m.save();m.translate(45,4);m.scale(1.05,1.05);m.translate(-(cellX0(1)+ROOM/2),-floorTop(0));drawLanterns(m,[{f:0,c:1,t:9,ph:0,flash:9,lit:1}],true);m.restore()}
-  else if(id==='haunter'){drawGhostDog(m,46,50,1.25,1,1)}
+  else if(id==='haunter'){drawGhostDog(m,41.7,52.6,1.25,1,1)}   /* centred in its box */
   else if(id==='phantom'){m.save();m.translate(45,84);m.scale(.66,.66);m.translate(-(cellX0(1)+ROOM/2),-(floorBottom(0)-4));drawPhantomDoor(m,{f:0,c:1,t:9,ph:0,icon:true},true);m.restore();
     drawSpirit(m,[[68,26],[62,32],[56,37],[50,42],[45,47]],.78,1);drawSpirit(m,[[24,34],[29,40],[34,45],[39,50]],.66,1)}
   else if(id==='alarm'){   // a big red alarm beacon flashing beside a brass bell caught mid-swing, its clang ringing out in clean waves
@@ -6651,7 +6645,7 @@ function trapIcon(cv2,id){const m=cv2.getContext('2d');m.setTransform(1,0,0,1,0,
     m.beginPath();m.moveTo(15,59);m.bezierCurveTo(8,44,30,84,50,71);m.lineWidth=4.5;m.strokeStyle=OUT;m.stroke();m.lineWidth=2.6;m.strokeStyle='#4a505c';m.stroke();
     m.save();m.translate(22,86);m.scale(.62,.62);drawPumpHouse(m,0,0,false);m.restore();
     drawBalloonDog(m,50,47,.62,0);m.restore()}
-  else if(id==='bomber'){const fake={...BOMBERS_ICON,state:'chase',face:1,walk:0,step:null,pursuing:false};m.save();m.translate(45,74);drawDogAwake(m,0,0,62,2,fake);drawBombPack(m,-5,-34,true);m.restore()}
+  else if(id==='bomber'){m.save();m.setTransform(1,0,0,1,0,0);m.drawImage(dogFaceCv(BOMBERS_ICON,cv2.width),0,0);m.restore()}   /* a face shot, like the other dogs */
   else if(id==='hornet'){m.save();m.translate(45,48);m.scale(1.1,1.1);drawNestShape(m,0,0,1,false);drawHornet(m,26,-14,1.4,.6);drawHornet(m,-28,6,1.3,.2);drawHornet(m,22,22,1.2,.9);m.restore()}
   else if(id==='ice'){m.save();m.lineJoin='round';m.lineCap='round';
     // a slab of ice seen from slightly above: top face, front edge, glints, a crack and a sparkle
