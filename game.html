@@ -5945,12 +5945,12 @@ let trans=null;
    and each cat springs up into its portrait slot, the portrait popping in where it lands (left to right), then the manor banner
    comes in. Purely for show: it never touches the simulation or its random numbers, so replays stay exact. A tap (or key) hurries
    it along; in a replay, a cat being sent in ends it at once ---- */
-let INTRO=null;const IN_CAM=1.65,IN_W0=.95,IN_HOP=.46,IN_POP=.42;
+let INTRO=null;const IN_CAM=1.8,IN_W0=.95,IN_HOP=.46,IN_POP=.42;
 function introBegin(){INTRO=(typeof AISIM!=='undefined'&&AISIM)||!cats.length?null:{t:0,fast:false,done:false,tut:false,banner:false,c:cats.map(()=>({walk:0,hop:false,pop:false,px:null}))}}
 function introOn(){return!!(INTRO&&!INTRO.done)}
 const sstep=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
 /* the portraits pop up one after another, left to right, as the camera settles */
-const IN_P0=1.0,IN_STG=.15;   /* timed with the camera: they come up as it settles */
+const IN_P0=1.12,IN_STG=.15;   /* timed with the camera: they come up as it settles */
 function introPlan(){const N=cats.length,P=cardP(),C=cats.map((ct,i)=>({r:cardRect(i),pt:IN_P0+i*IN_STG}));return{N,P,C,end:C[N-1].pt+IN_POP}}
 function introTick(dt){if(!INTRO||INTRO.done||MODE!=='heist')return;
   if(gameOver||cats.some(k=>k.cell||k.escape||k.dragging)){introEnd();return}   /* a replay sending a cat in (or anything real happening) ends it straight away */
@@ -5960,7 +5960,7 @@ function introTick(dt){if(!INTRO||INTRO.done||MODE!=='heist')return;
   /* the camera: starts a little left and a little wider, then glides right and settles in on the usual starting view (ease in and out,
      with the ground kept at the same place on screen as it zooms) */
   const tv=selView(),save={...cam};Object.assign(cam,tv);clampCam();const to={...cam};Object.assign(cam,save);
-  const base=z=>GROUND_Y+BOT()/z-SHh/2/z,dy=to.y-base(to.z),e=.5-.5*Math.cos(Math.PI*Math.pow(Math.min(1,t/IN_CAM),1.7)),z0=to.z*.8;   /* a slow drift over the wide view first, then it slides and focuses in, settling softly */
+  const base=z=>GROUND_Y+BOT()/z-SHh/2/z,dy=to.y-base(to.z),e=1-Math.pow(1-Math.pow(Math.min(1,t/IN_CAM),2.6),3),z0=to.z*.8;   /* a slow drift over the wide view first, then it slides and focuses in, settling softly */
   cam.z=Math.exp(Math.log(z0)+(Math.log(to.z)-Math.log(z0))*e);cam.x=to.x-SW*.3/to.z*(1-e);cam.y=base(cam.z)+dy;camTw=null;
   if(t>=Math.max(L.end,IN_CAM)+.05)introEnd()}
 function introEnd(){if(!INTRO||INTRO.done)return;INTRO.done=true;INTRO.banner=true;const tv=selView();if(!cats.some(k=>k.cell||k.escape)){Object.assign(cam,tv);clampCam();camTw=null}
