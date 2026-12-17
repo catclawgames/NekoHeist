@@ -1039,6 +1039,8 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
     demote(){[523,466,392,311].forEach((f,i)=>tone(f,.45,{vol:.12,at:i*.2,type:'triangle'}))},
     whoosh(){noise(.6,{vol:.2,f:300,f2:2400,q:.8,att:.2})},
     place(){tone(300,.1,{type:'sine',vol:.25,f2:180});noise(.08,{vol:.12,f:800,q:1})},
+    introHop(){noise(.13,{vol:.1,f:700,f2:2400,q:.9,att:.03});tone(240,.09,{type:'sine',vol:.08,f2:420})},   /* a soft spring off the road */
+    cardIn(i){const p=Math.pow(2,(i||0)*4/12);noise(.05,{vol:.12,f:3200,q:.7,att:.002});tone(520*p,.1,{type:'triangle',vol:.12,f2:900*p});tone(1568*p,.4,{type:'sine',vol:.045,at:.03,rev:.45});tone(2349*p,.3,{type:'sine',vol:.018,at:.06,rev:.45})},   /* a portrait pops into its slot: a bright tick that climbs with each one */
     lightRed(){tone(880,.1,{type:'square',vol:.05});tone(660,.14,{type:'square',vol:.05,at:.11})},
     lightGreen(){tone(990,.08,{type:'sine',vol:.08});tone(1320,.12,{type:'sine',vol:.08,at:.09})},
     lightBuzz(){tone(120,.35,{type:'sawtooth',vol:.09,f2:110});tone(1760,.08,{type:'square',vol:.04})},
@@ -3048,7 +3050,7 @@ function catAt(sx,sy){
   if(isPOV()&&sy<mmH()*mmE)return null;
   const p=toWorld(sx,sy);let best=null,bd=1e9;for(const c of cats){if(!c.cell)continue;const q=catWorldPos(c);
     const d=Math.hypot(p.x-q.x,p.y-(q.y-CAT_WORLD*.45));if(Math.abs(p.x-q.x)<CAT_WORLD*.7&&p.y<q.y+8&&p.y>q.y-CAT_WORLD*1.1&&d<bd){bd=d;best=c}}return best}
-cv.addEventListener('pointerdown',e=>{if(e.isPrimary&&e.pointerType==='touch'&&(ptrs.size||hubPtrs.size))forgetAllPointers();if(isHub()){cv.setPointerCapture(e.pointerId);hubDown(e);return}cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});anim=null;vel={x:0,y:0};
+cv.addEventListener('pointerdown',e=>{if(e.isPrimary&&e.pointerType==='touch'&&(ptrs.size||hubPtrs.size))forgetAllPointers();if(isHub()){cv.setPointerCapture(e.pointerId);hubDown(e);return}if(introOn()){INTRO.fast=true;return}cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});anim=null;vel={x:0,y:0};
   if(ptrs.size===1){swipe={x:e.clientX,y:e.clientY,t:performance.now()};
     if(!gameOver&&selCat&&selCat.netted&&e.clientY<roadTop()&&!(isPOV()&&e.clientY<mmH()*mmE)){const o=catAt(e.clientX,e.clientY);if(!(o&&o!==selCat&&o.cell&&!isOut(o))){netTap(selCat);swipe=null;return}}  // tapping another cat switches to it
     const c=catAt(e.clientX,e.clientY);
@@ -3105,7 +3107,7 @@ const liveHeld=()=>heldKeys.length?KEYDIR[heldKeys[heldKeys.length-1]]:null;
 function heldDir(){return MODE==='heist'&&inSim?SIMHELD:liveHeld()}
 addEventListener('keyup',e=>{const k=(e.key||'').toLowerCase(),i=heldKeys.indexOf(k);if(i>=0)heldKeys.splice(i,1)});
 addEventListener('blur',()=>heldKeys.length=0);
-addEventListener('keydown',e=>{if(!e.key)return;const kk=e.key.toLowerCase();   // autofill sends key events with no key name
+addEventListener('keydown',e=>{if(!e.key)return;if(introOn())INTRO.fast=true;const kk=e.key.toLowerCase();   // autofill sends key events with no key name
 if(KEYDIR[kk]&&!heldKeys.includes(kk))heldKeys.push(kk);
   if(isHub())return;const k=kk;if(winRun()||gameOver)return;
   if((k==='1'||k==='2'||k==='3')&&!e.repeat&&!REPLAY&&!drag){const ct=cats[+k-1];if(ct&&!isOut(ct)&&!ct.ret){e.preventDefault();selectCat(ct===selCat&&!ct.cell?null:ct);if(ct.cell){camFollow=true;anim=null}hideHint()}return}   // 1/2/3 pick a cat
@@ -5914,13 +5916,56 @@ function startHeist(instant){
   startRecording(REPLAY?REPLAY.seed:AISIM&&SS.getItem('aiSeed')!=null?(+SS.getItem('aiSeed'))|0:(Math.random()*2**31)|0);
   MODE='heist';closeModals();document.getElementById('hubUI').style.display='none';document.getElementById('hubLeft').style.display='none';document.getElementById('hubTop').style.display='none';
   const chosen=team.map(n=>cats.find(c=>c.k.name===n)).filter(Boolean);cats.splice(0,cats.length,...chosen);cats.forEach((c,i)=>c.slot=i);
-  hintT=0;hint.style.display='none';Object.assign(cam,selView());clampCam();camTw=null}
+  hintT=0;hint.style.display='none';Object.assign(cam,selView());clampCam();camTw=null;introBegin()}
 document.getElementById('heistBtn').addEventListener('click',async e=>{if(trans||finding)return;guardProgress();const b=e.currentTarget;finding=true;document.documentElement.classList.add('uilock');b.classList.add('finding');
   if(!hasWon())OPP=firstManor();else{let failed=false;OPP=await withTimeout(pickOpponent(),6000).catch(()=>{failed=true;return null});if(window.__OUTDATED){finding=false;b.classList.remove('finding');document.documentElement.classList.remove('uilock');return}if(!OPP){OPP=cpuOpponent();if(failed)OPP.practice=true}if(!ONLINE)OPP.practice=true}try{OPP?SS.setItem('opp',JSON.stringify(OPP)):SS.removeItem('opp')}catch(err){}
   // found someone: a quick "GO!" pop on the button, then into the heist
   b.classList.add('found');b.classList.remove('go');void b.offsetWidth;b.classList.add('go');sfx('heistGo');
   setTimeout(()=>{startHeist();finding=false;setTimeout(()=>{b.classList.remove('go','finding','found')},1200)},380)});   // everything stays locked from the first tap until the transition takes over
 let trans=null;
+/* ---- the heist intro, played as the transition opens: the camera slides in from the left while your team sneaks along the road,
+   and each cat springs up into its portrait slot, the portrait popping in where it lands (left to right), then the manor banner
+   comes in. Purely for show: it never touches the simulation or its random numbers, so replays stay exact. A tap (or key) hurries
+   it along; in a replay, a cat being sent in ends it at once ---- */
+let INTRO=null;const IN_CAM=1.85,IN_CR=.09,IN_HOP=.38,IN_POP=.36;
+function introBegin(){INTRO=(typeof AISIM!=='undefined'&&AISIM)||!cats.length?null:{t:0,fast:false,done:false,tut:false,banner:false,c:cats.map(()=>({walk:0,hop:false,pop:false,px:null}))}}
+function introOn(){return!!(INTRO&&!INTRO.done)}
+/* the timetable, from the current layout (so it follows a rotation): cats walk in a line, leader first, at one pace; slot spacing is
+   wider than the line's, so the leftmost cat reaches its spot first and the portraits come in left to right */
+function introPlan(){const N=cats.length,P=cardP(),sz=roadCatSize()*.78,R=cats.map((ct,i)=>cardRect(i)),sp=N>1?R[1].cx-R[0].cx:0,lead=sz*.62,x0=-sz*.9,tS=.12,s=.3;
+  const A=R[0].cx-lead-x0,D=Math.max(.85,Math.min(1.4,(A+(N-1)*sp*.5)/300));let v=(A+(N-1)*sp)/(D+(N-1)*s),g=sp-s*v;const gm=sz*1.02;if(N>1&&g<gm){g=gm;v=(A+(N-1)*g)/D}
+  const C=R.map((r,i)=>{const xs=x0-(N-1-i)*g,h=r.cx-lead,a=tS+(h-xs)/v,pt=a+IN_CR+IN_HOP*.84;return{r,xs,h,a,pt,yW:r.y+P*.97,tx:r.cx-sz*.19,ty:r.y+P*.74}});
+  return{N,P,sz,v,tS,C,end:C[N-1].pt+IN_POP}}
+function introTick(dt){if(!INTRO||INTRO.done||MODE!=='heist')return;
+  if(gameOver||cats.some(k=>k.cell||k.escape||k.dragging)){introEnd();return}   /* a replay sending a cat in (or anything real happening) ends it straight away */
+  const L=introPlan();if(!trans||trans.phase==='open')INTRO.t+=dt*(INTRO.fast?3.2:1);const t=INTRO.t;
+  L.C.forEach((q,i)=>{const st=INTRO.c[i];if(!st.hop&&t>=q.a+IN_CR){st.hop=true;sfx('introHop')}if(!st.pop&&t>=q.pt){st.pop=true;sfx('cardIn',i)}});
+  if(!INTRO.banner&&t>=L.end-.15)INTRO.banner=true;
+  /* the camera: from a little to the left of the usual starting view, easing to a stop right on it */
+  const tv=selView(),save={...cam};Object.assign(cam,tv);clampCam();const to={...cam};Object.assign(cam,save);
+  const k=Math.min(1,t/IN_CAM),e=1-Math.pow(1-k,2.4),off=Math.max(SW*.85,360)/to.z;cam.z=to.z;cam.y=to.y;cam.x=to.x-off*(1-e);camTw=null;
+  if(t>=Math.max(L.end,IN_CAM)+.05)introEnd()}
+function introEnd(){if(!INTRO||INTRO.done)return;INTRO.done=true;INTRO.banner=true;const tv=selView();if(!cats.some(k=>k.cell||k.escape)){Object.assign(cam,tv);clampCam();camTw=null}
+  if(INTRO.tut&&!REPLAY&&!TEST_HEIST)try{tutStart()}catch(e){}}
+function drawIntro(c){const L=introPlan(),t=INTRO.t,{P,sz}=L;
+  /* road speed under the cats (the road scrolls with the camera), so their steps match the ground and don't slide */
+  const rv=INTRO._cx!=null&&_dt>0?(cam.x-INTRO._cx)*.55/_dt:0;INTRO._cx=cam.x;
+  L.C.forEach((q,i)=>{const ct=cats[i],st=INTRO.c[i],r=q.r;
+    if(t>=q.pt){const k=Math.min(1,(t-q.pt)/IN_POP),b=1.70158,sc=k<1?.25+.75*(1+(b+1)*Math.pow(k-1,3)+b*Math.pow(k-1,2)):1;   /* the portrait springs up with a little overshoot */
+      c.save();c.translate(r.cx,r.y+P/2);c.scale(sc,sc);c.translate(-r.cx,-(r.y+P/2));drawCard(c,ct);if(k<1){rr(c,r.x,r.y,P,P,14);c.fillStyle=`rgba(255,250,225,${.75*(1-k)*(1-k)})`;c.fill()}c.restore();
+      const kb=(t-q.pt)/.5;if(kb<1){c.save();c.globalCompositeOperation='lighter';const R0=P*(.45+.5*kb),cx=r.cx,cy=r.y+P/2;   /* a ring of little gold glints flies out from it */
+        for(let j=0;j<8;j++){const an=j/8*Math.PI*2+i,x=cx+Math.cos(an)*R0,y=cy+Math.sin(an)*R0*.8,s=4*(1-kb);c.globalAlpha=1-kb;c.fillStyle='#ffe08a';c.beginPath();c.moveTo(x,y-s*1.6);c.lineTo(x+s*.45,y);c.lineTo(x,y+s*1.6);c.lineTo(x-s*.45,y);c.closePath();c.fill();c.beginPath();c.moveTo(x-s*1.6,y);c.lineTo(x,y+s*.45);c.lineTo(x+s*1.6,y);c.lineTo(x,y-s*.45);c.closePath();c.fill()}
+        c.restore()}}
+    /* the cat itself: sneaking along the road, a quick crouch, then the spring up into its slot */
+    let x,y,a=1,P0={sx:1,sy:1,rot:0,pivY:0,crouch:0},mov=false,gy=q.yW;
+    if(t<q.a){x=q.xs+L.v*Math.max(0,t-L.tS);y=q.yW;mov=t>L.tS;Object.assign(P0,{sneak:true,crouch:.38,tailA:-2.75+Math.sin(T*5+i)*.12,tailCurl:.3});if(mov)st.walk+=_dt*(L.v+rv)/(sz*.34)}
+    else if(t<q.a+IN_CR){const u=(t-q.a)/IN_CR;x=q.h;y=q.yW;Object.assign(P0,{crouch:.9*u,sy:1-.18*u,sx:1+.12*u,tailA:-2.4,tailCurl:.2})}
+    else if(t<q.a+IN_CR+IN_HOP){const u=(t-q.a-IN_CR)/IN_HOP,ap=r.y+P*.08,Hh=(q.yW+q.ty)/2-ap;x=q.h+(q.tx-q.h)*u;y=q.yW+(q.ty-q.yW)*u-Hh*4*u*(1-u);const vy=(q.ty-q.yW)-Hh*4*(1-2*u);
+      Object.assign(P0,{stretch:1.5,tuck:.5,sy:1.06,sx:.95,tailA:-1.8,tailCurl:.1,earUp:vy>0?1:0,rot:Math.max(-.4,Math.min(.4,Math.atan2(vy,Math.abs(q.tx-q.h))*.4)),pivY:.35});a=u<.8?1:Math.max(0,1-(u-.8)/.16)}
+    else return;
+    if(!st.px){st.px=Object.create(ct);st.px.blink=0}const px=st.px;px.pose=P0;px.walk=st.walk;px.tailT=T;
+    const air=y<gy-1,sh=air?Math.max(.25,1-(gy-y)/(P*1.2)):1;c.globalAlpha=a*.85;c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(x+sz*.04,gy,sz*.36*sh,sz*.07*sh,0,0,7);c.fill();
+    c.globalAlpha=a;const py=(P0.pivY||0)*sz;c.save();c.translate(x,y-py);c.rotate(P0.rot||0);c.translate(0,py);c.scale(P0.sx,P0.sy);drawCat(c,0,0,sz,1,px,1,mov);c.restore();c.globalAlpha=1})}
 /* changing scene (hub, heist, test, replay) reloads the game page. Inside the shell (website / app) the shell loads the next scene
    in a fresh frame on top of this one and drops this one once it's up, so the screen never goes blank while the big page is
    parsed (that blank moment, and the frozen frame before it, were the little 'reset' chop). This page then goes quiet: no more
@@ -5954,7 +5999,7 @@ function updateTrans(dt){if(!trans)return;if(trans.phase==='hold'&&frameHidden()
       if(trans.riff&&!trans.quick)trans.reloadAt=trans.riff==='homeRiff'?1.25:1.1;   /* a longer beat on the closed screen after a win, so the home riff can finish */else sceneReload();return}trans.phase='hold';trans.t=0;trans.pending=2}   // show the fully shut circle first: building the heist stalls a frame or two, and it used to freeze on the last not-quite-closed frame
   else if(trans.pending){trans.t=0;if(--trans.pending===0)startHeist(true)}
   else if(trans.phase==='hold'&&trans.t>=(trans.hold||(trans.short?.18:T_HOLD))){trans.phase='open';trans.t=0}
-  else if(trans.phase==='open'&&trans.t>=(trans.league?LW_OPEN:T_OPEN)){trans=null;lwBits=[];document.documentElement.classList.remove('booting','tx-home','tx-heist');if(!isHub()&&!REPLAY&&!TEST_HEIST)tutStart()}}
+  else if(trans.phase==='open'&&trans.t>=(trans.league?LW_OPEN:T_OPEN)){trans=null;lwBits=[];document.documentElement.classList.remove('booting','tx-home','tx-heist');if(!isHub()&&!REPLAY&&!TEST_HEIST){if(introOn())INTRO.tut=true;else tutStart()}}}
 /* ---- welcome to a new manor (after moving up or down a league) ----
    a quiet title card in the league's colours: a gold ring draws itself round the league emblem, the number settles in and a
    light glints across it, the name rises in beneath with thin gold rules either side, then the card dissolves outward from
@@ -8332,8 +8377,8 @@ function frame(now){if(LEAVING)return;   /* handed over to the next scene: freez
   if(now-lastFrameAt<1000/90&&!(typeof AISIM!=='undefined'&&AISIM)){requestAnimationFrame(frame);return}lastFrameAt=now;   /* fast screens: draw every other refresh (~60 fps) */
   const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;_dt=dt;simAcc+=dt*(REPLAY&&!gameOver?rpSpeed:1);let n=0;perfWatch(raw);{const bt=bandTarget();bandCur=!bandCur||Math.abs(bt-bandCur)<.5?bt:bandCur+(bt-bandCur)*Math.min(1,dt*10)}
   requestAnimationFrame(frame);   // scheduled first, so one bad frame can never stop the game loop for good
-  while(simAcc>=SIM_DT&&n<12){simAcc-=SIM_DT;n++;if(AIBOT.on)AIBOT.tick();runSimStep()}if(n>=12)simAcc=0;
-  if(AISIM)return;if(MODE==='heist')try{heistWatch();talkTick(dt)}catch(e){}try{frameRest(dt)}catch(e){console.error(e)}if(!titleCovers)try{draw()}catch(e){console.error(e)}   // nothing to draw under the (opaque) title screen
+  while(simAcc>=SIM_DT&&n<12){simAcc-=SIM_DT;n++;if(AIBOT.on&&!introOn())AIBOT.tick();runSimStep()}if(n>=12)simAcc=0;
+  if(AISIM)return;if(MODE==='heist')try{heistWatch();talkTick(dt)}catch(e){}try{frameRest(dt)}catch(e){console.error(e)}try{introTick(dt)}catch(e){console.error(e)}if(!titleCovers)try{draw()}catch(e){console.error(e)}   // nothing to draw under the (opaque) title screen
   if(drawnN<3&&++drawnN===2)try{if(parent!==window&&parent.__nekoDrawn)parent.__nekoDrawn(window)}catch(e){}   /* tell the shell this scene has painted, so it can swap over with no blank frame */
 }
 let drawnN=0;
@@ -8370,7 +8415,7 @@ function talkTick(dt){if(!REPLAY)return;if(!TALK.el){TALK.on=store.get('rpTalk',
     e.innerHTML='<div class="bub"><span></span></div><button class="mic" aria-label="Commentary on or off"><svg viewBox="0 0 24 24"><rect class="mb" x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="#ffd45a" stroke="#17120e" stroke-width="1.8"/><path class="ms" d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="#ffd45a" stroke-width="2" stroke-linecap="round"/><g class="sl"><path d="M4.5 3.5l15 17" stroke="#17120e" stroke-width="5.5" stroke-linecap="round"/><path d="M4.5 3.5l15 17" stroke="#ff5a4a" stroke-width="2.6" stroke-linecap="round"/></g></svg></button>';
     document.body.appendChild(e);TALK.el=e;const b=e.querySelector('.mic');b.addEventListener('pointerdown',ev=>ev.stopPropagation());
     b.addEventListener('click',ev=>{ev.stopPropagation();TALK.on=!TALK.on;store.set('rpTalk',TALK.on);e.classList.toggle('off',!TALK.on);sfx('tick');b.animate([{transform:'scale(.84)'},{transform:'scale(1.1)'},{transform:'scale(1)'}],{duration:300,easing:'ease-out'});talkShow()})}
-  const el=TALK.el;el.style.top=Math.round(roadTop()-50)+'px';TALK.t+=dt;
+  const el=TALK.el;el.style.top=Math.round(roadTop()-50)+'px';{const h=introOn();if(el._ih!==h){el._ih=h;el.style.transition='opacity .35s';el.style.opacity=h?'0':'';el.style.pointerEvents=h?'none':''}}TALK.t+=dt;
   const hold=TALK.cur?Math.max(.9,(TALK.cur.pri>=3?2.1:1.6)-TALK.q.length*.35):0;
   if((!TALK.cur||TALK.t>=hold)&&TALK.q.length){const was=el.classList.contains('out');TALK.cur=TALK.q.shift();TALK.t=0;el.classList.toggle('hot',TALK.cur.pri>=3);const sp=el.querySelector('span');sp.textContent=TALK.cur.txt;
     if(TALK.on){if(was)sp.animate([{transform:'translateX(-12px)',opacity:0},{transform:'none',opacity:1}],{duration:220,easing:'ease-out'});el.querySelector('.mic svg').animate([{transform:'scale(1)'},{transform:'scale(1.22)'},{transform:'scale(1)'}],{duration:260,easing:'ease-out'})}talkShow()}
@@ -8411,8 +8456,8 @@ function frameRest(dt){
   if(hintT>0){hintT-=dt;hint.style.opacity=Math.min(1,Math.max(0,hintT))}
   tutTick(dt);sgTick(dt);
   if(MODE==='security'){const b=document.getElementById('secTest');b.style.top=Math.round(secBar.getBoundingClientRect().bottom+8)+'px'}
-  if(TEST_HEIST){const b=document.getElementById('testEdit');b.style.display='flex';b.classList.toggle('off',!!(gameOver||trans));b.style.top=Math.round(Math.max(safeTop+10,mmH()*mmE+8))+'px'}
-  if(REPLAY){const b=document.getElementById('replayBar');b.style.display='flex';b.classList.toggle('off',!!trans||document.documentElement.classList.contains('booting'));const bt=Math.round(Math.max(safeTop+10,mmH()*mmE+8));b.style.top=bt+'px';const fb=document.getElementById('rpFollow');fb.style.top=(bt+b.offsetHeight+10)+'px';if(trans||gameOver)fb.style.display='none';else if(rpFree&&fb.style.display==='none')fb.style.display='flex'}else{const fb=document.getElementById('rpFollow');if(fb.style.display!=='none')fb.style.display='none'}
+  if(TEST_HEIST){const b=document.getElementById('testEdit');b.style.display='flex';b.classList.toggle('off',!!(gameOver||trans||introOn()));b.style.top=Math.round(Math.max(safeTop+10,mmH()*mmE+8))+'px'}
+  if(REPLAY){const b=document.getElementById('replayBar');b.style.display='flex';b.classList.toggle('off',!!trans||introOn()||document.documentElement.classList.contains('booting'));const bt=Math.round(Math.max(safeTop+10,mmH()*mmE+8));b.style.top=bt+'px';const fb=document.getElementById('rpFollow');fb.style.top=(bt+b.offsetHeight+10)+'px';if(trans||gameOver)fb.style.display='none';else if(rpFree&&fb.style.display==='none')fb.style.display='flex'}else{const fb=document.getElementById('rpFollow');if(fb.style.display!=='none')fb.style.display='none'}
 }
 function drawSkillGlyph(c,bx,by,ps){
     c.fillStyle='#fff';c.strokeStyle='#fff';c.lineWidth=1.6;c.lineCap='round';
@@ -8679,7 +8724,7 @@ function draw(){
   // ---- near road ----
   c.setTransform(dpr,0,0,dpr,0,0);renderRoad();const rt=roadTop();c.drawImage(roadC,0,rt,SW,RHv+UB); // road runs all the way to the screen edge
   if(TOD&&NIGHT<.99){const d=1-NIGHT;c.save();c.globalCompositeOperation='soft-light';c.fillStyle=TOD.w>.05?`rgba(255,150,80,${.45*d*TOD.w})`:`rgba(255,240,210,${.42*d})`;c.fillRect(0,0,SW,SHh);c.restore()}   // day lightens the manor a touch, dusk and dawn warm it
-  if(!HUB)for(const ct of cats)drawCard(c,ct);
+  if(!HUB){if(introOn())drawIntro(c);else for(const ct of cats)drawCard(c,ct)}
   for(const ct of cats){if(!ct.ret)continue;const r=cardRect(ct.slot),k=1-Math.pow(1-ct.ret.t,3),tx=r.cx,ty=r.y+r.h*.85;
     c.globalAlpha=1-k*.8;drawCat(c,ct.ret.x+(tx-ct.ret.x)*k,ct.ret.y+(ty-ct.ret.y)*k,ct.ret.sz*(1-k*.5),1,ct,1,true);c.globalAlpha=1}
   c.globalCompositeOperation='lighter';
@@ -8792,7 +8837,7 @@ function mmVaultIcon(c,x,y,s,bright){c.save();c.translate(x,y);c.lineJoin='round
 // cat-select view (west side, no cat being controlled): whose manor this is, with their rank. Fades out as the minimap comes in
 let oppBE=0,oppBT=0,oppBX=0,oppBOn=false;
 function drawOppBanner(c){const now=performance.now(),dt=Math.min(.05,(now-(oppBT||now))/1000);oppBT=now;
-  const has=OPP||REPLAY||TEST_HEIST,on=!!(MODE==='heist'&&!gameOver&&has&&mmE<.35&&!(trans&&trans.phase!=='open')&&!winRun());
+  const has=OPP||REPLAY||TEST_HEIST,on=!!(MODE==='heist'&&!gameOver&&has&&!(INTRO&&!INTRO.banner)&&mmE<.35&&!(trans&&trans.phase!=='open')&&!winRun());
   const bo=t=>{const s=1.5;t-=1;return 1+t*t*((s+1)*t+s)};
   if(on!==oppBOn){if(!on)oppBE=Math.sqrt(Math.max(0,Math.min(1,oppBX)));else{let lo=0,hi=.62;for(let i=0;i<20;i++){const m=(lo+hi)/2;if(bo(m)<oppBX)lo=m;else hi=m}oppBE=oppBX>=1?.62:lo}oppBOn=on}
   oppBE=Math.max(0,Math.min(1,oppBE+(on?dt/.6:-dt/.28)));if(oppBE<=0||!has){oppBX=0;return}
