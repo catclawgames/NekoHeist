@@ -4406,13 +4406,27 @@ function drawNests(c,list=NESTS,all=false){
         const fa=Math.max(0,1-Math.max(0,tt-.55)/.55)*a,r=nhash(k,3)*6+tt*(nhash(k,4)-.5)*(py>=fy-1?2:22),sz=2.4+nhash(k,5)*2.6;c.save();c.globalAlpha=fa;c.translate(px,py);c.rotate(r);c.beginPath();c.moveTo(-sz,-sz*.5);c.lineTo(sz*.8,-sz*.7);c.lineTo(sz,sz*.4);c.lineTo(-sz*.6,sz*.7);c.closePath();
           c.fillStyle=k%3?'#c4ad82':'#8f7550';c.fill();c.lineWidth=1;c.strokeStyle=OUT;c.stroke();c.restore()}
       c.globalAlpha=1}}}
-function drawSwarms(c){for(const n of NESTS){if(n.state!=='swarm'&&!(n.state==='gone'&&n.t<.8))continue;const ct=n.victim;if(!ct||!ct.cell)continue;const p=catWorldPos(ct),fade=n.state==='gone'?1-n.t/.8:1,grow=n.state==='swarm'?Math.min(1,n.t/.3):1;
-  const ix=nestX(n),iy=floorBottom(n.f)-19,ER=.5;
-  n.bugs.forEach((b,i)=>{const a=b.a+T*b.sp,rx=b.r*Math.max(.6,grow)+(n.state==='gone'?n.t*140:0),ox=p.x+Math.cos(a)*rx,oy=p.y-CAT_WORLD*.5-b.h*.6+Math.sin(a*1.7+b.ph)*12;let x=ox,y=oy,dir=-Math.sin(a)*b.sp>=0?1:-1;
-    /* bursting out of the broken nest: each one sprays out of the opening on its own curve, then joins the swarm round the cat */
-    if(n.state==='swarm'&&n.t<ER){const st=Math.max(0,Math.min(1,(n.t-i*.012)/(ER-.1))),e=st*st*(3-2*st),an=-Math.PI*(.15+.7*nhash(i,7)),cx1=ix+Math.cos(an)*60,cy1=iy+Math.sin(an)*55-20;
-      x=(1-e)*(1-e)*ix+2*(1-e)*e*cx1+e*e*ox;y=(1-e)*(1-e)*iy+2*(1-e)*e*cy1+e*e*oy;dir=(ox-ix)>=0?1:-1;if(st<=0)return}
-    c.globalAlpha=fade;drawHornet(c,x,y,1,Math.abs(Math.sin(T*70+b.ph)),dir);c.globalAlpha=1});
+/* the swarm follows the cat as it's drawn (also mid-leap off a balcony). Once the cat reaches a balcony, leaves, or the swarm is spent, every
+   hornet breaks off from wherever it is and flies away on its own path, fading out. Purely visual: what the swarm does to the cat is unchanged */
+const SWV=new WeakMap();
+function swarmCatPos(ct){if(ct.escape)try{const p=escPos(ct);return{x:p.x,y:p.y}}catch(e){}if(ct._dp&&ct._dp.T===T)return{x:ct._dp.x,y:ct._dp.y};return catWorldPos(ct)}
+function drawSwarms(c){for(const n of NESTS){const ct=n.victim;if(!ct)continue;let v=SWV.get(n);
+  if(n.state!=='swarm'&&n.state!=='gone'){if(v)SWV.delete(n);continue}
+  const out=!ct.cell||ct.escape||n.state==='gone'||isOut(ct)&&!ct.fainted||(()=>{const vc=vcellOf(ct);return vc.c===0||vc.c===NC-1})();
+  if(v&&v.done)continue;
+  const p=v&&v.p?v.p:swarmCatPos(ct);if(!v){v={};SWV.set(n,v)}if(!out)v.p=null;
+  const ix=nestX(n),iy=floorBottom(n.f)-19,ER=.5,grow=n.state==='swarm'?Math.min(1,n.t/.3):1;
+  /* where each hornet is in the swarm right now */
+  const pos=n.bugs.map((b,i)=>{const a=b.a+T*b.sp,rx=b.r*Math.max(.6,grow),ox=p.x+Math.cos(a)*rx,oy=p.y-CAT_WORLD*.5-b.h*.6+Math.sin(a*1.7+b.ph)*12;let x=ox,y=oy,dir=-Math.sin(a)*b.sp>=0?1:-1,show=true;
+    if(n.state==='swarm'&&n.t<ER){const st=Math.max(0,Math.min(1,(n.t-i*.012)/(ER-.1))),e=st*st*(3-2*st),an=-Math.PI*(.15+.7*nhash(i,7)),cx1=ix+Math.cos(an)*60,cy1=iy+Math.sin(an)*55-20;   /* bursting out of the broken nest */
+      x=(1-e)*(1-e)*ix+2*(1-e)*e*cx1+e*e*ox;y=(1-e)*(1-e)*iy+2*(1-e)*e*cy1+e*e*oy;dir=(ox-ix)>=0?1:-1;show=st>0}
+    return{x,y,dir,show}});
+  if(out&&!v.sc){v.p=p;v.sc={t0:T,b:pos.map((q,i)=>{const dx=q.x-p.x,dy=q.y-(p.y-CAT_WORLD*.5),d=Math.hypot(dx,dy)||1,sp=150+110*nhash(i,11),an=Math.atan2(dy,dx)+(nhash(i,12)-.5)*.9;
+      return{x:q.x,y:q.y,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp*.7-50-40*nhash(i,13),w:nhash(i,14)*6,show:q.show}})}}
+  if(v.sc){const t=T-v.sc.t0;if(t>1.1){v.done=true;continue}
+    v.sc.b.forEach((b,i)=>{if(!b.show)return;const k=Math.min(1,t/.25),x=b.x+b.vx*t*k*(.6+.4*k),y=b.y+b.vy*t*k-26*t*t+Math.sin(t*14+b.w)*5,a=1-Math.max(0,(t-.45)/.65);   /* off they go, picking up speed */
+      c.globalAlpha=Math.max(0,a);drawHornet(c,x,y,1,Math.abs(Math.sin(T*70+i)),b.vx>=0?1:-1);c.globalAlpha=1});continue}
+  pos.forEach((q,i)=>{if(q.show)drawHornet(c,q.x,q.y,1,Math.abs(Math.sin(T*70+n.bugs[i].ph)),q.dir)});
   if(n.state==='swarm'&&n.t>.25){c.save();c.translate(p.x,p.y-CAT_WORLD*1.15);c.font='900 18px system-ui,-apple-system,sans-serif';c.textAlign='center';c.lineJoin='round';c.lineWidth=6;c.strokeStyle=OUT;const tx=['BZZZ!','BZZZZ!'][Math.floor(T*4)%2];c.strokeText(tx,0,0);c.fillStyle='#ffd23a';c.fillText(tx,0,0);c.restore()}}}
 
 /* --- ICY FLOOR: walk in from the side and you slide straight through into the next room.
