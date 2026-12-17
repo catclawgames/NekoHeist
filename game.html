@@ -1042,9 +1042,8 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
     catSel(){noise(.02,{vol:.07,f:2600,q:2,att:.001});tone(1180,.05,{type:'sine',vol:.028,f2:1040,att:.002})},   /* switching cats: a light, soft tick */
     place(){tone(300,.1,{type:'sine',vol:.25,f2:180});noise(.08,{vol:.12,f:800,q:1})},
     introHop(){noise(.05,{vol:.07,f:1300,q:.6,att:.003});noise(.16,{vol:.02,f:600,f2:1500,q:.5,att:.05})},   /* a soft paw push-off from the road, with a breath of air */
-    cardIn(i){const p=1-(i||0)*.025;   /* a portrait settling into its slot: like a wooden tile set down on a table - a breath of air, a soft contact click, a small body thump and a short woody ring */
-      noise(.05,{vol:.025,f:5200,q:.5,type:'highpass',att:.02});noise(.022,{vol:.2,f:2900*p,q:1.4,att:.001,at:.035});tone(175*p,.08,{type:'sine',vol:.15,f2:105*p,att:.002,at:.035,rev:.12});
-      tone(930*p,.06,{type:'sine',vol:.032,att:.001,at:.036});tone(1490*p,.042,{type:'sine',vol:.016,att:.001,at:.036});noise(.09,{vol:.03,f:900,q:.8,at:.04,rev:.15})},
+    cardIn(i){const p=1-(i||0)*.025;   /* a portrait settling into its slot: a clean, soft wooden tap - a crisp click, a small thump and one short woody tone */
+      noise(.016,{vol:.11,f:3200*p,q:2.4,att:.001});tone(170*p,.07,{type:'sine',vol:.1,f2:110*p,att:.002,rev:.08});tone(880*p,.07,{type:'sine',vol:.02,att:.001})},
     lightRed(){tone(880,.1,{type:'square',vol:.05});tone(660,.14,{type:'square',vol:.05,at:.11})},
     lightGreen(){tone(990,.08,{type:'sine',vol:.08});tone(1320,.12,{type:'sine',vol:.08,at:.09})},
     lightBuzz(){tone(120,.35,{type:'sawtooth',vol:.09,f2:110});tone(1760,.08,{type:'square',vol:.04})},
@@ -2953,7 +2952,9 @@ function resize(){
   // keep the backing canvas under ~8 megapixels: Safari caps total canvas memory, and a full-res canvas on a big Retina window blows past it (the scene goes blank)
   while(dpr>1&&SW*SHh*dpr*dpr>6e6)dpr=Math.max(1,dpr-.25);
   dpr=Math.min(dpr,2,Math.max(1,Math.sqrt(2.8e6/(SW*SHh))));   /* pixel budget: painting cost scales with canvas pixels, so keep it to ~2.8 MP (phones stay at 2x) */
-  cv.width=SW*dpr;cv.height=SHh*dpr;tcv.width=1;tcv.height=1;tcDirty=true;
+  /* only touch the canvas when its size really changes: setting it, even to the same size, wipes it, and the settle-up resize a moment after
+     loading (during the heist intro) used to show that as a black flash. The transition layer is left alone while a transition is on screen */
+  let cvNew=false;{const w=Math.floor(SW*dpr),h=Math.floor(SHh*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;cvNew=true}}if(!trans){tcv.width=1;tcv.height=1;tcDirty=true}
   const PHONE=matchMedia('(pointer:coarse)').matches&&SHh>SW&&SW<700;
   safeTop=parseFloat(getComputedStyle(document.getElementById('safe')).paddingTop)||0;   // the real safe-area inset only (the web app / shell already reports the notch and status bar)
   // iOS (home-screen web app) can start reporting a phantom top inset after rotating landscape and back. A real notch never grows, so per
@@ -2974,6 +2975,7 @@ function resize(){
   // hub: a size change (phones settle their safe areas / bars a moment after loading) puts the camera straight onto the new framing
   // instead of jumping and then sliding back
   try{bandCur=bandTarget();if(isHub()&&!hubIntro&&!hubDrag&&!hubPinch){hubCamApply();if(hubT)Object.assign(cam,hubT)}}catch(e){}
+  try{if(cvNew&&drawnN>0&&!titleCovers)draw()}catch(e){}   /* repaint at once, so a real size change never shows an empty frame */
 }
 function initCam(){Object.assign(cam,selView());clampCam()}
 
@@ -5943,12 +5945,12 @@ let trans=null;
    and each cat springs up into its portrait slot, the portrait popping in where it lands (left to right), then the manor banner
    comes in. Purely for show: it never touches the simulation or its random numbers, so replays stay exact. A tap (or key) hurries
    it along; in a replay, a cat being sent in ends it at once ---- */
-let INTRO=null;const IN_CAM=1.3,IN_W0=.95,IN_HOP=.46,IN_POP=.42;
+let INTRO=null;const IN_CAM=1.65,IN_W0=.95,IN_HOP=.46,IN_POP=.42;
 function introBegin(){INTRO=(typeof AISIM!=='undefined'&&AISIM)||!cats.length?null:{t:0,fast:false,done:false,tut:false,banner:false,c:cats.map(()=>({walk:0,hop:false,pop:false,px:null}))}}
 function introOn(){return!!(INTRO&&!INTRO.done)}
 const sstep=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
 /* the portraits pop up one after another, left to right, as the camera settles */
-const IN_P0=.72,IN_STG=.15;   /* timed with the camera: they come up as it settles */
+const IN_P0=1.0,IN_STG=.15;   /* timed with the camera: they come up as it settles */
 function introPlan(){const N=cats.length,P=cardP(),C=cats.map((ct,i)=>({r:cardRect(i),pt:IN_P0+i*IN_STG}));return{N,P,C,end:C[N-1].pt+IN_POP}}
 function introTick(dt){if(!INTRO||INTRO.done||MODE!=='heist')return;
   if(gameOver||cats.some(k=>k.cell||k.escape||k.dragging)){introEnd();return}   /* a replay sending a cat in (or anything real happening) ends it straight away */
@@ -5958,7 +5960,7 @@ function introTick(dt){if(!INTRO||INTRO.done||MODE!=='heist')return;
   /* the camera: starts a little left and a little wider, then glides right and settles in on the usual starting view (ease in and out,
      with the ground kept at the same place on screen as it zooms) */
   const tv=selView(),save={...cam};Object.assign(cam,tv);clampCam();const to={...cam};Object.assign(cam,save);
-  const base=z=>GROUND_Y+BOT()/z-SHh/2/z,dy=to.y-base(to.z),e=.5-.5*Math.cos(Math.PI*Math.min(1,t/IN_CAM)),z0=to.z*.84;
+  const base=z=>GROUND_Y+BOT()/z-SHh/2/z,dy=to.y-base(to.z),e=.5-.5*Math.cos(Math.PI*Math.pow(Math.min(1,t/IN_CAM),1.7)),z0=to.z*.8;   /* a slow drift over the wide view first, then it slides and focuses in, settling softly */
   cam.z=Math.exp(Math.log(z0)+(Math.log(to.z)-Math.log(z0))*e);cam.x=to.x-SW*.3/to.z*(1-e);cam.y=base(cam.z)+dy;camTw=null;
   if(t>=Math.max(L.end,IN_CAM)+.05)introEnd()}
 function introEnd(){if(!INTRO||INTRO.done)return;INTRO.done=true;INTRO.banner=true;const tv=selView();if(!cats.some(k=>k.cell||k.escape)){Object.assign(cam,tv);clampCam();camTw=null}
