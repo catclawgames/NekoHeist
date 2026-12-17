@@ -1038,6 +1038,7 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
     promote(){[392,523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,.5,{vol:.12,at:i*.09,rev:.6}));tone(65,1.2,{type:'sine',vol:.3,at:.6})},
     demote(){[523,466,392,311].forEach((f,i)=>tone(f,.45,{vol:.12,at:i*.2,type:'triangle'}))},
     whoosh(){noise(.6,{vol:.2,f:300,f2:2400,q:.8,att:.2})},
+    catSel(){noise(.02,{vol:.07,f:2600,q:2,att:.001});tone(1180,.05,{type:'sine',vol:.028,f2:1040,att:.002})},   /* switching cats: a light, soft tick */
     place(){tone(300,.1,{type:'sine',vol:.25,f2:180});noise(.08,{vol:.12,f:800,q:1})},
     introHop(){noise(.05,{vol:.07,f:1300,q:.6,att:.003});noise(.16,{vol:.02,f:600,f2:1500,q:.5,att:.05})},   /* a soft paw push-off from the road, with a breath of air */
     cardIn(i){const p=1-(i||0)*.025;   /* a portrait settling into its slot: like a wooden tile set down on a table - a breath of air, a soft contact click, a small body thump and a short woody ring */
@@ -2502,7 +2503,7 @@ function drawCat(c,x,y,sz,ppu,cat,face,mov){
   if(W>.25){ // band-aid on the cheek
     c.save();c.translate(-.1,.09);c.rotate(-.4);rr(c,-.05,-.017,.1,.034,.015);c.fillStyle='#e8c79a';c.fill();c.lineWidth=lw*.6;c.strokeStyle=OUT;c.stroke();
     c.fillStyle='rgba(120,80,40,.5)';for(const dx of [-.008,.008])for(const dy of [-.006,.006]){c.beginPath();c.arc(dx,dy,.004,0,7);c.fill()}c.restore()}
-  c.beginPath();c.moveTo(-.27,-.08);c.quadraticCurveTo(.05,-.14,.28,-.07);c.moveTo(-.27,.07);c.quadraticCurveTo(.05,.02,.28,.06);c.lineWidth=lw*.8;c.strokeStyle=OUT;c.stroke();
+  c.save();head();c.clip();c.beginPath();c.moveTo(-.33,-.075);c.quadraticCurveTo(.05,-.145,.33,-.07);c.moveTo(-.33,.072);c.quadraticCurveTo(.05,.02,.33,.062);c.lineWidth=lw*.8;c.strokeStyle=OUT;c.stroke();c.restore();   /* the bandana's edges, kept inside the head so they stop at its outline */
   const squint=(sneak?.7:1)*(1-.45*(P.focus||0));
   for(const [ex,er] of [[0,.062],[.17,.055]]){
     if(k.pat==='phantom'){const gl=.75+.25*Math.sin(T*5+ex*9);   // hollow black sockets in the bone mask, a cold slit of light in each
@@ -2923,7 +2924,7 @@ function povView(ct){const z=povZ||povZ0();const vc=camCellOf(ct);const p={x:vc.
   const cy=p.y-FH/2+4,ys=mmH()+(SHh-mmH()-BOT())/2;
   const v={z,x:p.x,y:cy-(ys-SHh/2)/z};const save={...cam};Object.assign(cam,v);clampCam();const out={...cam};Object.assign(cam,save);return out}
 function selectCat(ct){
-  const wasPOV=isPOV();selCat=ct;if(ct&&ct.cell)povOff=false;
+  const wasPOV=isPOV(),prev=selCat;selCat=ct;if(ct&&ct!==prev&&MODE==='heist'&&!REPLAY&&!(typeof AISIM!=='undefined'&&AISIM))sfx('catSel');   /* a soft tick when you switch cats */if(ct&&ct.cell)povOff=false;
   if(isPOV()){camFollow=true;anim=null}
   else if(wasPOV){anim={from:{...cam},to:selView(),t:0}}
 }
