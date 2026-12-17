@@ -4340,31 +4340,72 @@ function updateNests(dt){for(const n of NESTS){n.t+=dt;
     if(n.t>=SWARM_DUR){n.state='gone';n.t=0;if(ct&&ct.cell&&!isOut(ct)&&!ct.escape){sfx('ouch');
         if(dmgMul(ct)<1){ct.hp=Math.max(.05,(ct.hp==null?1:ct.hp)-.5);ct.shieldT=.5;sfx('shieldHit');ct.flashT=.2;ct.flashCol='255,150,150'}   // Hana shrugs it off
         else{ct.hp=0;faint(ct)}}}}}}
-function drawHornet(c,x,y,s,flap){c.save();c.translate(x,y);c.scale(s,s);c.lineJoin='round';
-  c.globalAlpha*=.75;c.fillStyle='rgba(230,245,255,.85)';for(const sd of [-1,1]){c.beginPath();c.ellipse(sd*1.5,-3.5-flap*1.5,3.2,1.6+flap,sd*.6,0,7);c.fill()}c.globalAlpha/=.75;
-  c.beginPath();c.ellipse(0,0,4.6,2.8,0,0,7);c.fillStyle='#ffc21e';c.fill();c.fillStyle='#1a140c';c.fillRect(-1.2,-2.8,1.2,5.6);c.fillRect(1.6,-2.6,1.1,5.2);
-  c.lineWidth=1;c.strokeStyle=OUT;c.beginPath();c.ellipse(0,0,4.6,2.8,0,0,7);c.stroke();c.beginPath();c.arc(4.6,-.4,1.8,0,7);c.fillStyle='#1a140c';c.fill();
-  c.beginPath();c.moveTo(-4.6,0);c.lineTo(-6.6,.6);c.stroke();c.restore()}
-function drawNestShape(c,x,y,s,crack){c.save();c.translate(x,y);c.scale(s,s);c.lineJoin='round';
-  const body=()=>{c.beginPath();c.moveTo(0,-30);c.bezierCurveTo(18,-30,24,-6,20,8);c.bezierCurveTo(16,22,6,30,0,30);c.bezierCurveTo(-6,30,-16,22,-20,8);c.bezierCurveTo(-24,-6,-18,-30,0,-30);c.closePath()};
-  body();let g=c.createRadialGradient(-6,-10,3,0,0,30);g.addColorStop(0,'#d9c9a8');g.addColorStop(.6,'#a9906a');g.addColorStop(1,'#6e5a3e');c.fillStyle=g;c.fill();
-  c.save();body();c.clip();c.strokeStyle='rgba(70,52,30,.55)';c.lineWidth=1.4;for(let k=-3;k<=4;k++){const yy=k*7;c.beginPath();c.moveTo(-26,yy+Math.sin(k)*2);c.quadraticCurveTo(0,yy+5,26,yy+Math.cos(k)*2);c.stroke()}
+/* a hornet: striped abdomen with a stinger, a dark thorax, a yellow face with a big eye, feelers, little legs and two quick veined wings.
+   dir: 1 faces right, -1 left */
+function drawHornet(c,x,y,s,flap,dir){dir=dir||1;c.save();c.translate(x,y);c.scale(s*dir,s);c.lineJoin='round';c.lineCap='round';const ol=Math.max(.55,.9/Math.max(.6,s));
+  c.lineWidth=ol*.7;c.strokeStyle=OUT;c.beginPath();c.moveTo(1.4,1.4);c.lineTo(.6,3.4);c.moveTo(2.6,1.6);c.lineTo(2.9,3.5);c.moveTo(.2,1.2);c.lineTo(-1,3);c.stroke();
+  c.save();c.translate(-2.5,.7);c.rotate(.2);c.beginPath();c.moveTo(-4.1,-.5);c.lineTo(-6.1,.25);c.lineTo(-4,1.1);c.closePath();c.fillStyle='#1a140c';c.fill();
+    c.beginPath();c.ellipse(0,0,4.3,2.9,0,0,7);const g=c.createLinearGradient(0,-2.9,0,2.9);g.addColorStop(0,'#ffe066');g.addColorStop(1,'#e89412');c.fillStyle=g;c.fill();
+    c.save();c.clip();c.fillStyle='#1a140c';c.fillRect(-1.9,-3,1.25,6);c.fillRect(.6,-3,1.1,6);c.fillRect(-4.4,-3,.9,6);c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.ellipse(.6,-1.6,2.6,.7,0,0,7);c.fill();c.restore();
+    c.beginPath();c.ellipse(0,0,4.3,2.9,0,0,7);c.lineWidth=ol;c.strokeStyle=OUT;c.stroke();c.restore();
+  c.beginPath();c.ellipse(2.1,-.3,2.3,2.05,0,0,7);c.fillStyle='#6e3412';c.fill();c.lineWidth=ol;c.strokeStyle=OUT;c.stroke();
+  c.beginPath();c.arc(4.7,-.55,1.95,0,7);c.fillStyle='#ffc93a';c.fill();c.stroke();c.beginPath();c.ellipse(4.75,-1.0,.82,1.02,.3,0,7);c.fillStyle='#1a140c';c.fill();c.fillStyle='rgba(255,255,255,.7)';c.beginPath();c.arc(4.5,-1.35,.28,0,7);c.fill();
+  {const wa=-.55-flap*.75;c.save();c.globalAlpha*=.72;for(const [ox,k] of [[-.5,1],[.7,.7]]){c.save();c.translate(1.5+ox,-2.2);c.rotate(wa*k);c.beginPath();c.ellipse(-3.7,0,4.5,1.5,0,0,7);c.fillStyle='rgba(232,245,255,.75)';c.fill();c.lineWidth=.45;c.strokeStyle='rgba(30,40,60,.55)';c.stroke();c.beginPath();c.moveTo(-.4,0);c.lineTo(-6.9,.15);c.lineWidth=.32;c.stroke();c.restore()}c.restore()}   /* two quick wings over the back */
+  c.beginPath();c.moveTo(5.1,-2.3);c.quadraticCurveTo(6,-4,7.4,-3.9);c.moveTo(4.4,-2.4);c.quadraticCurveTo(4.9,-4.3,6.2,-4.6);c.lineWidth=ol*.65;c.stroke();
+  c.restore()}
+const nestBody=c=>{c.beginPath();c.moveTo(0,-30);c.bezierCurveTo(19,-31,25,-10,21,6);c.bezierCurveTo(17,21,8,30,0,31);c.bezierCurveTo(-8,30,-17,21,-21,6);c.bezierCurveTo(-25,-10,-19,-31,0,-30);c.closePath()};
+/* the paper nest: layered, scalloped bands of chewed paper in two tones, shaded round, with a knot where it hangs and a dark entrance hole */
+function drawNestShape(c,x,y,s,crack){c.save();c.translate(x,y);c.scale(s,s);c.lineJoin='round';c.lineCap='round';
+  nestBody(c);let g=c.createRadialGradient(-7,-12,3,0,0,32);g.addColorStop(0,'#e3d3ae');g.addColorStop(.55,'#b39a70');g.addColorStop(1,'#6a5536');c.fillStyle=g;c.fill();
+  c.save();nestBody(c);c.clip();
+  for(let k=0;k<9;k++){const yy=-30+k*7.2,sc=4.6+(k%2)*.8;c.beginPath();c.moveTo(-28,yy-3);c.lineTo(28,yy-3);c.lineTo(28,yy+2);for(let xx=28;xx>-30;xx-=sc*2){c.quadraticCurveTo(xx-sc,yy+5.5+(k%3)*.6,xx-sc*2,yy+2)}c.closePath();
+    c.fillStyle=k%2?'rgba(110,82,48,.34)':'rgba(255,240,205,.2)';c.fill();c.lineWidth=1.2;c.strokeStyle='rgba(66,46,24,.6)';c.stroke()}
   if(!catNoise){if(!noisePat)makeNoise();catNoise=ctx.createPattern(noisePat,'repeat')}try{catNoise.setTransform(new DOMMatrix().scale(.2))}catch(e){}
-  c.globalCompositeOperation='soft-light';c.fillStyle=catNoise;c.fillRect(-30,-32,60,64);c.globalCompositeOperation='source-over';c.restore();
-  body();c.lineWidth=3;c.strokeStyle=OUT;c.stroke();
-  c.beginPath();c.ellipse(0,20,5.5,4.5,0,0,7);c.fillStyle='#1c120a';c.fill();c.lineWidth=2;c.stroke();
+  c.globalCompositeOperation='soft-light';c.fillStyle=catNoise;c.fillRect(-30,-32,60,64);c.globalCompositeOperation='source-over';
+  g=c.createLinearGradient(-20,0,22,0);g.addColorStop(0,'rgba(255,245,220,.12)');g.addColorStop(.55,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(40,25,10,.38)');c.fillStyle=g;c.fillRect(-30,-32,60,64);c.restore();
+  nestBody(c);c.lineWidth=3;c.strokeStyle=OUT;c.stroke();
+  c.beginPath();c.ellipse(0,-29,5.5,3.4,0,0,7);c.fillStyle='#6a5536';c.fill();c.lineWidth=2;c.stroke();
+  c.beginPath();c.ellipse(0,21,6.6,5.3,0,0,7);c.fillStyle='#8a7350';c.fill();c.lineWidth=2;c.stroke();c.beginPath();c.ellipse(0,21.6,4.6,3.7,0,0,7);c.fillStyle='#140c06';c.fill();
+  c.fillStyle='rgba(255,230,170,.25)';c.beginPath();c.ellipse(-1.6,18.6,2.4,.8,0,0,7);c.fill();
   if(crack){c.beginPath();c.moveTo(-14,-14);c.lineTo(-4,-4);c.lineTo(-8,6);c.moveTo(10,-18);c.lineTo(4,-6);c.lineTo(12,4);c.lineWidth=2;c.strokeStyle=OUT;c.stroke()}
   c.restore()}
+/* the nest split open on the floor: two halves pulled apart (open 0..1) showing the pale comb inside */
+const NEST_SPLIT=[[-30,-3],[-16,4],[-7,-4],[2,5],[11,-3],[19,4],[30,-1]];
+function drawNestHalves(c,x,y,s,rot,open){c.save();c.translate(x,y);c.rotate(rot);c.scale(s,s);c.lineJoin='round';
+  if(open>0){c.save();c.globalAlpha*=Math.min(1,open*2.5);c.beginPath();c.ellipse(0,0,17,8+7*open,0,0,7);c.fillStyle='#e8d6a2';c.fill();c.lineWidth=2;c.strokeStyle=OUT;c.stroke();c.save();c.clip();
+    c.strokeStyle='rgba(120,90,40,.75)';c.lineWidth=.9;const R=3.2,hx=R*1.73;for(let r=-4;r<=4;r++)for(let q=-5;q<=5;q++){const cx=q*hx+(r%2?hx/2:0),cy=r*R*1.5;c.beginPath();for(let a=0;a<6;a++){const an=a*Math.PI/3+Math.PI/6;c.lineTo(cx+Math.cos(an)*R,cy+Math.sin(an)*R)}c.closePath();c.stroke();
+      if(((q*7+r*13)&7)===1){c.fillStyle='rgba(60,35,10,.55)';c.fill()}}c.restore();c.restore()}
+  for(const top of [true,false]){c.save();const o=open;if(top){c.translate(-o*5,-o*10);c.rotate(-o*.32)}else{c.translate(o*3,o*3);c.rotate(o*.12)}
+    c.beginPath();if(top){c.moveTo(-40,-50);c.lineTo(40,-50)}else{c.moveTo(-40,50);c.lineTo(40,50)}for(let k=NEST_SPLIT.length-1;k>=0;k--){const p=NEST_SPLIT[k];c.lineTo(p[0],p[1])}c.closePath();c.clip();
+    drawNestShape(c,0,0,1,false);nestBody(c);c.clip();c.beginPath();NEST_SPLIT.forEach((p,k)=>k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.lineWidth=2.6;c.strokeStyle=OUT;c.stroke();c.restore()}
+  c.restore()}
+const nhash=(k,j)=>{const v=Math.sin(k*127.1+j*311.7)*43758.5453;return v-Math.floor(v)};   /* fixed per-piece randomness for the effects (never the heist's random numbers) */
 function drawNests(c,list=NESTS,all=false){
   for(const n of list){if(!all&&!fogAt(n.f,n.c).disc)continue;const x=nestX(n),y0=floorTop(n.f),hang=y0+44,fy=floorBottom(n.f)-7;
     if(n.state==='hang'){const sw=Math.sin(T*1.6+n.ph)*.05;c.save();c.translate(x,y0);c.rotate(sw);
-      c.beginPath();c.moveTo(0,0);c.lineTo(0,14);c.lineWidth=4;c.strokeStyle=OUT;c.stroke();c.lineWidth=2;c.strokeStyle='#6e5a3e';c.stroke();drawNestShape(c,0,44,.95,false);c.restore();
-      for(let k=0;k<3;k++){const a=T*(2.5+k*.6)+k*2.1+n.ph;drawHornet(c,x+Math.cos(a)*30,hang+12+Math.sin(a*1.3)*16,.9,Math.abs(Math.sin(T*60+k)))}}
-    else if(n.state==='fall'){const q=Math.min(1,n.t/NEST_FALL),y=hang+(fy-24-hang)*q*q;c.save();c.translate(x,y);c.rotate(q*.6);drawNestShape(c,0,0,.95,false);c.restore()}
-    else{const a=n.state==='swarm'?1:Math.max(0,1-n.t/1.2);if(a<=0)continue;c.globalAlpha=a;c.save();c.translate(x,fy-12);c.rotate(1.3);drawNestShape(c,0,0,.8,true);c.restore();c.globalAlpha=1}}}
+      c.beginPath();c.moveTo(0,0);c.lineTo(0,16);c.lineWidth=4;c.strokeStyle=OUT;c.stroke();c.lineWidth=2;c.strokeStyle='#6e5a3e';c.stroke();drawNestShape(c,0,44,.95,false);c.restore();
+      for(let k=0;k<3;k++){const a=T*(2.5+k*.6)+k*2.1+n.ph;drawHornet(c,x+Math.cos(a)*30,hang+12+Math.sin(a*1.3)*16,.9,Math.abs(Math.sin(T*60+k)),-Math.sin(a)>=0?1:-1)}}
+    else if(n.state==='fall'){   /* the stem snaps (a little jolt and a flick of the broken stalk), then it tumbles, a few hornets spilling out of the hole */
+      const q=Math.min(1,n.t/NEST_FALL),jolt=n.t<.07?Math.sin(n.t/.07*Math.PI)*3:0,y=hang+jolt+(fy-24-hang)*q*q,rot=q*q*1.1+Math.sin(n.t*30)*.06*(1-q);
+      if(n.t<.25){const k=n.t/.25;c.save();c.globalAlpha=1-k;c.translate(x,y0);c.rotate(-k*1.2);c.beginPath();c.moveTo(0,0);c.lineTo(0,14-k*6);c.lineWidth=4;c.strokeStyle=OUT;c.stroke();c.lineWidth=2;c.strokeStyle='#6e5a3e';c.stroke();c.restore()}
+      for(let k=0;k<3;k++){const tk=n.t-.08-k*.07;if(tk<=0)continue;const hy=y+20+tk*(40+k*25),hx=x+Math.sin(tk*14+k*2)*(10+k*6);drawHornet(c,hx,hy-tk*120,.9,Math.abs(Math.sin(T*70+k)),k%2?1:-1)}
+      c.save();c.translate(x,y);c.rotate(rot);drawNestShape(c,0,0,.95,false);c.restore()}
+    else{const tt=n.state==='swarm'?n.t:SWARM_DUR+n.t,a=n.state==='swarm'?1:Math.max(0,1-n.t/1.2);if(a<=0)continue;const ix=x,iy=fy-12;
+      /* the impact: a dust ring along the floor, flakes of paper bursting out, and the nest lying split open */
+      if(tt<.45){const k=tt/.45;c.save();c.globalAlpha=.5*(1-k);c.beginPath();c.ellipse(ix,fy,18+k*70,4+k*7,0,0,7);c.lineWidth=5*(1-k)+1;c.strokeStyle='rgba(230,215,180,.9)';c.stroke();c.restore()}
+      c.globalAlpha=a;drawNestHalves(c,ix,iy,.8,1.3,easeOut(Math.min(1,tt/.25)));
+      if(tt<1.1)for(let k=0;k<11;k++){const an=-Math.PI*(.08+.84*nhash(k,1)),sp=110+150*nhash(k,2),vx=Math.cos(an)*sp,vy=Math.sin(an)*sp;let px=ix+vx*tt*(1-tt*.3),py=iy+vy*tt+300*tt*tt;if(py>fy-1)py=fy-1;
+        const fa=Math.max(0,1-Math.max(0,tt-.55)/.55)*a,r=nhash(k,3)*6+tt*(nhash(k,4)-.5)*(py>=fy-1?2:22),sz=2.4+nhash(k,5)*2.6;c.save();c.globalAlpha=fa;c.translate(px,py);c.rotate(r);c.beginPath();c.moveTo(-sz,-sz*.5);c.lineTo(sz*.8,-sz*.7);c.lineTo(sz,sz*.4);c.lineTo(-sz*.6,sz*.7);c.closePath();
+          c.fillStyle=k%3?'#c4ad82':'#8f7550';c.fill();c.lineWidth=1;c.strokeStyle=OUT;c.stroke();c.restore()}
+      c.globalAlpha=1}}}
 function drawSwarms(c){for(const n of NESTS){if(n.state!=='swarm'&&!(n.state==='gone'&&n.t<.8))continue;const ct=n.victim;if(!ct||!ct.cell)continue;const p=catWorldPos(ct),fade=n.state==='gone'?1-n.t/.8:1,grow=n.state==='swarm'?Math.min(1,n.t/.3):1;
-  for(const b of n.bugs){const a=b.a+T*b.sp,rx=b.r*grow+(n.state==='gone'?n.t*140:0),x=p.x+Math.cos(a)*rx,y=p.y-CAT_WORLD*.5-b.h*.6+Math.sin(a*1.7+b.ph)*12;c.globalAlpha=fade;drawHornet(c,x,y,1,Math.abs(Math.sin(T*70+b.ph)));c.globalAlpha=1}
-  if(n.state==='swarm'){c.save();c.translate(p.x,p.y-CAT_WORLD*1.15);c.font='900 18px system-ui,-apple-system,sans-serif';c.textAlign='center';c.lineJoin='round';c.lineWidth=6;c.strokeStyle=OUT;const tx=['BZZZ!','BZZZZ!'][Math.floor(T*4)%2];c.strokeText(tx,0,0);c.fillStyle='#ffd23a';c.fillText(tx,0,0);c.restore()}}}
+  const ix=nestX(n),iy=floorBottom(n.f)-19,ER=.5;
+  n.bugs.forEach((b,i)=>{const a=b.a+T*b.sp,rx=b.r*Math.max(.6,grow)+(n.state==='gone'?n.t*140:0),ox=p.x+Math.cos(a)*rx,oy=p.y-CAT_WORLD*.5-b.h*.6+Math.sin(a*1.7+b.ph)*12;let x=ox,y=oy,dir=-Math.sin(a)*b.sp>=0?1:-1;
+    /* bursting out of the broken nest: each one sprays out of the opening on its own curve, then joins the swarm round the cat */
+    if(n.state==='swarm'&&n.t<ER){const st=Math.max(0,Math.min(1,(n.t-i*.012)/(ER-.1))),e=st*st*(3-2*st),an=-Math.PI*(.15+.7*nhash(i,7)),cx1=ix+Math.cos(an)*60,cy1=iy+Math.sin(an)*55-20;
+      x=(1-e)*(1-e)*ix+2*(1-e)*e*cx1+e*e*ox;y=(1-e)*(1-e)*iy+2*(1-e)*e*cy1+e*e*oy;dir=(ox-ix)>=0?1:-1;if(st<=0)return}
+    c.globalAlpha=fade;drawHornet(c,x,y,1,Math.abs(Math.sin(T*70+b.ph)),dir);c.globalAlpha=1});
+  if(n.state==='swarm'&&n.t>.25){c.save();c.translate(p.x,p.y-CAT_WORLD*1.15);c.font='900 18px system-ui,-apple-system,sans-serif';c.textAlign='center';c.lineJoin='round';c.lineWidth=6;c.strokeStyle=OUT;const tx=['BZZZ!','BZZZZ!'][Math.floor(T*4)%2];c.strokeText(tx,0,0);c.fillStyle='#ffd23a';c.fillText(tx,0,0);c.restore()}}}
 
 /* --- ICY FLOOR: walk in from the side and you slide straight through into the next room.
        Breaks after 3 slides, when a cat lands on it from above, or when the slide ends against something --- */
@@ -6541,14 +6582,26 @@ function noiseFootprint(type,f,c){const cells=[],add=(ff,cc)=>{if(ff>=0&&ff<FLOO
   else if(type==='balloon'){for(let df=-1;df<=1;df++)for(let dc=-1;dc<=1;dc++)add(f+df,c+dc)}
   else if(type==='alarm'){for(let ff=0;ff<FLOORS;ff++)for(let cc=1;cc<=NC-2;cc++)add(ff,cc)}
   else return null;return cells}
-function drawNoisePreview(c){const d=secDrag;if(!d||d.kind||!d.hover)return;const cells=noiseFootprint(d.type,d.hover.f,d.hover.c);if(!cells)return;const pu=.5+.5*Math.sin(T*6);
-  for(const q of cells){const x=cellX0(q.c)+12,y=floorTop(q.f)+8,w=ROOM-24,h=FH-16;rr(c,x,y,w,h,10);c.fillStyle=`rgba(255,160,50,${.26+.1*pu})`;c.fill();c.lineWidth=4;c.strokeStyle=`rgba(255,200,100,${.75+.25*pu})`;c.setLineDash([8,6]);c.lineDashOffset=-T*20;c.stroke();c.setLineDash([]);
-    // little speaker waves in the corner of each room that hears it
-    const sx=x+16,sy=y+16;c.strokeStyle='rgba(255,230,180,.9)';c.lineWidth=2;for(const r of [5,9]){c.beginPath();c.arc(sx,sy,r,-.8,.8);c.stroke()}}
-  // guards inside the noise wake up
+/* the noise preview while holding a noisy trap over a room: sound waves roll out of the trap, travelling only through the rooms that will
+   hear it; each room lights up as a wave passes, and a guard it reaches startles with a '!' */
+function drawNoisePreview(c){const d=secDrag;if(!d||d.kind||!d.hover)return;const cells=noiseFootprint(d.type,d.hover.f,d.hover.c);if(!cells)return;
+  const sx=cellX0(d.hover.c)+ROOM/2,sy=floorTop(d.hover.f)+FH*.5,cc=q=>({x:cellX0(q.c)+ROOM/2,y:floorTop(q.f)+FH*.5});
+  let far=ROOM;for(const q of cells){const p=cc(q);far=Math.max(far,Math.hypot(p.x-sx,p.y-sy)+ROOM*.6)}
+  const P=1.6,NR=3,rings=[];for(let k=0;k<NR;k++){const ph=((T/P)+k/NR)%1;rings.push({r:ph*far,a:Math.pow(1-ph,.8)})}
+  const wave=p=>{const dd=Math.hypot(p.x-sx,p.y-sy);let w=0;for(const g of rings){w=Math.max(w,g.a*Math.exp(-Math.pow((dd-g.r)/(ROOM*.45),2)))}return w};
+  for(const q of cells){const x=cellX0(q.c)+12,y=floorTop(q.f)+8,w=ROOM-24,h=FH-16,wv=wave(cc(q));rr(c,x,y,w,h,10);c.fillStyle=`rgba(255,160,50,${.16+.34*wv})`;c.fill();c.lineWidth=3+2*wv;c.strokeStyle=`rgba(255,205,110,${.45+.5*wv})`;c.setLineDash([8,6]);c.lineDashOffset=-T*20;c.stroke();c.setLineDash([]);
+    const ex=x+16,ey=y+16;c.strokeStyle=`rgba(255,235,190,${.5+.5*wv})`;c.lineWidth=2;for(const r of [5,9]){c.beginPath();c.arc(ex,ey,r,-.8,.8);c.stroke()}}
+  /* the waves themselves, clipped to the rooms that hear it */
+  c.save();c.beginPath();for(const q of cells)c.rect(cellX0(q.c)+4,floorTop(q.f)+2,ROOM-8,FH-4);c.clip();c.lineCap='round';
+  for(const g of rings){if(g.r<4)continue;c.beginPath();c.arc(sx,sy,g.r,0,7);c.lineWidth=16;c.strokeStyle=`rgba(255,150,40,${.3*g.a})`;c.stroke();c.lineWidth=6;c.strokeStyle=`rgba(255,244,210,${.95*g.a})`;c.stroke()}
+  c.restore();
+  /* a small burst at the trap, pulsing with each new wave */
+  {const ph=((T/P)*NR)%1,pk=Math.pow(1-ph,2);c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.35*pk+.1;c.drawImage(glowW,sx-60,sy-60,120,120);c.restore();
+    c.strokeStyle=`rgba(255,240,200,${.4+.6*pk})`;c.lineWidth=3;c.lineCap='round';for(let k=0;k<8;k++){const an=k/8*Math.PI*2,r0=34+ph*10,r1=r0+7*pk+3;c.beginPath();c.moveTo(sx+Math.cos(an)*r0,sy+Math.sin(an)*r0);c.lineTo(sx+Math.cos(an)*r1,sy+Math.sin(an)*r1);c.stroke()}}
+  // guards inside the noise wake up as a wave reaches them
   const sleepers=[...MY_DOGS.map(g=>({f:g.f,c:g.c})),...myTraps.filter(o=>o.type==='bomber').map(o=>({f:o.f,c:o.c}))];
-  for(const g of sleepers){if(!cells.some(q=>q.f===g.f&&q.c===g.c))continue;const cx=cellX0(g.c)+ROOM/2,cy=floorTop(g.f)+FH*.5;
-    c.beginPath();c.arc(cx,cy,54+pu*6,0,7);c.lineWidth=4;c.strokeStyle=`rgba(255,80,60,${.6+.4*pu})`;c.stroke();bubble(c,cx+36,cy-44+Math.sin(T*10)*2,'!','#c8323c')}}
+  for(const g of sleepers){if(!cells.some(q=>q.f===g.f&&q.c===g.c))continue;const p=cc(g),wv=wave(p);
+    c.beginPath();c.arc(p.x,p.y,54+wv*8,0,7);c.lineWidth=4;c.strokeStyle=`rgba(255,80,60,${.45+.55*wv})`;c.stroke();bubble(c,p.x+36,p.y-44-wv*6+Math.sin(T*10)*1.5,'!','#c8323c')}}
 function secMarker(c,f,cc,kind,icon,oy=.56){const cx=cellX0(cc)+ROOM/2,cy=floorTop(f)+FH*.5,R=46,col=kind==='guard'?['#3a6fd0','#1f3f86']:['#e8862a','#9c4a12'];
   const x=cellX0(cc)+8,y=floorTop(f)+4;rr(c,x,y,ROOM-16,FH-8,10);c.fillStyle=kind==='guard'?'rgba(60,110,210,.18)':'rgba(232,134,42,.18)';c.fill();
   c.lineWidth=2.5;c.strokeStyle=kind==='guard'?'rgba(120,170,255,.6)':'rgba(255,180,100,.6)';c.stroke();
