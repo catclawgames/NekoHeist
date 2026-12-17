@@ -1039,8 +1039,10 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
     demote(){[523,466,392,311].forEach((f,i)=>tone(f,.45,{vol:.12,at:i*.2,type:'triangle'}))},
     whoosh(){noise(.6,{vol:.2,f:300,f2:2400,q:.8,att:.2})},
     place(){tone(300,.1,{type:'sine',vol:.25,f2:180});noise(.08,{vol:.12,f:800,q:1})},
-    introHop(){noise(.13,{vol:.1,f:700,f2:2400,q:.9,att:.03});tone(240,.09,{type:'sine',vol:.08,f2:420})},   /* a soft spring off the road */
-    cardIn(i){const p=Math.pow(2,(i||0)*4/12);noise(.05,{vol:.12,f:3200,q:.7,att:.002});tone(520*p,.1,{type:'triangle',vol:.12,f2:900*p});tone(1568*p,.4,{type:'sine',vol:.045,at:.03,rev:.45});tone(2349*p,.3,{type:'sine',vol:.018,at:.06,rev:.45})},   /* a portrait pops into its slot: a bright tick that climbs with each one */
+    introHop(){noise(.05,{vol:.07,f:1300,q:.6,att:.003});noise(.16,{vol:.02,f:600,f2:1500,q:.5,att:.05})},   /* a soft paw push-off from the road, with a breath of air */
+    cardIn(i){const p=1-(i||0)*.025;   /* a portrait settling into its slot: like a wooden tile set down on a table - a breath of air, a soft contact click, a small body thump and a short woody ring */
+      noise(.05,{vol:.025,f:5200,q:.5,type:'highpass',att:.02});noise(.022,{vol:.2,f:2900*p,q:1.4,att:.001,at:.035});tone(175*p,.08,{type:'sine',vol:.15,f2:105*p,att:.002,at:.035,rev:.12});
+      tone(930*p,.06,{type:'sine',vol:.032,att:.001,at:.036});tone(1490*p,.042,{type:'sine',vol:.016,att:.001,at:.036});noise(.09,{vol:.03,f:900,q:.8,at:.04,rev:.15})},
     lightRed(){tone(880,.1,{type:'square',vol:.05});tone(660,.14,{type:'square',vol:.05,at:.11})},
     lightGreen(){tone(990,.08,{type:'sine',vol:.08});tone(1320,.12,{type:'sine',vol:.08,at:.09})},
     lightBuzz(){tone(120,.35,{type:'sawtooth',vol:.09,f2:110});tone(1760,.08,{type:'square',vol:.04})},
@@ -5927,45 +5929,61 @@ let trans=null;
    and each cat springs up into its portrait slot, the portrait popping in where it lands (left to right), then the manor banner
    comes in. Purely for show: it never touches the simulation or its random numbers, so replays stay exact. A tap (or key) hurries
    it along; in a replay, a cat being sent in ends it at once ---- */
-let INTRO=null;const IN_CAM=1.85,IN_CR=.09,IN_HOP=.38,IN_POP=.36;
+let INTRO=null;const IN_CAM=1.75,IN_W0=.95,IN_HOP=.46,IN_POP=.42;
 function introBegin(){INTRO=(typeof AISIM!=='undefined'&&AISIM)||!cats.length?null:{t:0,fast:false,done:false,tut:false,banner:false,c:cats.map(()=>({walk:0,hop:false,pop:false,px:null}))}}
 function introOn(){return!!(INTRO&&!INTRO.done)}
-/* the timetable, from the current layout (so it follows a rotation): cats walk in a line, leader first, at one pace; slot spacing is
-   wider than the line's, so the leftmost cat reaches its spot first and the portraits come in left to right */
-function introPlan(){const N=cats.length,P=cardP(),sz=roadCatSize()*.78,R=cats.map((ct,i)=>cardRect(i)),sp=N>1?R[1].cx-R[0].cx:0,lead=sz*.62,x0=-sz*.9,tS=.12,s=.3;
-  const A=R[0].cx-lead-x0,D=Math.max(.85,Math.min(1.4,(A+(N-1)*sp*.5)/300));let v=(A+(N-1)*sp)/(D+(N-1)*s),g=sp-s*v;const gm=sz*1.02;if(N>1&&g<gm){g=gm;v=(A+(N-1)*g)/D}
-  const C=R.map((r,i)=>{const xs=x0-(N-1-i)*g,h=r.cx-lead,a=tS+(h-xs)/v,pt=a+IN_CR+IN_HOP*.84;return{r,xs,h,a,pt,yW:r.y+P*.97,tx:r.cx-sz*.19,ty:r.y+P*.74}});
-  return{N,P,sz,v,tS,C,end:C[N-1].pt+IN_POP}}
+const sstep=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+/* the timetable, from the current layout (so it follows a rotation). The cats come on once the camera has nearly settled, walking in a
+   line at one pace, leader first; the slots are spaced wider than the line, so the leftmost cat reaches its spot first and the portraits
+   come in left to right. Each leap starts far enough back that the cat keeps its walking speed into the air, and ends exactly where
+   the portrait draws that cat, at the portrait's size, so the hand-over to the real portrait is seamless */
+function introPlan(){const N=cats.length,P=cardP(),sz=roadCatSize()*.78,R=cats.map((ct,i)=>cardRect(i)),sp=N>1?R[1].cx-R[0].cx:0,x0=-sz*1.1,s=.3,gm=sz*1.02,vp=sz*4.4;
+  const iw=P-12,szP=iw*1.4,ox=i=>R[i].cx-.19*szP;
+  let v=vp,g=sp,lead=0;for(let it=0;it<3;it++){lead=v*IN_HOP*.72;const A=ox(0)-lead-x0,D=Math.max(.8,Math.min(1.6,A/vp));v=(A+(N-1)*sp)/(D+(N-1)*s);g=sp-s*v;if(N>1&&g<gm){g=gm;v=(A+(N-1)*g)/D}}
+  const C=R.map((r,i)=>{const xs=x0-(N-1-i)*g,tx=ox(i),h=tx-lead,a=IN_W0+(h-xs)/v,yW=r.y+P*.97,oy=r.y+6+iw*.6+.62*szP,ap=r.y-P*.06,d=oy-yW,m=yW-ap,
+      H=((8*d+16*m)+Math.sqrt(Math.max(0,(8*d+16*m)**2-64*d*d)))/32;return{r,xs,h,tx,a,land:a+IN_HOP,fa:a+IN_HOP*.28,pt:a+IN_HOP,yW,oy,H,iy:r.y+6}});
+  return{N,P,sz,szP,iw,v,lead,C,end:C[N-1].land+IN_POP}}
 function introTick(dt){if(!INTRO||INTRO.done||MODE!=='heist')return;
   if(gameOver||cats.some(k=>k.cell||k.escape||k.dragging)){introEnd();return}   /* a replay sending a cat in (or anything real happening) ends it straight away */
   const L=introPlan();if(!trans||trans.phase==='open')INTRO.t+=dt*(INTRO.fast?3.2:1);const t=INTRO.t;
-  L.C.forEach((q,i)=>{const st=INTRO.c[i];if(!st.hop&&t>=q.a+IN_CR){st.hop=true;sfx('introHop')}if(!st.pop&&t>=q.pt){st.pop=true;sfx('cardIn',i)}});
+  L.C.forEach((q,i)=>{const st=INTRO.c[i];if(!st.hop&&t>=q.a){st.hop=true;sfx('introHop')}if(!st.pop&&t>=q.pt){st.pop=true;sfx('cardIn',i)}});
   if(!INTRO.banner&&t>=L.end-.15)INTRO.banner=true;
-  /* the camera: from a little to the left of the usual starting view, easing to a stop right on it */
+  /* the camera: starts a little left and a little wider, then glides right and settles in on the usual starting view (ease in and out,
+     with the ground kept at the same place on screen as it zooms) */
   const tv=selView(),save={...cam};Object.assign(cam,tv);clampCam();const to={...cam};Object.assign(cam,save);
-  const k=Math.min(1,t/IN_CAM),e=1-Math.pow(1-k,2.4),off=Math.max(SW*.85,360)/to.z;cam.z=to.z;cam.y=to.y;cam.x=to.x-off*(1-e);camTw=null;
+  const base=z=>GROUND_Y+BOT()/z-SHh/2/z,dy=to.y-base(to.z),e=.5-.5*Math.cos(Math.PI*Math.min(1,t/IN_CAM)),z0=to.z*.84;
+  cam.z=Math.exp(Math.log(z0)+(Math.log(to.z)-Math.log(z0))*e);cam.x=to.x-SW*.3/to.z*(1-e);cam.y=base(cam.z)+dy;camTw=null;
   if(t>=Math.max(L.end,IN_CAM)+.05)introEnd()}
 function introEnd(){if(!INTRO||INTRO.done)return;INTRO.done=true;INTRO.banner=true;const tv=selView();if(!cats.some(k=>k.cell||k.escape)){Object.assign(cam,tv);clampCam();camTw=null}
   if(INTRO.tut&&!REPLAY&&!TEST_HEIST)try{tutStart()}catch(e){}}
-function drawIntro(c){const L=introPlan(),t=INTRO.t,{P,sz}=L;
+function drawIntro(c){const L=introPlan(),t=INTRO.t,{P,sz,szP,iw}=L;
   /* road speed under the cats (the road scrolls with the camera), so their steps match the ground and don't slide */
   const rv=INTRO._cx!=null&&_dt>0?(cam.x-INTRO._cx)*.55/_dt:0;INTRO._cx=cam.x;
-  L.C.forEach((q,i)=>{const ct=cats[i],st=INTRO.c[i],r=q.r;
-    if(t>=q.pt){const k=Math.min(1,(t-q.pt)/IN_POP),b=1.70158,sc=k<1?.25+.75*(1+(b+1)*Math.pow(k-1,3)+b*Math.pow(k-1,2)):1;   /* the portrait springs up with a little overshoot */
-      c.save();c.translate(r.cx,r.y+P/2);c.scale(sc,sc);c.translate(-r.cx,-(r.y+P/2));drawCard(c,ct);if(k<1){rr(c,r.x,r.y,P,P,14);c.fillStyle=`rgba(255,250,225,${.75*(1-k)*(1-k)})`;c.fill()}c.restore();
-      const kb=(t-q.pt)/.5;if(kb<1){c.save();c.globalCompositeOperation='lighter';const R0=P*(.45+.5*kb),cx=r.cx,cy=r.y+P/2;   /* a ring of little gold glints flies out from it */
-        for(let j=0;j<8;j++){const an=j/8*Math.PI*2+i,x=cx+Math.cos(an)*R0,y=cy+Math.sin(an)*R0*.8,s=4*(1-kb);c.globalAlpha=1-kb;c.fillStyle='#ffe08a';c.beginPath();c.moveTo(x,y-s*1.6);c.lineTo(x+s*.45,y);c.lineTo(x,y+s*1.6);c.lineTo(x-s*.45,y);c.closePath();c.fill();c.beginPath();c.moveTo(x-s*1.6,y);c.lineTo(x,y+s*.45);c.lineTo(x+s*1.6,y);c.lineTo(x,y-s*.45);c.closePath();c.fill()}
-        c.restore()}}
-    /* the cat itself: sneaking along the road, a quick crouch, then the spring up into its slot */
-    let x,y,a=1,P0={sx:1,sy:1,rot:0,pivY:0,crouch:0},mov=false,gy=q.yW;
-    if(t<q.a){x=q.xs+L.v*Math.max(0,t-L.tS);y=q.yW;mov=t>L.tS;Object.assign(P0,{sneak:true,crouch:.38,tailA:-2.75+Math.sin(T*5+i)*.12,tailCurl:.3});if(mov)st.walk+=_dt*(L.v+rv)/(sz*.34)}
-    else if(t<q.a+IN_CR){const u=(t-q.a)/IN_CR;x=q.h;y=q.yW;Object.assign(P0,{crouch:.9*u,sy:1-.18*u,sx:1+.12*u,tailA:-2.4,tailCurl:.2})}
-    else if(t<q.a+IN_CR+IN_HOP){const u=(t-q.a-IN_CR)/IN_HOP,ap=r.y+P*.08,Hh=(q.yW+q.ty)/2-ap;x=q.h+(q.tx-q.h)*u;y=q.yW+(q.ty-q.yW)*u-Hh*4*u*(1-u);const vy=(q.ty-q.yW)-Hh*4*(1-2*u);
-      Object.assign(P0,{stretch:1.5,tuck:.5,sy:1.06,sx:.95,tailA:-1.8,tailCurl:.1,earUp:vy>0?1:0,rot:Math.max(-.4,Math.min(.4,Math.atan2(vy,Math.abs(q.tx-q.h))*.4)),pivY:.35});a=u<.8?1:Math.max(0,1-(u-.8)/.16)}
-    else return;
-    if(!st.px){st.px=Object.create(ct);st.px.blink=0}const px=st.px;px.pose=P0;px.walk=st.walk;px.tailT=T;
-    const air=y<gy-1,sh=air?Math.max(.25,1-(gy-y)/(P*1.2)):1;c.globalAlpha=a*.85;c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(x+sz*.04,gy,sz*.36*sh,sz*.07*sh,0,0,7);c.fill();
-    c.globalAlpha=a;const py=(P0.pivY||0)*sz;c.save();c.translate(x,y-py);c.rotate(P0.rot||0);c.translate(0,py);c.scale(P0.sx,P0.sy);drawCat(c,0,0,sz,1,px,1,mov);c.restore();c.globalAlpha=1})}
+  L.C.forEach((q,i)=>{const ct=cats[i],st=INTRO.c[i],r=q.r,cx=r.cx,cy=r.y+P/2,landed=t>=q.land;
+    /* the frame: opens (empty) as its cat leaps, then gives a little bounce and a soft flash as the cat lands in it */
+    if(t>=q.fa){const k1=sstep((t-q.fa)/.22),kl=landed?Math.min(1,(t-q.land)/IN_POP):0,sc=landed?1+.075*Math.sin(kl*Math.PI)*(1-kl):.82+.18*k1;
+      if(landed&&kl<1){c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.32*(1-kl);c.drawImage(glowW,cx-P,cy-P,P*2,P*2);c.restore()}
+      const pf=landed?1:sstep(((t-q.a)/IN_HOP-.88)/.12);   /* the real portrait fades in over the last part of the dive */
+      c.save();c.globalAlpha=k1;c.translate(cx,cy);c.scale(sc,sc);c.translate(-cx,-cy);CARD_NOCAT=pf<1;try{drawCard(c,ct)}finally{CARD_NOCAT=false}if(pf>0&&pf<1){c.save();c.globalAlpha=pf;rr(c,r.x+6,r.y+6,iw,iw,9);c.clip();drawCard(c,ct);c.restore()}
+      if(landed&&kl<1){rr(c,r.x+6,r.y+6,iw,iw,9);c.fillStyle=`rgba(255,248,228,${.22*(1-kl)*(1-kl)})`;c.fill()}c.restore();c.globalAlpha=1}
+    if(t<IN_W0||landed)return;
+    /* the cat: sneaking in along the road (fading in, in case it's already in view), crouching over its last steps, then one smooth
+       leap up over the frame's top edge and down into its window, growing to the portrait's size and easing into the portrait's pose */
+    let x,y,a=Math.min(1,(t-IN_W0)/.25),S=sz,mov=false,u=-1;const P0={sx:1,sy:1,rot:0,pivY:0,crouch:0};
+    if(t<q.a){x=q.xs+L.v*(t-IN_W0);y=q.yW;mov=true;const cr=sstep((t-(q.a-.16))/.16);
+      Object.assign(P0,{sneak:true,crouch:.38+.5*cr,sy:1-.14*cr,sx:1+.08*cr,tailA:-2.75+Math.sin(T*5+i)*.12,tailCurl:.3});st.walk+=_dt*(L.v*(1-.5*cr)+rv)/(sz*.34)}
+    else{u=(t-q.a)/IN_HOP;const d=q.oy-q.yW,sl=sstep((u-.46)/.38);x=q.h+L.lead*u;y=q.yW+d*u-4*q.H*u*(1-u);x+=(q.tx-x)*sl;y+=(q.oy-y)*sl;   /* the last part eases into the portrait's spot, so it settles into place rather than slamming in */
+      const vy=d-4*q.H*(1-2*u),ang=Math.atan2(vy,L.lead),go=sstep(u/.16),dn=sstep((u-.42)/.25),rest=sstep((u-.56)/.3);
+      S=sz+(szP-sz)*(u>.4?sstep((y-q.iy+sz*.2)/(q.oy-q.iy+sz*.2)):0);   /* it grows to the portrait's size as it drops through the window, not before */
+      Object.assign(P0,{crouch:.88*(1-go),stretch:1.45*go*(1-dn),tuck:.5*go*(1-dn),reach:.6*dn*(1-rest),reach2:.45*dn*(1-rest),earUp:dn*(1-rest),
+        sy:(.86*(1-go)+1.07*go)*(1-rest)+rest,sx:(1.08*(1-go)+.95*go)*(1-rest)+rest,tailA:(-2.3+.6*go)*(1-rest)+(ct.pose&&ct.pose.tailA||-2.3)*rest,tailCurl:.15,
+        rot:Math.max(-.45,Math.min(.45,ang*.6))*go*(1-rest),pivY:.35})}
+    if(u>0)a*=1-sstep((u-.88)/.12);if(a<=0)return;if(!st.px){st.px=Object.create(ct);st.px.blink=0}const px=st.px;px.pose=u>=.98?{}:P0;px.walk=st.walk;px.tailT=u>.6?ct.tailT:T;if(u>.5)delete px.blink;   /* near the end it shares the portrait's blink and tail timing, so the hand-over doesn't show two sets of eyes */
+    const hgt=Math.max(0,q.yW-y),sh=u<0?1:Math.max(0,1-hgt/(P*1.1))*(1-sstep((u-.5)/.3));
+    if(sh>.01){c.globalAlpha=a*.85*sh*sh;c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(x+sz*.04,q.yW,sz*.36*(.5+.5*sh),sz*.07*(.5+.5*sh),0,0,7);c.fill()}
+    c.globalAlpha=a;c.save();
+    if(u>.45){c.beginPath();c.rect(-50,-50,SW+100,SHh+100);{const wd=P*.7*sstep((u-.6)/.3);c.rect(r.x-1-wd,q.iy,P+2+2*wd,SHh)}if(c.roundRect)c.roundRect(r.x+6,q.iy,iw,iw,9);else c.rect(r.x+6,q.iy,iw,iw);c.clip('evenodd')}   /* coming down: hidden behind the frame and below it, so it drops into the picture through the window */
+    const py=(P0.pivY||0)*S;c.translate(x,y-py);c.rotate(P0.rot||0);c.translate(0,py);c.scale(P0.sx,P0.sy);drawCat(c,0,0,S,1,px,1,mov);c.restore();c.globalAlpha=1})}
 /* changing scene (hub, heist, test, replay) reloads the game page. Inside the shell (website / app) the shell loads the next scene
    in a fresh frame on top of this one and drops this one once it's up, so the screen never goes blank while the big page is
    parsed (that blank moment, and the frozen frame before it, were the little 'reset' chop). This page then goes quiet: no more
@@ -8744,7 +8762,8 @@ function draw(){
   if(trans){const w=Math.round(SW*dpr),h=Math.round(SHh*dpr);if(tcv.width!==w||tcv.height!==h){tcv.width=w;tcv.height=h}tctx.setTransform(1,0,0,1,0,0);tctx.clearRect(0,0,w,h);tcDirty=true;drawTrans(tctx)}
   else if(tcDirty){tcv.width=1;tcv.height=1;tcDirty=false}
 }
-function drawCard(c,ct){
+let CARD_NOCAT=false;   /* the heist intro draws a portrait's frame empty while its cat leaps into it */
+function drawCard(c,ct){const GA=c.globalAlpha;   /* drawn at whatever opacity it's given (the heist intro fades portraits in) */
   const r=cardRect(ct.slot),k=ct.k,active=!!ct.cell&&!isOut(ct),sel=ct===selCat,P=r.w,ghost=ct.dragging||!!ct.ret;
   const x=r.x,y=r.y+(sel?-4:0);
   rr(c,x+3,y+6,P,P,14);c.fillStyle='rgba(0,0,0,.45)';c.fill();
@@ -8754,12 +8773,12 @@ function drawCard(c,ct){
   const ix=x+6,iy=y+6,iw=P-12;
   rr(c,ix,iy,iw,iw,9);const bg=c.createRadialGradient(ix+iw/2,iy+iw*.45,2,ix+iw/2,iy+iw/2,iw*.8);bg.addColorStop(0,ct.phantom?'#3a2466':active?'#2f6b4a':shade(k.base,-.3));bg.addColorStop(1,'#141a33');c.fillStyle=bg;c.fill();
   c.save();rr(c,ix,iy,iw,iw,9);c.clip();
-  c.globalAlpha=.12;c.fillStyle='#fff';for(let a=0;a<8;a++){c.beginPath();c.moveTo(ix+iw/2,iy+iw*.55);c.arc(ix+iw/2,iy+iw*.55,iw,a*.785+T*.1,a*.785+.3+T*.1);c.closePath();c.fill()}c.globalAlpha=1;
-  const sz=iw*1.4,PP=ct.pose||{},hcx=ix+iw/2,hcy=iy+iw*.6;c.globalAlpha=ghost&&!active?.22:1;
-  {const ppx=Math.ceil(iw*dpr),key=k.name+'|'+(ct.phantom?1:0)+'|'+(ct.fainted?1:0)+'|'+ppx+'|'+Math.floor(T*12);let pc=ct._cardPC;   /* the portrait, redrawn 12 times a second into its own canvas */
+  c.globalAlpha=.12*GA;c.fillStyle='#fff';for(let a=0;a<8;a++){c.beginPath();c.moveTo(ix+iw/2,iy+iw*.55);c.arc(ix+iw/2,iy+iw*.55,iw,a*.785+T*.1,a*.785+.3+T*.1);c.closePath();c.fill()}c.globalAlpha=GA;
+  const sz=iw*1.4,PP=ct.pose||{},hcx=ix+iw/2,hcy=iy+iw*.6;c.globalAlpha=(ghost&&!active?.22:1)*GA;
+  if(!CARD_NOCAT){const ppx=Math.ceil(iw*dpr),key=k.name+'|'+(ct.phantom?1:0)+'|'+(ct.fainted?1:0)+'|'+ppx+'|'+Math.floor(T*12);let pc=ct._cardPC;   /* the portrait, redrawn 12 times a second into its own canvas */
     if(!pc||pc.key!==key){if(!pc)pc=ct._cardPC={cv:document.createElement('canvas'),key:''};if(pc.cv.width!==ppx){pc.cv.width=pc.cv.height=ppx}const g=pc.cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,ppx,ppx);g.setTransform(dpr,0,0,dpr,-ix*dpr,-iy*dpr);
       ct.pose={};drawCat(g,hcx-.19*sz,hcy+.62*sz,sz,1,ct,1,false);ct.pose=PP;pc.key=key}
-    c.drawImage(pc.cv,ix,iy,iw,iw)}c.globalAlpha=1;
+    c.drawImage(pc.cv,ix,iy,iw,iw)}c.globalAlpha=GA;
 
   c.restore();rr(c,ix,iy,iw,iw,9);c.lineWidth=2;c.strokeStyle=OUT;c.stroke();
   c.font='800 12px system-ui,-apple-system,sans-serif';c.textAlign='center';const tw=c.measureText(k.name).width+16;
@@ -8770,7 +8789,7 @@ function drawCard(c,ct){
   if(ct.arrested){c.save();rr(c,ix,iy,iw,iw,9);c.clip();c.fillStyle='rgba(10,12,25,.55)';c.fillRect(ix,iy,iw,iw);
     for(let i=1;i<6;i++){const bx=ix+i*iw/6;c.fillStyle=OUT;c.fillRect(bx-3,iy,6,iw);c.fillStyle='#8c919c';c.fillRect(bx-1.6,iy,3.2,iw);c.fillStyle='rgba(255,255,255,.4)';c.fillRect(bx-1.6,iy,1,iw)}c.restore();
     c.font='900 10px system-ui,-apple-system,sans-serif';c.textAlign='center';const aw=c.measureText('ARRESTED').width+14;rr(c,r.cx-aw/2,y+P*.42,aw,16,4);c.fillStyle='#b8322c';c.fill();c.lineWidth=2;c.strokeStyle=OUT;c.stroke();c.fillStyle='#fff';c.fillText('ARRESTED',r.cx,y+P*.42+11.5)}
-  {const ps=PASSIVE[k.name],bx=x+P-6,by=y+P-30,used=(ps==='hiss'&&ct.hissUsed)||(ps==='disarm'&&ct.disarmUsed)||ct.phantom;c.save();c.globalAlpha=used?.4:1;c.beginPath();c.arc(bx,by,10,0,7);c.fillStyle=ct.phantom?'#3a3450':PASS_COL[ps]||'#888';c.fill();c.lineWidth=2;c.strokeStyle=OUT;c.stroke();
+  {const ps=PASSIVE[k.name],bx=x+P-6,by=y+P-30,used=(ps==='hiss'&&ct.hissUsed)||(ps==='disarm'&&ct.disarmUsed)||ct.phantom;c.save();c.globalAlpha=(used?.4:1)*GA;c.beginPath();c.arc(bx,by,10,0,7);c.fillStyle=ct.phantom?'#3a3450':PASS_COL[ps]||'#888';c.fill();c.lineWidth=2;c.strokeStyle=OUT;c.stroke();
     drawSkillGlyph(c,bx,by,ps);
     c.restore();if(ct.phantom){c.save();c.lineCap='round';c.beginPath();c.moveTo(bx-8,by+8);c.lineTo(bx+8,by-8);c.lineWidth=5;c.strokeStyle=OUT;c.stroke();c.lineWidth=2.6;c.strokeStyle='#7ff6ff';c.stroke();c.restore()}}
   if(ct.loot){lootIcon(c,x+4,y+4,11)}
