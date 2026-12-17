@@ -158,7 +158,8 @@ window.NEKO_FIREBASE = null;
   #panel .frRow .who .h2h b{display:inline;color:#ffd45a;font-size:12px}#panel .frRow .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
   #panel .tag{font:800 10px system-ui;padding:2px 7px;border-radius:8px;background:rgba(255,255,255,.12);color:#f3e2b8;border:1.5px solid #17120e}#panel .tag.hot{background:#e3402a;color:#fff}#panel .tag.new{background:#3fbf6a;color:#10240f}#panel .tag.def{background:#ffd45a;color:#2a1c10}
   #panel .frRow .btns{display:flex;flex-direction:column;gap:5px}#panel .btn.sm{padding:5px 10px;font-size:12px;box-shadow:0 2px 0 #17120e}#panel .btn.hot{background:#e3402a;color:#fff}#panel .btn.ghost{background:#3a2715;color:#f3e2b8}
-  #panel .btn.glow{animation:frGlow 1.1s ease-in-out infinite alternate}@keyframes frGlow{from{box-shadow:0 2px 0 #17120e,0 0 0 0 rgba(255,212,90,.0)}to{box-shadow:0 2px 0 #17120e,0 0 10px 3px rgba(255,212,90,.75)}}
+  #panel .btn.glow{animation:frGlow 1.1s ease-in-out infinite alternate}
+  #panel .btn.dimB,.btn.dimB{filter:saturate(.35) brightness(.78)}   /* 'Play again' (already played this layout) steps back next to a fresh 'Try their manor' */@keyframes frGlow{from{box-shadow:0 2px 0 #17120e,0 0 0 0 rgba(255,212,90,.0)}to{box-shadow:0 2px 0 #17120e,0 0 10px 3px rgba(255,212,90,.75)}}
   #panel .frCode{display:flex;flex-direction:column;align-items:center;gap:6px;background:rgba(0,0,0,.25);border:2px solid #17120e;border-radius:12px;padding:12px;margin-bottom:10px;text-align:center}
   #panel .frCode>b{font:900 26px ui-monospace,Menlo,monospace;letter-spacing:2px;color:#ffd45a;text-shadow:0 2px 0 #17120e}#panel .frQR{width:150px;height:150px;border-radius:10px;border:3px solid #17120e;image-rendering:pixelated}
   #panel .frBtns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}#panel .frBtns.col{flex-direction:column;align-items:stretch;margin-top:6px}
@@ -750,7 +751,7 @@ window.NEKO_FIREBASE = null;
 <div id="hubUI"><div id="teamChips"></div><div class="btns"><button id="teamBtn" aria-label="Change team"><svg viewBox="0 0 24 24" stroke="#17120e" stroke-width="1.4" stroke-linejoin="round"><path fill="#c9ad7c" d="M1.6 11.6C1.6 8.9 2.2 7.5 2.8 6.8L2.5 2.7 5.6 5.2Q7.4 4.8 9.2 5.2L12.3 2.7 12 6.8C12.6 7.5 13.2 8.9 13.2 11.6 13.2 14.9 10.7 16.8 7.4 16.8 4.1 16.8 1.6 14.9 1.6 11.6Z"/><circle cx="4.9" cy="10.6" r=".85" fill="#17120e" stroke="none"/><circle cx="8.1" cy="10.6" r=".85" fill="#17120e" stroke="none"/><path fill="#f3e2b8" d="M8.6 15.4C8.6 12 9.4 10.4 10.1 9.6L9.7 4.9 13.1 7.8Q15.1 7.3 17.1 7.8L20.5 4.9 20.1 9.6C20.8 10.4 21.6 12 21.6 15.4 21.6 19 18.6 21.1 15.1 21.1 11.6 21.1 8.6 19 8.6 15.4Z"/><path d="M11 7.2 11.3 9.3M19.2 7.2 18.9 9.3" stroke="#e8939a" stroke-width="1.3" stroke-linecap="round"/><circle cx="12.7" cy="14.3" r="1.1" fill="#17120e" stroke="none"/><circle cx="17.5" cy="14.3" r="1.1" fill="#17120e" stroke="none"/><path d="M14.3 16.3h1.6l-.8.9z" fill="#e8939a" stroke-width=".8"/><path d="M15.1 17.2v.6M15.1 17.8c-.4.5-1.1.6-1.5.2M15.1 17.8c.4.5 1.1.6 1.5.2" fill="none" stroke-width=".8" stroke-linecap="round"/><path d="M9.4 16.4h-2.4M9.5 17.6l-2.2.7M20.8 16.4h2.2M20.7 17.6l2 .7" stroke-width=".8" stroke-linecap="round"/></svg><span>TEAM</span></button><button id="heistBtn"><span class="hb0">HEIST</span><span class="hb1">Finding…</span><span class="hb2">GO!</span></button></div></div>
 <div id="catInfo"><div class="card"><button class="x" aria-label="Close">✕</button><canvas width="240" height="240"></canvas>
   <h2></h2><div class="sub"></div><p class="bio"></p><div class="skill"><div class="sk-head"><span class="badge"></span><b></b><span class="tag"></span></div><p></p></div></div></div>
-<div id="vaultUp"><div class="card"><button class="x" aria-label="Close">✕</button><h2>Your Vault</h2><div class="sub">Upgrades are only visual · raiders see your design</div><div class="vprev"><button class="prev" aria-label="Previous design">◀</button><canvas width="440" height="320"></canvas><button class="next" aria-label="Next design">▶</button></div><div class="vname"></div><div class="vnum"></div><div class="dots"></div><button class="vbuy"></button><div class="vstate"></div></div></div>
+<div id="vaultUp"><div class="card"><button class="x" aria-label="Close">✕</button><h2>Your Vault</h2><div class="sub">Upgrades are visual</div><div class="vprev"><button class="prev" aria-label="Previous design">◀</button><canvas width="440" height="320"></canvas><button class="next" aria-label="Next design">▶</button></div><div class="vname"></div><div class="vnum"></div><div class="dots"></div><button class="vbuy"></button><div class="vstate"></div></div></div>
 <div id="teamPick"><div class="card"><button class="x" aria-label="Close">✕</button><div class="tpLabel"><h2>The crew</h2></div><div class="sub">Pin up to 3 cats for the next job · <span class="count"></span></div><div class="board"><svg class="string"></svg><div class="grid"></div></div><button class="done">Lock in the crew</button></div></div>
 <div id="endScreen"><div class="card"><div class="ebal"></div><h2></h2><p class="sub2"></p><div class="chestBox"><canvas width="300" height="360"></canvas><div class="tapHint">Tap to open</div></div><div class="reveal"></div><div class="row"></div></div></div>
 <div id="leagueUp"></div>
@@ -2811,7 +2812,7 @@ function catDrawPos(ct){const p=catWorldPos(ct);let v=CAT_VX.get(ct);const k=ct.
   v.rx=p.x;if(Math.abs(v.ox)>ROOM*.8)v.ox=0;
   v.ox*=Math.exp(-dt*11);if(Math.abs(v.ox)<.3)v.ox=0;return v.ox?{x:p.x+v.ox,y:p.y}:p}
 function drawManorCat2(c,ct,z,caged){const p=catDrawPos(ct);
-    if(ct.act&&ct.act.type==='crack'&&!ct.mv){const t=ct.act.t,up=t<.18?easeOut(t/.18):t<1.15?1:1-easeIO(Math.min(1,(t-1.15)/.2)),f=ct.face||1,tx=cellX0(VC)+V_CX-f*CAT_WORLD*.17;p.x+=(tx-p.x)*up}   // steps up to the dial while cracking (drawing only)   // drawing only: the rejected-move scoot / hop (the cat's real spot is unchanged)
+    let crUp=0;if(ct.act&&ct.act.type==='crack'&&!ct.mv){const t=ct.act.t,up=t<.18?easeOut(t/.18):t<1.15?1:1-easeIO(Math.min(1,(t-1.15)/.2)),f=ct.face||1,tx=cellX0(VC)+V_CX-f*CAT_WORLD*.17;p.x+=(tx-p.x)*up;crUp=up}ct._dp={x:p.x,y:p.y,T,up:crUp};   /* where it's drawn this frame (effects like Hana's shield centre on it) */   // steps up to the dial while cracking (drawing only)   // drawing only: the rejected-move scoot / hop (the cat's real spot is unchanged)
     if(!caged)drawCatShadow(c,ct,p);
     {const bv=bumpVis(ct);p.x+=bv.x;p.y-=bv.y}
     const hop=painHop(ct)+slipHop(ct)+stunHop(ct)+freeHop(ct);if(hop)p.y-=hop;
@@ -2928,7 +2929,7 @@ function selectCat(ct){
   if(isPOV()){camFollow=true;anim=null}
   else if(wasPOV){anim={from:{...cam},to:selView(),t:0}}
 }
-let roadC=null,roadKey='';
+let roadC=null,roadKey='',roadAvgC=null,roadAvgK=null,roadAvg='#1a1612';
 // low-detail mode: if the game really struggles (under ~34 fps for a couple of seconds), draw the main canvas at a lower pixel density
 // (Retina 2x -> 1.75x -> ...). It looks a touch softer but each frame is much cheaper. Kept for this browser session.
 let dprCap=+SS.getItem('dprCap')||9,perfEma=1/60,perfSlow=0,perfT=0,titleCovers=false;
@@ -4103,7 +4104,7 @@ function drawPassiveFx(c){
       c.translate(p.x+fc*30+jx,p.y-CAT_WORLD*1.08-q*16);c.rotate(-.14*fc);c.scale(pop,pop);c.globalAlpha=a;
       c.font='italic 900 24px system-ui,-apple-system,sans-serif';c.textAlign='center';c.lineWidth=7;c.strokeStyle=OUT;c.strokeText('HISS!',0,0);
       const tg=c.createLinearGradient(0,-18,0,4);tg.addColorStop(0,'#fff4b0');tg.addColorStop(1,'#ff7a3a');c.fillStyle=tg;c.fillText('HISS!',0,0);c.restore();c.globalAlpha=1}
-    if(ct.shieldT>0&&!ct.escape){const a=ct.shieldT/.35,cx=p.x,cy=p.y-CAT_WORLD*.45,r=CAT_WORLD*.62;c.save();c.globalAlpha=a;c.beginPath();
+    if(ct.shieldT>0&&!ct.escape){const dp=ct._dp&&ct._dp.T===T?ct._dp:{x:p.x,y:p.y,up:0},f=ct.face||1,a=ct.shieldT/.35,cx=dp.x-f*CAT_WORLD*.3*dp.up,cy=dp.y-CAT_WORLD*(.45+.05*dp.up),r=CAT_WORLD*.62;   /* centred on the cat as drawn, also when it's reared up at the vault dial */c.save();c.globalAlpha=a;c.beginPath();
       for(let i=0;i<6;i++){const an=i*Math.PI/3+Math.PI/6;c.lineTo(cx+Math.cos(an)*r,cy+Math.sin(an)*r)}c.closePath();c.fillStyle='rgba(140,210,255,.18)';c.fill();c.lineWidth=3;c.strokeStyle='rgba(170,230,255,.9)';c.stroke();
       c.lineWidth=1.2;c.strokeStyle='rgba(255,255,255,.8)';c.stroke();c.fillStyle='#fff';for(let i=0;i<3;i++){const an=T*5+i*2.1;c.beginPath();c.arc(cx+Math.cos(an)*r*.85,cy+Math.sin(an)*r*.85,1.8,0,7);c.fill()}c.restore()}}}
 function drawSickFx(c){for(const ct of cats){if(!(ct.sick>0)||!ct.cell||isOut(ct))continue;const p=catDrawPos(ct),fd=Math.min(1,ct.sick/.5)*Math.min(1,(SICK_DUR-ct.sick)/.25),
@@ -5886,7 +5887,7 @@ function renderVaultUp(){const D=VAULT_DESIGNS[vuIdx],btn=vaultEl.querySelector(
   vaultEl.querySelector('.prev').disabled=vuIdx<=0;vaultEl.querySelector('.next').disabled=vuIdx>=VD_N-1;
   vaultEl.querySelector('.dots').innerHTML=VAULT_DESIGNS.map((_,i)=>`<i class="${i===vuIdx?'cur ':''}${i<=vaultLevel?'own':''}"></i>`).join('');
   btn.className='vbuy';btn.disabled=false;
-  if(vuIdx===vaultDesign){btn.textContent='In use';btn.disabled=true;btn.classList.add('own');st.textContent='This is the vault raiders see.'}
+  if(vuIdx===vaultDesign){btn.textContent='In use';btn.disabled=true;btn.classList.add('own');st.textContent=''}
   else if(vuIdx<=vaultLevel){btn.textContent='Use this design';st.textContent='You own this design.'}
   else if(vuIdx===vaultLevel+1){btn.innerHTML=`Upgrade <i class="coin"></i>${D.price.toLocaleString()}`;if(COINS<D.price)btn.classList.add('poor');st.textContent=COINS<D.price?`You have ${COINS.toLocaleString()} gold.`:'Unlocks this design and puts it in your manor.'}
   else{btn.textContent=`Unlock ${VAULT_DESIGNS[vuIdx-1].name} first`;btn.disabled=true;btn.classList.add('locked');st.innerHTML=`<i class="coin"></i>${D.price.toLocaleString()}`}}
@@ -5930,24 +5931,17 @@ let trans=null;
    and each cat springs up into its portrait slot, the portrait popping in where it lands (left to right), then the manor banner
    comes in. Purely for show: it never touches the simulation or its random numbers, so replays stay exact. A tap (or key) hurries
    it along; in a replay, a cat being sent in ends it at once ---- */
-let INTRO=null;const IN_CAM=1.75,IN_W0=.95,IN_HOP=.46,IN_POP=.42;
+let INTRO=null;const IN_CAM=1.3,IN_W0=.95,IN_HOP=.46,IN_POP=.42;
 function introBegin(){INTRO=(typeof AISIM!=='undefined'&&AISIM)||!cats.length?null:{t:0,fast:false,done:false,tut:false,banner:false,c:cats.map(()=>({walk:0,hop:false,pop:false,px:null}))}}
 function introOn(){return!!(INTRO&&!INTRO.done)}
 const sstep=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
-/* the timetable, from the current layout (so it follows a rotation). The cats come on once the camera has nearly settled, walking in a
-   line at one pace, leader first; the slots are spaced wider than the line, so the leftmost cat reaches its spot first and the portraits
-   come in left to right. Each leap starts far enough back that the cat keeps its walking speed into the air, and ends exactly where
-   the portrait draws that cat, at the portrait's size, so the hand-over to the real portrait is seamless */
-function introPlan(){const N=cats.length,P=cardP(),sz=roadCatSize()*.78,R=cats.map((ct,i)=>cardRect(i)),sp=N>1?R[1].cx-R[0].cx:0,x0=-sz*1.1,s=.3,gm=sz*1.02,vp=sz*4.4;
-  const iw=P-12,szP=iw*1.4,ox=i=>R[i].cx-.19*szP;
-  let v=vp,g=sp,lead=0;for(let it=0;it<3;it++){lead=v*IN_HOP*.72;const A=ox(0)-lead-x0,D=Math.max(.8,Math.min(1.6,A/vp));v=(A+(N-1)*sp)/(D+(N-1)*s);g=sp-s*v;if(N>1&&g<gm){g=gm;v=(A+(N-1)*g)/D}}
-  const C=R.map((r,i)=>{const xs=x0-(N-1-i)*g,tx=ox(i),h=tx-lead,a=IN_W0+(h-xs)/v,yW=r.y+P*.97,oy=r.y+6+iw*.6+.62*szP,ap=r.y-P*.06,d=oy-yW,m=yW-ap,
-      H=((8*d+16*m)+Math.sqrt(Math.max(0,(8*d+16*m)**2-64*d*d)))/32;return{r,xs,h,tx,a,land:a+IN_HOP,fa:a+IN_HOP*.28,pt:a+IN_HOP,yW,oy,H,iy:r.y+6}});
-  return{N,P,sz,szP,iw,v,lead,C,end:C[N-1].land+IN_POP}}
+/* the portraits pop up one after another, left to right, as the camera settles */
+const IN_P0=.72,IN_STG=.15;   /* timed with the camera: they come up as it settles */
+function introPlan(){const N=cats.length,P=cardP(),C=cats.map((ct,i)=>({r:cardRect(i),pt:IN_P0+i*IN_STG}));return{N,P,C,end:C[N-1].pt+IN_POP}}
 function introTick(dt){if(!INTRO||INTRO.done||MODE!=='heist')return;
   if(gameOver||cats.some(k=>k.cell||k.escape||k.dragging)){introEnd();return}   /* a replay sending a cat in (or anything real happening) ends it straight away */
   const L=introPlan();if(!trans||trans.phase==='open')INTRO.t+=dt*(INTRO.fast?3.2:1);const t=INTRO.t;
-  L.C.forEach((q,i)=>{const st=INTRO.c[i];if(!st.hop&&t>=q.a){st.hop=true;sfx('introHop')}if(!st.pop&&t>=q.pt){st.pop=true;sfx('cardIn',i)}});
+  L.C.forEach((q,i)=>{const st=INTRO.c[i];if(!st.pop&&t>=q.pt){st.pop=true;sfx('cardIn',i)}});
   if(!INTRO.banner&&t>=L.end-.15)INTRO.banner=true;
   /* the camera: starts a little left and a little wider, then glides right and settles in on the usual starting view (ease in and out,
      with the ground kept at the same place on screen as it zooms) */
@@ -5957,34 +5951,11 @@ function introTick(dt){if(!INTRO||INTRO.done||MODE!=='heist')return;
   if(t>=Math.max(L.end,IN_CAM)+.05)introEnd()}
 function introEnd(){if(!INTRO||INTRO.done)return;INTRO.done=true;INTRO.banner=true;const tv=selView();if(!cats.some(k=>k.cell||k.escape)){Object.assign(cam,tv);clampCam();camTw=null}
   if(INTRO.tut&&!REPLAY&&!TEST_HEIST)try{tutStart()}catch(e){}}
-function drawIntro(c){const L=introPlan(),t=INTRO.t,{P,sz,szP,iw}=L;
-  /* road speed under the cats (the road scrolls with the camera), so their steps match the ground and don't slide */
-  const rv=INTRO._cx!=null&&_dt>0?(cam.x-INTRO._cx)*.55/_dt:0;INTRO._cx=cam.x;
-  L.C.forEach((q,i)=>{const ct=cats[i],st=INTRO.c[i],r=q.r,cx=r.cx,cy=r.y+P/2,landed=t>=q.land;
-    /* the frame: opens (empty) as its cat leaps, then gives a little bounce and a soft flash as the cat lands in it */
-    if(t>=q.fa){const k1=sstep((t-q.fa)/.22),kl=landed?Math.min(1,(t-q.land)/IN_POP):0,sc=landed?1+.075*Math.sin(kl*Math.PI)*(1-kl):.82+.18*k1;
-      if(landed&&kl<1){c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.32*(1-kl);c.drawImage(glowW,cx-P,cy-P,P*2,P*2);c.restore()}
-      const pf=landed?1:sstep(((t-q.a)/IN_HOP-.88)/.12);   /* the real portrait fades in over the last part of the dive */
-      c.save();c.globalAlpha=k1;c.translate(cx,cy);c.scale(sc,sc);c.translate(-cx,-cy);CARD_NOCAT=pf<1;try{drawCard(c,ct)}finally{CARD_NOCAT=false}if(pf>0&&pf<1){c.save();c.globalAlpha=pf;rr(c,r.x+6,r.y+6,iw,iw,9);c.clip();drawCard(c,ct);c.restore()}
-      if(landed&&kl<1){rr(c,r.x+6,r.y+6,iw,iw,9);c.fillStyle=`rgba(255,248,228,${.22*(1-kl)*(1-kl)})`;c.fill()}c.restore();c.globalAlpha=1}
-    if(t<IN_W0||landed)return;
-    /* the cat: sneaking in along the road (fading in, in case it's already in view), crouching over its last steps, then one smooth
-       leap up over the frame's top edge and down into its window, growing to the portrait's size and easing into the portrait's pose */
-    let x,y,a=Math.min(1,(t-IN_W0)/.25),S=sz,mov=false,u=-1;const P0={sx:1,sy:1,rot:0,pivY:0,crouch:0};
-    if(t<q.a){x=q.xs+L.v*(t-IN_W0);y=q.yW;mov=true;const cr=sstep((t-(q.a-.16))/.16);
-      Object.assign(P0,{sneak:true,crouch:.38+.5*cr,sy:1-.14*cr,sx:1+.08*cr,tailA:-2.75+Math.sin(T*5+i)*.12,tailCurl:.3});st.walk+=_dt*(L.v*(1-.5*cr)+rv)/(sz*.34)}
-    else{u=(t-q.a)/IN_HOP;const d=q.oy-q.yW,sl=sstep((u-.46)/.38);x=q.h+L.lead*u;y=q.yW+d*u-4*q.H*u*(1-u);x+=(q.tx-x)*sl;y+=(q.oy-y)*sl;   /* the last part eases into the portrait's spot, so it settles into place rather than slamming in */
-      const vy=d-4*q.H*(1-2*u),ang=Math.atan2(vy,L.lead),go=sstep(u/.16),dn=sstep((u-.42)/.25),rest=sstep((u-.56)/.3);
-      S=sz+(szP-sz)*(u>.4?sstep((y-q.iy+sz*.2)/(q.oy-q.iy+sz*.2)):0);   /* it grows to the portrait's size as it drops through the window, not before */
-      Object.assign(P0,{crouch:.88*(1-go),stretch:1.45*go*(1-dn),tuck:.5*go*(1-dn),reach:.6*dn*(1-rest),reach2:.45*dn*(1-rest),earUp:dn*(1-rest),
-        sy:(.86*(1-go)+1.07*go)*(1-rest)+rest,sx:(1.08*(1-go)+.95*go)*(1-rest)+rest,tailA:(-2.3+.6*go)*(1-rest)+(ct.pose&&ct.pose.tailA||-2.3)*rest,tailCurl:.15,
-        rot:Math.max(-.45,Math.min(.45,ang*.6))*go*(1-rest),pivY:.35})}
-    if(u>0)a*=1-sstep((u-.88)/.12);if(a<=0)return;if(!st.px){st.px=Object.create(ct);st.px.blink=0}const px=st.px;px.pose=u>=.98?{}:P0;px.walk=st.walk;px.tailT=u>.6?ct.tailT:T;if(u>.5)delete px.blink;   /* near the end it shares the portrait's blink and tail timing, so the hand-over doesn't show two sets of eyes */
-    const hgt=Math.max(0,q.yW-y),sh=u<0?1:Math.max(0,1-hgt/(P*1.1))*(1-sstep((u-.5)/.3));
-    if(sh>.01){c.globalAlpha=a*.85*sh*sh;c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(x+sz*.04,q.yW,sz*.36*(.5+.5*sh),sz*.07*(.5+.5*sh),0,0,7);c.fill()}
-    c.globalAlpha=a;c.save();
-    if(u>.45){c.beginPath();c.rect(-50,-50,SW+100,SHh+100);{const wd=P*.7*sstep((u-.6)/.3);c.rect(r.x-1-wd,q.iy,P+2+2*wd,SHh)}if(c.roundRect)c.roundRect(r.x+6,q.iy,iw,iw,9);else c.rect(r.x+6,q.iy,iw,iw);c.clip('evenodd')}   /* coming down: hidden behind the frame and below it, so it drops into the picture through the window */
-    const py=(P0.pivY||0)*S;c.translate(x,y-py);c.rotate(P0.rot||0);c.translate(0,py);c.scale(P0.sx,P0.sy);drawCat(c,0,0,S,1,px,1,mov);c.restore();c.globalAlpha=1})}
+function drawIntro(c){const L=introPlan(),t=INTRO.t,P=L.P;
+  L.C.forEach((q,i)=>{if(t<q.pt)return;const ct=cats[i],r=q.r,cx=r.cx,cy=r.y+P/2,k=Math.min(1,(t-q.pt)/IN_POP),b=1.5,sc=k<1?.55+.45*(1+(b+1)*Math.pow(k-1,3)+b*Math.pow(k-1,2)):1;   /* springs up from a little lower, with a soft overshoot */
+    if(k<1){c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.35*(1-k);c.drawImage(glowW,cx-P,cy-P,P*2,P*2);c.restore()}
+    c.save();c.globalAlpha=Math.min(1,k/.2);c.translate(cx,cy+(1-Math.min(1,k*1.6))*P*.18);c.scale(sc,sc);c.translate(-cx,-cy);drawCard(c,ct);
+    if(k<1){rr(c,r.x,r.y,P,P,14);c.fillStyle=`rgba(255,248,228,${.3*(1-k)*(1-k)})`;c.fill()}c.restore();c.globalAlpha=1})}
 /* changing scene (hub, heist, test, replay) reloads the game page. Inside the shell (website / app) the shell loads the next scene
    in a fresh frame on top of this one and drops this one once it's up, so the screen never goes blank while the big page is
    parsed (that blank moment, and the frozen frame before it, were the little 'reset' chop). This page then goes quiet: no more
@@ -7436,7 +7407,7 @@ function frRenderList(body,mySeq){const s=frSeen(),fresh=new Set(frPlayedNew()),
     const bt=frEl('div','fcBtns');
     if(rin&&rin.seed!=null&&rin.base){const w=frEl('button','btn sm fcB watch'+(played?' hot':''));w.appendChild(fIcon('play',rin.win?'Watch the raid':'Watch them get caught'));
       if(rin.gv!==GAME_V||!cleanBase(rin.base)){w.disabled=true;w.innerHTML='';w.appendChild(fIcon('play','Old replay'));w.title='Recorded in an older version of the game'}else w.onclick=()=>frWatch(u,rin);bt.appendChild(w)}
-    const tried=!!b&&s.tried[u]===frBaseHash(b),t=frEl('button','btn sm fcB try'+(tried?'':' glow'));t.appendChild(fIcon('paw',tried?'Play again':played?'Rob them back':'Try their manor'));   /* highlighted until you've played their current layout; a new layout makes it fresh again */t.onclick=()=>frTry(u);if(ONLINE&&MYID)bt.appendChild(t);card.appendChild(bt);   /* offline: their manor can't be fetched, so no button until we're back */
+    const tried=!!b&&s.tried[u]===frBaseHash(b),t=frEl('button','btn sm fcB try'+(tried?' dimB':' glow'));t.appendChild(fIcon('paw',tried?'Play again':played?'Rob them back':'Try their manor'));   /* highlighted until you've played their current layout; a new layout makes it fresh again */t.onclick=()=>frTry(u);if(ONLINE&&MYID)bt.appendChild(t);card.appendChild(bt);   /* offline: their manor can't be fetched, so no button until we're back */
     body.appendChild(card)}
   body.appendChild(frEl('p','muted small','Friendly heists give no rewards and don\'t affect rank'));
   // seen: new-friend notes clear once shown here; a friend's attempt clears when watched (its row stays marked until then)
@@ -7466,7 +7437,7 @@ function frProfile(u,mode,req){const p=FR.pubs[u]||{},b=FR.bases[u],rk=p.rank!=n
   if(mode==='friend'&&(rin||rout)){const h=frEl('div','h2hBig');h.append(frEl('span',null,'You'),frEl('b',null,`${rout?rout.wins|0:0} – ${rin?rin.wins|0:0}`),frEl('span',null,frName(u).slice(0,12)));head.appendChild(h);head.appendChild(frEl('small','muted','Heists won on each other\'s manors'))}
   const cats=panel.querySelector('.frCats');if(Array.isArray(p.cats)&&p.cats.length){const r=frEl('div','row');const sp=frEl('span',null,'Cats');sp.appendChild(frEl('small',null,p.cats.slice(0,20).join(', ')));r.append(sp,frEl('b',null,String(p.cats.length)));cats.appendChild(r)}
   const bt=panel.querySelector('.frBtns'),back=()=>openFriends(mode==='req'?'add':'list');panel._back=back;   /* the close button (or a tap outside) goes back to the friends list too */
-  if(mode==='friend'){const fb=FR.bases[u],tr=!!fb&&frSeen().tried[u]===frBaseHash(fb),t=frEl('button','btn','Try their manor');if(tr)t.textContent='Play again';t.onclick=()=>frTry(u);bt.appendChild(t);
+  if(mode==='friend'){const fb=FR.bases[u],tr=!!fb&&frSeen().tried[u]===frBaseHash(fb),t=frEl('button','btn','Try their manor');if(tr){t.textContent='Play again';t.classList.add('dimB')}t.onclick=()=>frTry(u);bt.appendChild(t);
     if(rin&&rin.seed!=null&&rin.base&&rin.gv===GAME_V&&cleanBase(rin.base)){const w=frEl('button','btn',`Watch their last attempt (${rin.win?'robbed you':'caught'})`);w.onclick=()=>frWatch(u,rin);bt.appendChild(w)}
     const rm=frEl('button','btn warn','Remove friend');rm.onclick=()=>{if(rm.dataset.sure){frRemove(u).then(back);return}rm.dataset.sure='1';rm.textContent='Tap again to remove '+frName(u).slice(0,12)};bt.appendChild(rm)}
   else if(mode==='req'){const y=frEl('button','btn','Accept');y.onclick=async()=>{await frAccept(req);back()};const n=frEl('button','btn warn','Decline');n.onclick=async()=>{await frDecline(req);back()};bt.append(y,n)}
@@ -8741,7 +8712,7 @@ function draw(){
     const a=Math.pow(Math.max(0,Math.sin(T*f.bl+f.ph)),2)*NIGHT;if(a<.02)continue;const r=Math.max(9/z,13);c.globalAlpha=a*.9;c.drawImage(glowG,f.x-r,f.y-r,r*2,r*2)}
   c.globalAlpha=1;c.globalCompositeOperation='source-over';
   // ---- near road ----
-  c.setTransform(dpr,0,0,dpr,0,0);renderRoad();const rt=roadTop();c.drawImage(roadC,0,rt,SW,RHv+UB); // road runs all the way to the screen edge
+  c.setTransform(dpr,0,0,dpr,0,0);renderRoad();const rt=roadTop();c.drawImage(roadC,0,rt,SW,RHv+UB);if(rt+RHv+UB<SHh){if(roadAvgK!==roadKey){roadAvgK=roadKey;try{const m=(roadAvgC||(roadAvgC=document.createElement('canvas'))).getContext('2d',{willReadFrequently:true});roadAvgC.width=roadAvgC.height=1;m.drawImage(roadC,0,roadC.height-4,roadC.width,4,0,0,1,1);const d=m.getImageData(0,0,1,1).data;roadAvg=`rgb(${d[0]},${d[1]},${d[2]})`}catch(e){roadAvg='#1a1612'}}c.fillStyle=roadAvg;c.fillRect(0,rt+RHv+UB-.5,SW,SHh-(rt+RHv+UB)+1)}   /* the road band is briefly taller than the road (leaving the editor, whose tray covered it): carry the road's bottom edge down to the screen's edge, so there's never a gap */ // road runs all the way to the screen edge
   if(TOD&&NIGHT<.99){const d=1-NIGHT;c.save();c.globalCompositeOperation='soft-light';c.fillStyle=TOD.w>.05?`rgba(255,150,80,${.45*d*TOD.w})`:`rgba(255,240,210,${.42*d})`;c.fillRect(0,0,SW,SHh);c.restore()}   // day lightens the manor a touch, dusk and dawn warm it
   if(!HUB){if(introOn())drawIntro(c);else for(const ct of cats)drawCard(c,ct)}
   for(const ct of cats){if(!ct.ret)continue;const r=cardRect(ct.slot),k=1-Math.pow(1-ct.ret.t,3),tx=r.cx,ty=r.y+r.h*.85;
