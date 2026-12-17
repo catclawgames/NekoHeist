@@ -8545,7 +8545,7 @@ function celBuild(W,H){const cv=mk(W,H),g=cv.getContext('2d'),sd=seed;seed=4242;
     else{gg.addColorStop(0,'rgba(120,90,255,0)');gg.addColorStop(.45,'rgba(80,200,255,.30)');gg.addColorStop(.82,'rgba(110,255,190,.75)');gg.addColorStop(.95,'rgba(200,255,220,.9)');gg.addColorStop(1,'rgba(160,255,200,0)')}tg.fillStyle=gg;tg.fillRect(0,0,4,256);return t};
   seed=sd;return{W,H,cv,B,aur:[tex(0),tex(1)]}}
 function drawCelestialSky(c,NIGHT,off,TOD){if(!CEL||CEL.W!==Math.round(SW)||CEL.H!==Math.round(SHh))CEL=celBuild(Math.round(SW),Math.round(SHh));const N=NIGHT,dy=off*.05;
-  if(N>.02){c.save();c.globalAlpha=N;c.drawImage(CEL.cv,0,dy);c.restore();
+  if(N>.02){   /* (the Milky Way itself is part of the sky background, drawn in draw()) */
     // aurora: curtains of light, slowly folding, with soft vertical rays. Drawn at quarter width into a small layer, then stretched smooth over the sky
     {const sx=2,sy=1,aw=Math.ceil(SW/sx),ah=Math.ceil(SHh/sy);let fresh=false;if(!CEL.al||CEL.al.width!==aw||CEL.al.height!==ah){CEL.al=mk(aw,ah);fresh=true}const ag=CEL.al.getContext('2d');CEL.fr=(CEL.fr||0)+1;   /* twice the old sharpness, redrawn every other frame (it moves slowly) to keep the cost as before */
       if(fresh||CEL.fr%2){const ob=CEL.alB;if(fresh||!ob)ag.clearRect(0,0,aw,ah);else if(ob[1]>ob[0])ag.clearRect(0,ob[0],aw,ob[1]-ob[0]);let b0=1e9,b1=-1e9;ag.globalCompositeOperation='lighter';   /* only the band the curtains were in is cleared */
@@ -8581,15 +8581,9 @@ function silTorii(c,x,y,s,col){c.save();c.translate(x,y);c.scale(s,s);c.fillStyl
 function silDeadTree(c,x,y,s,col,seed){c.save();c.translate(x,y);c.scale(s,s);c.strokeStyle=col;c.lineCap='round';
   const br=(len,a,w,d)=>{c.lineWidth=w;const ex=Math.sin(a)*len,ey=-Math.cos(a)*len;c.beginPath();c.moveTo(0,0);c.lineTo(ex,ey);c.stroke();if(d<=0)return;c.save();c.translate(ex,ey);br(len*.68,a-.5-((seed*7+d)%3)*.08,w*.65,d-1);br(len*.62,a+.45+((seed*3+d)%2)*.1,w*.6,d-1);c.restore()};
   br(40,(seed%3-1)*.08,6,4);c.restore()}
-function drawLeagueBack(c,mY,behind){const n=SCENE.n;if(n<3)return;if(behind&&n!==5)return;if(!behind&&n===5)return;
-  if(n===3){ // Burglar: crimson dusk, a pagoda and torii on the hills, maple leaves drifting down
-    const col='rgba(40,18,30,.85)';silPagoda(c,SW*.18,mY-14,.9,col);silTorii(c,SW*.62,mY-4,.8,col);silTorii(c,SW*.86,mY+2,.5,'rgba(40,18,30,.6)')}
-  if(n===4){ // Phantom: dead trees on the ridge, rolling mist
-    silDeadTree(c,SW*.12,mY-6,1,'rgba(16,20,34,.9)',1);silDeadTree(c,SW*.4,mY+2,.7,'rgba(16,20,34,.8)',2);silDeadTree(c,SW*.92,mY-2,.9,'rgba(16,20,34,.9)',3);
-    for(let k=0;k<3;k++){const yy=mY-10+k*18,xo=((T*(8+k*5))%(SW*1.5));const g=c.createLinearGradient(0,yy-16,0,yy+16);g.addColorStop(0,'rgba(170,190,230,0)');g.addColorStop(.5,`rgba(170,190,230,${.12+.04*k})`);g.addColorStop(1,'rgba(170,190,230,0)');
-      c.fillStyle=g;for(const dx of [-SW*1.5,0]){c.beginPath();c.ellipse(xo+dx+SW*.3,yy,SW*.55,16,0,0,7);c.fill()}}}
-  if(n===5&&behind){ // Legend: snow-capped Fuji rising behind the hills
-    const fx=SW*.42,fy=mY+10,h=SHh*.16,w=SW*.5;
+let FUJI=null;
+/* Legend's Mount Fuji, drawn into a cached canvas (fy is its foot) */
+function fujiMountain(c,fx,fy,w,h){
     const body=()=>{c.beginPath();c.moveTo(fx-w,fy);c.quadraticCurveTo(fx-w*.32,fy-h*.55,fx-w*.12,fy-h);c.lineTo(fx-w*.05,fy-h*1.012);c.lineTo(fx+w*.035,fy-h*.992);c.lineTo(fx+w*.12,fy-h);c.quadraticCurveTo(fx+w*.32,fy-h*.55,fx+w,fy);c.closePath()};
     c.save();body();const g=c.createLinearGradient(0,fy-h,0,fy);g.addColorStop(0,'#5a6cc0');g.addColorStop(.6,'#2e3a80');g.addColorStop(1,'#1a2152');c.fillStyle=g;c.fill();c.clip();
     // moonlight on the right flank, shadow on the left, and faint ridges running down the slopes
@@ -8604,11 +8598,27 @@ function drawLeagueBack(c,mY,behind){const n=SCENE.n;if(n<3)return;if(behind&&n!
     c.save();body();c.lineWidth=2;c.strokeStyle='rgba(255,235,255,.16)';c.beginPath();c.moveTo(fx+w*.12,fy-h);c.quadraticCurveTo(fx+w*.32,fy-h*.55,fx+w,fy);c.stroke();c.restore();   // moonlit rim on the right
     // mist pooling around its base, and a cloud band drifting round its waist
     {const mg=c.createLinearGradient(0,fy-h*.32,0,fy);mg.addColorStop(0,'rgba(200,220,255,0)');mg.addColorStop(1,'rgba(200,220,255,.2)');c.fillStyle=mg;c.fillRect(fx-w,fy-h*.32,w*2,h*.32)}
-    for(let k=0;k<2;k++){const yy=fy-h*(.44-k*.16),xo=((T*(6+k*3))%(w*2.4))-w*1.2,a=.3-k*.08;c.fillStyle=`rgba(230,238,255,${a})`;for(const dx of [-w*2.4,0]){const cx=fx+xo+dx;c.beginPath();c.ellipse(cx,yy,w*.42,h*.05,0,0,7);c.ellipse(cx-w*.2,yy-h*.03,w*.16,h*.045,0,0,7);c.ellipse(cx+w*.18,yy-h*.025,w*.14,h*.04,0,0,7);c.fill()}}
+}
+function fujiFoothills(c,fx,fy,w,h,depth){
     // a soft, hazy line of foothills at Fuji's feet
     {const PS=90,h0=Math.ceil(SW/2/PS)+2,N=h0*2+1,py=k=>fy-h*(.1+.1*phHash(k-h0+50,43)),px=k=>SW/2+(k-h0)*PS,yy=x=>{const u=(x-SW/2)/PS+h0,k=Math.floor(u),f=u-k,e=f*f*(3-2*f);return py(k)+(py(k+1)-py(k))*e};
-      c.beginPath();c.moveTo(px(0),SHh+5);for(let x=px(0);x<=px(N-1);x+=10)c.lineTo(x,yy(x));c.lineTo(px(N-1),SHh+5);c.closePath();c.fillStyle='rgba(34,44,104,.78)';c.fill();
-      c.beginPath();for(let x=px(0);x<=px(N-1);x+=10)x===px(0)?c.moveTo(x,yy(x)):c.lineTo(x,yy(x));c.lineWidth=1.3;c.strokeStyle='rgba(255,215,245,.12)';c.stroke()}}}
+      c.beginPath();c.moveTo(px(0),fy+depth);for(let x=px(0);x<=px(N-1);x+=10)c.lineTo(x,yy(x));c.lineTo(px(N-1),fy+depth);c.closePath();c.fillStyle='rgba(34,44,104,.78)';c.fill();
+      c.beginPath();for(let x=px(0);x<=px(N-1);x+=10)x===px(0)?c.moveTo(x,yy(x)):c.lineTo(x,yy(x));c.lineWidth=1.3;c.strokeStyle='rgba(255,215,245,.12)';c.stroke()}}
+function drawLeagueBack(c,mY,behind){const n=SCENE.n;if(n<3)return;if(behind&&n!==5)return;if(!behind&&n===5)return;
+  if(n===3){ // Burglar: crimson dusk, a pagoda and torii on the hills, maple leaves drifting down
+    const col='rgba(40,18,30,.85)';silPagoda(c,SW*.18,mY-14,.9,col);silTorii(c,SW*.62,mY-4,.8,col);silTorii(c,SW*.86,mY+2,.5,'rgba(40,18,30,.6)')}
+  if(n===4){ // Phantom: dead trees on the ridge, rolling mist
+    silDeadTree(c,SW*.12,mY-6,1,'rgba(16,20,34,.9)',1);silDeadTree(c,SW*.4,mY+2,.7,'rgba(16,20,34,.8)',2);silDeadTree(c,SW*.92,mY-2,.9,'rgba(16,20,34,.9)',3);
+    for(let k=0;k<3;k++){const yy=mY-10+k*18,xo=((T*(8+k*5))%(SW*1.5));const g=c.createLinearGradient(0,yy-16,0,yy+16);g.addColorStop(0,'rgba(170,190,230,0)');g.addColorStop(.5,`rgba(170,190,230,${.12+.04*k})`);g.addColorStop(1,'rgba(170,190,230,0)');
+      c.fillStyle=g;for(const dx of [-SW*1.5,0]){c.beginPath();c.ellipse(xo+dx+SW*.3,yy,SW*.55,16,0,0,7);c.fill()}}}
+  if(n===5&&behind){ // Legend: snow-capped Fuji rising behind the hills. The mountain never changes, so it's drawn once into a canvas and
+    // placed each frame; the cloud band round its waist and the simple line of foothills in front are drawn live
+    const fx=SW*.42,fy=mY+10,h=SHh*.16,w=SW*.5,top=h*1.35,fk=SW+'|'+SHh+'|'+dpr;
+    if(!FUJI||FUJI.k!==fk){const lay=H=>{const cv=mk(Math.ceil(SW*dpr),Math.ceil(H*dpr)),g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);return[cv,g]};
+      const [ca,ga]=lay(top+2);fujiMountain(ga,fx,top,w,h);FUJI={k:fk,a:ca,top}}
+    c.drawImage(FUJI.a,0,fy-FUJI.top,SW,FUJI.a.height/dpr);
+    for(let k=0;k<2;k++){const yy=fy-h*(.44-k*.16),xo=((T*(6+k*3))%(w*2.4))-w*1.2,a=.3-k*.08;c.fillStyle=`rgba(230,238,255,${a})`;for(const dx of [-w*2.4,0]){const cx=fx+xo+dx;c.beginPath();c.ellipse(cx,yy,w*.42,h*.05,0,0,7);c.ellipse(cx-w*.2,yy-h*.03,w*.16,h*.045,0,0,7);c.ellipse(cx+w*.18,yy-h*.025,w*.14,h*.04,0,0,7);c.fill()}}
+    fujiFoothills(c,fx,fy,w,h,SHh+5-fy)}}
 // Legend League, on the far ridge: a castle keep and blossoming sakura trees with a few lit lanterns
 function drawLegendFront(c,mY){const col='#0c1030';c.save();
   {const x=SW*.16,y=mY+4,s=1.1;c.fillStyle=col;c.beginPath();c.moveTo(x-34*s,y);c.lineTo(x-28*s,y-16*s);c.lineTo(x+28*s,y-16*s);c.lineTo(x+34*s,y);c.fill();   // stone base
@@ -8674,8 +8684,14 @@ function hubTod(){if(!isHub())return null;const ov=+SS.getItem('todH');const d=n
 function draw(){
   const c=ctx,z=cam.z,TOD=hubTod(),NIGHT=TOD?TOD.n:1;c.setTransform(dpr,0,0,dpr,0,0);c.imageSmoothingQuality='medium';
   const gY=(0-cam.y)*z+SHh/2,off=gY-(SHh-RHv);
-  const SKY=TOD?TOD.sky:TH.sky,sky=c.createLinearGradient(0,0,0,SHh);sky.addColorStop(0,SKY[0]);sky.addColorStop(.55,SKY[1]);sky.addColorStop(1,SKY[2]);
-  c.fillStyle=sky;c.fillRect(0,0,SW,SHh);
+  const SKY=TOD?TOD.sky:TH.sky,skyFill=g=>{const sky=g.createLinearGradient(0,0,0,SHh);sky.addColorStop(0,SKY[0]);sky.addColorStop(.55,SKY[1]);sky.addColorStop(1,SKY[2]);g.fillStyle=sky;g.fillRect(0,0,SW,SHh)};
+  /* Legend: the sky and its Milky Way are drawn together into one canvas, so the screen is filled once rather than twice. It's only redrawn
+     when the colours or the night level change, or the Milky Way's slight parallax moves it by a pixel */
+  if(SCENE.n===5){if(!CEL||CEL.W!==Math.round(SW)||CEL.H!==Math.round(SHh))CEL=celBuild(Math.round(SW),Math.round(SHh));const Nq=Math.round(NIGHT*50)/50,dyq=Math.round(off*.05),bk=SKY.join()+'|'+Nq+'|'+dyq+'|'+dpr;
+    if(!CEL.bg||CEL.bg.k!==bk){const cv=CEL.bg&&CEL.bg.cv.width===Math.ceil(SW*dpr)&&CEL.bg.cv.height===Math.ceil(SHh*dpr)?CEL.bg.cv:mk(Math.ceil(SW*dpr),Math.ceil(SHh*dpr)),g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.globalAlpha=1;skyFill(g);
+      if(Nq>.02){g.globalAlpha=Nq;g.drawImage(CEL.cv,0,dyq);g.globalAlpha=1}CEL.bg={k:bk,cv}}
+    c.drawImage(CEL.bg.cv,0,0,SW,SHh)}
+  else skyFill(c);
   for(const s of stars){const y=((s.y*SHh*1.3+off*.06)%(SHh*1.3)+SHh*1.3)%(SHh*1.3)-SHh*.15;
     const a=(.35+.65*Math.pow(.5+.5*Math.sin(T*s.sp+s.ph),2))*NIGHT;if(a<.02)continue;c.fillStyle=`rgba(230,238,255,${a*.85})`;c.fillRect(s.x*SW,y,s.s,s.s)}
   if(TOD&&TOD.sun>0&&NIGHT<.98){const sx=SW*(.08+.84*TOD.hp),sy=SHh*(.4-.28*TOD.sun)+off*.04,r=34,w=TOD.w,a=1-NIGHT;c.save();c.globalAlpha=a;   // the sun (low and orange at dawn and dusk)
@@ -8955,7 +8971,7 @@ function drawFogMark(c,x,y,ph){const br=.75+.25*Math.sin(T*1.6+ph),r=22,V=RVv(),
   c.font='800 26px system-ui,-apple-system,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle=`rgba(${FM},${.42*br})`;c.fillText('?',x,y+1);c.restore()}
 /* a cat on the minimap: a little thief's head - one smooth outline with pointed ears (pink inside), wide cheeks, its bandit mask with
    eyes in its own eye colour, a pale muzzle with a pink nose, and a soft shadow so it stands off the map */
-function mmCatIcon(c,k,x,y,r){const K=k.k,lw=Math.max(1.3,r*.16);c.save();c.translate(x,y);c.lineJoin='round';
+function mmCatIcon(c,k,x,y,r){const K=k.k,lw=Math.max(1.3,r*.16);c.save();c.translate(x,y+r*.22);   /* nudged down so the head (ears included) sits centred in its ring */c.lineJoin='round';
   const head=()=>{c.beginPath();c.moveTo(-r*1.02,r*.1);c.quadraticCurveTo(-r*1.08,-r*.55,-r*.78,-r*.72);c.lineTo(-r*.86,-r*1.38);c.lineTo(-r*.28,-r*.92);
     c.quadraticCurveTo(0,-r*1.02,r*.28,-r*.92);c.lineTo(r*.86,-r*1.38);c.lineTo(r*.78,-r*.72);c.quadraticCurveTo(r*1.08,-r*.55,r*1.02,r*.1);
     c.quadraticCurveTo(r*.95,r*.86,0,r*.9);c.quadraticCurveTo(-r*.95,r*.86,-r*1.02,r*.1);c.closePath()};
