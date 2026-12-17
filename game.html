@@ -2105,7 +2105,7 @@ function wbGlass(m,gx,gy,gw,gh,clipFn){const v=RVv();m.save();clipFn();m.clip();
   m.fillStyle='rgba(235,245,255,.10)';for(const [a,b] of [[.08,.2],[.3,.36],[.58,.66]]){m.beginPath();m.moveTo(gx+gw*a,gy+gh);m.lineTo(gx+gw*a+gh*.55,gy);m.lineTo(gx+gw*b+gh*.55,gy);m.lineTo(gx+gw*b,gy+gh);m.closePath();m.fill()}   /* soft reflections slanting across */
   const e=m.createLinearGradient(0,gy,0,gy+6);e.addColorStop(0,'rgba(0,0,0,.35)');e.addColorStop(1,'rgba(0,0,0,0)');m.fillStyle=e;m.fillRect(gx,gy,gw,6);   /* the frame's shadow on the glass */
   m.restore()}
-function westBalconyRoom(m,i){const v=RVv();const y=floorTop(i),fy=y+FH-11,{x0,x1,xs}=WB,L=y+WB.lin,TR=y+WB.tr,WBt=y+WB.wb,WS=y+WB.ws;
+function westBalconyRoom(m,i){const v=RVv();const y=floorTop(i),fy=y+FH-11,{x0,x1,xs}=WB,L=y+WB.lin,TR=y+WB.tr,WS=y+WB.ws;
   // plaster: the whole back wall, the window is cut out of it afterwards by simply not painting there
   const plaster=(px,py,pw,ph)=>{const g=m.createLinearGradient(0,py,0,py+ph);g.addColorStop(0,v.plA);g.addColorStop(1,v.plB);m.fillStyle=g;m.fillRect(px,py,pw,ph);
     for(let k=0;k<pw*ph/22;k++){m.fillStyle=R()<.5?'rgba(255,245,220,.07)':'rgba(40,28,10,.07)';m.fillRect(px+R()*pw,py+R()*ph,1.2,1.2)}};
@@ -2134,16 +2134,23 @@ function westBalconyRoom(m,i){const v=RVv();const y=floorTop(i),fy=y+FH-11,{x0,x
   m.beginPath();m.rect(x0,y,x1-x0,fy-y);strokeOut(m,1.6)}
 /* old glass: the sky behind the west balcony's windows, redrawn in slightly shifted bands so it ripples as the view moves.
    Drawn after the backdrop and before the manor, whose tinted panes and frames then sit on top */
-let warpCv=null;
-function glassWarp(c,vx0,vx1){if(vx0>BAL||vx1<0)return;const tf=c.getTransform(),cw=c.canvas.width,ch=c.canvas.height;
-  for(let i=0;i<FLOORS;i++){const y=floorTop(i),wx0=WB.gx0-2,wx1=BAL-10-2,wy0=y+WB.lin+4,wy1=y+WB.wb;
+let warpCv=null,warpKey='',warpAt=-99,warpN=0;
+/* performance: reading pixels back from the canvas being drawn stalls the GPU, so it's done once per frame for all five windows together (one
+   strip), and while the view hasn't moved the last copy is reused for a few frames (the sky behind only drifts slowly) */
+function glassWarp(c,vx0,vx1){if(vx0>BAL||vx1<0)return;const tf=c.getTransform(),cw=c.canvas.width,ch=c.canvas.height;warpN++;
+  const wx0=WB.gx0-2,wx1=BAL-10-2,R=[];let sy0=1e9,sy1=-1e9,ax=0,aw=0;
+  for(let i=0;i<FLOORS;i++){const y=floorTop(i),wy0=y+WB.lin+4,wy1=y+WB.wb;
     let dx=Math.floor(tf.a*wx0+tf.e),dy=Math.floor(tf.d*wy0+tf.f),dw=Math.ceil(tf.a*(wx1-wx0)),dh=Math.ceil(tf.d*(wy1-wy0));
-    if(dx>=cw||dy>=ch||dx+dw<=0||dy+dh<=0)continue;const ax=Math.max(0,dx),ay=Math.max(0,dy),aw=Math.min(cw,dx+dw)-ax,ah=Math.min(ch,dy+dh)-ay;if(aw<4||ah<4)continue;
-    if(!warpCv)warpCv=document.createElement('canvas');if(warpCv.width<aw||warpCv.height<ah){warpCv.width=Math.max(warpCv.width,aw);warpCv.height=Math.max(warpCv.height,ah)}
-    const w=warpCv.getContext('2d');w.clearRect(0,0,aw,ah);w.drawImage(c.canvas,ax,ay,aw,ah,0,0,aw,ah);
+    if(dx>=cw||dy>=ch||dx+dw<=0||dy+dh<=0)continue;ax=Math.max(0,dx);const ay=Math.max(0,dy);aw=Math.min(cw,dx+dw)-ax;const ah=Math.min(ch,dy+dh)-ay;if(aw<4||ah<4)continue;
+    R.push({i,ay,ah});sy0=Math.min(sy0,ay);sy1=Math.max(sy1,ay+ah)}
+  if(!R.length)return;const SH=sy1-sy0;
+  if(!warpCv)warpCv=document.createElement('canvas');if(warpCv.width<aw||warpCv.height<SH){warpCv.width=Math.max(warpCv.width,aw);warpCv.height=Math.max(warpCv.height,SH)}
+  const key=[tf.a,tf.d,tf.e,tf.f,cw,ch,ax,aw,sy0,SH].map(v=>Math.round(v*100)).join(',');
+  if(key!==warpKey||warpN-warpAt>=8){warpKey=key;warpAt=warpN;const w=warpCv.getContext('2d');w.clearRect(0,0,aw,SH);w.drawImage(c.canvas,ax,sy0,aw,SH,0,0,aw,SH)}
+  for(const {i,ay,ah} of R){const oy=ay-sy0;
     c.save();c.setTransform(1,0,0,1,0,0);c.beginPath();c.rect(ax,ay,aw,ah);c.clip();const N=22,sh=ah/N,amp=2*tf.a;
     for(let k=0;k<N;k++){const wy=(ay+k*sh-tf.f)/tf.d,o=(Math.sin(wy*.21+i*1.3)*.7+Math.sin(wy*.067+2)*.5)*amp,sy=k*sh,sv=Math.sin(wy*.13)*.6*tf.d;   /* the ripple follows the glass, not the screen */
-      c.drawImage(warpCv,0,Math.max(0,sy+sv),aw,Math.min(sh+1,ah-Math.max(0,sy+sv)),ax+o-aw*.015,ay+sy,aw*1.03,sh+1)}   /* a touch of magnification, like thick glass */
+      c.drawImage(warpCv,0,oy+Math.max(0,sy+sv),aw,Math.min(sh+1,ah-Math.max(0,sy+sv)),ax+o-aw*.015,ay+sy,aw*1.03,sh+1)}   /* a touch of magnification, like thick glass */
     if(RVv().ghost){const per=11+i*2.3,u=((T+i*4.1)%per)/per;if(u<.55){const q=u/.55,px=ax+aw*(1.1-q*1.25),py=ay+ah*(.35+.18*Math.sin(q*6+i))+Math.sin(T*3+i)*ah*.04,rr=ah*.16,al=Math.sin(q*Math.PI)*.55;   /* Phantom: now and then a wisp drifts past outside */
       for(let k=5;k>=0;k--){const tx=px+k*rr*.55,ty=py-Math.sin(q*6+i-k*.4)*ah*.03,g=c.createRadialGradient(tx,ty,0,tx,ty,rr*(1-k*.1));g.addColorStop(0,`rgba(210,220,255,${al*(1-k/6)})`);g.addColorStop(1,'rgba(160,170,255,0)');c.fillStyle=g;c.beginPath();c.arc(tx,ty,rr*(1-k*.1),0,7);c.fill()}}}
     c.restore()}}
@@ -2584,7 +2591,6 @@ const dmgMul=ct=>psv(ct)==='tough'?.5:1;
 const isOut=ct=>!!(ct.arrested||ct.fainted);
 const NC=NR+2; // grid columns: 0 = west balcony, 1..7 rooms, 8 = east balcony
 const TYPE_NAME={vault:'Vault',dogs:'Dog rest room',green:'Tatami room',lit:'Lantern-lit room',dark:'Paper-screen room',store:'Storeroom'};
-const TYPE_COL={green:'#3f5f28',lit:'#c69a4f',dark:'#4c5b7d',store:'#6e4c2a'};
 function roomType(f,c){if(isVault(f,c))return'vault';if(typeof DOGS!=='undefined'&&dogAt(f,c))return'dogs';const r=rooms.find(r=>r.i===f&&r.c===c-1);return r?r.t:null}
 function isBal(c){return c===0||c===NC-1}
 function cellX0(c){return c===0?0:c===NC-1?W-BAL:BAL+(c-1)*ROOM}
@@ -2914,7 +2920,7 @@ const GROUND_Y=26;
 const CT={x0:-1000,x1:W+1000,y0:BY0-180};
 let selCat=null,camFollow=false,povZ=null,mmE=0,camVel={x:0,y:0,lz:0};
 function headingOut(k){const m=k.mv;return !!(k.loot&&k.cell&&m&&m.type==='walk'&&!isOut(k)&&isExitCol(k.cell.c))}
-let rpGlide=0,povOff=false,rpFree=false,rpPan=null,rpSpeed=1,rpTarget=null,rpTap2=null;   /* replays: rpFree = the viewer has dragged the camera away from the burglar's view; rpSpeed = 1x or 2x */
+let rpGlide=0,povOff=false,rpFree=false,rpPan=null,rpSpeed=1,rpTarget=null;   /* replays: rpFree = the viewer has dragged the camera away from the burglar's view; rpSpeed = 1x or 2x */
 const isPOV=()=>!!(selCat&&selCat.cell&&!povOff&&!selCat.escape&&!gameOver);
 let gameOver=null;
 function BOT(){return bandCur||RHv+UB}
@@ -2936,7 +2942,6 @@ function clampCam(){
   cam.y=(y1-CT.y0)<2*hh?y1-hh:Math.max(CT.y0+hh,Math.min(y1-hh,cam.y));
 }
 function selView(){const z=zSel(),east=cats.some(k=>k.escape&&k.escape.dir>0||headingOut(k)&&k.cell.c===NC-1);   /* walking out the east side: watched from the east end from the first step, not swung across when the run starts */return{z,x:east?W-BAL/2:BAL/2,y:GROUND_Y+BOT()/z-SHh/2/z}} // an east-side escape is watched from the east end
-function allView(){const z=zFitAll();return{z,x:W/2,y:GROUND_Y+BOT()/z-SHh/2/z}}
 function povView(ct){const z=povZ||povZ0();const vc=camCellOf(ct);const p={x:vc.c===0?BAL/2:vc.c===NC-1?W-BAL/2:cellCX(vc.c),y:floorBottom(vc.f)};   // balconies: frame the middle of the balcony (same x as the zoomed-out view), so zooming in never needs a sideways correction at the end
   const cy=p.y-FH/2+4,ys=mmH()+(SHh-mmH()-BOT())/2;
   const v={z,x:p.x,y:cy-(ys-SHh/2)/z};const save={...cam};Object.assign(cam,v);clampCam();const out={...cam};Object.assign(cam,save);return out}
@@ -3139,7 +3144,6 @@ if(KEYDIR[kk]&&!heldKeys.includes(kk))heldKeys.push(kk);
   if((k==='e'||k===' ')&&!e.repeat){e.preventDefault();doInteract();return}const m={w:[0,1],arrowup:[0,1],s:[0,-1],arrowdown:[0,-1],a:[-1,0],arrowleft:[-1,0],d:[1,0],arrowright:[1,0]}[k];
   if(!m)return;e.preventDefault();if(e.repeat&&selCat&&(selCat.mv||selCat.bump))return;if(isPOV())moveCat(selCat,m[0],m[1],'k')});
 const winRun=()=>cats.some(c=>c.escape);   // a cat is leaping off with the treasure: the heist is won, no more cat input
-function handleTap(p){} // shutters are no longer toggled by tapping
 // tap a portrait, then tap a west balcony: the selected cat is sent in there
 function tapBalcony(sx,sy){if(winRun())return;if(sy<roadTop()&&isPOV()&&(vaultAction(selCat)||vaultSoon(selCat))){const p=toWorld(sx,sy);if(p.x>=cellX0(VC)&&p.x<=cellX0(VC)+ROOM&&p.y>=floorTop(VF)-BEAM&&p.y<=floorBottom(VF)){doInteract();return}}
   const c=selCat;if(!c||c.cell||c.ret)return;const i=balconyAt(sx,sy);if(i<0)return;
@@ -3968,7 +3972,6 @@ function drawNoise(c){
 // Each room holds at most one element: a guard dog, the vault, or a trap.
 const TRAPS=[[0,3],[1,4],[2,6],[3,2],[3,8],[4,4]].map(([f,c],i)=>({f,c,t:9,hits:0,seed:i}));
 const trapAt=(f,c)=>TRAPS.find(t=>t.f===f&&t.c===c);
-function elementAt(f,c){if(isVault(f,c))return'vault';if(dogAt(f,c))return'dog';if(trapAt(f,c))return'cans';if(typeof calAt!=='undefined'&&calAt(f,c))return'caltrops';if(typeof shroomAt!=='undefined'&&shroomAt(f,c))return'mushroom';if(typeof tdoorAt!=='undefined'&&tdoorAt(f,c))return'trapdoor';if(typeof lightAt!=='undefined'){if(lightAt(f,c))return'light';if(bananaAt(f,c))return'banana';if(treeAt(f,c))return'apple'}if(typeof nestAt!=='undefined'){const n=nestAt(f,c);if(n&&n.state!=='gone')return'hornet';if(iceAt(f,c))return'ice';if(netAt(f,c))return'net'}if(typeof tatamiAt!=='undefined'&&tatamiAt(f,c))return'tatami';if(typeof balloonAt!=='undefined'&&balloonAt(f,c))return'balloon';if(typeof alarmAt!=='undefined'&&alarmAt(f,c))return'alarm';if(typeof windupAt!=='undefined'){if(windupAt(f,c))return'windup';if(haunterAt(f,c))return'haunter';if(lanternAt(f,c))return'lantern';if(laserAt(f,c))return'firecracker';if(phantomAt(f,c))return'phantom';if(drumAt(f,c))return'drum'}return null}
 const CAN_COLS=['#c8323c','#2f7bd5','#e3a21f','#2f9e6a','#8a48d0'];
 // tin-can alarm line: cans hang on a cord strung across the room; brushing it rattles them (every time)
 const CAN_N=5;
@@ -5437,7 +5440,6 @@ function drawFireflyLures(c){for(let i=LPULSE.length-1;i>=0;i--){const P=LPULSE[
 const PHANTOMS=[];
 const phantomAt=(f,c)=>PHANTOMS.find(p=>p.f===f&&p.c===c);
 const PH_OPEN=.16,PH_HIT=.85,PH_CLOSE=1.25,PH_SLAM=1.5,PH_DONE=2.3,PH_N=7,PH_DW=104,PH_DH=112;
-const PH_COAT={base:'#1f3346',dark:'#0e1824',belly:'#35506a',tip:'#7ff6ff',pat:'phantom',eye:'#a6fff6',mask:'#dce6ea',sack:'#1a2633',acc:null};   // deep spectral blue with a bone-white mask, so it never reads as Shadow
 const phantomCoat=k=>k._ph||(k._ph={...k,...PH_COAT});
 const phHash=(i,s=0)=>{const v=Math.sin(i*127.1+s*311.7)*43758.5453;return v-Math.floor(v)};
 function triggerPhantom(ct){const vc=vcellOf(ct),p=phantomAt(vc.f,vc.c);if(!p)return;if(tryDisarm(ct,PHANTOMS,p,'Spirit gate'))return;heistEv('trap',ct,'Spirit gate');
@@ -5991,16 +5993,14 @@ let trans=null;
    and each cat springs up into its portrait slot, the portrait popping in where it lands (left to right), then the manor banner
    comes in. Purely for show: it never touches the simulation or its random numbers, so replays stay exact. A tap (or key) hurries
    it along; in a replay, a cat being sent in ends it at once ---- */
-let INTRO=null;const IN_CAM=1.15,IN_W0=.95,IN_HOP=.46,IN_POP=.42;
-function introBegin(){INTRO=(typeof AISIM!=='undefined'&&AISIM)||!cats.length?null:{t:0,fast:false,done:false,tut:false,banner:false,c:cats.map(()=>({walk:0,hop:false,pop:false,px:null}))}}
+let INTRO=null;const IN_CAM=1.15,IN_POP=.42;
+function introBegin(){INTRO=(typeof AISIM!=='undefined'&&AISIM)||!cats.length?null:{t:0,done:false,tut:false,banner:false,c:cats.map(()=>({walk:0,hop:false,pop:false,px:null}))}}
 function introOn(){return!!(INTRO&&!INTRO.done)}
-const sstep=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
 /* the portraits pop up one after another, left to right, as the camera settles */
-const IN_P0=1.12,IN_STG=.12;   /* timed with the camera: they come up as it settles */
-function introPlan(){const N=cats.length,P=cardP(),C=cats.map((ct,i)=>({r:cardRect(i),pt:IN_P0+i*IN_STG}));return{N,P,C,end:C[N-1].pt+IN_POP}}
+const IN_STG=.12;
 function introTick(dt){if(!INTRO||INTRO.done||MODE!=='heist')return;
   if(gameOver||cats.some(k=>k.cell||k.escape||k.dragging)){introEnd();return}   /* a replay sending a cat in (or anything real happening) ends it straight away */
-  const L=introPlan();if(!trans||trans.phase==='open')INTRO.t+=dt*(INTRO.fast?3.2:1);const t=INTRO.t;
+  if(!trans||trans.phase==='open')INTRO.t+=dt;const t=INTRO.t;
   /* the camera: starts a little left and a little wider, then glides right and settles in on the usual starting view (ease in and out,
      with the ground kept at the same place on screen as it zooms) */
   const tv=selView(),save={...cam};Object.assign(cam,tv);clampCam();const to={...cam};Object.assign(cam,save);
@@ -6009,7 +6009,6 @@ function introTick(dt){if(!INTRO||INTRO.done||MODE!=='heist')return;
   if(t>=IN_CAM)introEnd()}
 function introEnd(){if(!INTRO||INTRO.done)return;INTRO.done=true;INTRO.banner=true;INTRO.popT0=cats.some(k=>k.cell||k.escape)?-99:T;   /* the portraits pop in now, with the game already taking input */const tv=selView();if(!cats.some(k=>k.cell||k.escape)){Object.assign(cam,tv);clampCam();camTw=null}
   if(INTRO.tut&&!REPLAY&&!TEST_HEIST)try{tutStart()}catch(e){}}
-function drawIntro(c){}   /* during the camera move the portraits aren't on screen yet */
 /* the portraits pop up one after another as the game starts; each can be tapped the moment it appears */
 function drawCardsPop(c){const P=cardP();cats.forEach((ct,i)=>{const t0=INTRO&&INTRO.popT0!=null?INTRO.popT0+i*IN_STG:-99;if(ct.cell||ct.dragging||T>=t0+IN_POP){drawCard(c,ct);return}if(T<t0)return;
   const st=INTRO.c[i];if(st&&!st.pop){st.pop=true;sfx('cardIn',i)}const r=cardRect(i),cx=r.cx,cy=r.y+P/2,k=Math.min(1,(T-t0)/IN_POP),b=1.5,sc=.55+.45*(1+(b+1)*Math.pow(k-1,3)+b*Math.pow(k-1,2));
@@ -6098,7 +6097,6 @@ function drawLeagueWelcome(c){const tr=trans,L=LEAGUES[(tr.ln||LEAGUE.n)-1]||LEA
   c.restore();c.restore();
   if(pre&&hold&&tr.t<pre)drawHomeCardStill(c,tr.homeTxt,1-easeIO(Math.max(0,(tr.t-.25)/(pre-.25))))}
 function lw_mix(a,b,k){const p=h=>{h=h.replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))};try{const A=p(a),B=p(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('')}catch(e){return a}}
-const WEATHER=[null,{col:['#ffffff','#e6eefc'],sz:3,fall:60,shape:'dot'},{col:['#d9822b','#b8561f','#e8b23a','#7a9a3a'],sz:6,fall:70,shape:'leaf'},{col:['#ffc2d6','#ff9fbf','#ffe0ea'],sz:5,fall:55,shape:'petal'},{col:['#bfe6ff','#e0f4ff'],sz:3,fall:-30,shape:'glow'},{col:['#ffcf6a','#ff9a3a','#fff0a8'],sz:2.6,fall:-45,shape:'glow'}];
 /* the burst behind the transition text as it pops: a ring of light spreading out, short streaks flying outward and a few
    twinkling sparks, in the text's colour (drawn behind the letters, centred on them) */
 function txtPop(c,t,col,w){const q=t/.55;if(q<=0||q>=1)return;c.save();c.lineCap='round';const e=easeOut(q),a=1-q;
@@ -6106,14 +6104,6 @@ function txtPop(c,t,col,w){const q=t/.55;if(q<=0||q>=1)return;c.save();c.lineCap
   c.globalAlpha=a*a*.7;c.strokeStyle=col;c.lineWidth=2.4*(1-q)+.6;c.beginPath();c.ellipse(0,-14,w*.35+e*w*1.15,14+e*52,0,0,7);c.stroke();
   c.restore()}
 /* the closing screen carries a faint pattern of the league: bamboo stalks, maple leaves, drifting fog, stars */
-const TPAT={};function transPat(c,n){if(n<2)return null;if(TPAT[n]!==undefined)return TPAT[n];const S=160,cv=mk(S,S),m=cv.getContext('2d');let q=n*1013;const Q=()=>(q=(q*16807)%2147483647)/2147483647;
-  /* anything near the tile's edge is drawn again on the opposite side too, so the repeating tiles join without seams */
-  const W9=(x,y,f)=>{for(const ox of [-S,0,S])for(const oy of [-S,0,S])f(x+ox,y+oy)};
-  if(n===2){for(const x of [26,98]){m.fillStyle='rgba(110,170,120,.1)';m.fillRect(x,0,10,S);for(let y=10;y<S;y+=38){m.fillStyle='rgba(150,210,160,.14)';m.fillRect(x-1,y,12,2)}}m.fillStyle='rgba(120,190,130,.1)';for(let k=0;k<6;k++){const x=Q()*S,y=Q()*S,a=Q()*6;W9(x,y,(X,Y)=>{m.save();m.translate(X,Y);m.rotate(a);m.beginPath();m.ellipse(0,0,12,3,0,0,7);m.fill();m.restore()})}}
-  if(n===3)for(let k=0;k<7;k++){const x=Q()*S,y=Q()*S,r=7+Q()*4,a=Q()*6;W9(x,y,(X,Y)=>mapleLeaf(m,X,Y,r,a,'rgba(200,80,50,.13)'))}
-  if(n===4)for(let k=0;k<5;k++){const g=m.createRadialGradient(0,0,0,0,0,40);g.addColorStop(0,'rgba(170,175,220,.09)');g.addColorStop(1,'rgba(170,175,220,0)');const x=Q()*S,y=Q()*S;W9(x,y,(X,Y)=>{m.save();m.translate(X,Y);m.scale(1.8,.6);m.fillStyle=g;m.beginPath();m.arc(0,0,40,0,7);m.fill();m.restore()})}
-  if(n===5){for(let k=0;k<26;k++){m.fillStyle=`rgba(230,225,255,${.15+Q()*.35})`;const s=Q()<.85?1:1.8;m.fillRect(Q()*S,Q()*S,s,s)}m.fillStyle='rgba(255,215,110,.35)';for(let k=0;k<2;k++){W9(Q()*S,Q()*S,(x,y)=>{m.beginPath();for(let a=0;a<8;a++){const r=a%2?1.2:4,an=a*Math.PI/4;m.lineTo(x+Math.cos(an)*r,y+Math.sin(an)*r)}m.fill()})}}
-  return TPAT[n]=c.createPattern(cv,'repeat')}
 function drawTrans(c){if(!trans)return;if(trans.league){drawLeagueWelcome(c);return}const R=Math.hypot(SW,SHh)*.6;let r;
   if(trans.phase==='close')r=R*(1-easeIO(Math.min(1,trans.t/T_CLOSE)));else if(trans.phase==='hold'||trans.phase==='wait')r=0;else r=R*easeIO(Math.min(1,trans.t/T_OPEN));
   const cx=SW/2,cy=SHh*.48,LN=(SCENE&&SCENE.n)||1;c.save();c.setTransform(dpr,0,0,dpr,0,0);c.beginPath();c.rect(0,0,SW,SHh);if(r>0)c.arc(cx,cy,r,0,Math.PI*2,true);c.fillStyle='#0b0e1e';c.fill('evenodd');
@@ -6182,7 +6172,7 @@ try{if(localStorage.getItem('myBase')==null&&localStorage.getItem('myBaseFixed')
 /* ============ ONLINE: your base is shared, and heists rob other players' bases ============ */
 let ONLINE=null,MYID=null,USERS=null,OPP=null,finding=false;
 /* ---- heist recording & replay: the sim runs in fixed steps with a seeded random, and every player input is logged with its step ---- */
-let SIM_DT=1/120;let simAcc=0,SIMSTEP=0,inSim=false,SIMHELD=null,REC=null,REPLAY=null,simRng=Math.random,_rnd=Math.random,inInput=0,replayIdx=0;
+let SIM_DT=1/120;let simAcc=0,SIMSTEP=0,inSim=false,SIMHELD=null,REC=null,REPLAY=null,simRng=Math.random,inInput=0,replayIdx=0;
 try{if(location.hash==='#replay')REPLAY=JSON.parse(SS.getItem('replay')||'null')}catch(e){}
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function asSim(fn){if(MODE!=='heist')return fn();const r=Math.random;Math.random=simRng;inInput++;try{return fn()}finally{inInput--;Math.random=r}}
@@ -6487,7 +6477,7 @@ function loadRaids(reuse){if(!ONLINE||!MYID)return Promise.resolve();const cr=!!
 async function loadRaids0(){if(!ONLINE||!MYID)return;try{flushRaids()}catch(e){}try{const snap=await ONLINE.collection('raids').where('defender','==',MYID).limit(200).get();const docs=snap.docs||snap||[];
   RAIDS=docs.map(d=>({id:d.id,...(typeof d.data==='function'?d.data():d.data)})).filter(r=>r&&r.at).sort((a,b)=>b.at-a.at);
   // tidy up: raids older than RAID_KEEP_DAYS are deleted unread; the rest count toward rank, then only the newest RAID_KEEP_MAX are kept
-  const cut=Date.now()-RAID_KEEP_DAYS*864e5,expired=RAIDS.filter(r=>r.at<cut||r.dormant);RAIDS=RAIDS.filter(r=>r.at>=cut&&!r.dormant);   // dormant: made while you were away 10+ raids, never counted
+  const cut=Date.now()-RAID_KEEP_DAYS*864e5;RAIDS=RAIDS.filter(r=>r.at>=cut&&!r.dormant);   // dormant: made while you were away 10+ raids, never counted
   if(!CLOUD_READY){updateRaidDot();return}   // save not settled yet (just signed in): list only, rank changes are applied once it is
   const seen=new Set(prog.get('seenRaids',[]));let delta=0,fresh=0,held=0;const fl=[];for(const r of RAIDS){if(seen.has(r.id))continue;seen.add(r.id);fresh++;fl.push(r);delta+=defDelta(r);if(!r.win)held++}if(held)store.set('defHeld',(store.get('defHeld',0)|0)+held);
   if(fresh){prog.set('seenRaids',[...seen].slice(-300));prog.set('unreadRaids',(prog.get('unreadRaids',0)|0)+fresh);prog.set('newRaids',[...new Set([...(prog.get('newRaids',[])||[]),...fl.map(r=>r.id)])].slice(-60));
@@ -6546,7 +6536,6 @@ function myCellTaken(f,c){const sd=typeof secDrag!=='undefined'?secDrag:null;if(
 // build drawable objects in the same shape the heist renderer uses
 const spikeSet=(i)=>{let sd=(i+3)*7919;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};return Array.from({length:11},()=>({u:.05+r()*.9,rot:r()*6.28,s:.8+r()*.4}))};
 if(TEST_HEIST)applyTestBase();
-function myDrawLists(){const cans=[],cal=[],sh=[];myTraps.forEach((o,i)=>{if(o.type==='cans')cans.push({f:o.f,c:o.c,t:9,seed:i});else if(o.type==='caltrops')cal.push({f:o.f,c:o.c,spikes:spikeSet(i)});else sh.push({f:o.f,c:o.c,t:9,ph:i*1.3})});return{cans,cal,sh}}
 function drawMyBase(c,z){
   const hideV=secDrag&&secDrag.kind==='vault';if(!hideV&&isSec())vaultMarker(c,MY_VAULT.f,MY_VAULT.c);
   if(!isSec()){drawVaultStatic(c,MY_VAULT.f,MY_VAULT.c,vaultDesign);return}
@@ -7392,7 +7381,6 @@ function frWatch(uid,r){if(!r||r.seed==null||!r.base)return;frWatching=true;SS.s
   SS.setItem('replayFrom','friends');try{SS.setItem('replay',JSON.stringify({dt:r.dt||1/60,seed:r.seed,ev:raidEvents(r),team:r.team||[],base:cleanBase(r.base),name:(FR.pubs[uid]&&FR.pubs[uid].name)||r.attackerName||frName(uid),win:r.win,drank:typeof r.drank==='number'?r.drank:RANK}))}catch(e){}panelHold();sfx('whoosh');trans={t:0,phase:'close',retry:true,replay:true,keepPanel:true}}
 // end of a friendly heist: their copy of the attempt (replay + running score) replaces our last one on their manor
 /* after a friendly heist you can send your friend one emote; it's saved with that attempt and shows next to it on their friends list */
-const FR_EMOTE_OLD=[['gg','🤝','GG'],['smug','😼','Smug'],['thanks','🙏','Thanks!']];   /* still shown if a friend sent one before it was swapped out */
 const FR_EMOTES=[['wave','👋','Paw wave'],['wow','🤯','Wow!'],['lol','🤣','LOL'],['kiss','😽','Mwah!']];let frSendP=null,frLastRaid=null;
 async function frSendEmote(k){try{await frSendP;if(!frLastRaid)return;frLastRaid.emote=k;await ONLINE.doc('fraids/'+frLastRaid.id).set(Object.assign({},frLastRaid.doc,{emote:k}))}catch(e){}}
 async function frSendRaid(win){if(!ONLINE||!MYID||!OPP||!REC)return;const id=MYID+'_'+OPP.id;let wins=0,tries=0,wonBase=null;try{const o=await frGet('fraids/'+id);if(o){wins=o.wins|0;tries=o.tries|0;wonBase=o.wonBase||null}}catch(e){}const bh=frBaseHash(OPP.base),firstWin=win&&wonBase!==bh;   /* only your first win on each layout of theirs scores a point */
@@ -7492,7 +7480,6 @@ function frRenderAdd(outer,mySeq){if(!(ONLINE&&MYID)){outer.appendChild(frEl('p'
   outer.appendChild(frEl('p','muted small',`${FR.list.length}/${FR_MAX} friends`))}
 function frCopy(t,msg){const done=()=>{toast(msg);sfx('tick')};try{navigator.clipboard.writeText(t).then(done,()=>{fb()})}catch(e){fb()}function fb(){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){}ta.remove()}}
 // a player's profile: from the friends list (try / watch / remove) or from a request (accept / decline)
-const frEmote=r=>{const e=r&&[...FR_EMOTES,...FR_EMOTE_OLD].find(q=>q[0]===r.emote);return e?e[1]+' '+e[2]:''};
 function frProfile(u,mode,req){const p=FR.pubs[u]||{},b=FR.bases[u],rk=p.rank!=null?p.rank:(b?b.rank|0:0),L=leagueOf(rk),rin=FR.raidIn[u],rout=FR.raidOut[u];
   openPanel(frName(u),`<div class="frProf"></div><div class="row" style="justify-content:flex-start;gap:12px">${leagueBadge(L,40)}<span style="flex:1">${leagueTitle(rk)}<small>Rank ${rk}</small></span></div>
   <div class="stats"><div><b>${p.best|0}</b><span>Best rank</span></div><div><b>${p.wins|0}</b><span>Heists won</span></div><div><b>${p.held|0}</b><span>Defended</span></div></div><div class="frCats"></div><div class="frBtns col"></div>`);
@@ -7553,11 +7540,6 @@ document.getElementById('lbBtn').addEventListener('click',openLeaderboard);updat
 document.getElementById('replayExit').addEventListener('click',e=>{e.stopPropagation();goHome()});
 /* replays get the hub's double-tap zoom: double-tap a spot to ease in on it (this frees the camera, like dragging), double-tap again
    to ease back out to the whole manor. Follow returns to the burglar's view */
-function rpDoubleTap(sx,sy){if(gameOver||trans)return;const now=performance.now(),q=rpTap2;rpTap2={t:now,x:sx,y:sy};if(!q||now-q.t>330||Math.hypot(sx-q.x,sy-q.y)>40)return;rpTap2=null;
-  const wide=selView(),zoomedIn=cam.z>wide.z*1.45;let to;
-  if(zoomedIn)to={...wide};else{const p=toWorld(sx,sy);to={x:p.x,y:p.y,z:Math.min(3,Math.max(wide.z*2.4,(isPOV()?povView(selCat).z:0)))}}
-  const keep={...cam};Object.assign(cam,to);clampCam();to={x:cam.x,y:cam.y,z:cam.z};Object.assign(cam,keep);   // keep the target inside the camera limits
-  rpFreeOn();rpTarget=to;camTw={from:{...cam},to,t:0,dur:.45,vel:null};sfx('tap')}
 function rpFreeOn(){if(rpFree)return;rpFree=true;const b=document.getElementById('rpFollow');b.style.display='flex';b.animate([{transform:'scale(.6)',opacity:0},{transform:'scale(1.1)',opacity:1},{transform:'scale(1)'}],{duration:260,easing:'ease-out'})}
 document.getElementById('rpFollow').addEventListener('click',e=>{e.stopPropagation();rpFree=false;rpTarget=null;rpGlide=T||1e-6;const b=e.currentTarget;b.animate([{transform:'scale(1)'},{transform:'scale(.6)',opacity:0}],{duration:160,easing:'ease-in'}).onfinish=()=>{if(!rpFree)b.style.display='none'};sfx('tap')});document.getElementById('rpFollow').addEventListener('pointerdown',e=>e.stopPropagation());
 /* free zoom in replays, kept on whatever is under the cursor or between your fingers (mouse wheel, trackpad pinch or a two-finger pinch) */
@@ -8424,7 +8406,6 @@ function landFx(x,y){for(let k=0;k<10;k++){const d=k<5?-1:1;puff(x+d*(8+Math.ran
 let last=performance.now(),T=0,_dt=0,camTw=null;
 // a struggling Mac graphics process shows up as a very slow start (and then blank images). If the first frame on a desktop took over 10 s,
 // switch this tab to software canvases and reload once; ?cpu=0 in the address turns it back off
-let firstFrameChecked=false;
 let lastFrameAt=0;
 function frame(now){if(LEAVING)return;   /* handed over to the next scene: freeze on the last frame */
   if(now-lastFrameAt<1000/90&&!(typeof AISIM!=='undefined'&&AISIM)){requestAnimationFrame(frame);return}lastFrameAt=now;   /* fast screens: draw every other refresh (~60 fps) */
@@ -8468,7 +8449,7 @@ function talkTick(dt){if(!REPLAY)return;if(!TALK.el){TALK.on=store.get('rpTalk',
     e.innerHTML='<div class="bub"><span></span></div><button class="mic" aria-label="Commentary on or off"><svg viewBox="0 0 24 24"><rect class="mb" x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="#ffd45a" stroke="#17120e" stroke-width="1.8"/><path class="ms" d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="#ffd45a" stroke-width="2" stroke-linecap="round"/><g class="sl"><path d="M4.5 3.5l15 17" stroke="#17120e" stroke-width="5.5" stroke-linecap="round"/><path d="M4.5 3.5l15 17" stroke="#ff5a4a" stroke-width="2.6" stroke-linecap="round"/></g></svg></button>';
     document.body.appendChild(e);TALK.el=e;const b=e.querySelector('.mic');b.addEventListener('pointerdown',ev=>ev.stopPropagation());
     b.addEventListener('click',ev=>{ev.stopPropagation();TALK.on=!TALK.on;store.set('rpTalk',TALK.on);e.classList.toggle('off',!TALK.on);sfx('tick');b.animate([{transform:'scale(.84)'},{transform:'scale(1.1)'},{transform:'scale(1)'}],{duration:300,easing:'ease-out'});talkShow()})}
-  const el=TALK.el;el.style.top=Math.round(roadTop()-50)+'px';{const h=introOn();if(el._ih!==h){el._ih=h;el.style.transition='opacity .35s';el.style.opacity=h?'0':'';el.style.pointerEvents=h?'none':''}}TALK.t+=dt;
+  const el=TALK.el;setSt(el,'top',Math.round(roadTop()-50)+'px');{const h=introOn();if(el._ih!==h){el._ih=h;el.style.transition='opacity .35s';el.style.opacity=h?'0':'';el.style.pointerEvents=h?'none':''}}TALK.t+=dt;
   const hold=TALK.cur?Math.max(.9,(TALK.cur.pri>=3?2.1:1.6)-TALK.q.length*.35):0;
   if((!TALK.cur||TALK.t>=hold)&&TALK.q.length){const was=el.classList.contains('out');TALK.cur=TALK.q.shift();TALK.t=0;el.classList.toggle('hot',TALK.cur.pri>=3);const sp=el.querySelector('span');sp.textContent=TALK.cur.txt;
     if(TALK.on){if(was)sp.animate([{transform:'translateX(-12px)',opacity:0},{transform:'none',opacity:1}],{duration:220,easing:'ease-out'});el.querySelector('.mic svg').animate([{transform:'scale(1)'},{transform:'scale(1.22)'},{transform:'scale(1)'}],{duration:260,easing:'ease-out'})}talkShow()}
@@ -8486,6 +8467,7 @@ function simStep(dt){
   for(const c of cats)tinkerDisarmHere(c);   // catches anything the entry triggers don't (a trap becoming ready while he's there, mid-jump room changes)
   updateFog(dt);updateVault(dt);updateDogs(dt);updateTraps(dt);updateHealth(dt);updateShrooms(dt);updateL2(dt);updateL3(dt);updateL4(dt);updateL5(dt);updateLasers(dt);updatePhantoms(dt);updateL23b(dt);updateTdoors(dt);updateLootDrop(dt);updateEscape(dt);
 }
+const $idC={},$id=k=>$idC[k]||($idC[k]=document.getElementById(k)),setSt=(el,k,v)=>{const p='_st_'+k;if(el[p]!==v){el[p]=v;el.style[k]=v}};
 function frameRest(dt){
   {const mt=isPOV()&&!drag?1:0;mmE+=(mt-mmE)*Math.min(1,dt*7);if(Math.abs(mmE-mt)<.002)mmE=mt;}
   updateTrans(dt);
@@ -8508,9 +8490,10 @@ function frameRest(dt){
   if(drag){const target=drag.y<roadTop()-4?CAT_WORLD*cam.z:roadCatSize();drag.sz+=(target-drag.sz)*Math.min(1,dt*14);drag.lift=Math.min(1,(drag.lift||0)+dt/.16);hubDangleSwing(drag,dt)}
   if(hintT>0){hintT-=dt;hint.style.opacity=Math.min(1,Math.max(0,hintT))}
   tutTick(dt);sgTick(dt);
-  if(MODE==='security'){const b=document.getElementById('secTest');b.style.top=Math.round(secBar.getBoundingClientRect().bottom+8)+'px'}
-  if(TEST_HEIST){const b=document.getElementById('testEdit');b.style.display='flex';b.classList.toggle('off',!!(gameOver||trans||introOn()));b.style.top=Math.round(Math.max(safeTop+10,mmH()*mmE+8))+'px'}
-  if(REPLAY){const b=document.getElementById('replayBar');b.style.display='flex';b.classList.toggle('off',!!trans||introOn()||document.documentElement.classList.contains('booting'));const bt=Math.round(Math.max(safeTop+10,mmH()*mmE+8));b.style.top=bt+'px';const fb=document.getElementById('rpFollow');fb.style.top=(bt+b.offsetHeight+10)+'px';if(trans||gameOver)fb.style.display='none';else if(rpFree&&fb.style.display==='none')fb.style.display='flex'}else{const fb=document.getElementById('rpFollow');if(fb.style.display!=='none')fb.style.display='none'}
+  /* the floating buttons: styles are only written when they change, so the page never has to redo its layout every frame */
+  if(MODE==='security'){const b=$id('secTest');setSt(b,'top',Math.round(secBar.getBoundingClientRect().bottom+8)+'px')}
+  if(TEST_HEIST){const b=$id('testEdit');setSt(b,'display','flex');b.classList.toggle('off',!!(gameOver||trans||introOn()));setSt(b,'top',Math.round(Math.max(safeTop+10,mmH()*mmE+8))+'px')}
+  if(REPLAY){const b=$id('replayBar');setSt(b,'display','flex');b.classList.toggle('off',!!trans||introOn()||document.documentElement.classList.contains('booting'));const bt=Math.round(Math.max(safeTop+10,mmH()*mmE+8));setSt(b,'top',bt+'px');const fb=$id('rpFollow');if(b._bh==null||b._bt!==bt){b._bt=bt;b._bh=b.offsetHeight}setSt(fb,'top',(bt+b._bh+10)+'px');if(trans||gameOver)fb.style.display='none';else if(rpFree&&fb.style.display==='none')fb.style.display='flex'}else{const fb=$id('rpFollow');if(fb.style.display!=='none')fb.style.display='none'}
 }
 function drawSkillGlyph(c,bx,by,ps){
     c.fillStyle='#fff';c.strokeStyle='#fff';c.lineWidth=1.6;c.lineCap='round';
@@ -8559,16 +8542,20 @@ function drawCelestialSky(c,NIGHT,off,TOD){if(!CEL||CEL.W!==Math.round(SW)||CEL.
     for(const b of CEL.B){const x=b.x*SW,y=b.y*SHh+dy,tw=.55+.45*Math.sin(T*b.sp+b.ph),a=N*tw;c.save();c.globalCompositeOperation='lighter';c.fillStyle=`rgba(${b.col},${a})`;c.beginPath();c.arc(x,y,b.s*.55,0,7);c.fill();
       c.globalAlpha=a*.7;c.fillRect(x-b.s*2.6,y-.4,b.s*5.2,.8);c.fillRect(x-.4,y-b.s*2.6,.8,b.s*5.2);c.restore()}}   /* bright stars with glints */
   // the ringed planet (by day a pale ghost of itself)
-  {const px=SW*.9,py=SHh*.36+off*.04,r=Math.min(SW,SHh)*.055,a=.35+.65*N;c.save();c.globalAlpha=a;c.translate(px,py);c.rotate(-.35);
-    const ring=(back)=>{c.save();c.beginPath();c.rect(-r*2.6,back?-r*1.2:0,r*5.2,r*1.2);c.clip();c.lineWidth=r*.22;c.strokeStyle='rgba(235,205,150,.55)';c.beginPath();c.ellipse(0,0,r*2,r*.5,0,0,7);c.stroke();c.lineWidth=r*.08;c.strokeStyle='rgba(255,240,210,.5)';c.beginPath();c.ellipse(0,0,r*2.35,r*.6,0,0,7);c.stroke();c.restore()};
-    ring(true);const pg=c.createLinearGradient(-r,-r,r,r);pg.addColorStop(0,'#f1d8a8');pg.addColorStop(.5,'#c98f6a');pg.addColorStop(1,'#5a3a5a');c.fillStyle=pg;c.beginPath();c.arc(0,0,r,0,7);c.fill();
-    c.save();c.clip();for(let k=-3;k<=3;k++){c.fillStyle=k%2?'rgba(120,70,60,.18)':'rgba(255,235,200,.14)';c.fillRect(-r,k*r*.26-r*.08,r*2,r*.16)}const sh=c.createRadialGradient(r*.6,r*.6,r*.2,r*.6,r*.6,r*1.6);sh.addColorStop(0,'rgba(0,0,20,.55)');sh.addColorStop(1,'rgba(0,0,20,0)');c.fillStyle=sh;c.fillRect(-r,-r,r*2,r*2);c.restore();
-    ring(false);c.restore()}
+  {const px=SW*.9,py=SHh*.36+off*.04,r=Math.min(SW,SHh)*.055,a=.35+.65*N,pk=r.toFixed(2)+'|'+dpr;   /* drawn once into its own canvas (it never changes), then just placed each frame */
+    if(!CEL.pl||CEL.pl.k!==pk){const S=r*5.4,cv=mk(Math.ceil(S*dpr),Math.ceil(S*dpr)),m=cv.getContext('2d');m.setTransform(dpr,0,0,dpr,0,0);m.translate(S/2,S/2);m.rotate(-.35);planetDraw(m,r);CEL.pl={k:pk,cv,S}}
+    c.save();c.globalAlpha=a;c.drawImage(CEL.pl.cv,px-CEL.pl.S/2,py-CEL.pl.S/2,CEL.pl.S,CEL.pl.S);c.restore()}
   // daytime: a 22-degree halo round the sun with two sun dogs
   if(TOD&&TOD.sun>0&&N<.98){const sx=SW*(.08+.84*TOD.hp),sy=SHh*(.4-.28*TOD.sun)+off*.04,R0=120,a=(1-N)*.6;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=a;
     c.lineWidth=10;c.strokeStyle='rgba(255,235,210,.12)';c.beginPath();c.arc(sx,sy,R0,0,7);c.stroke();c.lineWidth=3;c.strokeStyle='rgba(255,190,150,.12)';c.beginPath();c.arc(sx,sy,R0-6,0,7);c.stroke();c.strokeStyle='rgba(150,200,255,.12)';c.beginPath();c.arc(sx,sy,R0+6,0,7);c.stroke();
     for(const d of [-1,1]){const dx=sx+d*R0,g=c.createRadialGradient(dx,sy,1,dx,sy,22);g.addColorStop(0,'rgba(255,250,230,.75)');g.addColorStop(.4,'rgba(255,200,170,.3)');g.addColorStop(1,'rgba(160,200,255,0)');c.fillStyle=g;c.beginPath();c.ellipse(dx,sy,14,22,0,0,7);c.fill()}
     c.restore()}}
+/* the ringed planet, drawn at the origin (the sky caches it) */
+function planetDraw(c,r){
+    const ring=(back)=>{c.save();c.beginPath();c.rect(-r*2.6,back?-r*1.2:0,r*5.2,r*1.2);c.clip();c.lineWidth=r*.22;c.strokeStyle='rgba(235,205,150,.55)';c.beginPath();c.ellipse(0,0,r*2,r*.5,0,0,7);c.stroke();c.lineWidth=r*.08;c.strokeStyle='rgba(255,240,210,.5)';c.beginPath();c.ellipse(0,0,r*2.35,r*.6,0,0,7);c.stroke();c.restore()};
+    ring(true);const pg=c.createLinearGradient(-r,-r,r,r);pg.addColorStop(0,'#f1d8a8');pg.addColorStop(.5,'#c98f6a');pg.addColorStop(1,'#5a3a5a');c.fillStyle=pg;c.beginPath();c.arc(0,0,r,0,7);c.fill();
+    c.save();c.clip();for(let k=-3;k<=3;k++){c.fillStyle=k%2?'rgba(120,70,60,.18)':'rgba(255,235,200,.14)';c.fillRect(-r,k*r*.26-r*.08,r*2,r*.16)}const sh=c.createRadialGradient(r*.6,r*.6,r*.2,r*.6,r*.6,r*1.6);sh.addColorStop(0,'rgba(0,0,20,.55)');sh.addColorStop(1,'rgba(0,0,20,0)');c.fillStyle=sh;c.fillRect(-r,-r,r*2,r*2);c.restore();
+    ring(false)}
 function silPagoda(c,x,y,s,col){c.save();c.translate(x,y);c.scale(s,s);c.fillStyle=col;
   for(let i=0;i<4;i++){const w=46-i*9,yy=-i*22;c.beginPath();c.moveTo(-w,yy-8);c.quadraticCurveTo(-w*.5,yy-14,0,yy-16);c.quadraticCurveTo(w*.5,yy-14,w,yy-8);c.lineTo(w*.7,yy-6);c.lineTo(-w*.7,yy-6);c.closePath();c.fill();c.fillRect(-w*.42,yy-6,w*.84,10)}
   c.fillRect(-1.5,-110,3,26);c.restore()}
@@ -8781,7 +8768,7 @@ function draw(){
   // ---- near road ----
   c.setTransform(dpr,0,0,dpr,0,0);renderRoad();const rt=roadTop();c.drawImage(roadC,0,rt,SW,RHv+UB);if(rt+RHv+UB<SHh){if(roadAvgK!==roadKey){roadAvgK=roadKey;try{const m=(roadAvgC||(roadAvgC=document.createElement('canvas'))).getContext('2d',{willReadFrequently:true});roadAvgC.width=roadAvgC.height=1;m.drawImage(roadC,0,roadC.height-4,roadC.width,4,0,0,1,1);const d=m.getImageData(0,0,1,1).data;roadAvg=`rgb(${d[0]},${d[1]},${d[2]})`}catch(e){roadAvg='#1a1612'}}c.fillStyle=roadAvg;c.fillRect(0,rt+RHv+UB-.5,SW,SHh-(rt+RHv+UB)+1)}   /* the road band is briefly taller than the road (leaving the editor, whose tray covered it): carry the road's bottom edge down to the screen's edge, so there's never a gap */ // road runs all the way to the screen edge
   if(TOD&&NIGHT<.99){const d=1-NIGHT;c.save();c.globalCompositeOperation='soft-light';c.fillStyle=TOD.w>.05?`rgba(255,150,80,${.45*d*TOD.w})`:`rgba(255,240,210,${.42*d})`;c.fillRect(0,0,SW,SHh);c.restore()}   // day lightens the manor a touch, dusk and dawn warm it
-  if(!HUB){if(introOn())drawIntro(c);else drawCardsPop(c)}
+  if(!HUB&&!introOn())drawCardsPop(c);   /* during the intro's camera move the portraits aren't on screen yet */
   for(const ct of cats){if(!ct.ret)continue;const r=cardRect(ct.slot),k=1-Math.pow(1-ct.ret.t,3),tx=r.cx,ty=r.y+r.h*.85;
     c.globalAlpha=1-k*.8;drawCat(c,ct.ret.x+(tx-ct.ret.x)*k,ct.ret.y+(ty-ct.ret.y)*k,ct.ret.sz*(1-k*.5),1,ct,1,true);c.globalAlpha=1}
   c.globalCompositeOperation='lighter';
@@ -8801,7 +8788,6 @@ function draw(){
   if(trans){const w=Math.round(SW*dpr),h=Math.round(SHh*dpr);if(tcv.width!==w||tcv.height!==h){tcv.width=w;tcv.height=h}tctx.setTransform(1,0,0,1,0,0);tctx.clearRect(0,0,w,h);tcDirty=true;drawTrans(tctx)}
   else if(tcDirty){tcv.width=1;tcv.height=1;tcDirty=false}
 }
-let CARD_NOCAT=false;   /* the heist intro draws a portrait's frame empty while its cat leaps into it */
 function drawCard(c,ct){const GA=c.globalAlpha;   /* drawn at whatever opacity it's given (the heist intro fades portraits in) */
   const r=cardRect(ct.slot),k=ct.k,active=!!ct.cell&&!isOut(ct),sel=ct===selCat,P=r.w,ghost=ct.dragging||!!ct.ret;
   const x=r.x,y=r.y+(sel?-4:0);
@@ -8814,7 +8800,7 @@ function drawCard(c,ct){const GA=c.globalAlpha;   /* drawn at whatever opacity i
   c.save();rr(c,ix,iy,iw,iw,9);c.clip();
   c.globalAlpha=.12*GA;c.fillStyle='#fff';for(let a=0;a<8;a++){c.beginPath();c.moveTo(ix+iw/2,iy+iw*.55);c.arc(ix+iw/2,iy+iw*.55,iw,a*.785+T*.1,a*.785+.3+T*.1);c.closePath();c.fill()}c.globalAlpha=GA;
   const sz=iw*1.4,PP=ct.pose||{},hcx=ix+iw/2,hcy=iy+iw*.6;c.globalAlpha=(ghost&&!active?.22:1)*GA;
-  if(!CARD_NOCAT){const ppx=Math.ceil(iw*dpr),key=k.name+'|'+(ct.phantom?1:0)+'|'+(ct.fainted?1:0)+'|'+ppx+'|'+Math.floor(T*12);let pc=ct._cardPC;   /* the portrait, redrawn 12 times a second into its own canvas */
+  {const ppx=Math.ceil(iw*dpr),key=k.name+'|'+(ct.phantom?1:0)+'|'+(ct.fainted?1:0)+'|'+ppx+'|'+Math.floor(T*12);let pc=ct._cardPC;   /* the portrait, redrawn 12 times a second into its own canvas */
     if(!pc||pc.key!==key){if(!pc)pc=ct._cardPC={cv:document.createElement('canvas'),key:''};if(pc.cv.width!==ppx){pc.cv.width=pc.cv.height=ppx}const g=pc.cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,ppx,ppx);g.setTransform(dpr,0,0,dpr,-ix*dpr,-iy*dpr);
       ct.pose={};drawCat(g,hcx-.19*sz,hcy+.62*sz,sz,1,ct,1,false);ct.pose=PP;pc.key=key}
     c.drawImage(pc.cv,ix,iy,iw,iw)}c.globalAlpha=GA;
@@ -8838,11 +8824,6 @@ function drawCard(c,ct){const GA=c.globalAlpha;   /* drawn at whatever opacity i
     c.fillStyle='#f2fff5';c.beginPath();c.ellipse(bx,by+2.2,3.6,3,0,0,7);c.fill();
     for(const [dx,dy] of [[-4.2,-1.6],[-1.5,-4.4],[1.5,-4.4],[4.2,-1.6]]){c.beginPath();c.ellipse(bx+dx,by+dy,1.45,1.8,dx*.12,0,7);c.fill()}
     c.restore()}
-}
-function drawUIBar(c){
-  const y=SHh-UB;const g=c.createLinearGradient(0,y,0,SHh);g.addColorStop(0,'#3a2715');g.addColorStop(1,'#20150a');c.fillStyle=g;c.fillRect(0,y,SW,UB);
-  c.fillStyle='rgba(255,220,160,.05)';for(let x=0;x<SW;x+=7)c.fillRect(x,y,2,UB);
-  c.fillStyle=OUT;c.fillRect(0,y-2,SW,3);c.fillStyle='#d9a848';c.fillRect(0,y+1,SW,2.5);
 }
 /* ============ MINIMAP ============ */
 function roomInfo(f,cc){const o=fogAt(f,cc);
@@ -8971,15 +8952,19 @@ function mmCatIcon(c,k,x,y,r){const K=k.k,lw=Math.max(1.3,r*.16);c.save();c.tran
   c.beginPath();c.moveTo(-r*.13,r*.28);c.lineTo(r*.13,r*.28);c.lineTo(0,r*.42);c.closePath();c.fillStyle='#e86a86';c.fill();
   head();c.lineWidth=lw;c.strokeStyle=OUT;c.stroke();c.restore()}
 let miruV=0,miruT=0;
+let mmFrame=null;
 function drawMinimap(c){
   const H=mmH(),e=1-Math.pow(1-mmE,3),y0=-(1-e)*(H+8);
   c.save();c.translate(0,y0);
   // frame + inner panel
-  let g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2b1d11');g.addColorStop(1,'#3d2916');c.fillStyle=g;c.fillRect(0,0,SW,H);
-  c.fillStyle='rgba(255,220,160,.05)';for(let x=0;x<SW;x+=7)c.fillRect(x,0,2,H);
-  rr(c,8,safeTop+6,SW-16,H-safeTop-14,12);g=c.createLinearGradient(0,safeTop,0,H);g.addColorStop(0,'#16203d');g.addColorStop(1,'#0e1428');c.fillStyle=g;c.fill();
-  c.lineWidth=3;c.strokeStyle=OUT;c.stroke();rr(c,11,safeTop+9,SW-22,H-safeTop-20,10);c.lineWidth=1;c.strokeStyle='rgba(255,220,160,.12)';c.stroke();
-  c.fillStyle=OUT;c.fillRect(0,H-6,SW,2);c.fillStyle='#d9a848';c.fillRect(0,H-4,SW,3);c.fillStyle=OUT;c.fillRect(0,H-1,SW,1.5);
+  {const k=SW+'|'+H+'|'+safeTop+'|'+dpr;if(!mmFrame||mmFrame.k!==k){const cv=mk(Math.ceil(SW*dpr),Math.ceil(H*dpr)),m=cv.getContext('2d');m.setTransform(dpr,0,0,dpr,0,0);   /* the panel itself never changes: drawn once, then placed */
+    let g=m.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2b1d11');g.addColorStop(1,'#3d2916');m.fillStyle=g;m.fillRect(0,0,SW,H);
+    m.fillStyle='rgba(255,220,160,.05)';for(let x=0;x<SW;x+=7)m.fillRect(x,0,2,H);
+    rr(m,8,safeTop+6,SW-16,H-safeTop-14,12);g=m.createLinearGradient(0,safeTop,0,H);g.addColorStop(0,'#16203d');g.addColorStop(1,'#0e1428');m.fillStyle=g;m.fill();
+    m.lineWidth=3;m.strokeStyle=OUT;m.stroke();rr(m,11,safeTop+9,SW-22,H-safeTop-20,10);m.lineWidth=1;m.strokeStyle='rgba(255,220,160,.12)';m.stroke();
+    m.fillStyle=OUT;m.fillRect(0,H-6,SW,2);m.fillStyle='#d9a848';m.fillRect(0,H-4,SW,3);m.fillStyle=OUT;m.fillRect(0,H-1,SW,1.5);mmFrame={k,cv}}
+    c.drawImage(mmFrame.cv,0,0,SW,H)}
+  let g;
   // header: mini portrait + name / room info
   const ct=selCat,hy=safeTop+24;
   if(ct&&ct.cell){const {f,c:cc}=vcellOf(ct);
@@ -8996,7 +8981,6 @@ function drawMinimap(c){
   c.beginPath();c.moveTo(ox-7,oy-1);c.quadraticCurveTo(ox+tw*.1,oy-4,ox+tw*.16,oy-10);c.lineTo(ox+tw*.84,oy-10);c.quadraticCurveTo(ox+tw*.9,oy-4,ox+tw+7,oy-1);c.closePath();
   c.fillStyle='#2c3b6e';c.fill();c.lineWidth=1.6;c.strokeStyle=OUT;c.stroke();
   c.font='800 9px system-ui,sans-serif';c.textAlign='right';
-  const curF=ct&&ct.cell?vcellOf(ct).f:-1;
   
   for(let f=0;f<FLOORS;f++)for(let cc=0;cc<NC;cc++){const x=ox+cc*cw+gap/2,y=oy+(FLOORS-1-f)*chh+gap/2,w=cw-gap,h=chh-gap,o=fogAt(f,cc);
     rr(c,x,y,w,h,cr);
