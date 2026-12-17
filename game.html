@@ -2505,7 +2505,7 @@ function drawCat(c,x,y,sz,ppu,cat,face,mov){
   if(k.pat==='phantom'){phantomVeins(c,[[[-.04,-.25],[-.01,-.18],[-.06,-.13]],[[.2,-.24],[.16,-.17],[.19,-.11]]],lw);const pu=.6+.4*Math.sin(T*2.4);c.fillStyle=`rgba(127,246,255,${.3*pu})`;c.beginPath();c.arc(.08,-.165,.05,0,7);c.fill();c.beginPath();c.moveTo(.08,-.215);c.lineTo(.105,-.165);c.lineTo(.08,-.115);c.lineTo(.055,-.165);c.closePath();c.fillStyle=`rgba(210,255,252,${.9*pu})`;c.fill()}   // a glowing spirit mark on the brow
   c.fillStyle='rgba(255,255,255,.2)';c.beginPath();c.ellipse(-.08,-.15,.1,.05,-.4,0,7);c.fill();
   furStrokes(c,catFur(cat).head,k,lw);
-  c.fillStyle=k.mask;c.beginPath();c.moveTo(-.3,-.08);c.quadraticCurveTo(.05,-.14,.3,-.07);c.lineTo(.3,.06);c.quadraticCurveTo(.05,.02,-.3,.07);c.closePath();c.fill();
+  c.fillStyle=k.mask;c.beginPath();c.moveTo(-.36,-.072);c.quadraticCurveTo(.05,-.147,.36,-.066);c.lineTo(.36,.064);c.quadraticCurveTo(.05,.02,-.36,.076);c.closePath();c.fill();   /* runs past the head's edge (clipped to it), so no fur shows at the sides */
   catShade(c,-.28,-.25,.56,.5,sz,ppu,.8);
   if(W>.25){c.strokeStyle='rgba(150,30,40,.75)';c.lineWidth=.018;for(const [sx,sy] of [[-.16,-.16],[-.11,-.19]]){c.beginPath();c.moveTo(sx,sy);c.lineTo(sx+.06,sy+.07);c.stroke()}}
   if(W>.75){c.fillStyle='rgba(80,40,90,.35)';c.beginPath();c.ellipse(.17,-.01,.08,.075,0,0,7);c.fill()}
@@ -2516,7 +2516,7 @@ function drawCat(c,x,y,sz,ppu,cat,face,mov){
   if(W>.25){ // band-aid on the cheek
     c.save();c.translate(-.1,.09);c.rotate(-.4);rr(c,-.05,-.017,.1,.034,.015);c.fillStyle='#e8c79a';c.fill();c.lineWidth=lw*.6;c.strokeStyle=OUT;c.stroke();
     c.fillStyle='rgba(120,80,40,.5)';for(const dx of [-.008,.008])for(const dy of [-.006,.006]){c.beginPath();c.arc(dx,dy,.004,0,7);c.fill()}c.restore()}
-  c.save();head();c.clip();c.beginPath();c.moveTo(-.33,-.075);c.quadraticCurveTo(.05,-.145,.33,-.07);c.moveTo(-.33,.072);c.quadraticCurveTo(.05,.02,.33,.062);c.lineWidth=lw*.8;c.strokeStyle=OUT;c.stroke();c.restore();   /* the bandana's edges, kept inside the head so they stop at its outline */
+  c.save();head();c.clip();c.beginPath();c.moveTo(-.36,-.072);c.quadraticCurveTo(.05,-.147,.36,-.066);c.moveTo(-.36,.076);c.quadraticCurveTo(.05,.02,.36,.064);c.lineWidth=lw*.8;c.strokeStyle=OUT;c.stroke();c.restore();   /* the bandana's edges, kept inside the head so they stop at its outline */
   const squint=(sneak?.7:1)*(1-.45*(P.focus||0));
   for(const [ex,er] of [[0,.062],[.17,.055]]){
     if(k.pat==='phantom'){const gl=.75+.25*Math.sin(T*5+ex*9);   // hollow black sockets in the bone mask, a cold slit of light in each
@@ -3066,7 +3066,7 @@ function catAt(sx,sy){
   if(isPOV()&&sy<mmH()*mmE)return null;
   const p=toWorld(sx,sy);let best=null,bd=1e9;for(const c of cats){if(!c.cell)continue;const q=catWorldPos(c);
     const d=Math.hypot(p.x-q.x,p.y-(q.y-CAT_WORLD*.45));if(Math.abs(p.x-q.x)<CAT_WORLD*.7&&p.y<q.y+8&&p.y>q.y-CAT_WORLD*1.1&&d<bd){bd=d;best=c}}return best}
-cv.addEventListener('pointerdown',e=>{if(e.isPrimary&&e.pointerType==='touch'&&(ptrs.size||hubPtrs.size))forgetAllPointers();if(isHub()){cv.setPointerCapture(e.pointerId);hubDown(e);return}if(introOn()){INTRO.fast=true;return}cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});anim=null;vel={x:0,y:0};
+cv.addEventListener('pointerdown',e=>{if(e.isPrimary&&e.pointerType==='touch'&&(ptrs.size||hubPtrs.size))forgetAllPointers();if(isHub()){cv.setPointerCapture(e.pointerId);hubDown(e);return}if(introOn())return;cv.setPointerCapture(e.pointerId);   /* the intro always plays through: taps wait for it */ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});anim=null;vel={x:0,y:0};
   if(ptrs.size===1){swipe={x:e.clientX,y:e.clientY,t:performance.now()};
     if(!gameOver&&selCat&&selCat.netted&&e.clientY<roadTop()&&!(isPOV()&&e.clientY<mmH()*mmE)){const o=catAt(e.clientX,e.clientY);if(!(o&&o!==selCat&&o.cell&&!isOut(o))){netTap(selCat);swipe=null;return}}  // tapping another cat switches to it
     const c=catAt(e.clientX,e.clientY);
@@ -3123,7 +3123,7 @@ const liveHeld=()=>heldKeys.length?KEYDIR[heldKeys[heldKeys.length-1]]:null;
 function heldDir(){return MODE==='heist'&&inSim?SIMHELD:liveHeld()}
 addEventListener('keyup',e=>{const k=(e.key||'').toLowerCase(),i=heldKeys.indexOf(k);if(i>=0)heldKeys.splice(i,1)});
 addEventListener('blur',()=>heldKeys.length=0);
-addEventListener('keydown',e=>{if(!e.key)return;if(introOn())INTRO.fast=true;const kk=e.key.toLowerCase();   // autofill sends key events with no key name
+addEventListener('keydown',e=>{if(!e.key)return;if(introOn()&&MODE==='heist')return;const kk=e.key.toLowerCase();   // autofill sends key events with no key name
 if(KEYDIR[kk]&&!heldKeys.includes(kk))heldKeys.push(kk);
   if(isHub())return;const k=kk;if(winRun()||gameOver)return;
   if((k==='1'||k==='2'||k==='3')&&!e.repeat&&!REPLAY&&!drag){const ct=cats[+k-1];if(ct&&!isOut(ct)&&!ct.ret){e.preventDefault();selectCat(ct===selCat&&!ct.cell?null:ct);if(ct.cell){camFollow=true;anim=null}hideHint()}return}   // 1/2/3 pick a cat
