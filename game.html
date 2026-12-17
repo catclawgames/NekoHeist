@@ -1533,13 +1533,18 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
     /* Burglar (autumn maples): a soft breath of wind through the leaves, and now and then a far-off shakuhachi phrase, breathy and slow */
     if(n===3&&due('gust')){next('gust',8,14);nz(t,3.5+sr()*1.5,.035,700+sr()*150,1300+sr()*300,.5,'lowpass')}
     if(n===3&&due('flute')){next('flute',22,36);const sc=[293.7,349.2,392,440,523.3],N=2+Math.floor(sr()*2);let at=t,i0=1+Math.floor(sr()*3);
-      for(let k=0;k<N;k++){const f=sc[Math.max(0,Math.min(4,i0+(k?(sr()<.5?-1:1):0)))],d=1.3+sr()*.7;i0=sc.indexOf(f);
-        const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),vb=ac.createOscillator(),vg=ac.createGain(),lp=ac.createBiquadFilter();o.type='sine';o2.type='triangle';
-        o.frequency.setValueAtTime(f*.977,at);o.frequency.linearRampToValueAtTime(f,at+.28);o2.frequency.setValueAtTime(f*.977,at);o2.frequency.linearRampToValueAtTime(f,at+.28);   /* bends up into the note, as a shakuhachi does */
-        vb.frequency.value=4.8;vg.gain.setValueAtTime(0,at);vg.gain.linearRampToValueAtTime(f*.008,at+d*.8);vb.connect(vg);vg.connect(o.frequency);vg.connect(o2.frequency);
-        lp.type='lowpass';lp.frequency.value=1400;const v=.011*AV;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(v,at+.3);g.gain.setValueAtTime(v*.9,at+d*.7);g.gain.linearRampToValueAtTime(0,at+d);
-        const g2=ac.createGain();g2.gain.value=.35;o.connect(g);o2.connect(g2);g2.connect(g);g.connect(lp);lp.connect(sfxG);const r=ac.createGain();r.gain.value=1.1;lp.connect(r);r.connect(sfxRev);
-        o.start(at);o2.start(at);vb.start(at);o.stop(at+d+.05);o2.stop(at+d+.05);vb.stop(at+d+.05);ambNz(at,d*.9,.006*AV,f*2,f*2.4,2,'bandpass');at+=d*.92}}   /* (with a little breath noise on each note) */
+      /* a far-off shakuhachi: the tone is mostly breath - noise through narrow resonances at the note and its octave - over a soft pure core,
+         with a breathy 'chiff' at the start, a slow swell, a gently wandering pitch and a late vibrato, all washed in reverb */
+      for(let k=0;k<N;k++){const f=sc[Math.max(0,Math.min(4,i0+(k?(sr()<.5?-1:1):0)))],d=1.4+sr()*.8;i0=sc.indexOf(f);const v=.012*AV,out=ac.createGain(),lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;out.connect(lp);lp.connect(sfxG);const rv=ac.createGain();rv.gain.value=1.3;lp.connect(rv);rv.connect(sfxRev);
+        out.gain.setValueAtTime(0,at);out.gain.linearRampToValueAtTime(v*.55,at+.12);out.gain.linearRampToValueAtTime(v,at+d*.45);out.gain.setValueAtTime(v,at+d*.7);out.gain.linearRampToValueAtTime(0,at+d);
+        const vb=ac.createOscillator(),vg=ac.createGain(),dr=ac.createOscillator(),dg=ac.createGain();vb.frequency.value=5+sr()*.6;vg.gain.setValueAtTime(0,at);vg.gain.setValueAtTime(0,at+d*.4);vg.gain.linearRampToValueAtTime(f*.006,at+d*.85);vb.connect(vg);
+        dr.frequency.value=.7+sr()*.5;dg.gain.value=f*.0035;dr.connect(dg);
+        const core=ac.createOscillator(),cg=ac.createGain();core.type='sine';core.frequency.setValueAtTime(f*.985,at);core.frequency.linearRampToValueAtTime(f,at+.22);cg.gain.value=.35;vg.connect(core.frequency);dg.connect(core.frequency);core.connect(cg);cg.connect(out);
+        for(const [m,q,gv] of [[1,34,3.2],[2,22,.9],[3,16,.25]]){const src=ac.createBufferSource(),bp=ac.createBiquadFilter(),bg=ac.createGain();src.buffer=noiseBuf;src.loop=true;bp.type='bandpass';bp.Q.value=q;bp.frequency.setValueAtTime(f*m*.985,at);bp.frequency.linearRampToValueAtTime(f*m,at+.22);
+          const fm=ac.createGain();fm.gain.value=m;vg.connect(fm);dg.connect(fm);fm.connect(bp.frequency);bg.gain.value=gv;src.connect(bp);bp.connect(bg);bg.connect(out);src.start(at,sr()*.5);src.stop(at+d+.05)}
+        const ch=ac.createBufferSource(),cbp=ac.createBiquadFilter(),cgn=ac.createGain();ch.buffer=noiseBuf;cbp.type='bandpass';cbp.frequency.value=f*5;cbp.Q.value=1.2;cgn.gain.setValueAtTime(0,at);cgn.gain.linearRampToValueAtTime(v*.9,at+.02);cgn.gain.exponentialRampToValueAtTime(.0003,at+.16);ch.connect(cbp);cbp.connect(cgn);cgn.connect(lp);ch.start(at,sr()*.5);ch.stop(at+.2);   /* the breathy attack */
+        const air=ac.createBufferSource(),abp=ac.createBiquadFilter(),ag=ac.createGain();air.buffer=noiseBuf;air.loop=true;abp.type='highpass';abp.frequency.value=3000;ag.gain.setValueAtTime(0,at);ag.gain.linearRampToValueAtTime(v*.08,at+.1);ag.gain.linearRampToValueAtTime(0,at+d);air.connect(abp);abp.connect(ag);ag.connect(lp);air.start(at,sr()*.5);air.stop(at+d+.05);   /* a little air around it */
+        core.start(at);vb.start(at);dr.start(at);core.stop(at+d+.05);vb.stop(at+d+.05);dr.stop(at+d+.05);at+=d*.94}}
     if(n===4&&due('wind')){next('wind',7,13);nz(t,4+sr()*2,.09,320+sr()*120,620+sr()*200,3.5,'bandpass')}   /* a moaning wind */
     if(n===4&&due('creak')){next('creak',14,26);const o=ac.createOscillator(),g=ac.createGain(),bp=ac.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(70,t);o.frequency.linearRampToValueAtTime(95,t+.7);bp.type='bandpass';bp.frequency.value=900;bp.Q.value=4;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.012*AV,t+.15);g.gain.linearRampToValueAtTime(0,t+.8);o.connect(bp);bp.connect(g);g.connect(sfxG);o.start(t);o.stop(t+.85)}   /* an old board creaks */
     /* Legend (celestial): deep and calm - a slow warm chord that swells in and out of the reverb, and now and then one soft low bell */
@@ -5986,31 +5991,30 @@ let trans=null;
    and each cat springs up into its portrait slot, the portrait popping in where it lands (left to right), then the manor banner
    comes in. Purely for show: it never touches the simulation or its random numbers, so replays stay exact. A tap (or key) hurries
    it along; in a replay, a cat being sent in ends it at once ---- */
-let INTRO=null;const IN_CAM=1.8,IN_W0=.95,IN_HOP=.46,IN_POP=.42;
+let INTRO=null;const IN_CAM=1.15,IN_W0=.95,IN_HOP=.46,IN_POP=.42;
 function introBegin(){INTRO=(typeof AISIM!=='undefined'&&AISIM)||!cats.length?null:{t:0,fast:false,done:false,tut:false,banner:false,c:cats.map(()=>({walk:0,hop:false,pop:false,px:null}))}}
 function introOn(){return!!(INTRO&&!INTRO.done)}
 const sstep=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
 /* the portraits pop up one after another, left to right, as the camera settles */
-const IN_P0=1.12,IN_STG=.15;   /* timed with the camera: they come up as it settles */
+const IN_P0=1.12,IN_STG=.12;   /* timed with the camera: they come up as it settles */
 function introPlan(){const N=cats.length,P=cardP(),C=cats.map((ct,i)=>({r:cardRect(i),pt:IN_P0+i*IN_STG}));return{N,P,C,end:C[N-1].pt+IN_POP}}
 function introTick(dt){if(!INTRO||INTRO.done||MODE!=='heist')return;
   if(gameOver||cats.some(k=>k.cell||k.escape||k.dragging)){introEnd();return}   /* a replay sending a cat in (or anything real happening) ends it straight away */
   const L=introPlan();if(!trans||trans.phase==='open')INTRO.t+=dt*(INTRO.fast?3.2:1);const t=INTRO.t;
-  L.C.forEach((q,i)=>{const st=INTRO.c[i];if(!st.pop&&t>=q.pt){st.pop=true;sfx('cardIn',i)}});
-  if(!INTRO.banner&&t>=L.end-.15)INTRO.banner=true;
   /* the camera: starts a little left and a little wider, then glides right and settles in on the usual starting view (ease in and out,
      with the ground kept at the same place on screen as it zooms) */
   const tv=selView(),save={...cam};Object.assign(cam,tv);clampCam();const to={...cam};Object.assign(cam,save);
-  const base=z=>GROUND_Y+BOT()/z-SHh/2/z,dy=to.y-base(to.z),e=1-Math.pow(1-Math.pow(Math.min(1,t/IN_CAM),2.6),3),z0=to.z*.8;   /* a slow drift over the wide view first, then it slides and focuses in, settling softly */
-  cam.z=Math.exp(Math.log(z0)+(Math.log(to.z)-Math.log(z0))*e);cam.x=to.x-SW*.3/to.z*(1-e);cam.y=base(cam.z)+dy;camTw=null;
-  if(t>=Math.max(L.end,IN_CAM)+.05)introEnd()}
-function introEnd(){if(!INTRO||INTRO.done)return;INTRO.done=true;INTRO.banner=true;const tv=selView();if(!cats.some(k=>k.cell||k.escape)){Object.assign(cam,tv);clampCam();camTw=null}
+  const base=z=>GROUND_Y+BOT()/z-SHh/2/z,dy=to.y-base(to.z),e=1-Math.pow(1-Math.pow(Math.min(1,t/IN_CAM),2.2),3),z0=to.z*.9;   /* starts a little wider and to the left, then slides and focuses in, settling softly */
+  cam.z=Math.exp(Math.log(z0)+(Math.log(to.z)-Math.log(z0))*e);cam.x=to.x-SW*.16/to.z*(1-e);cam.y=base(cam.z)+dy;camTw=null;
+  if(t>=IN_CAM)introEnd()}
+function introEnd(){if(!INTRO||INTRO.done)return;INTRO.done=true;INTRO.banner=true;INTRO.popT0=cats.some(k=>k.cell||k.escape)?-99:T;   /* the portraits pop in now, with the game already taking input */const tv=selView();if(!cats.some(k=>k.cell||k.escape)){Object.assign(cam,tv);clampCam();camTw=null}
   if(INTRO.tut&&!REPLAY&&!TEST_HEIST)try{tutStart()}catch(e){}}
-function drawIntro(c){const L=introPlan(),t=INTRO.t,P=L.P;
-  L.C.forEach((q,i)=>{if(t<q.pt)return;const ct=cats[i],r=q.r,cx=r.cx,cy=r.y+P/2,k=Math.min(1,(t-q.pt)/IN_POP),b=1.5,sc=k<1?.55+.45*(1+(b+1)*Math.pow(k-1,3)+b*Math.pow(k-1,2)):1;   /* springs up from a little lower, with a soft overshoot */
-    if(k<1){c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.35*(1-k);c.drawImage(glowW,cx-P,cy-P,P*2,P*2);c.restore()}
-    c.save();c.globalAlpha=Math.min(1,k/.2);c.translate(cx,cy+(1-Math.min(1,k*1.6))*P*.18);c.scale(sc,sc);c.translate(-cx,-cy);drawCard(c,ct);
-    if(k<1){rr(c,r.x,r.y,P,P,14);c.fillStyle=`rgba(255,248,228,${.3*(1-k)*(1-k)})`;c.fill()}c.restore();c.globalAlpha=1})}
+function drawIntro(c){}   /* during the camera move the portraits aren't on screen yet */
+/* the portraits pop up one after another as the game starts; each can be tapped the moment it appears */
+function drawCardsPop(c){const P=cardP();cats.forEach((ct,i)=>{const t0=INTRO&&INTRO.popT0!=null?INTRO.popT0+i*IN_STG:-99;if(ct.cell||ct.dragging||T>=t0+IN_POP){drawCard(c,ct);return}if(T<t0)return;
+  const st=INTRO.c[i];if(st&&!st.pop){st.pop=true;sfx('cardIn',i)}const r=cardRect(i),cx=r.cx,cy=r.y+P/2,k=Math.min(1,(T-t0)/IN_POP),b=1.5,sc=.55+.45*(1+(b+1)*Math.pow(k-1,3)+b*Math.pow(k-1,2));
+  c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.35*(1-k);c.drawImage(glowW,cx-P,cy-P,P*2,P*2);c.restore();
+  c.save();c.globalAlpha=Math.min(1,k/.2);c.translate(cx,cy+(1-Math.min(1,k*1.6))*P*.18);c.scale(sc,sc);c.translate(-cx,-cy);drawCard(c,ct);rr(c,r.x,r.y,P,P,14);c.fillStyle=`rgba(255,248,228,${.3*(1-k)*(1-k)})`;c.fill();c.restore();c.globalAlpha=1})}
 /* changing scene (hub, heist, test, replay) reloads the game page. Inside the shell (website / app) the shell loads the next scene
    in a fresh frame on top of this one and drops this one once it's up, so the screen never goes blank while the big page is
    parsed (that blank moment, and the frozen frame before it, were the little 'reset' chop). This page then goes quiet: no more
@@ -6100,8 +6104,6 @@ const WEATHER=[null,{col:['#ffffff','#e6eefc'],sz:3,fall:60,shape:'dot'},{col:['
 function txtPop(c,t,col,w){const q=t/.55;if(q<=0||q>=1)return;c.save();c.lineCap='round';const e=easeOut(q),a=1-q;
   c.globalCompositeOperation='lighter';c.globalAlpha=a*.5;c.drawImage(glowW,-w*1.1,-60,w*2.2,90);c.globalCompositeOperation='source-over';
   c.globalAlpha=a*a*.7;c.strokeStyle=col;c.lineWidth=2.4*(1-q)+.6;c.beginPath();c.ellipse(0,-14,w*.35+e*w*1.15,14+e*52,0,0,7);c.stroke();
-  c.fillStyle='#fff8e0';for(let i=0;i<8;i++){const an=i*.79+1,r=w*.5+e*w*(.8+(i%3)*.15),x=Math.cos(an)*r,y=-14+Math.sin(an)*r*.38,k=Math.max(0,Math.sin(q*Math.PI*2+i))*a*4;if(k<=.2)continue;
-    c.beginPath();for(let n=0;n<4;n++){const b=n*Math.PI/2;c.lineTo(x+Math.cos(b)*k,y+Math.sin(b)*k);c.lineTo(x+Math.cos(b+.78)*k*.3,y+Math.sin(b+.78)*k*.3)}c.fill()}
   c.restore()}
 /* the closing screen carries a faint pattern of the league: bamboo stalks, maple leaves, drifting fog, stars */
 const TPAT={};function transPat(c,n){if(n<2)return null;if(TPAT[n]!==undefined)return TPAT[n];const S=160,cv=mk(S,S),m=cv.getContext('2d');let q=n*1013;const Q=()=>(q=(q*16807)%2147483647)/2147483647;
@@ -6566,7 +6568,7 @@ function trapIconCv(id){return _icons[id]||(_icons[id]=(()=>{const cv2=mk(180,18
 /* a dog's face shot for icons: the dog exactly as the game draws it, framed on its head, with its shoulders fading out softly */
 function dogFaceCv(d,px){const cv=mk(px,px),m=cv.getContext('2d'),k=px/90;m.setTransform(k,0,0,k,0,0);m.lineJoin='round';m.lineCap='round';
   const fake={...d,state:'chase',face:1,walk:0,step:null,pursuing:false,t:9,crouch:0,ph:d.ph||0,cell:{f:0,c:0},blink:0},sz=128;
-  try{drawDogAwake(m,43-.33*sz,50+.55*sz,sz,2*k,fake)}catch(e){}
+  try{drawDogAwake(m,43-.33*sz,50+.55*sz,sz,.6*k,fake)}catch(e){}   /* drawn as for a smaller screen size, so its outlines come out bolder */
   m.setTransform(1,0,0,1,0,0);m.globalCompositeOperation='destination-in';const g=m.createRadialGradient(px*.5,px*.47,px*.34,px*.5,px*.47,px*.5);g.addColorStop(0,'#000');g.addColorStop(1,'rgba(0,0,0,0)');m.fillStyle=g;m.fillRect(0,0,px,px);m.globalCompositeOperation='source-over';
   return cv}
 function guardIconCv(d){const key='g'+d.name;return _icons[key]||(_icons[key]=dogFaceCv(d,180))}
@@ -8775,7 +8777,7 @@ function draw(){
   // ---- near road ----
   c.setTransform(dpr,0,0,dpr,0,0);renderRoad();const rt=roadTop();c.drawImage(roadC,0,rt,SW,RHv+UB);if(rt+RHv+UB<SHh){if(roadAvgK!==roadKey){roadAvgK=roadKey;try{const m=(roadAvgC||(roadAvgC=document.createElement('canvas'))).getContext('2d',{willReadFrequently:true});roadAvgC.width=roadAvgC.height=1;m.drawImage(roadC,0,roadC.height-4,roadC.width,4,0,0,1,1);const d=m.getImageData(0,0,1,1).data;roadAvg=`rgb(${d[0]},${d[1]},${d[2]})`}catch(e){roadAvg='#1a1612'}}c.fillStyle=roadAvg;c.fillRect(0,rt+RHv+UB-.5,SW,SHh-(rt+RHv+UB)+1)}   /* the road band is briefly taller than the road (leaving the editor, whose tray covered it): carry the road's bottom edge down to the screen's edge, so there's never a gap */ // road runs all the way to the screen edge
   if(TOD&&NIGHT<.99){const d=1-NIGHT;c.save();c.globalCompositeOperation='soft-light';c.fillStyle=TOD.w>.05?`rgba(255,150,80,${.45*d*TOD.w})`:`rgba(255,240,210,${.42*d})`;c.fillRect(0,0,SW,SHh);c.restore()}   // day lightens the manor a touch, dusk and dawn warm it
-  if(!HUB){if(introOn())drawIntro(c);else for(const ct of cats)drawCard(c,ct)}
+  if(!HUB){if(introOn())drawIntro(c);else drawCardsPop(c)}
   for(const ct of cats){if(!ct.ret)continue;const r=cardRect(ct.slot),k=1-Math.pow(1-ct.ret.t,3),tx=r.cx,ty=r.y+r.h*.85;
     c.globalAlpha=1-k*.8;drawCat(c,ct.ret.x+(tx-ct.ret.x)*k,ct.ret.y+(ty-ct.ret.y)*k,ct.ret.sz*(1-k*.5),1,ct,1,true);c.globalAlpha=1}
   c.globalCompositeOperation='lighter';
