@@ -4265,7 +4265,7 @@ function drawBananas(c,list=BANANAS,all=false){
     c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(x+2,fy+1,26*(1-(fy-y)/140),3.5,0,0,7);c.fill();drawPeel(c,x,y,rot,1)}}
 
 /* --- APPLE TREE: one apple to start, one more grows back after every visit (up to 3). They drop on the cat --- */
-const APPLE_DMG=[0,.14,.34,.6]; // total damage by how many apples fall at once
+const APPLE_DMG=[0,.18,.42,.72]; // total damage by how many apples fall at once (made a little stronger)
 const TREES=(L2ON?[[0,2],[2,5]]:[]).map(([f,c],i)=>({f,c,apples:1,target:1,next:2,grow:0,shakeT:9,regrow:0,ph:i*1.9}));
 const treeAt=(f,c)=>TREES.find(t=>t.f===f&&t.c===c);
 const fallingApples=[];
@@ -6476,7 +6476,7 @@ function flushRaids(){if(!ONLINE||!MYID||raidFlushing)return;const q=(prog.get('
   Promise.all(q.map(r=>Promise.resolve().then(()=>ONLINE.doc('raids/'+r.id).set(r.doc)).then(()=>drop(r.id)).catch(e=>{if(e&&e.code==='permission-denied')drop(r.id)})))   // denied = it's already on the server (records can't be overwritten) or was refused: stop retrying
     .finally(()=>{raidFlushing=false})}
 addEventListener('online',()=>{try{flushRaids()}catch(e){}});
-const GAME_V=44; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
+const GAME_V=45; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
 const RAID_KEEP_DAYS=30,RAID_KEEP_MAX=40,REPLAY_KEEP=10;   // the log lists up to 40 break-ins from the last 30 days; only the newest 10 keep a replay (and a copy on the server)
 function raidList(){const h=(prog.get('raidHist',[])||[]).filter(x=>x&&!RAIDS.some(r=>r.id===x.id));return[...RAIDS,...h].sort((a,b)=>b.at-a.at).slice(0,RAID_KEEP_MAX)}
 const DEF_WIN=12,DEF_LOSS=10; // your rank when someone raids you, at equal ranks: + for a base that held, - for a robbery
@@ -7343,7 +7343,8 @@ async function frSend(to,kind,status){const id=MYID+'_'+to;try{await ONLINE.doc(
 // first time: make a friend code nobody else has
 async function frMakeCode(){for(let n=0;n<6;n++){let c='';for(let i=0;i<8;i++)c+=FR_ABC[Math.floor(Math.random()*FR_ABC.length)];
     if(await frGet('codes/'+c))continue;try{await ONLINE.doc('codes/'+c).set({uid:MYID});return c}catch(e){}}return''}
-async function frInit(){if(!ONLINE||!MYID||FR.busy)return;if(FR.cacheMe&&FR.cacheMe!==MYID){FR.loaded=false;FR.list=[];FR.inc=[];FR.out=[];FR.raidIn={};FR.raidOut={};FR.cacheMe=null}FR.busy=true;try{
+async function frInit(){if(!ONLINE||!MYID)return;if(FR.busy)return FR.initP;FR.initP=frInitRun();return FR.initP}   /* a second caller waits for the load already under way */
+async function frInitRun(){if(FR.cacheMe&&FR.cacheMe!==MYID){FR.loaded=false;FR.list=[];FR.inc=[];FR.out=[];FR.raidIn={};FR.raidOut={};FR.cacheMe=null}FR.busy=true;try{
   const d=await frGet('friends/'+MYID);FR.doc=d;FR.list=d&&Array.isArray(d.list)?d.list.filter(x=>typeof x==='string'&&x!==MYID).slice(0,FR_MAX):[];FR.code=d&&typeof d.code==='string'?d.code:'';
   if(!FR.code)FR.code=await frMakeCode();
   const pubChanged=!d||JSON.stringify(d.pub||{})!==JSON.stringify(frPub())||d.code!==FR.code;if(pubChanged&&FR.code)await frSaveDoc();
@@ -7425,7 +7426,8 @@ async function openFriends(tab){if(tab)frTab=tab;
   const mySeq=panel._seq,stale=()=>panel._seq!==mySeq||panel.style.display!=='flex';
   panel.querySelectorAll('.frTabs button').forEach(b=>b.onclick=()=>{frTab=b.dataset.t;frRender(mySeq)});
   if(FR.loaded)frRender(mySeq);   /* seen this session already (e.g. back from a friend's profile): show it straight away, then freshen it quietly */
-  if(!FR.ready)await frInit();else{try{await frSync()}catch(e){}}if(stale())return;
+  if(!FR.ready)await Promise.race([frInit(),new Promise(r=>setTimeout(r,12000))]);else{try{await frSync()}catch(e){}}if(stale())return;
+  if(!FR.ready&&!FR.loaded){const bd=panel.querySelector('.frBody');if(bd)bd.innerHTML='<p class="muted">Can\'t reach the server right now. Friends show up once you\'re online.</p>';return}
   await frLoadPeople([...new Set([...FR.list,...FR.inc.map(r=>r.uid),...FR.out.map(r=>r.uid)])]);try{const ro=await frRows(ONLINE.collection('fraids').where('attacker','==',MYID).limit(40));FR.raidOut={};for(const r of ro)FR.raidOut[r.data.defender]=r.data}catch(e){}
   if(stale())return;{const card=panel.querySelector('.card'),st=card?card.scrollTop:0,inp=panel.querySelector('.frAdd input'),val=inp?inp.value:'';frRender(mySeq);const ni=panel.querySelector('.frAdd input');if(ni&&val)ni.value=val;if(card)card.scrollTop=st}FR.loaded=true;
   const sig=()=>JSON.stringify([FR.inc.map(r=>r.id),FR.out.map(r=>r.id),FR.list]);
@@ -7436,7 +7438,7 @@ async function openFriends(tab){if(tab)frTab=tab;
 function frRender(mySeq){if(panel._seq!==mySeq)return;const body=panel.querySelector('.frBody');if(!body)return;
   if(body.classList.contains('enter')){clearTimeout(body._pend);body._pend=setTimeout(()=>frRender(mySeq),Math.max(50,1000-(performance.now()-(body._eAt||0))));return}   /* fresh data landing while the cards are still rising in waits until they've settled, so they don't rise in twice */
   clearEl(body);
-  updateFrDot();frRenderReqs(body,mySeq);frRenderList(body,mySeq);frRenderAdd(body,mySeq);if(FR._stNext===mySeq)FR._stSeq=mySeq;if(panel._entered!==mySeq){panel._entered=mySeq;panelEnter(body)}applyListFocus('fr')}
+  try{updateFrDot();frRenderReqs(body,mySeq);frRenderList(body,mySeq);frRenderAdd(body,mySeq)}catch(e){console.error(e);body.appendChild(frEl('p','muted',"Something went wrong showing your friends. Close this and open it again."))}if(FR._stNext===mySeq)FR._stSeq=mySeq;if(panel._entered!==mySeq){panel._entered=mySeq;panelEnter(body)}applyListFocus('fr')}
 function frRenderReqs(body,mySeq){if(!FR.inc.length)return;body.appendChild(frEl('h3',null,'Requests'));for(const r of FR.inc){const row=frEl('div','frRow hot');row.appendChild(frAvatar(r.uid,36));const who=frEl('div','who');who.appendChild(frEl('b',null,frName(r.uid)));who.appendChild(frEl('small',null,'Wants to be friends · '+timeAgo(r.at)));who.onclick=()=>frProfile(r.uid,'req',r);row.appendChild(who);
     const bt=frEl('div','btns');const y=frEl('button','btn sm','Accept');y.onclick=async()=>{y.disabled=true;await frAccept(r);frRender(mySeq)};const n=frEl('button','btn sm warn','✕');n.setAttribute('aria-label','Decline');n.onclick=async()=>{await frDecline(r);frRender(mySeq)};bt.append(y,n);row.appendChild(bt);body.appendChild(row)}
   body.appendChild(frEl('h3',null,'Friends'))}
