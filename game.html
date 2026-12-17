@@ -5454,6 +5454,7 @@ function drawFireflyLures(c){for(let i=LPULSE.length-1;i>=0;i--){const P=LPULSE[
 const PHANTOMS=[];
 const phantomAt=(f,c)=>PHANTOMS.find(p=>p.f===f&&p.c===c);
 const PH_OPEN=.16,PH_HIT=.85,PH_CLOSE=1.25,PH_SLAM=1.5,PH_DONE=2.3,PH_N=7,PH_DW=104,PH_DH=112;
+const PH_COAT={base:'#1f3346',dark:'#0e1824',belly:'#35506a',tip:'#7ff6ff',pat:'phantom',eye:'#a6fff6',mask:'#dce6ea',sack:'#1a2633',acc:null};   // deep spectral blue with a bone-white mask, so it never reads as Shadow
 const phantomCoat=k=>k._ph||(k._ph={...k,...PH_COAT});
 const phHash=(i,s=0)=>{const v=Math.sin(i*127.1+s*311.7)*43758.5453;return v-Math.floor(v)};
 function triggerPhantom(ct){const vc=vcellOf(ct),p=phantomAt(vc.f,vc.c);if(!p)return;if(tryDisarm(ct,PHANTOMS,p,'Spirit gate'))return;heistEv('trap',ct,'Spirit gate');
@@ -6492,7 +6493,7 @@ function loadRaids(reuse){if(!ONLINE||!MYID)return Promise.resolve();const cr=!!
 async function loadRaids0(){if(!ONLINE||!MYID)return;try{flushRaids()}catch(e){}try{const snap=await ONLINE.collection('raids').where('defender','==',MYID).limit(200).get();const docs=snap.docs||snap||[];
   RAIDS=docs.map(d=>({id:d.id,...(typeof d.data==='function'?d.data():d.data)})).filter(r=>r&&r.at).sort((a,b)=>b.at-a.at);
   // tidy up: raids older than RAID_KEEP_DAYS are deleted unread; the rest count toward rank, then only the newest RAID_KEEP_MAX are kept
-  const cut=Date.now()-RAID_KEEP_DAYS*864e5;RAIDS=RAIDS.filter(r=>r.at>=cut&&!r.dormant);   // dormant: made while you were away 10+ raids, never counted
+  const cut=Date.now()-RAID_KEEP_DAYS*864e5,expired=RAIDS.filter(r=>r.at<cut||r.dormant);RAIDS=RAIDS.filter(r=>r.at>=cut&&!r.dormant);   // dormant: made while you were away 10+ raids, never counted
   if(!CLOUD_READY){updateRaidDot();return}   // save not settled yet (just signed in): list only, rank changes are applied once it is
   const seen=new Set(prog.get('seenRaids',[]));let delta=0,fresh=0,held=0;const fl=[];for(const r of RAIDS){if(seen.has(r.id))continue;seen.add(r.id);fresh++;fl.push(r);delta+=defDelta(r);if(!r.win)held++}if(held)store.set('defHeld',(store.get('defHeld',0)|0)+held);
   if(fresh){prog.set('seenRaids',[...seen].slice(-300));prog.set('unreadRaids',(prog.get('unreadRaids',0)|0)+fresh);prog.set('newRaids',[...new Set([...(prog.get('newRaids',[])||[]),...fl.map(r=>r.id)])].slice(-60));
@@ -7397,6 +7398,7 @@ function frWatch(uid,r){if(!r||r.seed==null||!r.base)return;frWatching=true;SS.s
   SS.setItem('replayFrom','friends');try{SS.setItem('replay',JSON.stringify({dt:r.dt||1/60,seed:r.seed,ev:raidEvents(r),team:r.team||[],base:cleanBase(r.base),name:(FR.pubs[uid]&&FR.pubs[uid].name)||r.attackerName||frName(uid),win:r.win,drank:typeof r.drank==='number'?r.drank:RANK}))}catch(e){}panelHold();sfx('whoosh');trans={t:0,phase:'close',retry:true,replay:true,keepPanel:true}}
 // end of a friendly heist: their copy of the attempt (replay + running score) replaces our last one on their manor
 /* after a friendly heist you can send your friend one emote; it's saved with that attempt and shows next to it on their friends list */
+const FR_EMOTE_OLD=[['gg','🤝','GG'],['smug','😼','Smug'],['thanks','🙏','Thanks!']];   /* still shown if a friend sent one before it was swapped out */
 const FR_EMOTES=[['wave','👋','Paw wave'],['wow','🤯','Wow!'],['lol','🤣','LOL'],['kiss','😽','Mwah!']];let frSendP=null,frLastRaid=null;
 async function frSendEmote(k){try{await frSendP;if(!frLastRaid)return;frLastRaid.emote=k;await ONLINE.doc('fraids/'+frLastRaid.id).set(Object.assign({},frLastRaid.doc,{emote:k}))}catch(e){}}
 async function frSendRaid(win){if(!ONLINE||!MYID||!OPP||!REC)return;const id=MYID+'_'+OPP.id;let wins=0,tries=0,wonBase=null;try{const o=await frGet('fraids/'+id);if(o){wins=o.wins|0;tries=o.tries|0;wonBase=o.wonBase||null}}catch(e){}const bh=frBaseHash(OPP.base),firstWin=win&&wonBase!==bh;   /* only your first win on each layout of theirs scores a point */
