@@ -8754,17 +8754,14 @@ function draw(){
   for(const L of lanterns){const a=lanA(L),fl=(.75+.12*Math.sin(T*7+L.ph)+.06*Math.sin(T*13+L.ph*2))*(.15+.85*NIGHT);c.globalAlpha=fl;c.drawImage(glowW,L.x-Math.sin(a)*26-60,L.y+26-60,120,120)}
   c.globalAlpha=1;c.globalCompositeOperation='source-over';
   for(const p of puffs){const a=Math.min(1,p.life/p.max*1.6);c.globalAlpha=a*.9;c.drawImage(puffImg,p.x-p.r,p.y-p.r,p.r*2,p.r*2)}c.globalAlpha=1;
-  /* where a cat can go in: a warm light glowing up from each balcony floor, breathing slowly, with a few motes drifting up through it.
-     The balcony the held cat is over lights up fully: a taller, brighter glow, a bright line along the boards and more motes */
-  if(!REPLAY&&!winRun()&&(drag||(selCat&&!selCat.cell&&!selCat.ret))){const pu=.5+.5*Math.sin(T*3.2);
-    for(let i=0;i<FLOORS;i++){const hov=!!(drag&&drag.hover===i),x0=16,x1=BAL-10-SH_W-6,w=x1-x0,cx=(x0+x1)/2,fy=floorBottom(i)-4,H=FH*(hov?.85:.55),k=hov?1:.45+.3*pu;
-      c.save();c.globalCompositeOperation='lighter';
-      let g=c.createLinearGradient(0,fy,0,fy-H);g.addColorStop(0,`rgba(255,184,60,${.72*k})`);g.addColorStop(.3,`rgba(255,170,50,${.3*k})`);g.addColorStop(1,'rgba(255,160,40,0)');
-      c.fillStyle=g;c.beginPath();c.ellipse(cx,fy,w*.56,H,0,Math.PI,0);c.closePath();c.fill();
-      g=c.createRadialGradient(cx,fy,2,cx,fy,w*.55);g.addColorStop(0,`rgba(255,232,150,${1*k})`);g.addColorStop(.5,`rgba(255,200,90,${.45*k})`);g.addColorStop(1,'rgba(255,190,80,0)');c.fillStyle=g;c.save();c.translate(cx,fy);c.scale(1,.22);c.beginPath();c.arc(0,0,w*.58,0,7);c.fill();c.restore();
-      for(let m=0;m<(hov?10:5);m++){const ph=(T*(hov?.6:.4)+m*.37+i*.21)%1,mx=x0+12+((m*.618+i*.29)%1)*(w-24)+Math.sin(T*2+m*1.7)*4,my=fy-ph*H*.92,a=Math.sin(ph*Math.PI)*Math.min(1,k*1.4),r=hov?8:6.5;c.globalAlpha=a;c.drawImage(glowW,mx-r,my-r,r*2,r*2)}
-      c.restore();
-      if(hov){c.save();c.lineCap='round';c.globalCompositeOperation='lighter';c.strokeStyle=`rgba(255,226,150,${.55+.25*pu})`;c.lineWidth=7;c.beginPath();c.moveTo(x0+10,fy+1);c.lineTo(x1-10,fy+1);c.stroke();c.strokeStyle='rgba(255,246,210,.95)';c.lineWidth=2.5;c.stroke();c.restore()}}}
+  /* where a cat can go in: the dashed outline, now with a soft glow around it that breathes with the pulse. The balcony the held cat is
+     over goes solid, with a brighter glow and a warm fill */
+  if(!REPLAY&&!winRun()&&(drag||(selCat&&!selCat.cell&&!selCat.ret))){const pulse=.55+.45*Math.sin(T*6);
+    for(let i=0;i<FLOORS;i++){const hov=drag&&drag.hover===i,path=()=>rr(c,16,floorTop(i)+6,BAL-10-SH_W-22,FH-10,8);
+      c.save();c.globalCompositeOperation='lighter';path();for(const [lw,a] of hov?[[22,.08],[14,.14],[8,.22]]:[[16,.05],[10,.09],[6,.13]]){c.lineWidth=lw;c.strokeStyle=`rgba(255,200,90,${a*(hov?1:.6+.6*pulse)})`;c.stroke()}
+        const g=c.createLinearGradient(0,floorBottom(i),0,floorTop(i)+6);g.addColorStop(0,`rgba(255,190,80,${hov?.22:.07+.05*pulse})`);g.addColorStop(1,'rgba(255,190,80,0)');c.fillStyle=g;path();c.fill();c.restore();
+      path();if(hov){c.fillStyle='rgba(255,215,110,.2)';c.fill()}
+      c.setLineDash(hov?[]:[10,8]);c.lineWidth=hov?4:3;c.strokeStyle=`rgba(255,220,120,${hov?1:.45+.45*pulse})`;c.stroke();c.setLineDash([])}}
   if(MODE==='hub')drawHubCats(c,z);
   // cats in the manor
   drawInk(c);for(const ct of cats){if(!ct.cell||ct.dragging||ct.escape||isOut(ct))continue;drawManorCat(c,ct,z)}
