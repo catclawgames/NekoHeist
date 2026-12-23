@@ -679,7 +679,7 @@ window.NEKO_FIREBASE = null;
   /* ---- the Security guide: an iron-bound card like the Security button, the paw-crest shield as a badge on its top edge, each step on a
      washi panel with its picture on a night-blue tile, and paw prints for the page dots ---- */
   #sgPop .sgCard{position:relative;overflow:visible;margin-top:30px;padding:38px 16px 16px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 2px,transparent 2px 13px),linear-gradient(var(--wA2,#57391d),var(--wB,#2f2012))}
-  #sgPop .irons{border-radius:15px;inset:2px}
+  
   #sgPop .sgCrest{position:absolute;left:50%;top:-38px;width:64px;height:69px;margin-left:-32px;filter:drop-shadow(0 3px 0 #17120e) drop-shadow(0 6px 10px rgba(0,0,0,.4));z-index:2}
   #sgPop .sgCrest .glint{transform-box:view-box;transform-origin:12px 13px;animation:crestGlint 5.5s ease-in-out infinite}
   #sgPop .sgTop{display:table;margin:0 auto 10px;padding:3px 12px 2px;border-radius:6px;background:linear-gradient(#b8322a,#8e221c);border:2px solid #17120e;color:#fff3c4;font:900 10.5px/1.3 NekoBaloo,system-ui;letter-spacing:2.2px;box-shadow:0 2px 0 #17120e}
@@ -749,12 +749,7 @@ window.NEKO_FIREBASE = null;
   .sideBtn svg.crest{width:33px;height:35px;margin:-4px 0 -2px}
   .crest .glint{animation:crestGlint 5.5s ease-in-out infinite}@keyframes crestGlint{0%,70%{transform:rotate(25deg) translateX(0)}88%,100%{transform:rotate(25deg) translateX(34px)}}
   .crest .glint{transform-box:view-box;transform-origin:12px 13px}
-  #secBtn .irons,#secBar .irons,#sgPop .irons{position:absolute;inset:1px;pointer-events:none;border-radius:9px;
-    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M1 13V3a2 2 0 0 1 2-2h10v4H5v8z' fill='%23363230' stroke='%2317120e' stroke-width='1.2' stroke-linejoin='round'/%3E%3Cpath d='M2.3 11V3.4a1 1 0 0 1 1-1H11' fill='none' stroke='rgba(255,255,255,.22)' stroke-width='.9'/%3E%3Ccircle cx='3.2' cy='3.2' r='1.15' fill='%23a49c90' stroke='%2317120e' stroke-width='.6'/%3E%3C/svg%3E") 0 0/14px 14px no-repeat,
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M13 13V3a2 2 0 0 0-2-2H1v4h8v8z' fill='%23363230' stroke='%2317120e' stroke-width='1.2' stroke-linejoin='round'/%3E%3Cpath d='M11.7 11V3.4a1 1 0 0 0-1-1H3' fill='none' stroke='rgba(255,255,255,.22)' stroke-width='.9'/%3E%3Ccircle cx='10.8' cy='3.2' r='1.15' fill='%23a49c90' stroke='%2317120e' stroke-width='.6'/%3E%3C/svg%3E") 100% 0/14px 14px no-repeat,
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M1 1v10a2 2 0 0 0 2 2h10V9H5V1z' fill='%23363230' stroke='%2317120e' stroke-width='1.2' stroke-linejoin='round'/%3E%3Ccircle cx='3.2' cy='10.8' r='1.15' fill='%23a49c90' stroke='%2317120e' stroke-width='.6'/%3E%3C/svg%3E") 0 100%/14px 14px no-repeat,
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M13 1v10a2 2 0 0 1-2 2H1V9h8V1z' fill='%23363230' stroke='%2317120e' stroke-width='1.2' stroke-linejoin='round'/%3E%3Ccircle cx='10.8' cy='10.8' r='1.15' fill='%23a49c90' stroke='%2317120e' stroke-width='.6'/%3E%3C/svg%3E") 100% 100%/14px 14px no-repeat}
-  #secBtn>*:not(.irons):not(.tipB){position:relative}
+  #secBtn>*:not(.tipB){position:relative}
   .topBtn.prof{padding-left:5px;gap:9px}
   .topBtn.prof .pAv{position:relative;flex:none;width:38px;height:38px;border-radius:50%;margin:0 0 0 1px;
     background:radial-gradient(circle at 50% 35%,#6a8cc4,#2a3a68 78%);border:2px solid #17120e;box-shadow:0 0 0 2px #e3b04a,0 0 0 4px #17120e,inset 0 -3px 6px rgba(0,0,0,.35)}
@@ -763,8 +758,7 @@ window.NEKO_FIREBASE = null;
   #profBtn.nudge::after{left:36px;top:2px}
   /* ---- the Security bar: a watchman's board - iron-bound like the Security button, the shield crest as its title, a notched points gauge ---- */
   #secBar{background:repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 2px,transparent 2px 13px),linear-gradient(var(--wA,#5a3c1f),var(--wB,#2b1d11));box-shadow:inset 0 2px 0 rgba(255,225,170,.16),inset 0 -3px 6px rgba(0,0,0,.3),0 4px 0 #17120e;padding:8px 12px;width:min(500px,calc(100% - 24px))}
-  #secBar>*:not(.irons){position:relative}
-  #secBar .irons{border-radius:10px;opacity:.9}
+  #secBar>*{position:relative}
   #secBar .ttl{display:flex;align-items:center;gap:6px;font-size:15px;letter-spacing:.3px;text-shadow:0 2px 0 #17120e;flex:none}
   #secBar .ttl svg.crest{width:24px;height:26px;flex:none;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
   #secBar .bar{height:16px;border:2.5px solid #17120e;border-radius:9px;background:linear-gradient(#0c0805,#1c130b);box-shadow:inset 0 3px 4px rgba(0,0,0,.6),0 1px 0 rgba(255,225,170,.18)}
@@ -777,13 +771,40 @@ window.NEKO_FIREBASE = null;
   #secBar .val b{font:900 17px/1 NekoBaloo,system-ui;color:#ffd45a;text-shadow:0 2px 0 #17120e}#secBar .val i{font:800 11px/1 NekoBaloo,system-ui;font-style:normal;opacity:.7}
   #secBar .val.prev b{color:#c9f5a8}#secBar .val.over b{color:#ff7a62}
   #secBar button{display:inline-flex;align-items:center;gap:4px}#secBar button svg.bi{width:15px;height:15px;flex:none;margin-left:-2px}
-  @media (max-width:523.98px){#secBar .ttl{display:none}}   /* as soon as the board is narrower than its full 500px, the title (shield and word) goes first, before the points gauge gives up any room */
+  @media (max-width:523.98px){#secBar .ttl{display:none}}
+  /* ---- the Security board as a little kosatsu (a town notice board): a tiled roof over a wooden plank, and the points shown as eight shoji
+     panes in a dark lattice that light up like paper lanterns as points are spent (a pane per 5 points), glowing vermilion at the limit ---- */
+  #secBar{border-radius:6px;top:calc(var(--st,0px) + 17px);overflow:visible}
+  #secBar::before{content:'';position:absolute;left:-9px;right:-9px;top:-13px;height:12px;z-index:0;pointer-events:none;border:2.5px solid #17120e;border-radius:5px 5px 3px 3px;
+    background:radial-gradient(circle at 50% 100%,#596273 0 3.2px,#17120e 3.3px 4.6px,transparent 4.7px) 0 100%/13px 6px repeat-x,
+      repeating-linear-gradient(90deg,transparent 0 11.5px,rgba(15,18,24,.55) 11.5px 13px),linear-gradient(#4f5868,#353c49 60%,#2a303b);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.14),0 3px 0 rgba(10,8,6,.45)}   /* the little tiled roof, the round tile ends along its eave */
+  #secBar .bar{height:18px;border:2.5px solid #17120e;border-radius:4px;background:linear-gradient(#4a4234,#2f291f);box-shadow:inset 0 2px 3px rgba(0,0,0,.45),0 1px 0 rgba(255,225,170,.16)}
+  #secBar .bar::after{border-radius:2px;background:repeating-linear-gradient(90deg,transparent 0 calc(12.5% - 2.5px),#2b1a0d calc(12.5% - 2.5px) 12.5%),
+      linear-gradient(transparent calc(50% - 1px),rgba(43,26,13,.85) calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px)),
+      repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}   /* the lattice: a bar between every pane and one across the middle, over a faint paper grain */
+  #secBar .fill{background:linear-gradient(#fff3cc,#ffd47e 50%,#f2a948);box-shadow:inset 0 -2px 0 rgba(150,80,10,.25),0 0 9px rgba(255,190,90,.55)}   /* panes lit warm, like lanterns */
+  #secBar .fill.full{background:linear-gradient(#ffd2b0,#f27a48 50%,#c8402e);box-shadow:inset 0 -2px 0 rgba(90,20,0,.3),0 0 11px rgba(255,110,60,.6)}
+  #secBar .ghost{background:repeating-linear-gradient(-45deg,rgba(255,236,180,.9) 0 4px,rgba(240,190,110,.55) 4px 8px)}
+  #secBar .val.prev b{color:#ffe7a8}
+  /* the layout picker: a plank like the Security board, with each layout an ema (a five-sided wooden shrine plaque) with a cord hole and its
+     number in ink; the chosen one is lacquered vermilion and hangs a touch lower */
+  #secSlots{border-radius:6px;gap:6px;padding:5px 8px 6px 10px;align-items:center;background:repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 2px,transparent 2px 13px),linear-gradient(var(--wA,#5a3c1f),var(--wB,#2b1d11));box-shadow:inset 0 2px 0 rgba(255,225,170,.16),inset 0 -3px 6px rgba(0,0,0,.3),0 4px 0 #17120e}
+  #secSlots>span{font:900 10.5px NekoBaloo,system-ui;letter-spacing:.8px;color:#ffe3a0;text-shadow:0 1px 0 #17120e;margin-right:2px}
+  #secSlots button{position:relative;isolation:isolate;width:28px;height:33px;border:0;border-radius:0;background:#17120e;padding:7px 0 0;box-shadow:none;color:#3a2412;font:900 14px NekoBaloo,system-ui;
+    clip-path:polygon(50% 0,100% 27%,100% 100%,0 100%,0 27%);transition:transform .15s}
+  #secSlots button::before{content:'';position:absolute;inset:2.2px;z-index:-1;clip-path:polygon(50% 0,100% 27%,100% 100%,0 100%,0 27%);
+    background:repeating-linear-gradient(0deg,rgba(120,80,30,.08) 0 1px,transparent 1px 4px),linear-gradient(90deg,#ecd5a4,#dcbd85 70%,#c9a66d)}   /* plain hinoki wood */
+  #secSlots button::after{content:'';position:absolute;left:50%;top:6px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#17120e;box-shadow:0 1px 0 rgba(255,240,210,.35)}   /* the cord hole */
+  #secSlots button.on{background:#17120e;color:#ffe9b8;text-shadow:0 1px 0 rgba(60,10,0,.6);box-shadow:none;transform:translateY(2px)}
+  #secSlots button.on::before{background:linear-gradient(90deg,rgba(255,255,255,.16),rgba(255,255,255,0) 40%),linear-gradient(#e0644c,#c0412f 60%,#a8352a)}   /* vermilion lacquer */
+  #secSlots button:not(.on):active{transform:translateY(1px)}   /* as soon as the board is narrower than its full 500px, the title (shield and word) goes first, before the points gauge gives up any room */
   html[data-lg] .sideBtn{text-shadow:0 1px 0 #17120e}   /* only the HEIST button shines; the others stay plain */
   /* bigger icons on Market, Security and Team; the labels get an ink outline and sit over the bottom of the icon */
   .sideBtn svg.noren{width:54px;height:45px;margin:-7px 0 -10px}
   .sideBtn svg.crest{width:44px;height:48px;margin:-7px 0 -11px}
   #teamBtn svg{width:42px;height:42px;margin:-5px 0 -10px}
-  .sideBtn span,#teamBtn span,html[data-lg] .sideBtn span,html[data-lg] #teamBtn span{position:relative;z-index:1;-webkit-text-stroke:3.5px #17120e;paint-order:stroke fill;text-shadow:0 1.5px 0 #17120e}
+  .sideBtn>span:not(.tipB),#teamBtn>span:not(.tipB),html[data-lg] .sideBtn>span:not(.tipB),html[data-lg] #teamBtn>span:not(.tipB){position:relative;z-index:1;-webkit-text-stroke:3.5px #17120e;paint-order:stroke fill;text-shadow:0 1.5px 0 #17120e}
   html[data-lg="2"] #leagueBar{border-color:#2e4a20}html[data-lg="3"] #leagueBar{border-color:#8a2a1e;box-shadow:inset 0 0 0 1px #c9a24a}html[data-lg="4"] #leagueBar{border-color:#3a3646;box-shadow:0 0 8px rgba(160,175,255,.3)}html[data-lg="5"] #leagueBar{border-color:#d4ac52;background:rgba(10,12,40,.8)}
   html[data-lg="2"] .pb i{background:linear-gradient(#d6f8dc,#3e9a68)}
   html[data-lg="3"] .pb i{background:linear-gradient(#ffc09a,#d0352a)}
@@ -1037,12 +1058,12 @@ window.NEKO_FIREBASE = null;
 <div id="welcome"><div class="wcard"><div class="wlogo"><canvas class="wlc" width="1" height="1"></canvas></div><div class="wpage"></div><div class="wdots"></div><button class="wnext">Next</button></div></div>
 <div id="panel"><div class="card"><button class="x" aria-label="Close">✕</button><h2></h2><div class="body"></div></div></div>
 <div id="hubLeft">
-  <button id="marketBtn" class="sideBtn"><svg class="noren" viewBox="0 0 36 30" stroke="#17120e" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><defs><radialGradient id="nrGlow" cx="18" cy="27" r="16" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffe29a" stop-opacity=".95"/><stop offset=".45" stop-color="#e8a040" stop-opacity=".55"/><stop offset="1" stop-color="#e8a040" stop-opacity="0"/></radialGradient></defs><ellipse cx="18" cy="23" rx="17" ry="8.5" fill="url(#nrGlow)" stroke="none"/><g class="np p1"><path d="M4.4 4.6h8.2v20.6q-4.1 1.2-8.2 0z"/><path d="M4.4 4.6h8.2v2.6H4.4z" class="nb"/><path d="M5.2 22.6q3.3.9 6.6 0" class="hem"/><path d="M6.6 9.5v11" class="fold"/></g><g class="np p3"><path d="M23.4 4.6h8.2v20.6q-4.1 1.2-8.2 0z"/><path d="M23.4 4.6h8.2v2.6h-8.2z" class="nb"/><path d="M24.2 22.6q3.3.9 6.6 0" class="hem"/><path d="M29.4 9.5v11" class="fold"/></g><g class="np p2"><path d="M13.8 4.6h8.4v21.6q-4.2 1.2-8.4 0z"/><path d="M13.8 4.6h8.4v2.6h-8.4z" class="nb"/><path d="M14.6 23.6q3.4.9 6.8 0" class="hem"/><circle cx="18" cy="15.2" r="4.4" fill="#ffd45a"/><rect x="16.55" y="13.75" width="2.9" height="2.9" rx=".35" fill="#2a1c10" stroke-width="1"/><path d="M15.2 13.2a3.1 3.1 0 0 1 2-1.4" fill="none" stroke="#fff6cf" stroke-width="1" stroke-linecap="round"/></g><rect x="1" y="1.6" width="34" height="3.4" rx="1.7" fill="#b07a3e"/><path d="M2.6 2.7h30.8" fill="none" stroke="rgba(255,235,190,.55)" stroke-width=".8" stroke-linecap="round"/></svg><span>MARKET</span></button><button id="secBtn" class="sideBtn"><i class="irons" aria-hidden="true"></i><svg class="crest" viewBox="0 0 24 26" stroke="#17120e" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><defs><clipPath id="crestClip"><path d="M12 2.2l8.6 3.1v6.6c0 5.4-3.6 9.2-8.6 10.6-5-1.4-8.6-5.2-8.6-10.6V5.3z"/></clipPath></defs><path d="M12 2.2l8.6 3.1v6.6c0 5.4-3.6 9.2-8.6 10.6-5-1.4-8.6-5.2-8.6-10.6V5.3z" fill="#c23a2c"/><g clip-path="url(#crestClip)" stroke="none"><path d="M3 2h18v6.5C15 6.6 9 6.6 3 8.5z" fill="rgba(255,190,160,.28)"/><path d="M12 22.6c4.6-1.4 8-5 8.4-10.3L20.6 23H3.4z" fill="rgba(60,0,0,.25)"/><rect class="glint" x="-14" y="-4" width="6" height="34" fill="rgba(255,245,220,.6)" transform="rotate(25 12 13)"/></g><path d="M12 4.1l6.8 2.5v5.3c0 4.3-2.8 7.4-6.8 8.6-4-1.2-6.8-4.3-6.8-8.6V6.6z" fill="none" stroke="#e8b84a" stroke-width="1"/><g fill="#ffd45a" stroke-width="1.1"><ellipse cx="12" cy="15.2" rx="3" ry="2.5"/><ellipse cx="8.5" cy="11.6" rx="1.25" ry="1.6"/><ellipse cx="10.7" cy="9.6" rx="1.25" ry="1.65"/><ellipse cx="13.3" cy="9.6" rx="1.25" ry="1.65"/><ellipse cx="15.5" cy="11.6" rx="1.25" ry="1.6"/></g></svg><span>SECURITY</span></button></div>
+  <button id="marketBtn" class="sideBtn"><svg class="noren" viewBox="0 0 36 30" stroke="#17120e" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><defs><radialGradient id="nrGlow" cx="18" cy="27" r="16" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffe29a" stop-opacity=".95"/><stop offset=".45" stop-color="#e8a040" stop-opacity=".55"/><stop offset="1" stop-color="#e8a040" stop-opacity="0"/></radialGradient></defs><ellipse cx="18" cy="23" rx="17" ry="8.5" fill="url(#nrGlow)" stroke="none"/><g class="np p1"><path d="M4.4 4.6h8.2v20.6q-4.1 1.2-8.2 0z"/><path d="M4.4 4.6h8.2v2.6H4.4z" class="nb"/><path d="M5.2 22.6q3.3.9 6.6 0" class="hem"/><path d="M6.6 9.5v11" class="fold"/></g><g class="np p3"><path d="M23.4 4.6h8.2v20.6q-4.1 1.2-8.2 0z"/><path d="M23.4 4.6h8.2v2.6h-8.2z" class="nb"/><path d="M24.2 22.6q3.3.9 6.6 0" class="hem"/><path d="M29.4 9.5v11" class="fold"/></g><g class="np p2"><path d="M13.8 4.6h8.4v21.6q-4.2 1.2-8.4 0z"/><path d="M13.8 4.6h8.4v2.6h-8.4z" class="nb"/><path d="M14.6 23.6q3.4.9 6.8 0" class="hem"/><circle cx="18" cy="15.2" r="4.4" fill="#ffd45a"/><rect x="16.55" y="13.75" width="2.9" height="2.9" rx=".35" fill="#2a1c10" stroke-width="1"/><path d="M15.2 13.2a3.1 3.1 0 0 1 2-1.4" fill="none" stroke="#fff6cf" stroke-width="1" stroke-linecap="round"/></g><rect x="1" y="1.6" width="34" height="3.4" rx="1.7" fill="#b07a3e"/><path d="M2.6 2.7h30.8" fill="none" stroke="rgba(255,235,190,.55)" stroke-width=".8" stroke-linecap="round"/></svg><span>MARKET</span></button><button id="secBtn" class="sideBtn"><svg class="crest" viewBox="0 0 24 26" stroke="#17120e" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><defs><clipPath id="crestClip"><path d="M12 2.2l8.6 3.1v6.6c0 5.4-3.6 9.2-8.6 10.6-5-1.4-8.6-5.2-8.6-10.6V5.3z"/></clipPath></defs><path d="M12 2.2l8.6 3.1v6.6c0 5.4-3.6 9.2-8.6 10.6-5-1.4-8.6-5.2-8.6-10.6V5.3z" fill="#c23a2c"/><g clip-path="url(#crestClip)" stroke="none"><path d="M3 2h18v6.5C15 6.6 9 6.6 3 8.5z" fill="rgba(255,190,160,.28)"/><path d="M12 22.6c4.6-1.4 8-5 8.4-10.3L20.6 23H3.4z" fill="rgba(60,0,0,.25)"/><rect class="glint" x="-14" y="-4" width="6" height="34" fill="rgba(255,245,220,.6)" transform="rotate(25 12 13)"/></g><path d="M12 4.1l6.8 2.5v5.3c0 4.3-2.8 7.4-6.8 8.6-4-1.2-6.8-4.3-6.8-8.6V6.6z" fill="none" stroke="#e8b84a" stroke-width="1"/><g fill="#ffd45a" stroke-width="1.1"><ellipse cx="12" cy="15.2" rx="3" ry="2.5"/><ellipse cx="8.5" cy="11.6" rx="1.25" ry="1.6"/><ellipse cx="10.7" cy="9.6" rx="1.25" ry="1.65"/><ellipse cx="13.3" cy="9.6" rx="1.25" ry="1.65"/><ellipse cx="15.5" cy="11.6" rx="1.25" ry="1.6"/></g></svg><span>SECURITY</span></button></div>
 <div id="secSlots" class="pillBtn" aria-label="Saved layouts"><span>LAYOUT</span><button data-s="0">1</button><button data-s="1">2</button><button data-s="2">3</button></div>
 <button id="secTest" class="pillBtn" aria-label="Test heist"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M7 4l13 8-13 8z" fill="#ffd45a" stroke="#17120e" stroke-width="2" stroke-linejoin="round"/></svg>Test heist</button>
 <button id="rpFollow" aria-label="Follow the burglar"><svg viewBox="0 0 24 24"><path d="M12 2.8 19.6 20.4 12 16.6 4.4 20.4Z" fill="#fff" stroke="#17120e" stroke-width="2" stroke-linejoin="round"/></svg><span>Follow</span></button><div id="replayBar" class="pillBtn" style="cursor:default"><svg class="rpDot" viewBox="0 0 24 24" width="16" height="16" style="overflow:visible"><circle cx="12" cy="12" r="8" fill="#e3402a" stroke="#17120e" stroke-width="2"/></svg>REPLAY<button id="rpSpeed">1×</button><button id="replayExit">Exit</button></div>
 <button id="testEdit" class="pillBtn" aria-label="Edit base"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 20l1-5L15 5l4 4L9 19z" fill="#ffd45a" stroke="#17120e" stroke-width="2" stroke-linejoin="round"/><path d="M13 7l4 4" stroke="#17120e" stroke-width="2"/></svg>Edit base</button>
-<div id="secBar"><i class="irons" aria-hidden="true"></i><div class="ttl"><svg class="crest" viewBox="0 0 24 26" stroke="#17120e" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><defs><clipPath id="crestClip2"><path d="M12 2.2l8.6 3.1v6.6c0 5.4-3.6 9.2-8.6 10.6-5-1.4-8.6-5.2-8.6-10.6V5.3z"/></clipPath></defs><path d="M12 2.2l8.6 3.1v6.6c0 5.4-3.6 9.2-8.6 10.6-5-1.4-8.6-5.2-8.6-10.6V5.3z" fill="#c23a2c"/><g clip-path="url(#crestClip2)" stroke="none"><path d="M3 2h18v6.5C15 6.6 9 6.6 3 8.5z" fill="rgba(255,190,160,.28)"/><path d="M12 22.6c4.6-1.4 8-5 8.4-10.3L20.6 23H3.4z" fill="rgba(60,0,0,.25)"/><rect class="glint" x="-14" y="-4" width="6" height="34" fill="rgba(255,245,220,.6)" transform="rotate(25 12 13)"/></g><path d="M12 4.1l6.8 2.5v5.3c0 4.3-2.8 7.4-6.8 8.6-4-1.2-6.8-4.3-6.8-8.6V6.6z" fill="none" stroke="#e8b84a" stroke-width="1"/><g fill="#ffd45a" stroke-width="1.1"><ellipse cx="12" cy="15.2" rx="3" ry="2.5"/><ellipse cx="8.5" cy="11.6" rx="1.25" ry="1.6"/><ellipse cx="10.7" cy="9.6" rx="1.25" ry="1.65"/><ellipse cx="13.3" cy="9.6" rx="1.25" ry="1.65"/><ellipse cx="15.5" cy="11.6" rx="1.25" ry="1.6"/></g></svg><span>Security</span></div><div class="bar"><div class="fill"></div><div class="ghost"></div></div><div class="val"></div><button id="secClear" class="clr"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.6 1.6 8.4 7.4" stroke="#17120e" stroke-width="3.2" stroke-linecap="round"/><path d="M13.6 1.6 8.4 7.4" stroke="#c9945a" stroke-width="1.6" stroke-linecap="round"/><path d="M7.6 6.4l2.4 2.2c-.4 2.8-2.4 5-5.2 6L1.6 11.6C3 8.8 5 7 7.6 6.4z" fill="#e8c46a" stroke="#17120e" stroke-width="1.3" stroke-linejoin="round"/><path d="M4.4 12.6l2.2-2.6M3 11l2.4-2.4" stroke="#a87a2a" stroke-width="1" stroke-linecap="round"/></svg>Clear</button><button id="secDone"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.6l3.2 3.2L13 4.6" fill="none" stroke="#2a1c10" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Done</button></div>
+<div id="secBar"><div class="ttl"><svg class="crest" viewBox="0 0 24 26" stroke="#17120e" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><defs><clipPath id="crestClip2"><path d="M12 2.2l8.6 3.1v6.6c0 5.4-3.6 9.2-8.6 10.6-5-1.4-8.6-5.2-8.6-10.6V5.3z"/></clipPath></defs><path d="M12 2.2l8.6 3.1v6.6c0 5.4-3.6 9.2-8.6 10.6-5-1.4-8.6-5.2-8.6-10.6V5.3z" fill="#c23a2c"/><g clip-path="url(#crestClip2)" stroke="none"><path d="M3 2h18v6.5C15 6.6 9 6.6 3 8.5z" fill="rgba(255,190,160,.28)"/><path d="M12 22.6c4.6-1.4 8-5 8.4-10.3L20.6 23H3.4z" fill="rgba(60,0,0,.25)"/><rect class="glint" x="-14" y="-4" width="6" height="34" fill="rgba(255,245,220,.6)" transform="rotate(25 12 13)"/></g><path d="M12 4.1l6.8 2.5v5.3c0 4.3-2.8 7.4-6.8 8.6-4-1.2-6.8-4.3-6.8-8.6V6.6z" fill="none" stroke="#e8b84a" stroke-width="1"/><g fill="#ffd45a" stroke-width="1.1"><ellipse cx="12" cy="15.2" rx="3" ry="2.5"/><ellipse cx="8.5" cy="11.6" rx="1.25" ry="1.6"/><ellipse cx="10.7" cy="9.6" rx="1.25" ry="1.65"/><ellipse cx="13.3" cy="9.6" rx="1.25" ry="1.65"/><ellipse cx="15.5" cy="11.6" rx="1.25" ry="1.6"/></g></svg><span>Security</span></div><div class="bar"><div class="fill"></div><div class="ghost"></div></div><div class="val"></div><button id="secClear" class="clr"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.6 1.6 8.4 7.4" stroke="#17120e" stroke-width="3.2" stroke-linecap="round"/><path d="M13.6 1.6 8.4 7.4" stroke="#c9945a" stroke-width="1.6" stroke-linecap="round"/><path d="M7.6 6.4l2.4 2.2c-.4 2.8-2.4 5-5.2 6L1.6 11.6C3 8.8 5 7 7.6 6.4z" fill="#e8c46a" stroke="#17120e" stroke-width="1.3" stroke-linejoin="round"/><path d="M4.4 12.6l2.2-2.6M3 11l2.4-2.4" stroke="#a87a2a" stroke-width="1" stroke-linecap="round"/></svg>Clear</button><button id="secDone"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.6l3.2 3.2L13 4.6" fill="none" stroke="#2a1c10" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Done</button></div>
 <div id="secTray"><div class="hintTxt">Drag a trap into a room · drag a placed trap here to remove it · the vault and dogs can be moved</div><div class="items"></div></div>
 <div id="toast"></div>
 <div id="hubLoad"><div class="paws"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="16" rx="5.5" ry="4.6"/><circle cx="5.5" cy="10" r="2.3"/><circle cx="9.5" cy="6" r="2.4"/><circle cx="14.5" cy="6" r="2.4"/><circle cx="18.5" cy="10" r="2.3"/></svg><svg viewBox="0 0 24 24"><ellipse cx="12" cy="16" rx="5.5" ry="4.6"/><circle cx="5.5" cy="10" r="2.3"/><circle cx="9.5" cy="6" r="2.4"/><circle cx="14.5" cy="6" r="2.4"/><circle cx="18.5" cy="10" r="2.3"/></svg><svg viewBox="0 0 24 24"><ellipse cx="12" cy="16" rx="5.5" ry="4.6"/><circle cx="5.5" cy="10" r="2.3"/><circle cx="9.5" cy="6" r="2.4"/><circle cx="14.5" cy="6" r="2.4"/><circle cx="18.5" cy="10" r="2.3"/></svg><svg viewBox="0 0 24 24"><ellipse cx="12" cy="16" rx="5.5" ry="4.6"/><circle cx="5.5" cy="10" r="2.3"/><circle cx="9.5" cy="6" r="2.4"/><circle cx="14.5" cy="6" r="2.4"/><circle cx="18.5" cy="10" r="2.3"/></svg></div>Loading</div>
@@ -1104,6 +1125,14 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
   /* the music dips under the result screen and comes back up on the way home or into another try */
   let duckK=1,duckTc=.15,duckTm=0;function duck(on){clearTimeout(duckTm);if(on){if(duckK===.32)return;duckK=.32;duckTc=.5;apply()}else if(duckK!==1)duckTm=setTimeout(()=>{duckK=1;duckTc=.45;apply()},1300)}   /* comes back up a beat after the result screen closes (the timer lives with the audio engine, so a scene reload doesn't lose it) */
   const ok=()=>ac&&st().sound&&ac.state==='running';
+  /* a bus for music played as a sound effect (the victory tune): the music's own level, but on the sound-effects volume, with a soft hall reverb
+     like the music's (the effects' echo would blur the rhythm) */
+  /* hyoshigi, the kabuki clappers: a hard, bright wooden clack with a short ring and the theatre's echo */
+  function hyoshigi(at,p,v){noise(.012,{vol:.5*v,f:2600*p,q:1.4,at,att:.0006,rev:.25});noise(.004,{vol:.35*v,f:5200*p,q:2,at,att:.0004});
+    tone(1580*p,.09,{type:'sine',vol:.16*v,at,att:.0008,rev:.3});tone(2960*p,.06,{type:'sine',vol:.08*v,at,att:.0008,rev:.3});tone(860*p,.05,{type:'sine',vol:.07*v,at,att:.001})}
+  let sHall=null;function stingBus(k){if(!sHall||sHall.ctx!==ac){const sr0=ac.sampleRate,len=Math.floor(sr0*2.4),ir=ac.createBuffer(2,len,sr0);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);let lp=0;for(let i=0;i<len;i++){const t=i/sr0,c=.35+.6*Math.min(1,t/2.2);lp=lp*c+(sr()*2-1)*(1-c);d[i]=t<.018?0:lp*Math.min(1,t/.03)*Math.exp(-t*2.5)}}
+      const cv=ac.createConvolver();cv.buffer=ir;const g=ac.createGain();g.gain.value=.55;cv.connect(g);g.connect(sfxG);sHall={ctx:ac,in:cv}}
+    const g=ac.createGain(),r=ac.createGain();g.gain.value=.32*k*VS;r.gain.value=k*VS;g.connect(sfxG);r.connect(sHall.in);return{g,r}}
   // building blocks
   // a tiny lookahead: a sound scheduled at exactly currentTime can land in an audio block that's already rendering, which
   // chops off its attack (short clicks like the vault arrows came out wrong now and then)
@@ -1321,7 +1350,13 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
     hdLand(){const V0=VS;VS*=.6;try{P.land()}finally{VS=V0}},
     hdFlop(){noise(.14,{vol:.08,f:260,type:'lowpass',att:.008,fade:1.5});tone(85,.12,{type:'sine',vol:.07,f2:60,att:.005})},   /* flopping down onto the cushion */
     hdSniff(){for(let i=0;i<3;i++)noise(.045,{vol:.045-.008*i,f:2600+sr()*600,q:1.5,at:i*.11+sr()*.02,att:.008,fade:1.5})},   /* snf snf snf */
-    hdCrunch(){const p=.9+sr()*.25;noise(.035,{vol:.07,f:2300*p,q:1.3,att:.002});noise(.025,{vol:.045,f:4200*p,q:2,at:.03,att:.002});tone(170*p,.03,{type:'sine',vol:.03,att:.002})},
+    /* a hub dog eating from its bowl (one bite every ~0.4s): kibble cracking between the teeth (a quick cluster of tiny fractures over a soft
+       jaw thump), usually a second softer chew, and now and then a few bits rattling in the metal bowl; every bite comes out a little different */
+    hdCrunch(){const V0=VS;VS*=.8;try{const p=.9+sr()*.2,n=4+Math.floor(sr()*4);
+      for(let i=0;i<n;i++)noise(.006+sr()*.01,{vol:(.05+sr()*.04)*(1-i/n*.5),f:(1400+sr()*2600)*p,q:1.2+sr()*1.5,at:i*.009+sr()*.012,att:.0008});
+      tone(150*p,.05,{type:'sine',vol:.035,f2:95*p,att:.002});noise(.05,{vol:.022,f:500,type:'lowpass',att:.003});   /* the bite */
+      if(sr()<.7){const b=.15+sr()*.05,m=3+Math.floor(sr()*3);for(let i=0;i<m;i++)noise(.006+sr()*.008,{vol:.028+sr()*.02,f:(1200+sr()*2000)*p,q:1.4,at:b+i*.011+sr()*.01,att:.0008});tone(140*p,.04,{type:'sine',vol:.02,f2:95*p,at:b,att:.002})}   /* a softer chew */
+      if(sr()<.35){const c=.02+sr()*.03;for(let i=0;i<3;i++)tone(3200+sr()*1800,.05,{type:'sine',vol:.008,at:c+i*.025+sr()*.01,att:.001});tone(1180,.35,{type:'sine',vol:.006,at:c,att:.002});tone(3198,.18,{type:'sine',vol:.003,at:c,att:.002})}}finally{VS=V0}},   /* kibble rattling in the bowl */
     hdBoop(){tone(1020,.07,{type:'sine',vol:.05,f2:1480,att:.004});tone(2040,.05,{type:'sine',vol:.014,at:.01,att:.003})},
     hdHiss(){const V0=VS,W0=VV;VS*=.35;VV*=.35;try{P.hiss()}finally{VS=V0;VV=W0}},
     wakeBark(n){const V=dogV(n); /* the bouncy cartoon 'ruff ruff!' after waking, in that dog's voice */
@@ -1395,24 +1430,55 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
       for(let i=0;i<5;i++){const a=.02+i*.045+sr()*.02,f=2200+sr()*1400;noise(.03,{vol:.025,f,q:6,at:a});tone(f*.6,.06,{type:'sine',vol:.008,at:a})}
       tone(3136,.4,{type:'sine',vol:.006,at:.18,rev:.6})},
     coinAt(at){const f=820+sr()*420;tone(f,.2,{type:'sine',vol:.03,at,rev:.3});tone(f*1.5,.12,{type:'sine',vol:.015,at:at+.02})},
-    win(){ /* heist won: a laid-back little tune (about 5 seconds). A soft electric-piano voice with a gentle wobble plays an easy melody over
-       warm, slow chords (G, Em7, Cmaj7, D, then home to Gmaj7) and a round low bass; no drums, just a brush of air at the start and
-       a few soft chimes at the end */
-      const N=n=>440*Math.pow(2,n/12),B=.4,t0=.2;
-      noise(.6,{vol:.03,f:1200,f2:3000,q:.6,att:.15,rev:.4});
-      const ep=(n,at,d,v=.06)=>{const f=N(n);tone(f,d+.5,{type:'sine',vol:v,at,att:.012,rev:.45});tone(f*2,d*.5,{type:'sine',vol:v*.16,at,att:.01,rev:.45});tone(f*1.004,d+.4,{type:'triangle',vol:v*.25,at,att:.02,rev:.45})};
-      const bass=(n,at,d)=>{tone(N(n),d,{type:'sine',vol:.07,at,att:.04,rev:.2});tone(N(n)*2,d*.5,{type:'triangle',vol:.015,at,att:.04})};
-      const pad=(ns,at,d,v=.016)=>{for(const n of ns){tone(N(n),d,{type:'sine',vol:v,at,att:.35,rev:.65});tone(N(n)*1.004,d,{type:'triangle',vol:v*.5,at,att:.4,rev:.65})}};
-      const M=[[-2,0,1],[2,1,.5],[5,1.5,1.5],[7,3,1],[5,4,.5],[2,4.5,1.5],[3,6,1],[7,7,.5],[5,7.5,1.5],[9,9,.5],[10,9.5,3]];
-      for(const [n,st,ln] of M)ep(n,t0+st*B,ln*B,st>=9.5?.07:.055);
-      const H=[[-26,[-2,2,5],0,3],[-29,[-5,-2,2,5],3,3],[-33,[-9,-5,-2,2],6,3],[-31,[-7,-3,0,3],9,.5],[-26,[-2,2,5,9],9.5,4]];
-      for(const [bn,ch,st,ln] of H){bass(bn+12,t0+st*B,ln*B+.3);pad(ch,t0+st*B,ln*B+.6,st>=9.5?.02:.016)}
-      for(const [n,a] of [[22,0],[26,.18],[29,.36]])tone(N(n),1.4,{type:'sine',vol:.009,at:t0+9.5*B+.2+a,att:.01,rev:.7})},
-    lose(){ // heist lost: a low muffled gong, then a slow falling phrase on soft sines that sags at the end and settles on a hushed minor chord
-      tone(98,1.6,{type:'sine',vol:.09,att:.01,rev:.5});tone(98*2.76,.8,{type:'sine',vol:.012,att:.01,rev:.5});noise(.3,{vol:.03,f:300,q:.8,type:'lowpass'});
-      const pl=(f,at,d,v,f2)=>{tone(f,d,{type:'sine',vol:v,at,att:.03,rev:.55,f2});tone(f*2,d*.45,{type:'sine',vol:v*.1,at:at+.01,att:.03,rev:.55})};
-      pl(587,.25,.55,.05);pl(523,.5,.55,.05);pl(440,.75,.55,.05);pl(392,1.0,.95,.05,370);
-      pl(220,1.05,1.6,.04);pl(262,1.05,1.6,.03);pl(330,1.05,1.6,.026)},
+    /* heist won: "Moonlit Rooftops" stepping into the light. The raid piece's own instruments (guzheng, dizi flute, taiko) turn its minor
+       theme major (about 4.5 seconds). While the chest flies to the card, a guzheng sweep, a little drum roll and a cymbal swell rise; the big
+       taiko hit lands with the chest (0.9s in). Then the flute dances a quick dotted phrase over C - Am - F - G with festival drums rolling
+       up, and it lands high on C with a strummed chord, a warm pad and a spray of little bells */
+    win(){if(!M||M.ac!==ac){M=MUSIC(ac,musG,musRev,sr,()=>ORCH);M.ac=ac}const K=M.kit,bus=stingBus(1.6),B=.4,t0=ac.currentTime+LA,T1=t0+.88,at=x=>T1+x*B;
+      const {guz,dizi,taiko,drum,block,cymbal,gong,chime,bass,pad}=K;
+      [55,57,60,62,64,67,69,72,74,76,79,81].forEach((m,k)=>guz(bus,t0+.84*Math.pow(k/11,.65),m,.034+k*.0042,{pan:-.4+k*.065,lp:3600,rev:.4}));   /* the sweep up, quickening as it climbs */
+      [.38,.48,.58,.68,.78].forEach((x,k)=>drum(bus,t0+x,.022+k*.011,k%2?.3:-.1));cymbal(bus,t0+.1,.78,.03,true);   /* a little drum roll and a cymbal swelling into the hit */
+      taiko(bus,T1,.52,{f:78});cymbal(bus,T1,.9,.04,false);[48,55,60,64,67].forEach((m,k)=>guz(bus,T1+k*.016,m,.05-k*.004,{pan:-.25+k*.12,lp:3400}));   /* the hit: big drum, crash, a strummed C chord */
+      const CH=[[48,[48,55,60,64]],[45,[45,52,57,60]],[41,[41,48,53,57]],[43,[43,50,55,59]]];
+      CH.forEach(([bn,c],i)=>{bass(bus,at(i),bn,.36,.12);guz(bus,at(i)+.004,c[1],.046,{pan:-.35,lp:3000});guz(bus,at(i+.5),c[2],.042,{pan:-.3,lp:3000});guz(bus,at(i+.75),c[3],.038,{pan:-.25,lp:3000})});   /* bass and broken chords under each beat */
+      const MEL=[[0,76,.75],[.75,74,.25],[1,72,.5],[1.5,74,.5],[2,76,.5],[2.5,79,.5],[3,81,.5],[3.5,79,.25],[3.75,81,.25]];
+      MEL.forEach(([b,m,d],i)=>{dizi(bus,at(b),m,d*B*.94,i?.12:.13,{pan:.12,slide:i?0:2});guz(bus,at(b),m,.075,{pan:.18,lp:3800,dur:d*B+.25})});   /* the flute's dotted phrase, each note plucked on the guzheng too */
+      [[.5,'d',.05],[1,'t',.26],[1.5,'d',.05],[2,'t',.3],[2.5,'t',.18],[3,'t',.2],[3.25,'t',.24],[3.5,'t',.29],[3.75,'t',.34]].forEach(([b,k,v])=>k==='t'?taiko(bus,at(b),v,{f:b>=3?112:96}):drum(bus,at(b),v,.25));block(bus,at(2.5),.05);   /* festival drums, rolling up into the end */
+      const T4=at(4);taiko(bus,T4,.55,{f:72});cymbal(bus,T4,1.2,.055,false);gong(bus,T4,130.8,.03,3.2);   /* landing: the last big drum, a crash and a soft bell underneath */
+      {const fb={g:ac.createGain(),r:ac.createGain()};for(const g of [fb.g,fb.r]){g.gain.setValueAtTime(1,T4+.35);g.gain.linearRampToValueAtTime(.3,T4+1.3)}fb.g.connect(bus.g);fb.r.connect(bus.r);dizi(fb,T4,84,1.35,.13,{pan:.12,slide:2})}   /* high on C; the flute eases off as it rings */
+      guz(bus,T4,84,.08,{pan:.18,vib:true,dur:1.6});[36,48,55,60,64,67,72,76].forEach((m,k)=>guz(bus,T4+k*.022,m,.05-k*.003,{pan:-.45+k*.11,lp:3600,rev:.45}));   /* over a full strum */
+      bass(bus,T4,36,1.5,.13);pad(bus,T4,[60,64,67,74],1.1,.016,{att:.12,rel:1.4,lp:1500});
+      [96,91,88,84].forEach((m,k)=>chime(bus,T4+.1+k*.11,m,.022-k*.003,(k%2?-.3:.3)))},   /* a spray of little bells, like coins catching the light */
+    /* ---- the end of a test heist: shorter than the real win and loss tunes. Both open with the kabuki clappers (hyoshigi: 'chon... chon!')
+       that close an act, so a rehearsal ending is recognisable at once ---- */
+    /* your base held: a heavy bolt slides home with a taiko hit, and a warm amen (F to C) settles onto a temple bell */
+    testHeld(){if(!M||M.ac!==ac){M=MUSIC(ac,musG,musRev,sr,()=>ORCH);M.ac=ac}const {guz,dizi,taiko,gong,chime,bass,pad}=M.kit,bus=stingBus(1.6),t0=ac.currentTime+LA,T=x=>t0+x;
+      hyoshigi(0,1,.58);hyoshigi(.17,1.05,.64);
+      const a=.42;noise(.12,{vol:.05,f:1800,f2:900,q:1.2,at:a-.12,att:.03});noise(.08,{vol:.22,f:700,type:'lowpass',at:a,att:.002});tone(170,.14,{type:'sine',vol:.2,f2:110,at:a,att:.002});
+      for(const [f,v,d] of [[523,.03,.3],[1371,.018,.22],[2410,.01,.15]])tone(f,d,{type:'sine',vol:v,at:a,att:.001,rev:.3});   /* the bolt: sliding, the clunk, the iron ringing */
+      taiko(bus,T(a),.42,{f:70});[41,48,53,57,60].forEach((m,k)=>guz(bus,T(a)+k*.02,m,.05-k*.004,{pan:-.3+k*.12,lp:3000}));bass(bus,T(a),41,.5,.12);dizi(bus,T(a),69,.5,.1,{pan:.12,slide:1.5});   /* F */
+      const c=.95;taiko(bus,T(c),.3,{f:64});[36,43,48,52,55,60].forEach((m,k)=>guz(bus,T(c)+k*.022,m,.05-k*.004,{pan:-.35+k*.12,lp:3200,rev:.45}));bass(bus,T(c),36,1.4,.12);   /* home on C */
+      gong(bus,T(c),130.8,.04,3);pad(bus,T(c),[48,55,60,64],.9,.014,{att:.1,rel:1.3,lp:1300});chime(bus,T(c+.14),91,.014,.25);
+      {const fb={g:ac.createGain(),r:ac.createGain()};for(const g of [fb.g,fb.r]){g.gain.setValueAtTime(1,T(c+.3));g.gain.linearRampToValueAtTime(.3,T(c+1.1))}fb.g.connect(bus.g);fb.r.connect(bus.r);dizi(fb,T(c),67,1.15,.1,{pan:.12})}},
+    /* you cracked it: lock tumblers click and the latch gives, then a sly guzheng run up A minor (the raid's key) bends onto A and the flute
+       slips in over a soft chord, with a wood-block tok and a little 'ting' of something found */
+    testCracked(){if(!M||M.ac!==ac){M=MUSIC(ac,musG,musRev,sr,()=>ORCH);M.ac=ac}const {guz,dizi,taiko,block,chime,bass}=M.kit,bus=stingBus(1.45),t0=ac.currentTime+LA,T=x=>t0+x;
+      hyoshigi(0,1,.58);hyoshigi(.17,1.05,.64);
+      const a=.36;[0,.07,.14].forEach((x,i)=>{tone(3600+i*250,.018,{type:'sine',vol:.035,at:a+x,att:.0006});noise(.006,{vol:.06,f:6000,q:2,at:a+x,att:.0005})});
+      noise(.03,{vol:.16,f:2000,q:1.3,at:a+.22,att:.001});tone(900,.05,{type:'square',vol:.03,f2:560,at:a+.22,att:.001});tone(2600,.25,{type:'sine',vol:.012,at:a+.23,att:.001,rev:.3});   /* tumblers, then the latch gives with a spring's ting */
+      const L=.66;[[0,69],[.09,72],[.18,74],[.27,76]].forEach(([x,m],k)=>guz(bus,T(L+x),m,.055+k*.005,{pan:.1+k*.05,lp:3600,dur:.4}));block(bus,T(L),.06,-.3);block(bus,T(L+.27),.05,-.3);
+      guz(bus,T(L+.38),79,.085,{pan:.25,bend:[.1,2],vib:true,dur:1.1});   /* the run, and a cheeky bend up onto A */
+      const E=L+.52;taiko(bus,T(E),.24,{f:120});[45,52,57,60,64].forEach((m,k)=>guz(bus,T(E)+k*.02,m,.045-k*.004,{pan:-.35+k*.12,lp:3000,rev:.4}));bass(bus,T(E),45,1.1,.11);chime(bus,T(E+.08),88,.018,.3);
+      {const fb={g:ac.createGain(),r:ac.createGain()};for(const g of [fb.g,fb.r]){g.gain.setValueAtTime(1,T(E+.3));g.gain.linearRampToValueAtTime(.3,T(E+1))}fb.g.connect(bus.g);fb.r.connect(bus.r);dizi(fb,T(E),81,1.05,.1,{pan:.15,slide:2})}},
+    /* heist lost: quiet and unbothered, like a shrug (about 3 seconds). A soft, muffled temple bell, then the bamboo flute lets the raid theme's
+       first notes drift down (E, D, C, down to A), each touched softly on the guzheng, onto a hushed A minor chord; a last low guzheng note is
+       plucked a little sharp and eased down into tune, like a sigh */
+    lose(){if(!M||M.ac!==ac){M=MUSIC(ac,musG,musRev,sr,()=>ORCH);M.ac=ac}const {guz,dizi,gong,pad}=M.kit,bus=stingBus(1.8),t0=ac.currentTime+LA,T=x=>t0+x;
+      gong(bus,t0,110,.035,2.6);noise(.3,{vol:.02,f:300,type:'lowpass'});   /* the bell, struck with a soft mallet */
+      [[.22,76,.34],[.5,74,.34],[.78,72,.42]].forEach(([x,m,d],i)=>{dizi(bus,T(x),m,d,.06,{pan:.1,slide:i?0:1.2});guz(bus,T(x),m,.028,{pan:.15,lp:2200,dur:d+.3})});
+      {const fb={g:ac.createGain(),r:ac.createGain()};for(const g of [fb.g,fb.r]){g.gain.setValueAtTime(1,T(1.4));g.gain.linearRampToValueAtTime(.3,T(2.2))}fb.g.connect(bus.g);fb.r.connect(bus.r);dizi(fb,T(1.12),69,1.15,.06,{pan:.1})}guz(bus,T(1.12),69,.028,{pan:.15,lp:2200,dur:1.2});   /* down onto A */
+      pad(bus,T(1.12),[57,60,64],.9,.009,{att:.35,rel:1.4,lp:900});[45,52,57].forEach((m,k)=>guz(bus,T(1.12)+k*.05,m,.026-k*.003,{pan:-.25+k*.1,lp:1800,rev:.45}));   /* the hushed chord */
+      guz(bus,T(1.95),46,.03,{bend:[.12,-1],dur:1,lp:1800,pan:-.2})},   /* the sigh */
     rankUp(){tone(660,.15,{vol:.1,type:'sine'});tone(880,.2,{vol:.1,type:'sine',at:.1})},
     promote(){[392,523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,.5,{vol:.12,at:i*.09,rev:.6}));tone(65,1.2,{type:'sine',vol:.3,at:.6})},
     demote(){[523,466,392,311].forEach((f,i)=>tone(f,.45,{vol:.12,at:i*.2,type:'triangle'}))},
@@ -1460,16 +1526,23 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
     /* Enthrall: the air drawn in, a flurry of leathery bat wings, then the spell lands with a deep hollow thud and a dark pipe-organ chord
        (D minor) swells up, slowly beating out of tune against itself. Over it, a breathy ghost choir and scattered whispers, a sour
        high note that won't resolve, the old falling shimmer, and a low drone left hanging in the room after it's gone */
-    thrall(){const V0=VS;VS*=.9;try{
-      noise(.38,{vol:.09,f:500,f2:3800,q:.8,att:.34,rev:.4});tone(70,.4,{type:'sine',vol:.05,f2:110,att:.36});   /* the breath in */
-      {let at=.06;for(let i=0;i<16;i++){const q=i/15,v=.11*(1-q*.7)*(.6+sr()*.6);noise(.045+sr()*.03,{vol:v,f:650+sr()*500,q:1.1,at,att:.012});noise(.02,{vol:v*.5,f:2200+sr()*800,q:1.6,at:at+.01,att:.003});at+=.025+sr()*.03}}   /* wings: soft leathery whumps with a dry flick on each */
-      const H=.36;tone(55,1.3,{type:'sine',vol:.3,f2:32,at:H,att:.006});noise(.5,{vol:.18,f:300,type:'lowpass',at:H,att:.004,rev:.6});noise(.05,{vol:.1,f:1400,q:1,at:H,att:.002,rev:.5});   /* the spell lands */
-      for(const [f,v] of [[146.8,.07],[174.6,.06],[220,.06],[293.7,.05]]){tone(f,1.7,{type:'sawtooth',vol:v*.5,att:.2,at:H,rev:.65});tone(f*1.006,1.6,{type:'sawtooth',vol:v*.3,att:.25,at:H+.02,rev:.65});tone(f*2,1.3,{type:'sine',vol:v*.55,att:.15,at:H,rev:.65})}   /* the organ, a pair of ranks a hair apart so it beats uneasily */
-      for(const [f,f2] of [[730,1090],[700,1220]])noise(1.5,{vol:.05,f,f2,q:9,at:H+.08,att:.45,rev:.7});noise(1.4,{vol:.028,f:2600,q:7,at:H+.12,att:.5,rev:.7});   /* a breathy ghost choir, 'aah' sliding to 'ooh' */
-      for(let i=0;i<6;i++){const a=H+.2+i*.17+sr()*.08;noise(.09+sr()*.06,{vol:.022+sr()*.014,f:4500+sr()*2500,type:'highpass',at:a,att:.03,rev:.6});noise(.08,{vol:.016,f:900+sr()*700,q:5,at:a+.02,att:.03,rev:.6})}   /* whispers */
-      tone(1244.5,1.2,{type:'sine',vol:.016,att:.4,at:H+.3,rev:.8});tone(1175,1.2,{type:'sine',vol:.014,att:.4,at:H+.3,rev:.8});   /* a sour high pair that never resolves */
-      [1568,1175,880,740].forEach((f,i)=>tone(f,.8,{type:'sine',vol:.04,at:H+.1+i*.09,rev:.8}));noise(.8,{vol:.045,f:3200,f2:700,q:.6,at:H,att:.28,rev:.55});
-      tone(73.4,2.4,{type:'sawtooth',vol:.03,att:.5,at:H+.2,rev:.7});tone(73.8,2.3,{type:'sawtooth',vol:.02,att:.6,at:H+.25,rev:.7})}finally{VS=V0}},   /* the drone left hanging */
+    /* Nyakula's spell: a breath and a flurry of bat wings swell into a dark minor bell, then a glassy melody spirals down over a soft choir
+       whose pulse slows as the trap falls under, and settles on the home note */
+    thrall(){const V0=VS;VS*=.9;try{if(!ac)return;const T0=ac.currentTime+LA;
+      const sw=(f,dur,{type='sine',vol=.05,at=0,att=.02,f2=null,vib=0,vibR=5.5,trem=0,tr0=6,tr1=null,rev=0}={})=>{const t=T0+at,o=ac.createOscillator(),a=ac.createGain(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+        if(vib){const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=vibR;lg.gain.value=f*vib;l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+dur+.05)}
+        a.gain.value=1;if(trem){const l=ac.createOscillator(),lg=ac.createGain();l.frequency.setValueAtTime(tr0,t);if(tr1)l.frequency.exponentialRampToValueAtTime(tr1,t+dur);lg.gain.value=trem/2;a.gain.value=1-trem/2;l.connect(lg);lg.connect(a.gain);l.start(t);l.stop(t+dur+.05)}
+        g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*VS,t+att);g.gain.exponentialRampToValueAtTime(.0008,t+dur);o.connect(a);a.connect(g);g.connect(sfxG);if(rev){const r=ac.createGain();r.gain.value=rev;g.connect(r);r.connect(sfxRev)}o.start(t);o.stop(t+dur+.05)};
+      const H=.36;
+      noise(.38,{vol:.08,f:500,f2:3800,q:.8,att:.34,rev:.4});   /* the breath in */
+      for(const [f,v] of [[587.3,.018],[698.5,.014],[880,.012]])sw(f,H+.03,{vol:v,att:H-.02,vib:.004,rev:.5});   /* the chord swelling up backwards into the hit */
+      {let at=.04;for(let i=0;i<10;i++){const q=i/9,v=.08*(1-q*.6)*(.6+sr()*.6);noise(.04+sr()*.025,{vol:v,f:650+sr()*450,q:1.1,at,att:.01});noise(.018,{vol:v*.4,f:2200+sr()*700,q:1.6,at:at+.01,att:.003});at+=.026+sr()*.022}}   /* bat wings */
+      tone(55,1.3,{type:'sine',vol:.19,f2:34,at:H,att:.006});noise(.7,{vol:.04,f:3400,f2:900,q:.7,at:H,att:.06,rev:.6});noise(.45,{vol:.15,f:320,type:'lowpass',at:H,att:.004,rev:.5});noise(.04,{vol:.08,f:1600,q:1,at:H,att:.002,rev:.5});   /* the spell lands: a soft low thump and a sweep of cape */
+      for(const [r,v,d] of [[.5,.05,2.8],[1,.07,2.2],[1.2,.055,1.9],[1.5,.032,1.5],[2,.04,1.3],[2.52,.016,.9],[3.01,.012,.7],[4.07,.006,.45]]){sw(146.8*r,d,{vol:v,at:H,att:.003,rev:.7});sw(146.8*r*1.0025,d*.9,{vol:v*.4,at:H,att:.003,rev:.7})}   /* a dark bell on D: its minor third partial gives it the gloom, a twin a hair sharp makes it shimmer */
+      for(const [f,v] of [[146.8,.034],[174.6,.028],[220,.028],[277.2,.018]]){sw(f,2.5,{type:'triangle',vol:v,at:H+.05,att:.3,vib:.003,vibR:4.6,trem:.75,tr0:7,tr1:1.8,rev:.6});sw(f*2,2.2,{vol:v*.45,at:H+.08,att:.35,trem:.75,tr0:7,tr1:1.8,rev:.65})}   /* the choir pad (D minor with a creepy major seventh) pulsing, slower and slower */
+      for(const [f,f2] of [[730,1090],[700,1220]])noise(1.4,{vol:.03,f,f2,q:9,at:H+.1,att:.45,rev:.7});   /* a breath of ghost choir, 'aah' to 'ooh' */
+      [1174.7,880,698.5,554.4,587.3].forEach((f,i)=>{const a=H+.14+i*.17,last=i===4;sw(f,last?1.6:1,{vol:last?.034:.03,at:a,att:.025,vib:.007,vibR:5.2,rev:.8});sw(f*2,last?1:.6,{vol:.007,at:a,att:.02,rev:.8})});   /* the glass melody spiralling down: D, A, F, the uneasy C sharp, then home on D */
+      sw(73.4,2.6,{type:'triangle',vol:.04,at:H+.15,att:.5,f2:70.5,trem:.4,tr0:3,tr1:1.2,rev:.6})}finally{VS=V0}},   /* a low hum sinking as it falls asleep */
     /* the spell snaps: a glassy crack, a low sour sting and the bats scattering */
     thrallWake(){noise(.04,{vol:.18,f:3200,q:2,att:.001});tone(1245,.2,{type:'triangle',vol:.06,f2:620,att:.001});tone(110,.45,{type:'sawtooth',vol:.045,f2:82,att:.005,rev:.5});tone(116.5,.45,{type:'sawtooth',vol:.035,f2:87,att:.005,rev:.5});
       for(let i=0;i<7;i++)noise(.03,{vol:.05*(1-i/9),f:1500+sr()*700,q:1.4,at:.05+i*.03})},
@@ -2025,7 +2098,7 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
     function load(st){if(!st||!st.cur)return;const now=ac.currentTime,s=T[st.cur];cur=st.cur;s.song=s.make();s.on=true;const beat=Math.max(0,st.beat%s.song.beats);s.t0=now+.15-beat*s.song.spb;s.i=0;while(s.i<s.song.ev.length&&s.song.ev[s.i][0]<beat)s.i++;
       if(st.cur==='home'){const b0=Math.floor(beat/8)*8;for(const [b,fn] of s.song.ev)if(b===b0&&b<beat)try{fn(s.bus,now+.15)}catch(e){}}   /* the chord already sounding comes back in too */
       for(const g of [s.bus.g,s.bus.r]){g.gain.cancelScheduledValues(now);g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(s.lvl,now+.6)}}
-    return{tick,save,load}}
+    return{tick,save,load,kit:{guz,dizi,erhu,taiko,drum,block,cymbal,gong,chime,bass,pad}}}
   let M=null;
   /* the orchestral replay's recorded instruments (orch.mp3, ~1 MB): fetched a moment after the music first starts, decoded once at 32 kHz
      (about 20 MB in memory) and kept for the session; until then, or if it can't be loaded, the replay uses its synthesized instruments */
@@ -2091,7 +2164,7 @@ const SFX=(()=>{try{const P=window.parent;if(P!==window&&P.NEKO_SHELL){   // hos
     return S}}catch(e){}return SFX_FACTORY()})();
 /* sounds that also give a little buzz on phones (haptic() is defined with the settings; not during replays) */
 const SFX_HAPTIC={vaultOpen:'heavy',faint:'hit',cage:'hit',boo:'hit',zap:'hit',smack:'hit',bonk:'tap',ouch:'tap',slip:'tap',iceBreak:'tap',bigLand:'tap',botBoom:'heavy',mortar:'hit',
-  win:'win',lose:'lose',spotted:'tap',alarm:'tap',chestShake:'tap',chestOpen:'hit',coinAt:'tick',treasure:'hit',rankUp:'win',buy:'tap',unlock:'tap',place:'soft',thrall:'tap',fireworkBoom:'tap'};
+  win:'win',lose:'lose',testHeld:'heavy',testCracked:'tap',spotted:'tap',alarm:'tap',chestShake:'tap',chestOpen:'hit',coinAt:'tick',treasure:'hit',rankUp:'win',buy:'tap',unlock:'tap',place:'soft',thrall:'tap',fireworkBoom:'tap'};
 /* sounds pick their little random variations from the browser's own random, never the heist's seeded one: whether a sound plays depends on
    the camera and on sound being switched on, and it must not change what happens in the heist (that would make replays drift) */
 const RND0=Math.random;
@@ -3830,7 +3903,7 @@ const SG_STEPS=()=>[
   {ic:'shield',b:'Make it tough!',s:'Real players will raid this manor while you\'re away. Build something they can\'t crack'}];
 /* the guide is a popup in the middle of the screen: read a page, press Next, and the last button takes you to the editing */
 function sgStart(){if(MODE!=='security'||store.get('secGuideDone',false)||document.getElementById('sgPop'))return;const N=SG_STEPS();let i=0;modalOpen=true;
-  const el=document.createElement('div');el.id='sgPop';el.innerHTML='<div class="sgCard"><i class="irons" aria-hidden="true"></i><svg class="sgCrest" viewBox="0 0 24 26" stroke="#17120e" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><defs><clipPath id="crestClip3"><path d="M12 2.2l8.6 3.1v6.6c0 5.4-3.6 9.2-8.6 10.6-5-1.4-8.6-5.2-8.6-10.6V5.3z"/></clipPath></defs><path d="M12 2.2l8.6 3.1v6.6c0 5.4-3.6 9.2-8.6 10.6-5-1.4-8.6-5.2-8.6-10.6V5.3z" fill="#c23a2c"/><g clip-path="url(#crestClip3)" stroke="none"><path d="M3 2h18v6.5C15 6.6 9 6.6 3 8.5z" fill="rgba(255,190,160,.28)"/><path d="M12 22.6c4.6-1.4 8-5 8.4-10.3L20.6 23H3.4z" fill="rgba(60,0,0,.25)"/><rect class="glint" x="-14" y="-4" width="6" height="34" fill="rgba(255,245,220,.6)" transform="rotate(25 12 13)"/></g><path d="M12 4.1l6.8 2.5v5.3c0 4.3-2.8 7.4-6.8 8.6-4-1.2-6.8-4.3-6.8-8.6V6.6z" fill="none" stroke="#e8b84a" stroke-width="1"/><g fill="#ffd45a" stroke-width="1.1"><ellipse cx="12" cy="15.2" rx="3" ry="2.5"/><ellipse cx="8.5" cy="11.6" rx="1.25" ry="1.6"/><ellipse cx="10.7" cy="9.6" rx="1.25" ry="1.65"/><ellipse cx="13.3" cy="9.6" rx="1.25" ry="1.65"/><ellipse cx="15.5" cy="11.6" rx="1.25" ry="1.6"/></g></svg><div class="sgTop">Security guide</div><div class="sgBody"><div class="sgIc"></div><h3></h3><p></p></div><div class="sgDots"></div><button class="sgNext"></button></div>';document.body.appendChild(el);
+  const el=document.createElement('div');el.id='sgPop';el.innerHTML='<div class="sgCard"><svg class="sgCrest" viewBox="0 0 24 26" stroke="#17120e" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><defs><clipPath id="crestClip3"><path d="M12 2.2l8.6 3.1v6.6c0 5.4-3.6 9.2-8.6 10.6-5-1.4-8.6-5.2-8.6-10.6V5.3z"/></clipPath></defs><path d="M12 2.2l8.6 3.1v6.6c0 5.4-3.6 9.2-8.6 10.6-5-1.4-8.6-5.2-8.6-10.6V5.3z" fill="#c23a2c"/><g clip-path="url(#crestClip3)" stroke="none"><path d="M3 2h18v6.5C15 6.6 9 6.6 3 8.5z" fill="rgba(255,190,160,.28)"/><path d="M12 22.6c4.6-1.4 8-5 8.4-10.3L20.6 23H3.4z" fill="rgba(60,0,0,.25)"/><rect class="glint" x="-14" y="-4" width="6" height="34" fill="rgba(255,245,220,.6)" transform="rotate(25 12 13)"/></g><path d="M12 4.1l6.8 2.5v5.3c0 4.3-2.8 7.4-6.8 8.6-4-1.2-6.8-4.3-6.8-8.6V6.6z" fill="none" stroke="#e8b84a" stroke-width="1"/><g fill="#ffd45a" stroke-width="1.1"><ellipse cx="12" cy="15.2" rx="3" ry="2.5"/><ellipse cx="8.5" cy="11.6" rx="1.25" ry="1.6"/><ellipse cx="10.7" cy="9.6" rx="1.25" ry="1.65"/><ellipse cx="13.3" cy="9.6" rx="1.25" ry="1.65"/><ellipse cx="15.5" cy="11.6" rx="1.25" ry="1.6"/></g></svg><div class="sgTop">Security guide</div><div class="sgBody"><div class="sgIc"></div><h3></h3><p></p></div><div class="sgDots"></div><button class="sgNext"></button></div>';document.body.appendChild(el);
   const body=el.querySelector('.sgBody'),btn=el.querySelector('.sgNext'),fill=()=>{i=Math.max(0,Math.min(N.length-1,i));const S=N[i];el.querySelector('.sgIc').innerHTML=SG_IC[S.ic];el.querySelector('h3').textContent=S.b;el.querySelector('p').textContent=S.s;
     el.querySelector('.sgDots').innerHTML=N.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('');btn.textContent=i===N.length-1?'Start building':'Next';btn.classList.toggle('go',i===N.length-1)};
   fill();requestAnimationFrame(()=>el.classList.add('show'));
@@ -4077,8 +4150,13 @@ function updateVault(dt){
   {const ct=vault.catRef,gone=!ct||isOut(ct)||!ct.cell||ct.escape;
    // the cracker was caught or knocked out mid-crack: the dial resets and any cat can try again
    if(vault.cracking&&(gone||!ct.act||ct.act.type!=='crack')){vault.cracking=false;vault.crackT=0;vault.clicks=[];vault.catRef=null}
-   // caught while the treasure was on its way: it drops on the vault room floor for someone else to grab
-   if(vault.fly>=0&&gone){vault.fly=-1;vault.looted=true;vault.catRef=null;const x=cellX0(VC)+V_CX;lootDrop={f:VF,c:VC,x,y:floorBottom(VF)-80,gx:x-50,gy:floorBottom(VF)-21,t:0,state:'drop'}}}
+   /* caught or knocked out while the treasure was on its way: it keeps going and drops in the room where that cat went down, next to it,
+      for someone else to grab (if the cat somehow isn't in the manor any more, it falls on the vault room floor) */
+   if(vault.fly>=0&&gone){const t=vault.fly;vault.fly=-1;vault.looted=true;vault.catRef=null;
+     if(ct&&isOut(ct)&&ct.cell){const fp=treasureFlightPos(ct,t),vc=ct.cell,p=catWorldPos(ct),side=isBal(vc.c)?(vc.c===0?1:-1):(p.x<cellX0(vc.c)+ROOM/2?1:-1),
+         gx=Math.max(cellX0(vc.c)+30,Math.min(cellX0(vc.c)+cellW(vc.c)-30,p.x+side*72)),gy=floorBottom(vc.f)-(isBal(vc.c)?0:7)-14;
+       lootDrop={f:vc.f,c:vc.c,x:fp.x,y:fp.y,gx,gy,t:0,state:'drop',dur:Math.min(.8,.45+Math.hypot(gx-fp.x,gy-fp.y)/900)}}
+     else{const x=cellX0(VC)+V_CX;lootDrop={f:VF,c:VC,x,y:floorBottom(VF)-80,gx:x-50,gy:floorBottom(VF)-21,t:0,state:'drop'}}}}
   if(vault.cracking){const pt=vault.crackT,cr=vault.catRef&&vault.catRef.act;vault.crackT+=dt*((cr&&cr.type==='crack'&&cr.spd)||1);for(const ck of [.3,.6,.9])if(pt<ck&&vault.crackT>=ck){vault.clicks=(vault.clicks||[]);vault.clicks.push({t:0,k:ck});sfx('click')}}
   if(vault.clicks)for(const k of vault.clicks)k.t+=dt;if(vault.popT!=null)vault.popT+=dt;
   if(vault.opening){vault.open=Math.min(1,vault.open+dt/.6);if(vault.open>=1){vault.opening=false;vault.opened=true;if(!vault.looted)vault.fly=0}}
@@ -4170,14 +4248,17 @@ function drawTutorialGuide(c){if(tutOn===null)tutOn=!hasWon();if(!tutOn||MODE!==
   else if(!lootDrop&&!vault.opening&&!vault.opened&&fogAt(VF,VC).disc){const cx=cellX0(VC)+V_CX,y0=floorTop(VF)+V_TOP-8,y1=floorBottom(VF)-4,w=V_DW+22,pu=.5+.5*Math.sin(T*5);
     c.save();c.lineJoin='round';rr(c,cx-w/2,y0,w,y1-y0,12);c.lineWidth=10;c.strokeStyle=`rgba(255,212,90,${.18+.22*pu})`;c.stroke();c.lineWidth=4;c.strokeStyle=OUT;c.stroke();c.lineWidth=2.6;c.strokeStyle=`rgba(255,226,138,${.65+.35*pu})`;c.stroke();c.restore();
     const ay=y0-26+bob;tutArrow(c,cx,ay);tutLabel(c,'Crack the vault!',cx,ay-30,15)}}
-function drawTreasureFlight(c){ // drawn after the cats so it passes in front of them
-  if(vault.fly<0||!vault.catRef)return;
-  const ct=vault.catRef,p=catWorldPos(ct),x0=cellX0(VC),fy=floorTop(VF)+FH-22,start={x:x0+V_CX,y:fy},hover={x:p.x,y:p.y-CAT_WORLD-40},
-    sack={x:p.x-.09*CAT_WORLD*ct.face,y:p.y-CAT_WORLD*.42},t=vault.fly;
+/* where the flying treasure is at time t of its flight to cat ct */
+function treasureFlightPos(ct,t){const p=catWorldPos(ct),x0=cellX0(VC),fy=floorTop(VF)+FH-22,start={x:x0+V_CX,y:fy},hover={x:p.x,y:p.y-CAT_WORLD-40},
+    sack={x:p.x-.09*CAT_WORLD*ct.face,y:p.y-CAT_WORLD*.42};
   let x,y,sc,rot=0;
   if(t<FLY_UP){const q=easeOut(t/FLY_UP);x=start.x+(hover.x-start.x)*q;y=start.y+(hover.y-start.y)*q-Math.sin(q*Math.PI)*20;sc=.8+.2*q;rot=Math.sin(q*Math.PI)*.3}
-  else if(t<FLY_UP+FLY_HOLD){const q=(t-FLY_UP)/FLY_HOLD;x=hover.x;y=hover.y+Math.sin(q*Math.PI*2)*3;sc=1+.08*Math.sin(q*Math.PI);if(Math.random()<.4)sparkBurst(x+(Math.random()-.5)*40,y-10,1,30)}
+  else if(t<FLY_UP+FLY_HOLD){const q=(t-FLY_UP)/FLY_HOLD;x=hover.x;y=hover.y+Math.sin(q*Math.PI*2)*3;sc=1+.08*Math.sin(q*Math.PI)}
   else{const q=Math.min(1,(t-FLY_UP-FLY_HOLD)/FLY_IN),e=q*q;x=hover.x+(sack.x-hover.x)*e;y=hover.y+(sack.y-hover.y)*e;sc=1-.88*e;rot=e*.6}
+  return{x,y,sc,rot}}
+function drawTreasureFlight(c){ // drawn after the cats so it passes in front of them
+  if(vault.fly<0||!vault.catRef)return;
+  const t=vault.fly,{x,y,sc,rot}=treasureFlightPos(vault.catRef,t);if(t>=FLY_UP&&t<FLY_UP+FLY_HOLD&&Math.random()<.4)sparkBurst(x+(Math.random()-.5)*40,y-10,1,30);
   c.save();c.translate(x,y);c.rotate(rot);drawChest(c,0,12,sc,.9);c.restore();
 }
 function drawSparks(c){c.globalCompositeOperation='lighter';
@@ -4738,36 +4819,44 @@ function drawNoise(c){
 // Each room holds at most one element: a guard dog, the vault, or a trap.
 const TRAPS=[[0,3],[1,4],[2,6],[3,2],[3,8],[4,4]].map(([f,c],i)=>({f,c,t:9,hits:0,seed:i}));
 const trapAt=(f,c)=>TRAPS.find(t=>t.f===f&&t.c===c);
-const CAN_COLS=['#c8323c','#2f7bd5','#e3a21f','#2f9e6a','#8a48d0'];
 // tin-can alarm line: cans hang on a cord strung across the room; brushing it rattles them (every time)
 const CAN_N=5;
 function triggerTrap(f,c,ct){thrallHere(ct);const tr=trapAt(f,c);if(!tr)return;if(tryDisarm(ct,TRAPS,tr,'Can Alarm'))return;heistEv('trap',ct,'Can Alarm');sfx('clank');ct.startleT=T;   /* (drawing only) the clatter makes it jump */
   tr.t=0;tr.hits++;const cx=cellX0(c)+ROOM/2,fy=floorBottom(f)-22;emitNoise(f,c,cx,fy,2);noiseStyle('cans');shake=Math.max(shake,.08);
 }
 function updateTraps(dt){for(const tr of TRAPS)tr.t+=dt}
-function drawCan(c,x,y,rot,col){
-  c.save();c.translate(x,y);c.rotate(rot);c.lineJoin='round';
-  const w=14,h=17;
-  const g=c.createLinearGradient(-w/2,0,w/2,0);g.addColorStop(0,'#7c818c');g.addColorStop(.35,'#e6e9ef');g.addColorStop(1,'#6a6f7a');
-  c.fillStyle=g;c.fillRect(-w/2,-h,w,h);
-  c.fillStyle=col;c.fillRect(-w/2,-h+4,w,8);
-  c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.moveTo(-4,-h+8);c.quadraticCurveTo(0,-h+5,3,-h+8);c.quadraticCurveTo(0,-h+11,-4,-h+8);c.fill();c.beginPath();c.moveTo(3,-h+8);c.lineTo(5.5,-h+6);c.lineTo(5.5,-h+10);c.closePath();c.fill();
-  c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=1;for(const yy of [-h+3,-2]){c.beginPath();c.moveTo(-w/2,yy);c.lineTo(w/2,yy);c.stroke()}
-  c.beginPath();c.rect(-w/2,-h,w,h);c.lineWidth=2;c.strokeStyle=OUT;c.stroke();
-  c.beginPath();c.ellipse(0,-h,w/2,2.6,0,0,7);c.fillStyle='#3a3d44';c.fill();c.lineWidth=1.6;c.stroke();
+/* the cat-food tin (every can on the alarm is the same one): a squat, ribbed tin with a vermilion label, cream pinstripes and a round cream
+   seal with a little fish on it, soft flat shading (light on the left, a gentle shade band on the right), and at its open end the dark mouth
+   with a jagged rim where it was opened. Drawn upright; the alarm hangs them open end down */
+function drawCan(c,x,y,rot){
+  c.save();c.translate(x,y);c.rotate(rot);c.lineJoin='round';c.lineCap='round';
+  const w=17,h=13,L=-w/2,R=w/2;
+  c.fillStyle='#d2d7de';c.fillRect(L,-h,w,h);c.fillStyle='#adb4be';c.fillRect(R-5,-h,5,h);c.fillStyle='#e6e9ee';c.fillRect(L+2,-h,1.8,h);   /* tin */
+  c.strokeStyle='rgba(70,76,88,.28)';c.lineWidth=.8;for(const yy of [-h+1.8,-1.8]){c.beginPath();c.moveTo(L,yy);c.lineTo(R,yy);c.stroke()}   /* ribs */
+  const ly=-h+3.2,lh=h-6.4;c.fillStyle='#cf5a44';c.fillRect(L,ly,w,lh);c.fillStyle='rgba(70,20,10,.18)';c.fillRect(R-5,ly,5,lh);
+  c.fillStyle='#f1e2c2';c.fillRect(L,ly+.9,w,.8);c.fillRect(L,ly+lh-1.7,w,.8);   /* the label, with cream pinstripes */
+  const ex=-.6,ey=ly+lh/2;c.beginPath();c.arc(ex,ey,3.1,0,7);c.fillStyle='#f6ead0';c.fill();c.lineWidth=.8;c.strokeStyle='rgba(120,40,25,.55)';c.stroke();
+  c.fillStyle='#cf5a44';c.beginPath();c.moveTo(ex-2,ey);c.quadraticCurveTo(ex-.2,ey-1.6,ex+1.1,ey);c.quadraticCurveTo(ex-.2,ey+1.6,ex-2,ey);c.fill();c.beginPath();c.moveTo(ex+.9,ey);c.lineTo(ex+2.2,ey-1.2);c.lineTo(ex+2.2,ey+1.2);c.closePath();c.fill();   /* the seal, with its fish */
+  c.beginPath();c.rect(L,-h,w,h);c.lineWidth=1.8;c.strokeStyle=OUT;c.stroke();
+  c.beginPath();c.ellipse(0,0,w/2,2.6,0,0,Math.PI);c.lineWidth=1.8;c.stroke();   /* the closed end's rim */
+  c.beginPath();c.ellipse(0,-h,w/2,2.8,0,0,7);c.fillStyle='#3c4048';c.fill();c.lineWidth=1.6;c.stroke();c.beginPath();c.ellipse(0,-h,w/2-1.5,1.6,0,Math.PI*.15,Math.PI*.85);c.strokeStyle='rgba(255,255,255,.2)';c.lineWidth=.9;c.stroke();   /* the open mouth */
+  c.beginPath();for(let k=0;k<=9;k++){const a=Math.PI*(k/9);c.lineTo(Math.cos(a)*w/2,-h-Math.sin(a)*2.8);if(k<9){const a2=Math.PI*((k+.5)/9);c.lineTo(Math.cos(a2)*(w/2-.2),-h-Math.sin(a2)*2.8-1.6)}}c.fillStyle='#bfc5ce';c.fill();c.lineWidth=.9;c.strokeStyle='rgba(23,18,14,.75)';c.stroke();   /* the jagged edge where it was opened */
   c.restore()}
 function drawTraps(c,list=TRAPS,all=false){
   for(const tr of list){if(!all&&!fogAt(tr.f,tr.c).disc)continue;                 // hidden until discovered
     const x0=cellX0(tr.c),y0=floorTop(tr.f),L=x0+22,Rr=x0+ROOM-22,hy=y0+40,sag=14,t=tr.t,amp=t<2?Math.exp(-t*2.6):0;
     const cordY=x=>{const u=(x-L)/(Rr-L);return hy+4*sag*u*(1-u)+amp*Math.sin(t*22)*6*Math.sin(u*Math.PI)};
-    // hooks
-    for(const hx of [L,Rr]){c.beginPath();c.arc(hx,hy-2,4,0,7);c.lineWidth=3;c.strokeStyle=OUT;c.stroke();c.lineWidth=1.6;c.strokeStyle='#9aa0aa';c.stroke()}
-    // cord
-    c.beginPath();for(let x=L;x<=Rr;x+=6)x===L?c.moveTo(x,cordY(x)):c.lineTo(x,cordY(x));c.lineTo(Rr,cordY(Rr));c.lineWidth=3.4;c.strokeStyle=OUT;c.stroke();c.lineWidth=1.8;c.strokeStyle='#c9b48a';c.stroke();
+    // a twisted straw rope tied off on two wooden pegs in the walls
+    const rope=()=>{c.beginPath();for(let x=L;x<=Rr;x+=6)x===L?c.moveTo(x,cordY(x)):c.lineTo(x,cordY(x));c.lineTo(Rr,cordY(Rr))};
+    rope();c.lineCap='round';c.lineWidth=4.2;c.strokeStyle=OUT;c.stroke();rope();c.lineWidth=2.6;c.strokeStyle='#d3b981';c.stroke();rope();c.setLineDash([2.2,3.1]);c.lineDashOffset=amp*Math.sin(t*22)*3;c.lineWidth=2.6;c.strokeStyle='#b89a63';c.stroke();c.setLineDash([]);
+    for(const [hx,sd] of [[L,-1],[Rr,1]]){c.beginPath();c.moveTo(hx,hy-1);c.quadraticCurveTo(hx+sd*3,hy+7,hx+sd*1,hy+13);c.lineWidth=3.6;c.strokeStyle=OUT;c.stroke();c.lineWidth=2;c.strokeStyle='#cfb37a';c.stroke();   /* the tail of the knot */
+      c.beginPath();c.arc(hx,hy-2,5.2,0,7);c.fillStyle='#8a5a32';c.fill();c.fillStyle='#b07a46';c.beginPath();c.arc(hx-1.2,hy-3.2,3,0,7);c.fill();c.beginPath();c.arc(hx,hy-2,5.2,0,7);c.lineWidth=2.2;c.strokeStyle=OUT;c.stroke();
+      c.beginPath();c.moveTo(hx-4,hy-4.5);c.lineTo(hx+4,hy+.5);c.moveTo(hx-4,hy-.5);c.lineTo(hx+4,hy-4.5);c.lineWidth=1.6;c.strokeStyle='#c2a56c';c.stroke()}   /* the peg, with the rope wound over it */
     // hanging cans (open end down), swinging and clinking when disturbed
     for(let i=0;i<CAN_N;i++){const ax=L+(Rr-L)*(i+.5)/CAN_N,ay=cordY(ax),sw=amp*Math.sin(t*16+i*1.9)*.9+Math.sin(T*1.2+i)*.03,len=14+(i%2)*6;
-      c.save();c.translate(ax,ay);c.rotate(sw);c.beginPath();c.moveTo(0,0);c.lineTo(0,len);c.lineWidth=2.6;c.strokeStyle=OUT;c.stroke();c.lineWidth=1.2;c.strokeStyle='#c9b48a';c.stroke();
-      c.translate(0,len);c.rotate(Math.PI);drawCan(c,0,0,0,CAN_COLS[(i+tr.seed)%5]);c.restore()}
+      c.save();c.translate(ax,ay);c.rotate(sw);c.beginPath();c.moveTo(0,0);c.lineTo(0,len);c.lineWidth=2.8;c.strokeStyle=OUT;c.stroke();c.lineWidth=1.3;c.strokeStyle='#d4bb83';c.stroke();
+      c.beginPath();c.arc(0,1.5,2,0,7);c.fillStyle='#cfb37a';c.fill();c.lineWidth=1.3;c.strokeStyle=OUT;c.stroke();   /* knotted onto the rope */
+      c.translate(0,len);c.rotate(Math.PI);drawCan(c,0,0,0);c.restore()}
     if(t<.8){const q=t/.8,cx=x0+ROOM/2,cy=hy-18-q*16;c.save();c.translate(cx,cy);c.rotate(-.08);c.scale(.8+q*.4,.8+q*.4);c.globalAlpha=1-q*q;
       c.font='900 22px NekoBaloo,system-ui,-apple-system,sans-serif';c.textAlign='center';c.lineJoin='round';c.lineWidth=6;c.strokeStyle=OUT;c.strokeText('CLANK!',0,0);c.fillStyle='#ffe28a';c.fillText('CLANK!',0,0);c.restore();c.globalAlpha=1}}
 }
@@ -4854,36 +4943,41 @@ function updateShrooms(dt){for(const m of SHROOMS)m.t+=dt;
     /* damage comes in ticks (every 0.5s, the same total as before: 9 ticks over the 4.5s sickness), each with its own flash */
     if(ct.sickTick<=0){ct.sickTick=.5;ct.hp=Math.max(0,(ct.hp==null?1:ct.hp)-SICK_DPS*.5*dmgMul(ct));sfx('sick');ct.flashT=.15;ct.flashCol='150,60,220';if(dmgMul(ct)<1){ct.shieldT=.35;sfx('shieldHit');ct.flashCol='200,160,240'}}
     if(ct.hp<=0)faint(ct)}}
+/* one toadstool, flat-shaded in the game's style: a cream stem with a hard shade band, (the big one) a frilled ring and a cracked cup at its
+   foot, pale gills, and a purple cap lit from the upper left with a crisp terminator, glowing warts and a curled rim. s: size, tl: tilt */
+function shroomDraw(c,dx,s,tl,ph,big){c.save();c.translate(dx,0);c.rotate(tl);c.scale(s,s);c.lineJoin='round';c.lineCap='round';const W=1/Math.max(.5,s)*(big?1:.85);
+  const capTop=-80,rim=-40,R=36,gy=rim+3;
+  const stem=()=>{c.beginPath();c.moveTo(-8,gy);c.quadraticCurveTo(-7,-22,-12,-4);c.quadraticCurveTo(-13,2,0,2);c.quadraticCurveTo(13,2,12,-4);c.quadraticCurveTo(7,-22,8,gy);c.closePath()};
+  stem();c.fillStyle='#f3ead9';c.fill();c.save();stem();c.clip();c.fillStyle='#cdb996';c.beginPath();c.moveTo(3.5,gy);c.quadraticCurveTo(5.5,-20,4.5,3);c.lineTo(16,3);c.lineTo(16,gy);c.closePath();c.fill();
+    c.fillStyle='rgba(255,255,255,.75)';c.fillRect(-7.2,gy,2,44);c.fillStyle='rgba(90,40,70,.32)';c.fillRect(-14,gy,28,6);c.fillStyle='rgba(130,60,170,.45)';for(const [px,py] of [[-3,-18],[5,-11],[-5,-7]]){c.beginPath();c.arc(px,py,1.3,0,7);c.fill()}c.restore();
+  stem();c.lineWidth=2.4*W;c.strokeStyle=OUT;c.stroke();
+  c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(0,2.5,16,3.5,0,0,7);c.fill();
+  if(big){const sy=-26,sk=()=>{c.beginPath();c.moveTo(-9.5,sy-3);c.quadraticCurveTo(0,sy+1,9.5,sy-3);c.quadraticCurveTo(12.5,sy,12.5,sy+4.5);for(let k=0;k<5;k++){const x0=12.5-k*5,x1=x0-5;c.quadraticCurveTo((x0+x1)/2,sy+8.5,x1,sy+4.5)}c.quadraticCurveTo(-12.5,sy,-9.5,sy-3);c.closePath()};
+    sk();c.fillStyle='#eadfca';c.fill();c.save();sk();c.clip();c.fillStyle='#c8b38f';c.fillRect(3,sy-6,14,14);c.restore();sk();c.lineWidth=2*W;c.strokeStyle=OUT;c.stroke();   /* the frilled ring */
+  }
+  c.beginPath();c.ellipse(0,gy,R-9,4.5,0,0,7);c.fillStyle='#dccabd';c.fill();c.save();c.clip();c.strokeStyle='rgba(110,60,90,.5)';c.lineWidth=1;for(let k=-7;k<=7;k++){c.beginPath();c.moveTo(k*1.2,gy);c.lineTo(k*4,gy+5);c.stroke()}c.restore();
+  c.beginPath();c.ellipse(0,gy,R-9,4.5,0,0,7);c.lineWidth=2*W;c.strokeStyle=OUT;c.stroke();   /* gills */
+  const cap=()=>{c.beginPath();c.moveTo(-R,rim);c.bezierCurveTo(-R-2,capTop+8,R+2,capTop+8,R,rim);c.quadraticCurveTo(0,rim+5,-R,rim);c.closePath()};
+  cap();c.fillStyle='#5a2290';c.fill();c.save();cap();c.clip();
+    c.save();c.translate(-6,-7);c.scale(.97,.97);cap();c.fillStyle='#8b40c9';c.fill();c.restore();   /* the lit side, with a crisp edge to the shade */
+    c.fillStyle='#ad6ae8';c.beginPath();c.ellipse(-13,capTop+20,19,11,-.45,0,7);c.fill();c.fillStyle='rgba(255,255,255,.6)';c.beginPath();c.ellipse(-17,capTop+14,7,2.8,-.5,0,7);c.fill();
+    for(const [sx,sy,r] of [[-19,-58,5.5],[1,-67,6.5],[18,-56,5],[-5,-52,3.5],[26,-47,3],[-27,-47,2.8],[11,-46,2.6]]){c.beginPath();c.ellipse(sx,sy,r,r*.8,0,0,7);c.fillStyle='#f4e2ff';c.fill();c.fillStyle='#c9a3ea';c.beginPath();c.ellipse(sx+r*.25,sy+r*.3,r*.75,r*.45,0,0,7);c.fill();
+      c.beginPath();c.ellipse(sx,sy,r,r*.8,0,0,7);c.lineWidth=1.3*W;c.strokeStyle='rgba(40,10,60,.75)';c.stroke()}   /* warts, shaded underneath */
+    c.beginPath();c.moveTo(-R+2,rim-1);c.quadraticCurveTo(0,rim+3.5,R-2,rim-1);c.lineWidth=3;c.strokeStyle='#b77be8';c.stroke();   /* the curled rim catching the light */
+  c.restore();cap();c.lineWidth=2.8*W;c.strokeStyle=OUT;c.stroke();
+  c.save();c.globalCompositeOperation='lighter';const gl=.11+.06*Math.sin(T*2.1+ph);for(const [sx,sy,r] of [[-19,-58,5.5],[1,-67,6.5],[18,-56,5]]){const g=c.createRadialGradient(sx,sy,0,sx,sy,r*2.6);g.addColorStop(0,`rgba(230,170,255,${gl})`);g.addColorStop(1,'rgba(160,60,230,0)');c.fillStyle=g;c.beginPath();c.arc(sx,sy,r*2.6,0,7);c.fill()}c.restore();   /* the warts glow faintly */
+  c.restore()}
 function drawShrooms(c,list=SHROOMS,all=false){
   for(const m of list){if(!all&&!fogAt(m.f,m.c).disc)continue;const x=shroomX(m),fy=floorBottom(m.f)-22,t=m.t,pulse=t<.5?1+.18*Math.sin(t/.5*Math.PI):1+Math.sin(T*2+m.ph)*.025;
     c.save();c.translate(x,fy);c.scale(2-pulse,pulse);c.lineJoin='round';
-    // small side shrooms
-    for(const [dx,s] of [[-26,.45],[22,.38]]){c.save();c.translate(dx,0);c.scale(s,s);
-      c.beginPath();c.moveTo(-6,-22);c.quadraticCurveTo(-6,-6,-9,0);c.lineTo(9,0);c.quadraticCurveTo(6,-6,6,-22);c.closePath();c.fillStyle='#ece0cf';c.fill();c.strokeStyle=OUT;c.lineWidth=4;c.stroke();
-      c.beginPath();c.moveTo(-22,-22);c.bezierCurveTo(-22,-46,22,-46,22,-22);c.quadraticCurveTo(0,-16,-22,-22);c.closePath();c.fillStyle='#8a3fc8';c.fill();c.lineWidth=4;c.stroke();
-      c.beginPath();c.ellipse(-4,-32,4,3,0,0,7);c.fillStyle='#f6e7ff';c.fill();c.restore()}
-    const capTop=-80,rim=-40,R=36,gy=rim+3,GW=R-9,GH=4.5;
-    // gills: one ellipse tucked under the cap
-    c.beginPath();c.ellipse(0,gy,GW,GH,0,0,7);c.fillStyle='#d9c3a3';c.fill();
-    c.save();c.clip();c.strokeStyle='rgba(90,60,30,.5)';c.lineWidth=1;for(let k=-7;k<=7;k++){c.beginPath();c.moveTo(k*1.2,gy);c.lineTo(k*4,gy+5);c.stroke()}c.restore();
-    c.beginPath();c.ellipse(0,gy,GW,GH,0,0,7);c.lineWidth=2;c.strokeStyle=OUT;c.stroke();
-    // stem grows out of the gills (no outline across its top)
-    const stem=()=>{c.beginPath();c.moveTo(-8,gy);c.quadraticCurveTo(-7,-22,-12,-4);c.quadraticCurveTo(-13,2,0,2);c.quadraticCurveTo(13,2,12,-4);c.quadraticCurveTo(7,-22,8,gy)};
-    stem();c.closePath();let g=c.createLinearGradient(-12,0,12,0);g.addColorStop(0,'#cbb99c');g.addColorStop(.4,'#f6efe2');g.addColorStop(1,'#b8a588');c.fillStyle=g;c.fill();
-    c.save();stem();c.closePath();c.clip();c.fillStyle='rgba(110,70,40,.3)';c.fillRect(-14,gy,28,7);
-    c.fillStyle='rgba(140,60,180,.5)';for(const [px,py] of [[-3,-18],[4,-10],[-5,-6]]){c.beginPath();c.arc(px,py,1.3,0,7);c.fill()}c.restore();
-    stem();c.lineWidth=2.4;c.strokeStyle=OUT;c.stroke();
-    // cap dome with a gently curved underside that sits over the gills
-    const cap=()=>{c.beginPath();c.moveTo(-R,rim);c.bezierCurveTo(-R-2,capTop+8,R+2,capTop+8,R,rim);c.quadraticCurveTo(0,rim+5,-R,rim);c.closePath()};
-    cap();g=c.createRadialGradient(-12,capTop+14,3,0,rim-10,R*1.3);g.addColorStop(0,'#d8a2ff');g.addColorStop(.55,'#8a3fc8');g.addColorStop(1,'#4a1873');c.fillStyle=g;c.fill();
-    c.save();cap();c.clip();
-    for(const [sx,sy,r] of [[-19,-58,5.5],[1,-67,6.5],[18,-56,5],[-5,-52,3.5],[26,-47,3],[-27,-47,2.8]]){c.beginPath();c.ellipse(sx,sy,r,r*.8,0,0,7);c.fillStyle='#f6e7ff';c.fill();c.lineWidth=1.2;c.strokeStyle='rgba(60,20,90,.55)';c.stroke()}
-    c.fillStyle='rgba(255,255,255,.22)';c.beginPath();c.ellipse(-14,-70,11,4,-.35,0,7);c.fill();
-    c.fillStyle='rgba(40,10,60,.35)';c.beginPath();c.ellipse(0,rim+3,R+2,6,0,0,7);c.fill();c.restore();
-    cap();c.lineWidth=2.8;c.strokeStyle=OUT;c.stroke();
+    c.save();c.globalCompositeOperation='lighter';{const gl=.16+.05*Math.sin(T*1.7+m.ph),g=c.createRadialGradient(0,0,2,0,0,60);g.addColorStop(0,`rgba(190,110,255,${gl})`);g.addColorStop(1,'rgba(120,40,200,0)');c.fillStyle=g;c.beginPath();c.ellipse(0,0,60,14,0,0,7);c.fill()}c.restore();   /* a faint glow on the boards */
+    for(const [dx,bw,bh] of [[-15,9,5],[-4,11,6.5],[11,10,5.5],[21,7,4]]){c.beginPath();c.ellipse(dx,1,bw,bh,0,Math.PI,2*Math.PI);c.closePath();c.fillStyle='#4f7638';c.fill();c.lineWidth=2;c.strokeStyle=OUT;c.stroke();c.fillStyle='#6f9a48';c.beginPath();c.ellipse(dx-bw*.25,1-bh*.55,bw*.4,bh*.28,0,0,7);c.fill()}   /* moss where it grew out of the damp boards */
+    shroomDraw(c,-26,.32,-.16,m.ph);shroomDraw(c,23,.27,.14,m.ph+1);shroomDraw(c,0,1,0,m.ph,true);
     c.restore();
     // idle spores
-    for(let k=0;k<4;k++){const q=((T*.35+k*.25+m.ph)%1),sx=x+Math.sin(q*6+k)*14,sy=fy-60-q*40;c.globalAlpha=Math.sin(q*Math.PI)*.7;c.fillStyle='#d9a8ff';c.beginPath();c.arc(sx,sy,2,0,7);c.fill()}c.globalAlpha=1}
+    for(let k=0;k<5;k++){const q=((T*.32+k*.2+m.ph)%1),sx=x+Math.sin(q*6+k*1.7)*16,sy=fy-62-q*42,a=Math.sin(q*Math.PI);
+      c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(sx,sy,0,sx,sy,5);g.addColorStop(0,`rgba(200,130,255,${.22*a})`);g.addColorStop(1,'rgba(170,80,240,0)');c.fillStyle=g;c.beginPath();c.arc(sx,sy,5,0,7);c.fill();c.restore();
+      c.fillStyle=`rgba(205,150,250,${.85*a})`;c.beginPath();c.arc(sx,sy,1.8,0,7);c.fill()}}   /* spores drifting up, each with a faint glow */
   for(const f of fumes){const a=Math.min(1,f.life/f.max*1.5)*.55;c.globalAlpha=a;const fr=f.r*1.35,g=c.createRadialGradient(f.x,f.y,1,f.x,f.y,fr);g.addColorStop(0,'rgba(185,95,240,1)');g.addColorStop(.55,'rgba(140,60,210,.65)');g.addColorStop(1,'rgba(110,40,180,0)');   /* poison gas: all purple, drawn a bit bigger */
     c.fillStyle=g;c.beginPath();c.arc(f.x,f.y,fr,0,7);c.fill()}c.globalAlpha=1}
 /* Kumo ('cloud'): he runs on little clouds. Each footfall leaves a small puffy cartoon cloud that drifts back off his heels, swells a touch
@@ -4961,19 +5055,29 @@ function drawLights(c,list=LIGHTS,all=false){
       for(const bx of [x0+5,x0+ROOM-5]){c.save();c.globalCompositeOperation='lighter';const g=c.createLinearGradient(bx-8,0,bx+8,0);g.addColorStop(0,'rgba(255,40,40,0)');g.addColorStop(.5,`rgba(255,60,60,${.35*pu})`);g.addColorStop(1,'rgba(255,40,40,0)');
         c.fillStyle=g;c.fillRect(bx-8,y0+56,16,fy-y0-56);c.restore();
         c.setLineDash([7,6]);c.lineDashOffset=-T*20;c.beginPath();c.moveTo(bx,y0+56);c.lineTo(bx,fy);c.lineWidth=2.4;c.strokeStyle=`rgba(255,90,90,${.75*Math.min(1,pu)})`;c.stroke();c.setLineDash([])}}
-    // hanging rod
-    c.beginPath();c.moveTo(cx,y0);c.lineTo(cx,y0+16);c.lineWidth=5;c.strokeStyle=OUT;c.stroke();c.lineWidth=2.4;c.strokeStyle='#6a6f7a';c.stroke();
-    // housing: three lamps side by side (green · amber · red), visor hoods on each
-    const hw=66,hh=26,hx=cx-hw/2,hy=y0+16,sh=l.flashT>0?Math.sin(T*60)*2:0;c.save();c.translate(sh,0);
-    rr(c,hx,hy,hw,hh,7);c.fillStyle='#2b2f36';c.fill();c.lineWidth=3;c.strokeStyle=OUT;c.stroke();
-    c.fillStyle='rgba(255,255,255,.12)';c.fillRect(hx+6,hy+3,hw-12,2);
-    const lamps=[['g','#3dff8a','#164a2a'],['y','#ffcf3a','#4a3a12'],['r','#ff4a4a','#4a1616']];
+    // a Japanese-style signal: hung on a clamped steel pipe, a dark backplate behind a flat-shaded steel housing, three hooded lamps
+    // (blue-green, amber, red) with ringed lenses; the lit one glows and throws a soft cone of light down the room
+    c.lineCap='round';c.beginPath();c.moveTo(cx,y0);c.lineTo(cx,y0+15);c.lineWidth=6;c.strokeStyle=OUT;c.stroke();c.lineWidth=3.2;c.strokeStyle='#5c626b';c.stroke();c.beginPath();c.moveTo(cx-.9,y0);c.lineTo(cx-.9,y0+14);c.lineWidth=1;c.strokeStyle='#7a808a';c.stroke();
+    const hw=70,hh=28,hx=cx-hw/2,hy=y0+18,sh=l.flashT>0?Math.sin(T*60)*2:0;
+    const lamps=[['g','#4fe6a8','#1d4a3b'],['y','#ffc84a','#544322'],['r','#ff5a52','#552424']];
     const blinkOff=l.state==='idle'&&!all&&(T*1.6+l.c*.3)%1>.55;   /* waiting for a cat: the amber blinks. In the cycle it's steady */
-    lamps.forEach(([k,on,off],i)=>{const lx=hx+11+i*22,ly=hy+hh/2,lit=k===s&&!blinkOff;
-      if(lit){c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(lx,ly,2,lx,ly,k==='r'&&l.flashT>0?46:32);g.addColorStop(0,on);g.addColorStop(1,'rgba(0,0,0,0)');c.globalAlpha=.55;c.fillStyle=g;c.beginPath();c.arc(lx,ly,46,0,7);c.fill();c.restore()}
-      c.beginPath();c.arc(lx,ly,7.5,0,7);c.fillStyle=lit?on:off;c.fill();c.lineWidth=1.8;c.strokeStyle=OUT;c.stroke();
-      if(lit){c.fillStyle='rgba(255,255,255,.7)';c.beginPath();c.arc(lx-2.5,ly-2.5,2,0,7);c.fill()}
-      c.beginPath();c.arc(lx,ly,9.5,Math.PI*1.05,Math.PI*1.95);c.lineWidth=3;c.strokeStyle='#1a1d22';c.stroke()});
+    lamps.forEach(([k,on],i)=>{if(all||k!==s||blinkOff)return;const lx=hx+12+i*23+sh,ly=hy+hh/2+1;c.save();c.globalCompositeOperation='lighter';
+      const g=c.createLinearGradient(0,ly,0,fy);g.addColorStop(0,on+'26');g.addColorStop(1,on+'00');c.fillStyle=g;c.beginPath();c.moveTo(lx-6,ly+6);c.lineTo(lx+6,ly+6);c.lineTo(lx+40,fy);c.lineTo(lx-40,fy);c.closePath();c.fill();c.restore()});   /* the cone of light */
+    c.save();c.translate(sh,0);
+    c.beginPath();c.roundRect?c.roundRect(cx-8,y0+11,16,8,2.5):c.rect(cx-8,y0+11,16,8);c.fillStyle='#3e434b';c.fill();c.lineWidth=1.8;c.strokeStyle=OUT;c.stroke();c.fillStyle='#8a9099';for(const bx of [cx-4.5,cx+4.5]){c.beginPath();c.arc(bx,y0+15,1.2,0,7);c.fill()}   /* the clamp */
+    rr(c,hx-5,hy-4,hw+10,hh+8,9);c.fillStyle='#22272f';c.fill();c.lineWidth=2.6;c.strokeStyle=OUT;c.stroke();rr(c,hx-2.6,hy-1.6,hw+5.2,hh+3.2,7);c.lineWidth=1;c.strokeStyle='rgba(225,232,240,.26)';c.stroke();   /* backplate with its pale edge */
+    rr(c,hx,hy,hw,hh,7);c.fillStyle='#40464f';c.fill();c.save();rr(c,hx,hy,hw,hh,7);c.clip();c.fillStyle='#363b43';c.fillRect(hx,hy+hh*.64,hw,hh);c.fillStyle='rgba(255,255,255,.14)';c.fillRect(hx+6,hy+2.4,hw-12,1.6);c.restore();rr(c,hx,hy,hw,hh,7);c.lineWidth=2.1;c.strokeStyle=OUT;c.stroke();   /* steel housing */
+    lamps.forEach(([k,on,off],i)=>{const lx=hx+12+i*23,ly=hy+hh/2+1,r=8,lit=k===s&&!blinkOff;
+      if(lit){c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(lx,ly,2,lx,ly,k==='r'&&l.flashT>0?48:34);g.addColorStop(0,on);g.addColorStop(1,'rgba(0,0,0,0)');c.globalAlpha=.5;c.fillStyle=g;c.beginPath();c.arc(lx,ly,48,0,7);c.fill();c.restore()}
+      c.beginPath();c.arc(lx,ly,r,0,7);c.fillStyle=lit?on:off;c.fill();
+      c.save();c.beginPath();c.arc(lx,ly,r,0,7);c.clip();
+        if(lit){const g=c.createRadialGradient(lx,ly+1,0,lx,ly+1,r*.75);g.addColorStop(0,'rgba(255,255,255,.7)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(lx-r,ly-r,2*r,2*r)}   /* the hot centre */
+        c.strokeStyle=lit?'rgba(255,255,255,.28)':'rgba(255,255,255,.07)';c.lineWidth=.8;for(const q of [.35,.65]){c.beginPath();c.arc(lx,ly,r*q,0,7);c.stroke()}   /* lens rings */
+        c.fillStyle='rgba(0,0,0,.22)';c.beginPath();c.ellipse(lx,ly-r*1.02,r*1.15,r*.6,0,0,7);c.fill();   /* the visor's shade */
+        c.fillStyle=lit?'rgba(255,255,255,.6)':'rgba(255,255,255,.18)';c.beginPath();c.ellipse(lx-3.2,ly+2.6,1.7,1.1,-.5,0,7);c.fill();c.restore();
+      c.beginPath();c.arc(lx,ly,r,0,7);c.lineWidth=1.8;c.strokeStyle=OUT;c.stroke();
+      c.beginPath();c.arc(lx,ly,r+2.6,Math.PI*1.02,Math.PI*1.98);c.lineWidth=5.2;c.strokeStyle=OUT;c.stroke();c.lineWidth=2.8;c.strokeStyle='#30353c';c.stroke();
+      c.beginPath();c.arc(lx,ly,r+2.6,Math.PI*1.25,Math.PI*1.6);c.lineWidth=1;c.strokeStyle='rgba(255,255,255,.16)';c.stroke()});   /* the hood */
     c.restore()}}
 
 /* --- BANANA PEEL: a cat that stops on it slips and crashes down — the thud is heard across the whole floor below --- */
@@ -7036,13 +7140,13 @@ function dropLoot(ct){if(!ct.loot)return;ct.loot=false;const vc=vcellOf(ct),p=ca
   const side=isBal(vc.c)?(vc.c===0?1:-1):(p.x<cellX0(vc.c)+ROOM/2?1:-1),gx=Math.max(cellX0(vc.c)+30,Math.min(cellX0(vc.c)+cellW(vc.c)-30,p.x+side*72));
   lootDrop={f:vc.f,c:vc.c,x:p.x,y:p.y-CAT_WORLD*.5,gx,gy:floorBottom(vc.f)-(isBal(vc.c)?0:7)-14,t:0,state:'drop'};sparkBurst(p.x,p.y-30,14,60)}
 function updateLootDrop(dt){const L=lootDrop;if(!L)return;L.t+=dt;
-  if(L.state==='drop'&&L.t>=.45){L.state='ground';L.t=0}
+  if(L.state==='drop'&&L.t>=(L.dur||.45)){L.state='ground';L.t=0}
   if(L.state==='ground'){for(const ct of cats){if(!ct.cell||isOut(ct)||ct.escape||ct.dragging)continue;const vc=vcellOf(ct);if(ct.mv&&ct.mv.type==='jump'&&!ct.mv.crossed)continue;
       if(vc.f===L.f&&vc.c===L.c){L.state='fly';L.t=0;L.cat=ct;break}}}
   if(L.state==='fly'&&(isOut(L.cat)||!L.cat.cell)){L.state='ground';L.t=0;L.cat=null;return}   /* the cat was caught while the treasure flew to it: it falls back to the floor */
   if(L.state==='fly'&&L.t>=.45){L.cat.loot=true;sfx('treasure');const p=catWorldPos(L.cat);sparkBurst(p.x-.09*CAT_WORLD*L.cat.face,p.y-CAT_WORLD*.45,20,70);lootDrop=null}}
 function drawLootDrop(c){const L=lootDrop;if(!L||!fogAt(L.f,L.c).vis&&!fogAt(L.f,L.c).disc)return;let x,y,sc=.6,rot=0;
-  if(L.state==='drop'){const q=Math.min(1,L.t/.45);x=L.x+(L.gx-L.x)*q;y=L.y+(L.gy-L.y)*q-Math.sin(q*Math.PI)*30;rot=q*Math.PI*2*(L.gx>L.x?1:-1)*(1-q)}
+  if(L.state==='drop'){const q=Math.min(1,L.t/(L.dur||.45));x=L.x+(L.gx-L.x)*q;y=L.y+(L.gy-L.y)*q-Math.sin(q*Math.PI)*30;rot=q*Math.PI*2*(L.gx>L.x?1:-1)*(1-q)}
   else if(L.state==='ground'){x=L.gx;y=L.gy+Math.sin(T*3)*1.5}
   else{const q=Math.min(1,L.t/.45),p=catWorldPos(L.cat),tx=p.x-.09*CAT_WORLD*L.cat.face,ty=p.y-CAT_WORLD*.42;x=L.gx+(tx-L.gx)*q;y=L.gy+(ty-L.gy)*q-Math.sin(q*Math.PI)*40;sc=.6*(1-.8*q*q)}
   c.save();c.translate(x,y);c.rotate(rot);drawChest(c,0,12,sc,L.state==='ground'?.6+.2*Math.sin(T*4):.8);c.restore()}
@@ -7148,6 +7252,7 @@ function hubNight(){const t=hubTod();return!!t&&t.n>=.6}
 const hdFloorY=f=>floorBottom(f)-7,hdRoomOf=x=>Math.max(1,Math.min(NC-2,1+Math.floor((x-BAL)/ROOM))),hdLo=()=>cellX0(1)+30,hdHi=()=>cellX0(NC-2)+ROOM-30;
 const hdBedX=d=>dogHomeX(d.g),hdBowlX=d=>cellX0(d.g.c)+76,hdHome=d=>d.f===d.g.f&&hdRoomOf(d.x)===d.g.c;
 function hdInView(d,y){const p=toScreen(d.x,y==null?hdFloorY(d.f)-30:y);return p.x>-90&&p.x<SW+90&&p.y>-90&&p.y<SHh+90}
+const HD_TURN=.24;
 function hdSfx(d,n,...a){if(hdInView(d))sfx(n,...a)}
 function makeHubDog(g,i){return{isDog:true,soft:true,g,i,name:g.name,base:g.base,dark:g.dark,belly:g.belly,collar:g.collar,ph:g.ph,
   f:g.f,c:g.c,x:dogHomeX(g),face:1,walk:0,act:'look',prev:null,tm:0,dur:2,plan:[],step:null,mvT:0,sl:null,st:0,fast:false,
@@ -7260,7 +7365,7 @@ function updateHubDogs(dt){if(MODE!=='hub')return;if(!hubDogs)hubDogsInit();cons
     case'sleep':{
       if(d.sl==='go'){if(hdMove(d,dt)){hdWalkPose(d,P);break}d.sl='in';d.st=0;d.x=hdBedX(d);d.f0=d.face}
       if(d.sl==='in'){d.st+=dt;const t=d.st,TR=0,A=LIE_HOP,B=A+TR,Cc=B+(LIE_DOWN-LIE_HOP);snap=true;
-        if(t<A){const q=t/A;d.lift=HD_BED*easeIO(q);d.hop=Math.sin(q*Math.PI)*12;d.air={k:q,up:true};d.face=q<.5?d.f0:1;if(d.f0<0)d.sx=1-.5*Math.max(0,1-Math.abs(q-.5)/.18)}   // up onto the cushion, turning round to the sleeping side at the top of the hop
+        if(t<A){const q=t/A;d.lift=HD_BED*easeIO(q);d.hop=Math.sin(q*Math.PI)*12;d.air={k:q,up:true};d.face=q<.5?d.f0:1}   // up onto the cushion, turning round to the sleeping side at the top of the hop
         else if(t<B){const q=(t-A)/TR;d.lift=HD_BED;d.pursuing=true;d.walk=q*9;d.face=q<.35?-1:1}   // treads round to face the sleeping way
         else if(t<Cc){const q=(t-B)/(Cc-B);d.lift=HD_BED;d.face=1;P.crouch=easeIO(q)}   // lowers itself down
         else{const k=t-Cc;if(!d.flopped){d.flopped=true;hdSfx(d,'hdFlop')}d.m='lie';d.onBed=true;d.face=1;d.fl=k<.3?Math.exp(-k*9)*Math.cos(k*22):0;
@@ -7296,7 +7401,7 @@ function updateHubDogs(dt){if(MODE!=='hub')return;if(!hubDogs)hubDogsInit();cons
         const bx=cellX0(d.g.c)+34,by=floorBottom(d.f)-36;for(let k=0;k<2;k++)hdFx.push({k:'crumb',x:bx+(Math.random()-.5)*14,y:by,vx:(Math.random()-.5)*70,vy:-40-Math.random()*50,g:420,t:0,life:.45,r:1.5,rot:0,col:Math.random()<.5?'#f6ead2':'#d8b98a'})}
       if(d.tm>=d.dur)hdNext(d);break}
     case'look':{const t=d.tm;P.headRot=Math.sin(t*.8+d.i)*.16-(Math.sin(t*.45+d.i*2)>.8?.2:0);P.wagA=.12;d.wagR=6;
-      if(!d.turned&&t>d.dur*.5&&Math.random()<.4){d.turned=true;d.face=-d.face;d.flipT=.16}if(t>=d.dur){d.turned=false;hdNext(d)}break}
+      if(!d.turned&&t>d.dur*.5&&Math.random()<.4){d.turned=true;d.face=-d.face}if(t>=d.dur){d.turned=false;hdNext(d)}break}
     case'pal':{const p=d.pal;if(!p||p.pal!==d){d.pal=null;hdNext(d);break}d.face=Math.sign(p.x-d.x)||d.face;const gap=Math.abs(p.x-d.x);
       if(gap>58&&d.i<p.i){d.plan=[{k:'walk',x:p.x-d.face*54,sp:40}]}else d.plan=[];hdMove(d,dt);d.sniff=gap<64;d.state=d.sniff?'search':'hub';d.t=1;P.wagA=.32;d.wagR=16;P.happy=d.tm>1.2&&d.tm<1.9?1:0;
       if(d.tm>=d.dur){const q=p;d.pal=null;if(q.pal===d){q.pal=null}hdNext(d)}break}
@@ -7334,7 +7439,9 @@ function updateHubDogs(dt){if(MODE!=='hub')return;if(!hubDogs)hubDogsInit();cons
       if(big&&q<1.5){const b=Math.max(0,Math.sin((q%.5)/.5*Math.PI));hop=b;sq=0}
       d.sy*=1-.14*sq;d.sx*=1+.08*sq;d.hop+=hop*(big?14:10);P.happy=1;P.wagA=.45;d.wagR=19;if(!big)P.mouth=q>.06&&q<.3?Math.sin((q-.06)/.24*Math.PI)*.6:0;else P.pant=1;snap=snap||q<.5;
       if(q>=(big?1.5:.5))d.react=null}}
-    if(d.flipT>0){d.flipT-=dt;d.sx*=1-.8*Math.max(0,d.flipT)}   /* turning round: a quick squash through the turn */
+    if(d._pf!=null&&d.face!==d._pf&&!d.carry&&d.m!=='lie')d.flipT=HD_TURN;d._pf=d.face;   /* any turn round: */
+    if(d.flipT>0){d.flipT-=dt;const k=1-Math.max(0,d.flipT)/HD_TURN,e=1-k,w=Math.sin(k*Math.PI*2)*e;   /* it faces the new way at once, with a little bounce: a tiny hop on the spot, a stretch up and a settle, and a lean into the turn */
+      if(!d.air)d.hop+=Math.sin(k*Math.PI)*6;d.sy*=1+.1*w;d.sx*=1-.06*w;d.rot+=.13*w}
     if(d.landT!=null&&d.landT<.3){d.landT+=dt;P.crouch=Math.max(P.crouch,.6*(1-easeOut(Math.min(1,d.landT/.26))))}
     if(d.pursuing)d.gait=1;   /* walking: full stride; once it stops, its feet settle back under it over a moment */
     const K=snap?1:Math.min(1,dt*10);for(const k of HD_PK){const tv=P[k]||0;d[k]=d[k]+(tv-d[k])*(k==='crouch'||k==='mouth'?(snap?1:Math.min(1,dt*16)):K)}
@@ -8448,7 +8555,7 @@ function enterSecurity(){document.getElementById('secTest').style.display='flex'
 function secCenterCam(){if(SW<=SHh*1.15)return;const z=hubZ()*hubZf,p=hubPads(),mid=((ROOF_YB-ROOF_H-28)+GROUND_Y)/2;hubY=mid-((p.t+SHh-p.b)/2-SHh/2)/z;hubCamApply()}   // the manor (roof peak to street) centred in the space between the Security bar and the tray
 function exitSecurity(){hubRoomsDirty=true;document.getElementById('secTest').style.display='none';document.getElementById('secSlots').style.display='none';MODE='hub';secBand=0;saveBase();commitBase();secBar.style.display='none';secTray.style.display='none';document.getElementById('hubUI').style.display='';document.getElementById('hubLeft').style.display='';document.getElementById('hubTop').style.display=''}
 function trapIcon(cv2,id){const m=cv2.getContext('2d');m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,cv2.width,cv2.height);const k=cv2.width/90;m.setTransform(k,0,0,k,0,0);
-  if(id==='cans'){for(const [x,y,col] of [[30,72,'#c8323c'],[46,72,'#2f7bd5'],[62,72,'#e3a21f'],[38,54,'#2f9e6a'],[54,54,'#8a48d0']])drawCan(m,x,y,0,col)}
+  if(id==='cans'){for(const [x,y] of [[28,73],[46,73],[64,73],[37,57],[55,57]])drawCan(m,x,y,0)}
   else if(id==='caltrops'){for(const [x,y,r,s] of [[28,66,.4,1.1],[50,72,1.7,1],[66,62,3,1.15],[40,52,2.2,.9]])drawCaltrop(m,x,y,r,s)}
   else if(id==='light'){m.save();m.translate(45,40);m.scale(1.05,1.05);m.translate(-cellX0(1)-ROOM/2,-floorTop(0)-28);drawLights(m,[{f:0,c:1,ph:0,flashT:0,state:'r'}],true);m.restore()}
   else if(id==='tatami'){m.save();m.lineCap='round';m.lineJoin='round';
@@ -9105,7 +9212,7 @@ function finishResults(){const r=result,row=document.querySelector('#endScreen .
   if(!r.win){const cost=r.L2.retry,b=document.createElement('button');b.className='retry';b.innerHTML=`Try again <i class="coin"></i>${cost}`;if(COINS<cost)b.classList.add('poor');
     b.onclick=()=>{if(COINS<cost){shakeEl(b);return}COINS-=cost;saveProg();setEbal(COINS);goRetry()};row.appendChild(b)}
   const h=document.createElement('button');h.textContent='Home';h.onclick=goHome;row.appendChild(h)}
-function testResults(win,ct){sfx(win?'win':'lose');result=null;const ov=document.getElementById('endScreen');ov.classList.toggle('lose',!win);ov.querySelector('.card').classList.toggle('win',win);delete ov.querySelector('.card').dataset.k;ov.style.display='flex';requestAnimationFrame(()=>ov.classList.add('show'));
+function testResults(win,ct){sfx(win?'testCracked':'testHeld');result=null;const ov=document.getElementById('endScreen');ov.classList.toggle('lose',!win);ov.querySelector('.card').classList.toggle('win',win);delete ov.querySelector('.card').dataset.k;ov.style.display='flex';requestAnimationFrame(()=>ov.classList.add('show'));
   ov.querySelector('h2').textContent=win?'Your base was robbed!':'Your base held!';ov.querySelector('p.sub2').textContent=win?`${ct.k.name} got away with the treasure. Time to rethink those traps.`:'Every cat was caught or knocked out.';
   ov.querySelector('.chestBox').style.display='none';ov.querySelector('.tapHint').style.display='none';ov.querySelector('.reveal').innerHTML='<div class="testNote">Test heist · no rewards or rank</div>';
   const row=ov.querySelector('.row');row.innerHTML='';const a=document.createElement('button');a.className='retry';a.textContent='Test again';a.onclick=()=>{if(trans)return;sfx('whoosh');ov.classList.remove('show');setTimeout(()=>ov.style.display='none',350);trans={t:0,phase:'close',retry:true,test:true}};row.appendChild(a);
