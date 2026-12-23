@@ -108,6 +108,11 @@ window.NEKO_FIREBASE = null;
   #welcome .wdots{display:flex;gap:6px;justify-content:center;margin:12px 0 12px}#welcome .wdots i{width:8px;height:8px;border-radius:50%;background:rgba(74,52,32,.25);transition:transform .25s,background .25s}#welcome .wdots i.on{background:#b8321f;transform:scale(1.25)}
   #welcome .wnext{font:900 18px NekoBaloo,system-ui;padding:11px 34px;margin-bottom:16px;border:3px solid #17120e;border-radius:14px;background:linear-gradient(#ffe38a,#e8a83a);color:#2a1c10;box-shadow:0 4px 0 #17120e;cursor:pointer}
   #welcome .wnext:active{transform:translateY(3px);box-shadow:0 1px 0 #17120e}
+  /* a card layered over the panel (a friend's profile over the friends list) */
+  #panel .pLayer{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(8,10,24,.58);animation:plFade .2s ease-out both}
+  #panel .pLayer>.card{animation:plIn .32s cubic-bezier(.2,1.4,.4,1) both;box-shadow:inset 0 3px 0 rgba(255,220,160,.25),0 8px 0 #17120e,0 18px 40px rgba(0,0,0,.55)}
+  #panel .pLayer.out{animation:plFade .2s ease-in reverse both}#panel .pLayer.out>.card{animation:plOut .2s ease-in both}
+  @keyframes plFade{from{opacity:0}}@keyframes plIn{from{opacity:0;transform:translateY(26px) scale(.94)}}@keyframes plOut{to{opacity:0;transform:translateY(18px) scale(.96)}}
   #panel .card{position:relative;width:min(340px,100%);max-height:74vh;overflow:auto;background:linear-gradient(var(--wA,#4e341b),var(--wB,#2b1d11));border:4px solid #17120e;border-radius:18px;box-shadow:inset 0 3px 0 rgba(255,220,160,.25),0 8px 0 #17120e;
     padding:16px 18px 18px;color:#f3e2b8;font-family:NekoBaloo,system-ui,-apple-system,sans-serif;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
   #panel h2{margin:4px 0 12px;font:900 22px NekoBaloo,system-ui,-apple-system,sans-serif;color:#ffd45a;text-shadow:0 3px 0 #17120e;text-align:center}
@@ -768,6 +773,36 @@ window.NEKO_FIREBASE = null;
   html[data-lg] #heistBtn.go{animation:heistGo .5s cubic-bezier(.3,1.5,.5,1) forwards}   /* the tap bounce wins over the league glint */
   /* ==== the three record windows each get a look of their own ==== */
   /* Leaderboard: a red ribbon title, parchment rows and gold / silver / bronze medallions for the top three */
+  /* ---- the leaderboard podium: the top three on lacquered pedestals (gold, silver, bronze), #1 raised in the middle with a crown ---- */
+  #panel .lbPodium{position:relative;display:grid;grid-template-columns:1fr 1.12fr 1fr;align-items:end;gap:6px;margin:6px 2px 14px;padding-top:24px}
+  #panel .lbPodium::before{content:'';position:absolute;left:18%;right:18%;top:2px;height:150px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,214,110,.32),rgba(255,214,110,0));pointer-events:none}   /* a warm glow behind the winner */
+  #panel .lbPodium::after{content:'';position:absolute;left:-4px;right:-4px;bottom:-6px;height:10px;border-radius:4px;background:linear-gradient(#5a3a20,#2e1d10);border:2px solid #17120e;box-shadow:0 2px 0 #17120e}   /* the step they all stand on */
+  #panel .lbP{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;min-width:0}
+  #panel .lbP .pAv{position:relative;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#6a8cc4,#2a3a68 78%);border:2.5px solid #17120e;box-shadow:0 0 0 3px var(--rc),0 0 0 5px #17120e,0 4px 8px rgba(0,0,0,.4)}
+  #panel .lbP .pAv canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:50%}
+  #panel .lbP .pAv::after{content:'';position:absolute;inset:0;border-radius:50%;background:linear-gradient(160deg,rgba(255,255,255,.3),transparent 42%);pointer-events:none}
+  #panel .lbP.p1 .pAv{width:66px;height:66px}
+  #panel .lbP.p1{--rc:#ffd45a;--pa:#b8322a;--pb:#6a1610}#panel .lbP.p2{--rc:#d7dde8;--pa:#a32c24;--pb:#5c140e}#panel .lbP.p3{--rc:#e09a5a;--pa:#9a2a22;--pb:#56120c}
+  #panel .lbP .crown{position:absolute;left:50%;top:-22px;width:32px;height:22px;transform:translateX(-50%) rotate(-8deg);filter:drop-shadow(0 2px 0 rgba(0,0,0,.35));z-index:2;animation:crownBob 2.6s ease-in-out infinite}
+  @keyframes crownBob{0%,100%{transform:translateX(-50%) rotate(-8deg) translateY(0)}50%{transform:translateX(-50%) rotate(-5deg) translateY(-3px)}}
+  #panel .lbP .youTag{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);font:900 9px/1 NekoBaloo,system-ui;font-style:normal;letter-spacing:.8px;color:#2a1c10;background:#ffd45a;border:2px solid #17120e;border-radius:6px;padding:2px 5px 1px;z-index:2}
+  #panel .lbP.me .pAv{box-shadow:0 0 0 3px var(--rc),0 0 0 5px #17120e,0 0 14px 4px rgba(255,212,90,.6)}
+  #panel .lbP .pn{margin-top:9px;max-width:100%;font:900 13px/1.15 NekoBaloo,system-ui;color:#fff3c4;text-shadow:0 2px 0 #17120e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #panel .lbP .ps{display:flex;align-items:center;gap:4px;margin:2px 0 6px}#panel .lbP .ps em{font:900 13px/1 NekoBaloo,system-ui;font-style:normal;color:#ffd45a;text-shadow:0 1px 0 #17120e}
+  #panel .lbP .ped{position:relative;width:100%;border:2.5px solid #17120e;border-bottom:0;border-radius:8px 8px 0 0;display:flex;justify-content:center;padding-top:8px;box-sizing:border-box;
+    background:linear-gradient(90deg,rgba(0,0,0,.22),transparent 18%,transparent 82%,rgba(0,0,0,.28)),linear-gradient(var(--pa),var(--pb));box-shadow:inset 0 6px 0 #e0645a,inset 0 8px 0 #17120e,inset 0 10px 0 #e8b84a}   /* lacquered wood: a lit top edge, a gold band under it, shading at the sides */
+  #panel .lbP .ped::after{content:'';position:absolute;left:6px;right:6px;bottom:6px;height:2px;background:rgba(232,184,74,.55);border-radius:2px}
+  #panel .lbP.p1 .ped{height:84px}#panel .lbP.p2 .ped{height:64px}#panel .lbP.p3 .ped{height:50px}
+  #panel .lbP .num{margin-top:6px;width:28px;height:28px;border-radius:50%;border:2.5px solid #17120e;display:flex;align-items:center;justify-content:center;font:900 15px/1 NekoBaloo,system-ui;padding-top:1px;box-sizing:border-box;box-shadow:0 2px 0 rgba(0,0,0,.4)}
+  #panel .lbP.p1 .num{width:34px;height:34px;font-size:18px;background:radial-gradient(circle at 35% 30%,#fff4bf,#ffd45a 45%,#c98b1a);color:#5a3a00}
+  #panel .lbP.p2 .num{background:radial-gradient(circle at 35% 30%,#ffffff,#cfd6df 45%,#8d97a5);color:#333b46}
+  #panel .lbP.p3 .num{background:radial-gradient(circle at 35% 30%,#ffe0c0,#e09a5a 45%,#9a5a28);color:#4a2408}
+  /* opening the board: the pedestals rise (third, second, then first) and the players pop up onto them */
+  #panel .lbPodium.rise .ped{transform-origin:50% 100%;animation:pedUp .5s cubic-bezier(.2,1.3,.4,1) both}
+  #panel .lbPodium.rise .lbP .pAv,#panel .lbPodium.rise .lbP .pn,#panel .lbPodium.rise .lbP .ps{animation:pedPop .42s cubic-bezier(.2,1.6,.4,1) both}
+  #panel .lbPodium.rise .p3 .ped{animation-delay:.05s}#panel .lbPodium.rise .p2 .ped{animation-delay:.15s}#panel .lbPodium.rise .p1 .ped{animation-delay:.25s}
+  #panel .lbPodium.rise .p3 :is(.pAv,.pn,.ps){animation-delay:.3s}#panel .lbPodium.rise .p2 :is(.pAv,.pn,.ps){animation-delay:.4s}#panel .lbPodium.rise .p1 :is(.pAv,.pn,.ps){animation-delay:.52s}
+  @keyframes pedUp{from{transform:scaleY(0)}}@keyframes pedPop{from{opacity:0;transform:translateY(14px) scale(.6)}}
   #panel[data-k=lb] .lbRow{background:linear-gradient(#e8d5ab,#d6bb86);border:2px solid #17120e;box-shadow:0 2px 0 #17120e;color:#2a1c10}
   #panel[data-k=lb] .lbRow .who b{color:#2a1c10}#panel[data-k=lb] .lbRow .who small{color:#7a5a2e;opacity:1}
   #panel[data-k=lb] .lbRow .pos{width:30px;height:30px;line-height:26px;border-radius:50%;border:2px solid #17120e;background:#3b2a18;color:#f3e2b8;font-size:13px;flex:none}
@@ -879,6 +914,22 @@ window.NEKO_FIREBASE = null;
     border:3px solid #17120e;border-radius:8px;padding:16px 16px 12px;margin-bottom:8px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4),0 4px 0 #17120e}
   #panel[data-k=prof] .pp::before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(#c4301f,#c4301f) 7px 7px/16px 2px,linear-gradient(#c4301f,#c4301f) 7px 7px/2px 16px,linear-gradient(#c4301f,#c4301f) right 7px top 7px/16px 2px,linear-gradient(#c4301f,#c4301f) right 7px top 7px/2px 16px,linear-gradient(#c4301f,#c4301f) left 7px bottom 7px/16px 2px,linear-gradient(#c4301f,#c4301f) left 7px bottom 7px/2px 16px,linear-gradient(#c4301f,#c4301f) right 7px bottom 7px/16px 2px,linear-gradient(#c4301f,#c4301f) right 7px bottom 7px/2px 16px;background-repeat:no-repeat}   /* the vermilion corner marks */
   #panel[data-k=prof] .ppHead{display:flex;align-items:center;gap:12px}
+  /* your picture in the profile: a button, with a little brush badge to say it can be changed */
+  #panel[data-k=prof] .ppAvB{position:relative;flex:none;padding:0;border:0;background:none;border-radius:50%;cursor:pointer}#panel[data-k=prof] .ppAvB:active{transform:scale(.95)}
+  #panel[data-k=prof] .ppAvB .ppEd{position:absolute;right:-6px;bottom:-5px;width:22px;height:22px;border-radius:50%;background:#c4301f;border:2.5px solid #17120e;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 #17120e}
+  #panel[data-k=prof] .ppAvB .ppEd svg{width:13px;height:13px}
+  #panel[data-k=prof] .ppAvB.pop{animation:pfpPop .45s cubic-bezier(.2,1.6,.4,1)}@keyframes pfpPop{0%{transform:scale(.7)}}
+  /* the picker */
+  #panel .pfpNote{margin:-4px 0 12px;text-align:center;font:700 12px/1.35 NekoBaloo,system-ui;opacity:.8}
+  #panel .pfpGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 8px}
+  #panel .pfpOpt{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 2px 6px;border:2px solid transparent;border-radius:14px;background:rgba(0,0,0,.18);cursor:pointer;color:#f3e2b8;font-family:NekoBaloo,system-ui}
+  #panel .pfpOpt .pf{position:relative;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#6a8cc4,#2a3a68 78%);border:2.5px solid #17120e;box-shadow:0 0 0 2px #7a5a36,0 0 0 4px #17120e}
+  #panel .pfpOpt .pf canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:50%}
+  #panel .pfpOpt small{font:800 12px NekoBaloo,system-ui}
+  #panel .pfpOpt:active{transform:scale(.95)}
+  #panel .pfpOpt.on{background:rgba(255,212,90,.16);border-color:#ffd45a}#panel .pfpOpt.on .pf{box-shadow:0 0 0 3px #ffd45a,0 0 0 5px #17120e,0 0 12px 3px rgba(255,212,90,.5)}#panel .pfpOpt.on small{color:#ffd45a}
+  #panel .pfpOpt.on .pf::after{content:'';position:absolute;right:-5px;bottom:-4px;width:20px;height:20px;border-radius:50%;border:2.5px solid #17120e;
+    background:#3fbf6a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.4l3 3 6-6.4' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/13px no-repeat}
   #panel[data-k=prof] .ppAv{flex:none;width:62px;height:62px;border-radius:50%;background:radial-gradient(#3a4f7a,#141a33);border:3px solid #17120e;box-shadow:0 0 0 3px #c4301f,0 0 0 5px #17120e}
   #panel[data-k=prof] .ppName{flex:1;min-width:0}
   #panel[data-k=prof] .ppName label{display:flex;align-items:center;gap:5px;font:800 10.5px NekoBaloo,system-ui;letter-spacing:1.2px;text-transform:uppercase;color:#8a6a44}
@@ -2864,7 +2915,7 @@ const RENAMED={Sightseer:'Miru',Lockpick:'Kagi',Tinker:'Nyakula'};
 let OWNED=prog.get('ownedCats',['Mochi','Kumo']).map(n=>RENAMED[n]||n).filter(n=>COATS.some(k=>k.name===n));if(!OWNED.length)OWNED=['Mochi','Kumo'];
 /* Tinker became Count Nyakula: anyone who owned Tinker owns the Count now, and the crew button lights up with him marked NEW so they find him */
 if(prog.get('ownedCats',[]).includes('Tinker')&&!prog.get('metNyakula',false)){prog.set('ownedCats',OWNED);prog.set('newCats',[...new Set([...prog.get('newCats',[]),'Nyakula'])]);prog.set('metNyakula',true)}
-try{if(localStorage.getItem('heroCat')==='"Tinker"')localStorage.setItem('heroCat','"Nyakula"')}catch(e){}
+try{localStorage.removeItem('heroCat')}catch(e){}   /* 'Hero of the Heist' was retired */
 const owns=n=>OWNED.includes(n);
 const cats=COATS.map((k,i)=>({k,slot:i,cell:null,off:0,tgt:0,face:1,walk:0,moving:false,idle:.5+R()*2,blinkT:1+R()*4,blink:0,tailT:R()*6,ret:null,mv:null,bump:null,queued:null}));
 const BAL_CAT_X=84, CAT_WORLD=70;
@@ -7091,13 +7142,13 @@ function hdCarryStart(d,pid,x,y){hdEndMeet(d);d.plan=[];d.step=null;d.react=null
 function hdDropTarget(d){const p=toWorld(d.carry.x,d.carry.y),at=hubCellAtWorld(p.x,p.y);if(!at)return{f:d.f,c:hdRoomOf(d.x),home:true};return{f:at.f,c:Math.max(1,Math.min(NC-2,at.c))}}
 function hdCarryEnd(d){const C=d.carry;if(!C)return;const t=hdDropTarget(d),p=toWorld(C.x,C.y);d.carry=null;hubCarry=null;
   const x0=cellX0(t.c),over=!t.home&&p.x>=x0&&p.x<x0+ROOM,fx=t.home?C.fx:over?Math.max(x0+30,Math.min(x0+ROOM-30,p.x)):x0+ROOM/2,
-    px0=C.px!=null?C.px:p.x,py0=C.py!=null?C.py:p.y,px1=fx+.22*HD_SZ*d.face,py1=hdFloorY(t.f)-.48*HD_SZ,dist=Math.hypot(px1-px0,py1-py0);
+    px0=C.px!=null?C.px:p.x,py0=C.py!=null?C.py:p.y,px1=fx+.16*HD_SZ*d.face,py1=hdFloorY(t.f)-.44*HD_SZ,dist=Math.hypot(px1-px0,py1-py0);
   d.drop={t:0,dur:.3+Math.min(.45,dist/1100),x0:px0,y0:py0,x1:px1,y1:py1,fx,f:t.f,sw:C.sw,lift:C.lift,up:py1<py0-20,land:0}}
 function hdCarryCancel(d){d.carry=null;d.drop=null;hubCarry=null;d.m='stand';hdStart(d,'look')}
 /* a dog held by the scruff: (px,py) is the scruff, the body hangs nose-up and swings, the legs dangle */
 function hdDangle(c,px,py,z,d,sw,lift){const f=d.face,K=['air','crouch','headRot','headDx','pursuing','step','wagA','mouth','lid','happy','state'],sv={};for(const k of K)sv[k]=d[k];
   d.air={k:.42,up:false};d.crouch=0;d.headRot=.2*lift;d.headDx=0;d.pursuing=false;d.step=null;d.wagA=.07;d.mouth=0;d.lid=.15*lift;d.happy=0;d.state='hub';
-  c.save();c.translate(px,py);c.rotate(sw-.82*lift*f);drawDogAwake(c,-.22*HD_SZ*f,.48*HD_SZ,HD_SZ,z,d);c.restore();for(const k of K)d[k]=sv[k]}
+  c.save();c.translate(px,py);c.rotate(sw-.62*lift*f);drawDogAwake(c,-.16*HD_SZ*f,.44*HD_SZ,HD_SZ,z,d);c.restore();for(const k of K)d[k]=sv[k]}
 function updateHubDogs(dt){if(MODE!=='hub')return;if(!hubDogs)hubDogsInit();const night=hubNight();
   for(let i=hdFx.length-1;i>=0;i--){const o=hdFx[i];o.t+=dt;if(o.t<0)continue;o.vy+=o.g*dt;o.x+=o.vx*dt;o.y+=o.vy*dt;o.vx*=Math.exp(-dt*2);o.rot+=dt*6;if(o.t>o.life)hdFx.splice(i,1)}
   // two dogs who bump into each other stop for a sniff and a wag
@@ -7122,8 +7173,8 @@ function updateHubDogs(dt){if(MODE!=='hub')return;if(!hubDogs)hubDogsInit();cons
     else switch(d.act){
     case'sleep':{
       if(d.sl==='go'){if(hdMove(d,dt)){hdWalkPose(d,P);break}d.sl='in';d.st=0;d.x=hdBedX(d);d.f0=d.face}
-      if(d.sl==='in'){d.st+=dt;const t=d.st,TR=d.f0<0?.22:0,A=LIE_HOP,B=A+TR,Cc=B+(LIE_DOWN-LIE_HOP);snap=true;
-        if(t<A){const q=t/A;d.lift=HD_BED*easeIO(q);d.hop=Math.sin(q*Math.PI)*12;d.air={k:q,up:true};d.face=d.f0}   // up onto the cushion
+      if(d.sl==='in'){d.st+=dt;const t=d.st,TR=0,A=LIE_HOP,B=A+TR,Cc=B+(LIE_DOWN-LIE_HOP);snap=true;
+        if(t<A){const q=t/A;d.lift=HD_BED*easeIO(q);d.hop=Math.sin(q*Math.PI)*12;d.air={k:q,up:true};d.face=q<.5?d.f0:1;if(d.f0<0)d.sx=1-.5*Math.max(0,1-Math.abs(q-.5)/.18)}   // up onto the cushion, turning round to the sleeping side at the top of the hop
         else if(t<B){const q=(t-A)/TR;d.lift=HD_BED;d.pursuing=true;d.walk=q*9;d.face=q<.35?-1:1}   // treads round to face the sleeping way
         else if(t<Cc){const q=(t-B)/(Cc-B);d.lift=HD_BED;d.face=1;P.crouch=easeIO(q)}   // lowers itself down
         else{const k=t-Cc;if(!d.flopped){d.flopped=true;hdSfx(d,'hdFlop')}d.m='lie';d.onBed=true;d.face=1;d.fl=k<.3?Math.exp(-k*9)*Math.cos(k*22):0;
@@ -7210,7 +7261,7 @@ function hubDogAt(sx,sy){if(!hubDogs||MODE!=='hub')return null;const p=toWorld(s
   for(const d of hubDogs){if(d.carry||d.drop)continue;const fy=d.step?d.hy:hdFloorY(d.f)-d.lift-d.hop,lie=d.m==='lie',cx=d.x+(lie?6:4)*d.face,cy=fy-(lie?(d.onBed?28:18):34),hw=lie?48:44,hh=lie?22:36;
     if(Math.abs(p.x-cx)<hw&&Math.abs(p.y-cy)<hh){const dd=Math.hypot(p.x-cx,p.y-cy);if(dd<bd){bd=dd;best=d}}}return best}
 function drawHubDog(c,z,d){if(d.carry)return;
-  if(d.drop&&d.drop.t<d.drop.dur){const D=d.drop,q=D.t/D.dur,e=q*q*(3-2*q),px=D.x0+(D.x1-D.x0)*e,py=D.up?D.y0+(D.y1-D.y0)*e-Math.sin(q*Math.PI)*40:D.y0+(D.y1-D.y0)*q*q,fy=hdFloorY(D.f),gap=fy-(py+.48*HD_SZ),sh=gap<-2?0:Math.max(0,Math.min(1,1-gap/FH));
+  if(d.drop&&d.drop.t<d.drop.dur){const D=d.drop,q=D.t/D.dur,e=q*q*(3-2*q),px=D.x0+(D.x1-D.x0)*e,py=D.up?D.y0+(D.y1-D.y0)*e-Math.sin(q*Math.PI)*40:D.y0+(D.y1-D.y0)*q*q,fy=hdFloorY(D.f),gap=fy-(py+.44*HD_SZ),sh=gap<-2?0:Math.max(0,Math.min(1,1-gap/FH));
     if(sh>.01){c.fillStyle=`rgba(0,0,0,${.3*sh})`;c.beginPath();c.ellipse(D.fx,fy-1,28*(.5+.5*sh),5,0,0,7);c.fill()}
     d.tagAt={x:px-.16*HD_SZ*d.face,y:py-36};hdDangle(c,px,py,z,d,D.sw*(1-q),D.lift*(1-e));return}
   const fy=hdFloorY(d.f);
@@ -7237,9 +7288,9 @@ function drawHubDogs(c,z){if(!hubDogs)return;const L=[...hubDogs.filter(d=>d.m==
   for(const o of hdFx){if(o.t<0)continue;const a=Math.max(0,1-o.t/o.life);c.save();c.globalAlpha=a;c.translate(o.x,o.y);c.rotate(o.rot);
     if(o.k==='fur'){c.beginPath();c.ellipse(0,0,o.r*1.6,o.r*.8,0,0,7);c.fillStyle=o.col;c.fill();c.lineWidth=1.1;c.strokeStyle=OUT;c.stroke()}else{c.fillStyle=o.col;c.fillRect(-o.r,-o.r,o.r*2,o.r*2)}c.restore()}}
 function drawHubDogsTop(c,z){if(!hubDogs)return;const d=hubCarry&&hubCarry.isDog?hubCarry:null;
-  if(d&&d.carry){const C=d.carry,p=toWorld(C.x,C.y),t=hdDropTarget(d);p.y-=HD_SZ*.55;
+  if(d&&d.carry){const C=d.carry,p=toWorld(C.x,C.y),t=hdDropTarget(d);p.y-=HD_SZ*.32;
     if(!t.home){const fy=hdFloorY(t.f),fx=Math.max(cellX0(t.c)+30,Math.min(cellX0(t.c)+ROOM-30,p.x)),dd=Math.max(0,fy-p.y);c.fillStyle=`rgba(0,0,0,${.28*Math.max(.25,1-dd/400)})`;c.beginPath();c.ellipse(fx,fy-1,26,4.5,0,0,7);c.fill()}
-    const L=C.lift,e=1-Math.pow(1-L,3),sx0=C.fx+.22*HD_SZ*d.face,sy0=C.fy-.48*HD_SZ,sx=sx0+(p.x-sx0)*e,sy=sy0+(p.y-sy0)*e;C.px=sx;C.py=sy;hdDangle(c,sx,sy,z,d,C.sw,L)}
+    const L=C.lift,e=1-Math.pow(1-L,3),sx0=C.fx+.16*HD_SZ*d.face,sy0=C.fy-.44*HD_SZ,sx=sx0+(p.x-sx0)*e,sy=sy0+(p.y-sy0)*e;C.px=sx;C.py=sy;hdDangle(c,sx,sy,z,d,C.sw,L)}
   for(const o of hubDogs)hdTag(c,o)}
 /* the dog's page: a guard's kennel record, burnt into a plank of hinoki */
 function dogPortraitInto(cv,d){cv.width=cv.height=250;const m=cv.getContext('2d');m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,250,250);
@@ -7422,21 +7473,15 @@ function drawHubCats(c,z){
     if(!t.home){const fy=floorBottom(t.f)-8,fx=Math.max(cellX0(t.c)+30,Math.min(cellX0(t.c)+ROOM-30,p.x)),d=Math.max(0,fy-p.y);c.fillStyle=`rgba(0,0,0,${.28*Math.max(.25,1-d/400)})`;c.beginPath();c.ellipse(fx,fy,CAT_WORLD*.3,4,0,0,7);c.fill()}
     // lifted from where it stood up to the finger
     const L=C.lift,e=1-Math.pow(1-L,3),sx=C.fx+.08*CAT_WORLD*h.face+(p.x-C.fx-.08*CAT_WORLD*h.face)*e,sy=(C.fy-CAT_WORLD*.62)+(p.y-(C.fy-CAT_WORLD*.62))*e;C.px=sx;C.py=sy;drawDangle(c,sx,sy,CAT_WORLD,z,h,h.face,C.sw,L)}
-  /* hero of the last heist: a little gold star twinkles over that cat (while its name tag is up, the star sits beside the tag instead) */
-  {const hero=store.get('heroCat',null);if(hero)for(const h of hubCats){if(h.k.name!==hero||h.carry||h.drop||h.tagT>0)continue;const TS=Math.max(1,.85/(hubZ()*hubZf)),x=h.x+h.face*CAT_WORLD*.14,y=hubFY(h)-CAT_WORLD*1.08-(h.hop||0)+Math.sin(T*2.6)*3;
-    c.save();c.translate(x,y);c.scale(TS,TS);heroStar(c);c.restore()}}
   /* name tags: a little wooden tag with the cat's name and mood pops up over a cat you touch (and stays while you pet it) */
-  const heroNm=store.get('heroCat',null);
   for(const h of hubCats){if(h.carry||h.drop)h.tagT=Math.max(h.tagT||0,TAG_T-.2+1/60);   /* held: the tag stays fully up, and runs its normal time once the cat is put down */if(h===infoCat&&h.tagT<TAG_T-.2)h.tagT=TAG_T-.2+1/60;if(!(h.tagT>0))continue;h.tagT-=1/60;const t=h.tagT,a=Math.min(1,t/.4,(TAG_T-t)/.15+.0001),pop=t>TAG_T-.2?easeOut((TAG_T-t)/.2):1;if(a<=0)continue;
     const md=MOODS[moodOf(h.k.name,h)],txt=h.k.name+'  '+md.icon,an=h.carry&&h.carry.px!=null?{x:h.carry.px-.08*CAT_WORLD*h.face,y:h.carry.py-CAT_WORLD*.6}:h.tagAt||{x:h.x,y:hubFY(h)-CAT_WORLD*1.22-(h.hop||0)},x=an.x,y=an.y;h.tagAt=null;   /* held or dropping: the tag rides above the cat, not its old spot */c.save();c.globalAlpha=Math.max(0,Math.min(1,a));const TS=Math.max(1,.85/(hubZ()*hubZf));c.translate(x,y);c.scale(pop*TS,pop*TS);c.translate(0,-16*(TS-1)/TS);   /* readable when zoomed out too */
     c.font='800 13px NekoBaloo,system-ui,-apple-system,sans-serif';const w=c.measureText(txt).width+18,x0=-w/2,x1=w/2,R8=8;   /* the tag and its pointer as one outline, so there's no seam where they meet */
     c.beginPath();c.moveTo(x0+R8,-11);c.lineTo(x1-R8,-11);c.arcTo(x1,-11,x1,-11+R8,R8);c.lineTo(x1,11-R8);c.arcTo(x1,11,x1-R8,11,R8);c.lineTo(6,11);c.lineTo(0,17);c.lineTo(-6,11);c.lineTo(x0+R8,11);c.arcTo(x0,11,x0,11-R8,R8);c.lineTo(x0,-11+R8);c.arcTo(x0,-11,x0+R8,-11,R8);c.closePath();
     c.fillStyle='#3a2715';c.fill();c.lineWidth=2.5;c.lineJoin='round';c.strokeStyle='#17120e';c.stroke();
-    c.fillStyle='#f3e2b8';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,0,1);if(h.k.name===heroNm){c.save();c.translate(-w/2-11,0);c.scale(.95,.95);heroStar(c);c.restore()}c.restore()}
+    c.fillStyle='#f3e2b8';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,0,1);c.restore()}
   drawHubDogsTop(c,z);
 }
-function heroStar(c){c.save();c.rotate(Math.sin(T*1.7)*.15);const R=9,r=4;c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr2=i%2?r:R;c.lineTo(Math.cos(a)*rr2,Math.sin(a)*rr2)}c.closePath();
-  c.fillStyle='#ffd45a';c.fill();c.lineWidth=2.4;c.strokeStyle='#17120e';c.lineJoin='round';c.stroke();c.globalAlpha*=.5+.5*Math.sin(T*4);c.fillStyle='#fff6cf';c.beginPath();c.arc(-2.5,-3,1.4,0,7);c.fill();c.restore()}
 function hubCatAt(sx,sy){const p=toWorld(sx,sy);let best=null,bd=1e9;
   for(const h of hubCats){if(h.carry||h.drop)continue;const y=hubFY(h)-(h.hop||0),d=Math.hypot(p.x-h.x,p.y-(y-CAT_WORLD*.45));if(Math.abs(p.x-h.x)<CAT_WORLD*.75&&p.y<y+10&&p.y>y-CAT_WORLD*1.15&&d<bd){bd=d;best=h}}return best}
 function hubDown(e){if(modalOpen||trans||finding||!BOOT.done)return;hubIntro=null;
@@ -7496,8 +7541,7 @@ function openInfo(h){const d=CAT_INFO[h.k.name];if(!d)return;modalOpen=true;info
   infoEl.querySelector('.sk-head b').textContent=d.skill;infoEl.querySelector('.tag').textContent=d.type;infoEl.querySelector('.skill p').textContent=d.desc;
   infoEl.classList.remove('trapInfo','dogInfo');infoEl.querySelector('.badge').style.background=PASS_COL[PASSIVE[h.k.name]]||'#888';portraitInto(infoEl.querySelector('canvas'),h,250,.97,.34,true);
   {let me=infoEl.querySelector('.mood');if(!me){me=document.createElement('div');me.className='mood';infoEl.querySelector('.sub').after(me)}const md=MOODS[moodOf(h.k.name,h)];me.textContent=`Mood today: ${md.label} ${md.icon}`;me.style.display=h.slot!=null&&hubCats.includes(h)?'':'none'}
-  {const card=infoEl.querySelector('.card');let hr=infoEl.querySelector('.hero');if(!hr){hr=document.createElement('div');hr.className='hero';infoEl.querySelector('.mood').after(hr)}
-    const isHero=store.get('heroCat',null)===h.k.name;hr.innerHTML=`${HERO_STAR.replace('class="hs"','')}Hero of the Heist`;hr.style.display=isHero?'':'none';
+  {const card=infoEl.querySelector('.card');
     let it=card.querySelector('.inTeam');if(!it){it=document.createElement('div');it.className='inTeam';it.textContent='IN TEAM';card.appendChild(it)}it.style.display=hubCats.includes(h)&&team.includes(h.k.name)?'':'none'}
   infoEl.style.display='flex';const card=infoEl.querySelector('.card');card.style.animation='none';void card.offsetWidth;card.style.animation=''}
 const TRAP_FLAVOR={cans:'Empty cat-food tins strung on a cord. Brush past them and the whole house hears it.',
@@ -7613,8 +7657,7 @@ vaultEl.querySelector('.vbuy').onclick=()=>{const b=vaultEl.querySelector('.vbuy
 // swipe the preview left/right to browse
 {let sx=null;const cv2=vaultEl.querySelector('canvas');cv2.addEventListener('pointerdown',e=>{sx=e.clientX});cv2.addEventListener('pointerup',e=>{if(sx==null)return;const d=e.clientX-sx;sx=null;if(Math.abs(d)>30)vaultEl.querySelector(d<0?'.next':'.prev').click()})}
 for(const el of [infoEl,teamEl,vaultEl]){el.addEventListener('pointerdown',e=>{el._bd=e.target===el;e.stopPropagation()});el.addEventListener('click',e=>{if(e.target.closest('.x')||e.target.classList.contains('done')||(e.target===el&&el._bd)){if(el===infoEl&&infoFromTeam){closeCrewInfo();return}closeModals()}})}
-const HERO_STAR='<svg class="hs" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#ffd45a" stroke="#17120e" stroke-width="2" stroke-linejoin="round"/><path d="M9.5 8.5l1.5-3" stroke="#fff6cf" stroke-width="1.4" stroke-linecap="round"/></svg>';
-function drawTeamChips(){const box=document.getElementById('teamChips');clearEl(box);const hero=store.get('heroCat',null);team.forEach(n=>{const k=COATS.find(q=>q.name===n),i=COATS.indexOf(k);const w=document.createElement('span');w.className='chip';const cv2=document.createElement('canvas');cv2.width=72;cv2.height=72;portraitInto(cv2,{k,slot:i},78,.97,.34,true);w.appendChild(cv2);if(n===hero){w.insertAdjacentHTML('beforeend',HERO_STAR);w.title=n+' is the hero of your last heist'}box.appendChild(w)})}
+function drawTeamChips(){const box=document.getElementById('teamChips');clearEl(box);team.forEach(n=>{const k=COATS.find(q=>q.name===n),i=COATS.indexOf(k);const w=document.createElement('span');w.className='chip';const cv2=document.createElement('canvas');cv2.width=72;cv2.height=72;portraitInto(cv2,{k,slot:i},78,.97,.34,true);w.appendChild(cv2);box.appendChild(w)})}
 
 /* ---- leaving the hub for a heist ---- */
 for(const [nm,ty,arg] of [['moveCat','m',(ct,dc,df,src)=>[cats.indexOf(ct),dc,df,src==='k'?'k':'s']],['selectCat','s',ct=>[ct?cats.indexOf(ct):-1]],['doInteract','i',()=>[]],['netTap','n',ct=>[cats.indexOf(ct)]]]){
@@ -8035,7 +8078,7 @@ setInterval(()=>csPush(false),5000);
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')csPush(false)});addEventListener('pagehide',()=>csPush(false));
 let pubT=null;
 function publishBase(){if(LEAVING||!ONLINE||!MYID||TEST_HEIST||!CLOUD_READY||freshGuest()||window.__OUTDATED)return;clearTimeout(pubT);pubT=setTimeout(()=>{try{const L=pubLayout();ONLINE.doc('bases/'+MYID).set({traps:L.traps,vault:{f:L.vault.f,c:L.vault.c,d:vaultDesign},
-  dogs:L.dogs,rank:RANK,league:LEAGUE.n,name:PNAME,updated:Date.now(),v:1}).catch(()=>{})}catch(e){}},800)}
+  dogs:L.dogs,rank:RANK,league:LEAGUE.n,name:PNAME,av:myAvatarCat(),updated:Date.now(),v:1}).catch(()=>{})}catch(e){}},800)}
 const CPU_NAMES=['Lord Tanuki','Lady Kitsune','Old Man Kappa','Baron Fugu','Madam Koi','Sir Hachi','Auntie Tsuru','Count Mogura','Duchess Usagi','Master Kame'];
 const LEAGUE_TRAPS={1:['cans','caltrops','shroom'],2:['windup','light','banana','jar','apple'],3:['hornet','ice','tatami','net','laser'],4:['haunter','lantern','balloon','bomber','phantom'],5:['drum','alarm','rail']};
 const NOISY=new Set(['cans','banana','net','balloon','alarm','windup','lantern','drum','laser']);
@@ -8575,7 +8618,7 @@ const panel=document.getElementById('panel');
    "Loading…"; when the real rows arrive they rise into place one after another, and the card glides to its new height */
 const SKEL=(n,msg)=>`<div class="skel">${msg?`<p class="muted">${msg}</p>`:''}${'<i></i>'.repeat(n)}</div>`;
 function panelEnter(box){if(!box)return;[...box.children].forEach((e,i)=>e.style.setProperty('--i',Math.min(i,8)));box.classList.remove('enter');void box.offsetWidth;box.classList.add('enter');box._eAt=performance.now();clearTimeout(box._et);box._et=setTimeout(()=>box.classList.remove('enter'),1000)}
-function openPanel(title,html){const same=panel.style.display==='flex'&&panel.querySelector('h2').textContent===title;panel.dataset.k={Leaderboard:'lb','Defense log':'log',Friends:'fr',Profile:'prof'}[title]||'';panel._back=null;panel._seq=(panel._seq||0)+1;modalOpen=true;panel.querySelector('h2').textContent=title;panel.querySelector('.body').innerHTML=html;panel.style.display='flex';const card=panel.querySelector('.card');if(!same){card.style.animation='none';void card.offsetWidth;card.style.animation=''}card._h=card.offsetHeight}
+function openPanel(title,html){panel.querySelectorAll('.pLayer').forEach(e=>e.remove());const same=panel.style.display==='flex'&&panel.querySelector('h2').textContent===title;panel.dataset.k={Leaderboard:'lb','Defense log':'log',Friends:'fr',Profile:'prof'}[title]||'';panel._back=null;panel._seq=(panel._seq||0)+1;modalOpen=true;panel.querySelector('h2').textContent=title;panel.querySelector('.body').innerHTML=html;panel.style.display='flex';const card=panel.querySelector('.card');if(!same){card.style.animation='none';void card.offsetWidth;card.style.animation=''}card._h=card.offsetHeight}
 /* the size change is done without re-laying-out the card every frame (that was choppy with a tall list): the card takes its new size
    at once, and a clip reveals it from the old size while it slides into place; a copy of the card's bottom edge rides along the
    clipped edge so the card always looks whole. Only transform and clip animate */
@@ -8603,7 +8646,7 @@ function panelHold(){panel.style.pointerEvents='none';modalOpen=false}   /* leav
 function applyListFocus(kind){const k=SS.getItem('listFocus');if(!k||!k.startsWith(kind+':'))return;const card=panel.querySelector('.card');if(!card)return;
   const el=[...card.querySelectorAll('[data-fid]')].find(e=>e.dataset.fid===k.slice(kind.length+1));if(!el)return;let y=0,e=el;while(e&&e!==card){y+=e.offsetTop;e=e.offsetParent;if(e&&!card.contains(e)){y-=card.offsetTop;break}}
   card.scrollTop=Math.max(0,y-(card.clientHeight-el.offsetHeight)/2);if(!panel._lfT)panel._lfT=setTimeout(()=>{SS.removeItem('listFocus');panel._lfT=0},2500)}
-function closePanel(){if(panel.style.display==='flex'&&panel.querySelector('h2').textContent==='Defense log'){if(!rlWatching)prog.set('newRaids',[]);rlWatching=false}
+function closePanel(){panel.querySelectorAll('.pLayer').forEach(e=>e.remove());if(panel.style.display==='flex'&&panel.querySelector('h2').textContent==='Defense log'){if(!rlWatching)prog.set('newRaids',[]);rlWatching=false}
   if(panel.style.display==='flex'&&panel.dataset.k==='fr'){if(!frWatching)try{frClearPlayed()}catch(e){}frWatching=false}   /* closing Friends clears every 'played your manor', unless you're off to watch one (then the rest stay) */if(panel.dataset.k==='fr'&&!panel._closeOnCover)SS.removeItem('frJustPlayed');panel._back=null;panel._closeOnCover=false;panel.style.pointerEvents='';panel._seq=(panel._seq||0)+1;panel.style.display='none';modalOpen=false}
 panel.addEventListener('pointerdown',e=>{const ae0=document.activeElement;panel._typ=!!(ae0&&(ae0.tagName==='INPUT'||ae0.tagName==='TEXTAREA'))&&!e.target.closest('input,textarea');panel._bd=e.target===panel;e.stopPropagation()});panel.addEventListener('click',e=>{const ae=document.activeElement,typing=panel._typ;panel._typ=false;   /* was the keyboard up when this tap began (the press itself may already have dropped focus) */
   /* the keyboard is up: a tap anywhere outside the text box (backdrop and close button included) just puts the keyboard away */
@@ -8613,13 +8656,13 @@ panel.addEventListener('pointerdown',e=>{const ae0=document.activeElement;panel.
 let PNAME=(store.get('playerName','')||'').slice(0,16);
 function showName(){document.getElementById('pName').textContent=PNAME||'Player'}showName();
 document.getElementById('profBtn').addEventListener('click',()=>{if(document.getElementById('profBtn').classList.contains('nudge')){store.set('itchNudgeSeen',true);itchNudge()}const w=store.get('heistWins',0),l=store.get('heistLosses',0),L=LEAGUE,N=nextGoal(RANK);
-  openPanel('Profile',`<div class="pp"><div class="ppHead"><canvas class="ppAv" width="124" height="124"></canvas><div class="ppName"><label for="nameIn">Name</label><input id="nameIn" maxlength="16" placeholder="Player"><small>Shown to players who raid you</small></div><div class="ppSeal">${leagueBadge(L,46)}</div></div>
+  openPanel('Profile',`<div class="pp"><div class="ppHead"><button class="ppAvB" aria-label="Change your picture"><canvas class="ppAv" width="124" height="124"></canvas><i class="ppEd"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13l.6-3.1 7.2-7.2 2.5 2.5-7.2 7.2z" fill="#fff3c4" stroke="#17120e" stroke-width="1.4" stroke-linejoin="round"/><path d="M9.6 3.9l2.5 2.5" stroke="#17120e" stroke-width="1.2"/><path d="M3 13l.6-3.1 2.5 2.5z" fill="#2a1c10"/></svg></i></button><div class="ppName"><label for="nameIn">Name</label><input id="nameIn" maxlength="16" placeholder="Player"><small>Shown to players who raid you</small></div><div class="ppSeal">${leagueBadge(L,46)}</div></div>
   <div class="row acctRow" id="acctRow" style="display:none;margin:12px 0 0"></div>
   <div class="ppSec"><div class="ppH"><i>位</i>Standing</div><div class="ppLg"><b>${leagueTitle(RANK)}</b><span>Rank ${RANK}${N?` · ${N.min-RANK} to ${N.name}`:' · Top league'}</span></div><div class="pb big"><i style="width:${Math.round(leagueProgress(RANK)*100)}%"></i></div></div>
   <div class="ppSec"><div class="ppH"><i>記</i>Record</div><div class="ppGrid"><div><b>${RANK}</b><span>Rank</span></div><div><b>${BEST}</b><span>Best rank</span></div><div><b>${COINS}</b><span>Coins</span></div><div><b>${w}</b><span>Heists won</span></div><div><b>${store.get('defHeld',0)|0}</b><span>Defended</span></div><div><b>${Math.max(1,prog.get('loginDays',1)|0)}</b><span>Days played</span></div></div></div>
   <div class="ppSec"><div class="ppH"><i>猫</i>Cats<em>${OWNED.length}</em></div><p class="ppCats">${OWNED.map(n=>`<span>${n}</span>`).join(' ')}</p></div>
   <div class="ppSec ppSet"><div class="ppH"><i>音</i>Sound</div><div class="swRow"><button class="sw${settings.sound?" on":""}" id="swSfx" aria-label="Sound effects" aria-label="Music" aria-label="Vibration" aria-pressed="${settings.sound}"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#f3e2b8" stroke="#17120e" stroke-width="1.8" stroke-linejoin="round"/><path d="M15.5 9c1.4 1.5 1.4 4.5 0 6M18 6.5c2.8 3 2.8 8 0 11" fill="none" stroke="#f3e2b8" stroke-width="2" stroke-linecap="round"/></svg><i class="tg${settings.sound?" on":""}"></i></button><button class="sw${settings.music?" on":""}" id="swBgm" aria-pressed="${settings.music}"><svg viewBox="0 0 24 24"><path d="M9 17V5l11-2v12" fill="none" stroke="#f3e2b8" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="6.5" cy="17.5" rx="3.2" ry="2.6" fill="#f3e2b8" stroke="#17120e" stroke-width="1.5"/><ellipse cx="17.5" cy="15.5" rx="3.2" ry="2.6" fill="#f3e2b8" stroke="#17120e" stroke-width="1.5"/></svg><i class="tg${settings.music?" on":""}"></i></button>${HAPTIC_OK?`<button class="sw${settings.hap?" on":""}" id="hapBtn" aria-pressed="${settings.hap}"><svg viewBox="0 0 24 24"><rect x="7.5" y="3" width="9" height="18" rx="2.2" fill="#f3e2b8" stroke="#17120e" stroke-width="1.8"/><path d="M10.5 18h3" stroke="#17120e" stroke-width="1.6" stroke-linecap="round"/><path d="M4.5 8l-1.5 2 1.5 2-1.5 2 1.5 2M19.5 8l1.5 2-1.5 2 1.5 2-1.5 2" fill="none" stroke="#f3e2b8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><i class="tg${settings.hap?" on":""}"></i></button>`:''}${PUSH_OK?`<button class="sw${settings.push?" on":""}" id="pushBtn" aria-label="Notifications" aria-pressed="${settings.push}"><svg viewBox="0 0 24 24"><path d="M12 3.5c-3.2 0-5.4 2.4-5.4 5.6v3.6L4.8 16h14.4l-1.8-3.3V9.1c0-3.2-2.2-5.6-5.4-5.6z" fill="#f3e2b8" stroke="#17120e" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.6 18.4a2.5 2.5 0 0 0 4.8 0" fill="none" stroke="#f3e2b8" stroke-width="2" stroke-linecap="round"/></svg><i class="tg${settings.push?" on":""}"></i></button>`:''}</div></div></div>`);
-  {const av=panel.querySelector('.ppAv'),k=COATS.find(q=>q.name===team[0])||COATS[0];if(av)try{portraitInto(av,{k,slot:COATS.indexOf(k)},150,1.02,.36,true)}catch(e){}}   /* the portrait: the crew's lead cat */
+  {const av=panel.querySelector('.ppAv');if(av)avatarInto(av,myAvatarCat());const b=panel.querySelector('.ppAvB');if(b)b.onclick=()=>{sfx('tap');pfpPicker()}}   /* your picture: tap it to pick a different cat */
   {const flip=(id,k,after)=>{const b=document.getElementById(id);if(!b)return;b.onclick=()=>{settings[k]=!settings[k];saveSettings();b.classList.toggle('on',settings[k]);b.querySelector('.tg').classList.toggle('on',settings[k]);b.setAttribute('aria-pressed',settings[k]);SFX.apply();after&&after(settings[k])}};
     flip('swSfx','sound',on=>{if(on)sfx('coin')});flip('swBgm','music');flip('hapBtn','hap',on=>{if(on)haptic('tap')});
     flip('pushBtn','push',on=>{if(!on){pushOff();return}pushSync(true).then(ok=>{if(ok)return;settings.push=false;saveSettings();const b=document.getElementById('pushBtn');if(b){b.classList.remove('on');b.querySelector('.tg').classList.remove('on');b.setAttribute('aria-pressed',false)}toast('Notifications are blocked for this game. Allow them in your browser or phone settings, then try again.')})})}   /* asking for permission happens on this tap; if it's refused the switch goes back off */
@@ -8648,7 +8691,7 @@ document.getElementById('heistBtn').addEventListener('click',()=>{if(!trans&&!fi
 const LCOL=L=>L.th.roofA;
 function leagueBadge(L,size){return `<span class="lbadge" style="--lc:${LCOL(L)};--lg:${L.th.chest.band};width:${size}px;height:${size}px;font-size:${Math.round(size*.45)}px">${L.n}</span>`}
 /* the profile button's medallion: the lead cat's face (redrawn only when the lead cat changes) */
-let profAvK=null;function profAvatar(L){const w=document.querySelector('#profBtn .pAv');if(!w)return;const k=COATS.find(q=>q.name===team[0])||COATS[0],key=k.name;
+let profAvK=null;function profAvatar(L){const w=document.querySelector('#profBtn .pAv');if(!w)return;const k=COATS.find(q=>q.name===myAvatarCat())||COATS[0],key=k.name;
   if(profAvK!==key){profAvK=key;const cv=w.querySelector('canvas');try{portraitInto(cv,{k,slot:COATS.indexOf(k)},118,1.38,.24,true)}catch(e){}}}
 function refreshLeagueUI(){try{itchNudge()}catch(e){}try{document.documentElement.dataset.lg=String(LEAGUE.n)}catch(e){}try{newsUI()}catch(e){}const RK=rankShow!=null?rankShow:RANK,L=leagueOf(RK),N=nextGoal(RK),p=leagueProgress(RK);
   document.querySelector('#profBtn small').textContent=leagueTitle(RK);try{profAvatar(L)}catch(e){}
@@ -8899,7 +8942,7 @@ function scaledRankDelta(win){const k=heistKind();if(k==='offline')return 0;cons
 function startResults(win,ct){document.querySelectorAll('#endScreen .streak').forEach(e=>e.remove());sfx(win?'win':'lose');const kind=heistKind(),oldR=RANK,oldL=LEAGUE,d=scaledRankDelta(win),newR=Math.max(0,RANK+d),L2=leagueOf(newR),gold0=win?Math.round(oldL.reward[0]+Math.random()*(oldL.reward[1]-oldL.reward[0])):0,gold1=kind==='offline'?Math.round(gold0*OFFLINE_COIN_MUL):gold0,clean=win&&!cats.some(c=>isOut(c)),bonus=clean?Math.max(6,Math.round(gold1*.15)):0,gold=gold1+bonus;   /* no cats lost: +15% (at least 6) */
   setEbal(COINS);RANK=newR;BEST=Math.max(BEST,RANK);COINS+=gold;if(gold>0)SS.setItem('goldPend',String(goldPend()+gold));saveProg();prog.set('pendingLeague',L2.n!==oldL.n?{from:oldL.n,to:L2.n}:null);
   let stats=null;try{stats=heistStats();if(win&&kind!=='offline'){const b=+store.get('bestHeistT',0)||0;if(!b||stats.t<b-.05){stats.best=!!b;store.set('bestHeistT',Math.round(stats.t*10)/10)}}}catch(e){}
-  const avenge=!!(win&&OPP&&OPP.revenge&&OPP.revenge.length&&!TEST_HEIST&&!REPLAY);if(!TEST_HEIST&&!REPLAY)store.set('heroCat',win&&ct&&ct.k?ct.k.name:null);
+  const avenge=!!(win&&OPP&&OPP.revenge&&OPP.revenge.length&&!TEST_HEIST&&!REPLAY);
   result={win,ct,oldR,newR,d,oldL,L2,gold,bonus,stats,avenge,kind,stage:win?'chest':'rank',t:0,opened:false,shown:0};
   const ov=document.getElementById('endScreen');ov.classList.toggle('lose',!win);ov.querySelector('.card').classList.toggle('win',win);ov.querySelector('.card').dataset.k=win?'win':'lose';ov.style.display='flex';requestAnimationFrame(()=>ov.classList.add('show'));
   ov.querySelector('h2').textContent=win?'Heist complete!':'No cats left';ov.querySelector('p.sub2').textContent=win?`${ct.k.name} escaped with ${OPP?OPP.name+'\'s':'the'} treasure.`:OPP?`${OPP.name}\'s base held. Every cat was caught or knocked out.`:'Every cat was caught or knocked out.';
@@ -9065,7 +9108,7 @@ function frBaseHash(b){if(!b)return'';const c=cleanBase(b);if(!c)return frBaseHa
 function frBaseHashOld(b){if(!b)return'';return strHash(JSON.stringify([b.traps||[],b.vault||{},b.dogs||[]]))}
 function frLinkBase(){try{const h=location.hostname;if(/github\.io$/.test(h))return location.origin+location.pathname.replace(/[^/]*$/,'')}catch(e){}return'https://catclawgames.github.io/NekoHeist/'}
 const frLink=()=>frLinkBase()+'?f='+FR.code;
-function frPub(){return{name:PNAME||'Player',rank:RANK|0,best:BEST|0,wins:store.get('heistWins',0)|0,held:store.get('defHeld',0)|0,days:Math.max(1,prog.get('loginDays',1)|0),cats:OWNED.slice(0,20),av:(team&&team[0])||OWNED[0]||'Mochi'}}
+function frPub(){return{name:PNAME||'Player',rank:RANK|0,best:BEST|0,wins:store.get('heistWins',0)|0,held:store.get('defHeld',0)|0,days:Math.max(1,prog.get('loginDays',1)|0),cats:OWNED.slice(0,20),av:myAvatarCat()}}
 async function frSaveDoc(){if(!ONLINE||!MYID)return;const d={code:FR.code,list:FR.list.slice(0,FR_MAX),pub:frPub(),at:Date.now()};FR.doc=d;try{await ONLINE.doc('friends/'+MYID).set(d)}catch(e){}}
 // a message to another player (see freq above). An old one of ours to them is cleared first, since records can't be overwritten
 async function frSend(to,kind,status){const id=MYID+'_'+to;try{await ONLINE.doc('freq/'+id).delete()}catch(e){}
@@ -9229,17 +9272,24 @@ function frRenderAdd(outer,mySeq){if(!(ONLINE&&MYID)){outer.appendChild(frEl('p'
   outer.appendChild(frEl('p','muted small',`${FR.list.length}/${FR_MAX} friends`))}
 function frCopy(t,msg){const done=()=>{toast(msg);sfx('tick')};try{navigator.clipboard.writeText(t).then(done,()=>{fb()})}catch(e){fb()}function fb(){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){}ta.remove()}}
 // a player's profile: from the friends list (try / watch / remove) or from a request (accept / decline)
+/* a card in its own layer over the open panel: the panel underneath stays as it is (scrolled where it was), dimmed behind, and closing the
+   layer just uncovers it. Inside #panel, so it is styled exactly like the panel's own card */
+function panelLayer(title,html){panel.querySelectorAll('.pLayer').forEach(e=>e.remove());const L=document.createElement('div');L.className='pLayer';
+  L.innerHTML=`<div class="card"><button class="x" aria-label="Close">✕</button><h2></h2><div class="body">${html}</div></div>`;L.querySelector('h2').textContent=title;panel.appendChild(L);
+  L._close=()=>{if(L._closing)return;L._closing=true;L.classList.add('out');setTimeout(()=>L.remove(),200)};
+  L.addEventListener('pointerdown',e=>{L._bd=e.target===L});
+  L.addEventListener('click',e=>{if(e.target.closest('.x')||(e.target===L&&L._bd)){e.stopPropagation();L._close()}});return L}
 function frProfile(u,mode,req){const p=FR.pubs[u]||{},b=FR.bases[u],rk=p.rank!=null?p.rank:(b?b.rank|0:0),L=leagueOf(rk),rin=FR.raidIn[u],rout=FR.raidOut[u];
-  openPanel(frName(u),`<div class="frProf"></div><div class="row" style="justify-content:flex-start;gap:12px">${leagueBadge(L,40)}<span style="flex:1">${leagueTitle(rk)}<small>Rank ${rk}</small></span></div>
+  const PL=panelLayer(frName(u),`<div class="frProf"></div><div class="row" style="justify-content:flex-start;gap:12px">${leagueBadge(L,40)}<span style="flex:1">${leagueTitle(rk)}<small>Rank ${rk}</small></span></div>
   <div class="stats"><div><b>${p.best|0}</b><span>Best rank</span></div><div><b>${p.wins|0}</b><span>Heists won</span></div><div><b>${p.held|0}</b><span>Defended</span></div></div><div class="frCats"></div><div class="frBtns col"></div>`);
-  const head=panel.querySelector('.frProf');head.appendChild(frAvatar(u,84));
+  const head=PL.querySelector('.frProf');head.appendChild(frAvatar(u,84));
   if(mode==='friend'&&(rin||rout)){const h=frEl('div','h2hBig');h.append(frEl('span',null,'You'),frEl('b',null,`${rout?rout.wins|0:0} – ${rin?rin.wins|0:0}`),frEl('span',null,frName(u).slice(0,12)));head.appendChild(h);head.appendChild(frEl('small','muted','Heists won on each other\'s manors'))}
-  const cats=panel.querySelector('.frCats');if(Array.isArray(p.cats)&&p.cats.length){const r=frEl('div','row');const sp=frEl('span',null,'Cats');sp.appendChild(frEl('small',null,p.cats.slice(0,20).join(', ')));r.append(sp,frEl('b',null,String(p.cats.length)));cats.appendChild(r)}
-  const bt=panel.querySelector('.frBtns'),back=()=>{SS.setItem('listFocus','fr:'+u);clearTimeout(panel._lfT);panel._lfT=0;openFriends(mode==='req'?'add':'list')};panel._back=back;   /* back on the list, it's scrolled to the friend you just looked at */   /* the close button (or a tap outside) goes back to the friends list too */
+  const cats=PL.querySelector('.frCats');if(Array.isArray(p.cats)&&p.cats.length){const r=frEl('div','row');const sp=frEl('span',null,'Cats');sp.appendChild(frEl('small',null,p.cats.slice(0,20).join(', ')));r.append(sp,frEl('b',null,String(p.cats.length)));cats.appendChild(r)}
+  const bt=PL.querySelector('.frBtns'),back=()=>PL._close(),done=()=>{PL._close();openFriends(mode==='req'?'add':'list')};   /* back just uncovers the list; after a change (removed, accepted, declined) the list freshens too */   /* back on the list, it's scrolled to the friend you just looked at */   /* the close button (or a tap outside) goes back to the friends list too */
   if(mode==='friend'){const fb=FR.bases[u],tr=!!fb&&frSeen().tried[u]===frBaseHash(fb),t=frEl('button','btn','Try their manor');if(tr){t.textContent='Play again';t.classList.add('dimB')}t.onclick=()=>frTry(u);bt.appendChild(t);
     if(rin&&rin.seed!=null&&rin.base&&rin.gv===GAME_V&&cleanBase(rin.base)){const w=frEl('button','btn',`Watch their last attempt (${rin.win?'robbed you':'caught'})`);w.onclick=()=>frWatch(u,rin);bt.appendChild(w)}
-    const rm=frEl('button','btn warn','Remove friend');rm.onclick=()=>{if(rm.dataset.sure){frRemove(u).then(back);return}rm.dataset.sure='1';rm.textContent='Tap again to remove '+frName(u).slice(0,12)};bt.appendChild(rm)}
-  else if(mode==='req'){const y=frEl('button','btn','Accept');y.onclick=async()=>{await frAccept(req);back()};const n=frEl('button','btn warn','Decline');n.onclick=async()=>{await frDecline(req);back()};bt.append(y,n)}
+    const rm=frEl('button','btn warn','Remove friend');rm.onclick=()=>{if(rm.dataset.sure){frRemove(u).then(done);return}rm.dataset.sure='1';rm.textContent='Tap again to remove '+frName(u).slice(0,12)};bt.appendChild(rm)}
+  else if(mode==='req'){const y=frEl('button','btn','Accept');y.onclick=async()=>{await frAccept(req);done()};const n=frEl('button','btn warn','Decline');n.onclick=async()=>{await frDecline(req);done()};bt.append(y,n)}
   const bk=frEl('button','btn ghost','Back');bk.onclick=back;bt.appendChild(bk)}
 // ---- scanning a friend's QR code with the camera (BarcodeDetector where the browser has it, otherwise jsQR) ----
 let frJsQR=null;
@@ -9277,13 +9327,36 @@ async function openLeaderboard(){
   this.moveTo(x+q,y);this.lineTo(x+w-q,y);this.arcTo(x+w,y,x+w,y+q,q);this.lineTo(x+w,y+h-q);this.arcTo(x+w,y+h,x+w-q,y+h,q);this.lineTo(x+q,y+h);this.arcTo(x,y+h,x,y+h-q,q);this.lineTo(x,y+q);this.arcTo(x,y,x+q,y,q);this.closePath()}};
   try{add(window.CanvasRenderingContext2D&&CanvasRenderingContext2D.prototype);add(window.Path2D&&Path2D.prototype)}catch(e){}})();
 window.__nhFont=0;try{const f=new FontFace('NHTap','url(data:font/woff;base64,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)',{style:'italic',weight:'900'});f.load().then(x=>{document.fonts.add(x);window.__nhFont=1}).catch(()=>{})}catch(e){}
+/* your picture: the cat you picked in your profile; until you pick one, your crew's lead cat (so it changes with your team) */
+/* picking your picture: every cat you own, faces in round frames; the one you show is ringed in gold. Your pick sticks from then on
+   (before you've ever picked, it follows your crew's lead cat), and goes out to your friends and the leaderboard */
+function pfpPicker(){const cur=myAvatarCat(),own=COATS.filter(k=>OWNED.includes(k.name));
+  const L=panelLayer('Your picture','<p class="pfpNote">Shown on your profile, to your friends and on the leaderboard.</p><div class="pfpGrid"></div>');const g=L.querySelector('.pfpGrid');
+  for(const k of own){const b=document.createElement('button');b.className='pfpOpt'+(k.name===cur?' on':'');const f=document.createElement('span');f.className='pf';const cv=document.createElement('canvas');cv.width=cv.height=120;avatarInto(cv,k.name);f.appendChild(cv);
+    const n=document.createElement('small');n.textContent=k.name;b.append(f,n);b.onclick=()=>{if(L._closing)return;prog.set('pfpCat',k.name);saveProg();sfx('place');
+      g.querySelectorAll('.pfpOpt').forEach(o=>o.classList.toggle('on',o===b));pfpChanged();setTimeout(()=>L._close(),220)};g.appendChild(b)}}
+function pfpChanged(){const av=panel.querySelector('.ppAv');if(av){avatarInto(av,myAvatarCat());const b=panel.querySelector('.ppAvB');if(b){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}}
+  try{profAvatar(leagueOf(RANK))}catch(e){}try{publishBase()}catch(e){}try{if(FR.code)frSaveDoc()}catch(e){}LBC=null}   /* the hub button, your manor's entry (the leaderboard) and your friends' copy all follow */
+function myAvatarCat(){const p=prog.get('pfpCat',null);if(p&&OWNED.includes(p))return p;return (team&&team[0])||OWNED[0]||'Mochi'}
+function avatarInto(cv,name){const k=COATS.find(q=>q.name===(RENAMED[name]||name))||COATS[0];try{portraitInto(cv,{k,slot:COATS.indexOf(k)},cv.width*1.229,1.38,.24,true)}catch(e){}}   /* the cat's head, framed for a round picture */
 let LBC=null,RLC=null;try{const o=JSON.parse(SS.getItem('rlCache')||'null');SS.removeItem('rlCache');if(o&&Array.isArray(o.list))RLC=o}catch(e){}   /* the last leaderboard and defense log seen this session */
 function lbDraw(list,ps,keep){const body=panel.querySelector('.body');if(!body)return;const card=panel.querySelector('.card'),st=card?card.scrollTop:0;body.innerHTML='';body.classList.remove('enter');if(!keep)setTimeout(()=>panelEnter(body),0);
   if(!list.length){body.innerHTML='<p class="muted">No ranked players yet. Win some heists!</p>';return}
   const row=(pos,name,rank,me)=>{const d=document.createElement('div');d.className='lbRow'+(me?' me':'');const p=document.createElement('span');p.className='pos'+(pos&&pos<=3?' g'+pos:'');p.textContent=pos?'#'+pos:'—';
     const w=document.createElement('span');w.className='who';const b=document.createElement('b');b.textContent=name+(me?' (you)':'');const sm=document.createElement('small');sm.textContent=leagueTitle(rank);w.append(b,sm);
     const r=document.createElement('span');r.className='rk';r.textContent=rank;d.append(p,w,r);body.appendChild(d)};
-  let mine=false;list.forEach((r,i)=>{const me=r.id===MYID;if(me)mine=true;row(i+1,me?(PNAME||'Player'):(typeof r.data.name==='string'&&r.data.name.trim()?r.data.name.slice(0,16):(ps[r.id]&&ps[r.id].name)||'Someone'),me?RANK:r.data.rank|0,me)});
+  const nameOf=r=>r.id===MYID?(PNAME||'Player'):(typeof r.data.name==='string'&&r.data.name.trim()?r.data.name.slice(0,16):(ps[r.id]&&ps[r.id].name)||'Someone');
+  let mine=list.some(r=>r.id===MYID);
+  /* the podium: #2, #1, #3 left to right, each with their cat in a medal-coloured ring, their name and rank, on a lacquered pedestal */
+  {const pd=document.createElement('div');pd.className='lbPodium'+(keep?'':' rise');
+    for(const i of [1,0,2]){const r=list[i];if(!r)continue;const me=r.id===MYID,rk=me?RANK:r.data.rank|0,col=document.createElement('div');col.className='lbP p'+(i+1)+(me?' me':'');
+      const av=document.createElement('div');av.className='pAv';const cv=document.createElement('canvas');cv.width=cv.height=i?112:136;avatarInto(cv,me?myAvatarCat():r.data.av);av.appendChild(cv);
+      if(!i)av.insertAdjacentHTML('afterbegin','<svg class="crown" viewBox="0 0 32 22" aria-hidden="true"><path d="M3 19 1.5 6.5l7.5 5.5L16 2l7 10 7.5-5.5L29 19z" fill="#ffd45a" stroke="#17120e" stroke-width="2" stroke-linejoin="round"/><path d="M4 16.5h24" stroke="#c98b1a" stroke-width="1.6"/><circle cx="16" cy="12.5" r="2.2" fill="#e8483c" stroke="#17120e" stroke-width="1.2"/><circle cx="9" cy="14" r="1.4" fill="#5ab0e8" stroke="#17120e" stroke-width="1"/><circle cx="23" cy="14" r="1.4" fill="#5ab0e8" stroke="#17120e" stroke-width="1"/><path d="M6 8.6l2.2 1.7" stroke="#fff6cf" stroke-width="1.2" stroke-linecap="round"/></svg>');
+      if(me)av.insertAdjacentHTML('beforeend','<i class="youTag">YOU</i>');
+      const nm=document.createElement('b');nm.className='pn';nm.textContent=nameOf(r);const sc=document.createElement('span');sc.className='ps';sc.innerHTML=`<em>${rk}</em>`;
+      const ped=document.createElement('div');ped.className='ped';ped.innerHTML=`<span class="num">${i+1}</span>`;col.append(av,nm,sc,ped);pd.appendChild(col)}
+    body.appendChild(pd)}
+  list.slice(3).forEach((r,i)=>{const me=r.id===MYID;row(i+4,nameOf(r),me?RANK:r.data.rank|0,me)});
   if(!mine){const g=document.createElement('div');g.className='lbGap';g.textContent='• • •';body.appendChild(g);row(0,PNAME||'Player',RANK,true)}if(keep&&card)card.scrollTop=st}
 document.getElementById('lbBtn').addEventListener('click',openLeaderboard);updateRaidDot();
 document.getElementById('replayExit').addEventListener('click',e=>{e.stopPropagation();goHome()});
