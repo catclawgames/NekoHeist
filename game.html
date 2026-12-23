@@ -197,7 +197,9 @@ window.NEKO_FIREBASE = null;
   #endScreen .rankBox{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.28);border:2px solid #17120e;border-radius:12px;padding:10px;margin:4px 0 14px;text-align:left;animation:pop .4s cubic-bezier(.2,1.6,.4,1)}
   #endScreen .rk{flex:1}#endScreen .rl{font:800 11px system-ui;opacity:.75;text-transform:uppercase;letter-spacing:.4px}#endScreen .rn{display:flex;align-items:baseline;gap:8px}#endScreen .rn b{font:900 24px system-ui;color:#fff}
   #endScreen .rn .up{font:900 15px system-ui;color:#7fe08a}#endScreen .rn .down{font:900 15px system-ui;color:#ff8a7a}
-  #endScreen .row button.retry{background:#8a6237;color:#f3e2b8;display:inline-flex;align-items:center;gap:5px}
+  #endScreen .row button{animation:rowIn .5s cubic-bezier(.2,1.35,.4,1) backwards}#endScreen .row button:nth-child(2){animation-delay:.09s}#endScreen .row button:nth-child(3){animation-delay:.18s}
+@keyframes rowIn{from{opacity:0;translate:0 28px;scale:.9}to{opacity:1;translate:0 0;scale:1}}
+#endScreen .row button.retry{background:#8a6237;color:#f3e2b8;display:inline-flex;align-items:center;gap:5px}
   button.poor{filter:grayscale(.7) brightness(.75)}
   .nope{animation:nope .35s}@keyframes nope{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
   #leagueUp{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:11;background:radial-gradient(rgba(40,30,10,.85),rgba(5,6,14,.95));overflow:hidden;font-family:system-ui,-apple-system,sans-serif;color:#f3e2b8;text-align:center}
@@ -551,6 +553,8 @@ window.NEKO_FIREBASE = null;
   #teamPick .tm canvas,#teamPick .tm .nm{transition:filter .25s}#teamPick .tm:not(.on) canvas,#teamPick .tm:not(.on) .nm{filter:grayscale(1) brightness(.7)}
   #teamPick .tm.on{background:#fff6dc!important;opacity:1;filter:none;transform:rotate(calc(var(--r,0deg)*.3)) translateY(-3px) scale(1.04);box-shadow:0 0 0 3px #ffd45a,0 0 14px 2px rgba(255,212,90,.6),0 6px 10px rgba(0,0,0,.4)}
   #teamPick .tm:active{transform:rotate(var(--r,0deg)) scale(.9)}
+#teamPick .tm{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#teamPick .tm.lpHold{transition:transform .36s ease-out;transform:rotate(var(--r,0deg)) scale(.86)!important}
   #teamPick .tm .tag{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%) rotate(-4deg);padding:1px 6px;border-radius:5px;background:#3b2a18;color:#d9c08a;font:900 8.5px/1.5 system-ui;letter-spacing:.5px;border:1.5px solid #17120e;white-space:nowrap;opacity:0}#teamPick .tm:not(.on) .tag{opacity:1}
   #teamPick .tm canvas{border-radius:2px}
   #teamPick .tm .nm{color:#2a1c10;text-shadow:none;font:900 12.5px system-ui;bottom:3px}
@@ -757,6 +761,51 @@ window.NEKO_FIREBASE = null;
   #panel[data-k=fr] h2::before{content:'';position:absolute;left:-12px;right:-12px;top:-8px;height:8px;border-radius:5px;background:linear-gradient(#9a6c3c,#5e3f20);border:2px solid #17120e}
   #panel[data-k=fr] .card::before,#panel[data-k=fr] .card::after{content:'';position:absolute;top:22px;width:15px;height:21px;border-radius:8px;background:radial-gradient(#fff3c0,#ff9a3a 60%,#c9472a);border:2px solid #17120e;box-shadow:0 0 16px 5px rgba(255,170,70,.28);animation:sway 3s ease-in-out infinite alternate;transform-origin:50% -10px;z-index:1}
   #panel[data-k=fr] .card::before{left:calc(50% - 116px)}#panel[data-k=fr] .card::after{left:calc(50% + 101px);animation-delay:-1.4s}
+
+  /* ===== a little more character in the everyday UI: old Japanese stationery instead of generic app chrome ===== */
+  /* close buttons: a hanko seal impression - a square of cream paper stamped with a vermilion frame and a brush-stroke cross, set down
+     slightly crooked, the ink a little uneven; it presses in like a stamp */
+  .x{border-radius:7px;width:36px;height:36px;color:transparent;font-size:0;transform:rotate(-6deg);
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5.9 5.3c3.3 2.4 8.9 8.5 12.8 13.4.5.7-.4 1.3-1 .9C13.8 16.1 8 10.2 5 6.8c-.6-.7.2-1.8.9-1.5z' fill='%23c4301f'/%3E%3Cpath d='M18.3 5c.7-.4 1.5.4 1 1-3.3 4.2-8 9.3-12.2 13.2-.6.5-1.4-.2-1-.9 3.3-4.1 8.1-9.6 12.2-13.3z' fill='%23c4301f'/%3E%3Cg fill='%23fbf0d6'%3E%3Ccircle cx='9' cy='9.6' r='.6'/%3E%3Ccircle cx='15.2' cy='14.3' r='.5'/%3E%3Ccircle cx='13.6' cy='9.1' r='.45'/%3E%3C/g%3E%3C/svg%3E") center/80% no-repeat,
+      radial-gradient(circle at 30% 70%,rgba(150,110,50,.12) 0 1.2px,transparent 2px) 0 0/9px 11px,linear-gradient(160deg,#fdf5df,#efdcb6);
+    box-shadow:inset 0 0 0 3px #fbf0d6,inset 0 0 0 5px #c4301f,inset 0 0 0 6px rgba(196,48,31,.25),0 3px 0 #17120e}
+  .x:hover{filter:brightness(1.05)}
+  .x:active{transform:rotate(-6deg) translateY(3px) scale(.92);box-shadow:inset 0 0 0 3px #fbf0d6,inset 0 0 0 5px #c4301f,0 0 0 #17120e;filter:brightness(.95)}
+  /* toasts: a strip of washi paper with a little seal on it, inked text */
+  #toast{color:#2a1c10;border-radius:6px;padding:10px 18px 10px 46px;font:900 15px/1.3 system-ui,-apple-system,sans-serif;
+    background:radial-gradient(circle at 20% 30%,rgba(150,110,50,.09) 0 1.5px,transparent 2.5px) 0 0/23px 19px,radial-gradient(circle at 70% 60%,rgba(150,110,50,.07) 0 1px,transparent 2px) 0 0/17px 13px,linear-gradient(#fdf4de,#efdcb6);
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.35),0 4px 0 #17120e,0 12px 26px rgba(0,0,0,.45)}
+  #toast::before{content:'';position:absolute;left:12px;top:50%;width:24px;height:24px;margin-top:-12px;border-radius:50%;transform:rotate(-10deg);
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff1d8'%3E%3Cellipse cx='12' cy='15.5' rx='4.6' ry='3.8'/%3E%3Cellipse cx='6.6' cy='10.4' rx='1.9' ry='2.4'/%3E%3Cellipse cx='10' cy='7.4' rx='1.9' ry='2.5'/%3E%3Cellipse cx='14' cy='7.4' rx='1.9' ry='2.5'/%3E%3Cellipse cx='17.4' cy='10.4' rx='1.9' ry='2.4'/%3E%3C/svg%3E") center/64% no-repeat,radial-gradient(circle at 34% 28%,#ef6a4e,#c4301f 60%,#8f1d12);
+    box-shadow:0 0 0 2px #17120e,inset 0 0 0 1.5px rgba(255,214,186,.5)}
+  /* the 'Start here!' tip: a paper tag with a red band across the top, swinging gently */
+  #heistBtn.hl::before{background:radial-gradient(circle at 20% 30%,rgba(150,110,50,.1) 0 1.5px,transparent 2.5px) 0 0/19px 15px,linear-gradient(#fdf4de,#efdcb6);border-radius:5px;padding:7px 11px 4px;
+    box-shadow:inset 0 4px 0 #c4301f,inset 0 0 0 1.5px rgba(255,255,255,.35),0 3px 0 #17120e;animation:hlSwing 2.2s ease-in-out infinite;transform-origin:50% -10px}
+  @keyframes hlSwing{0%,100%{transform:translateX(-50%) rotate(-3deg) translateY(0)}50%{transform:translateX(-50%) rotate(3deg) translateY(-3px)}}
+  /* the chest's 'Tap to open': the same little paper tag, swaying, instead of blinking text */
+  #endScreen .tapHint{display:table;margin:2px auto 0;padding:6px 12px 3px;color:#2a1c10;border:3px solid #17120e;border-radius:5px;animation:hlSwing2 2s ease-in-out infinite;transform-origin:50% -8px;
+    background:radial-gradient(circle at 20% 30%,rgba(150,110,50,.1) 0 1.5px,transparent 2.5px) 0 0/19px 15px,linear-gradient(#fdf4de,#efdcb6);box-shadow:inset 0 4px 0 #c4301f,0 3px 0 #17120e}
+  @keyframes hlSwing2{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-2px)}}
+  /* empty and offline messages: an ink ensō (the zen brush circle) with a paw print inside, above the text, inked in the text's own colour so it shows on dark panels and on paper alike */
+  #panel .body>p.muted:only-child::before{content:'';display:block;width:62px;height:62px;margin:2px auto 10px;opacity:.7;
+    background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M44 11C35 6 20 8 13 19 6 30 9 46 21 53c11 6 27 4 34-7 5-8 5-17 1-25' fill='none' stroke='%23e9dcc0' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M56 21c1-3 0-6-2-8' fill='none' stroke='%23e9dcc0' stroke-width='2.5' stroke-linecap='round' opacity='.7'/%3E%3Cg fill='%23e9dcc0' opacity='.85'%3E%3Cellipse cx='32' cy='37' rx='6.5' ry='5.4'/%3E%3Cellipse cx='24.4' cy='29.6' rx='2.6' ry='3.3'/%3E%3Cellipse cx='29.2' cy='25.4' rx='2.6' ry='3.4'/%3E%3Cellipse cx='34.8' cy='25.4' rx='2.6' ry='3.4'/%3E%3Cellipse cx='39.6' cy='29.6' rx='2.6' ry='3.3'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M44 11C35 6 20 8 13 19 6 30 9 46 21 53c11 6 27 4 34-7 5-8 5-17 1-25' fill='none' stroke='%23e9dcc0' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M56 21c1-3 0-6-2-8' fill='none' stroke='%23e9dcc0' stroke-width='2.5' stroke-linecap='round' opacity='.7'/%3E%3Cg fill='%23e9dcc0' opacity='.85'%3E%3Cellipse cx='32' cy='37' rx='6.5' ry='5.4'/%3E%3Cellipse cx='24.4' cy='29.6' rx='2.6' ry='3.3'/%3E%3Cellipse cx='29.2' cy='25.4' rx='2.6' ry='3.4'/%3E%3Cellipse cx='34.8' cy='25.4' rx='2.6' ry='3.4'/%3E%3Cellipse cx='39.6' cy='29.6' rx='2.6' ry='3.3'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+
+  /* the vault picker: red-lacquer tabs with a gold brush chevron for the arrows, and a gold-leaf plaque with a little seal for the main button */
+  #vaultUp .prev,#vaultUp .next{color:transparent;font-size:0;width:36px;border-radius:9px;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.6 4.2c3.4 2.4 6.8 5.4 8.9 7.2.4.4.4 1 0 1.4-2.2 1.9-5.6 4.9-9 7.1-.8.5-1.6-.5-1-1.2 2.4-2.6 4.9-4.8 6.6-6.6-1.8-1.9-4.3-4.2-6.6-6.7-.6-.7.3-1.7 1.1-1.2z' fill='%23ffd76a' stroke='%23ffd76a' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") center/70% no-repeat,
+      radial-gradient(ellipse at 30% 18%,rgba(255,200,170,.45),transparent 55%),linear-gradient(90deg,#7e1d12,#b8321f 45%,#8a2014);
+    box-shadow:inset 0 0 0 2px rgba(255,210,120,.55),inset 0 -4px 0 rgba(50,6,3,.35),0 3px 0 #17120e}
+  #vaultUp .prev{transform:scaleX(-1)}
+  #vaultUp .prev:active{transform:scaleX(-1) translateY(3px);box-shadow:inset 0 0 0 2px rgba(255,210,120,.55),0 0 0 #17120e}
+  #vaultUp .next:active{transform:translateY(3px);box-shadow:inset 0 0 0 2px rgba(255,210,120,.55),0 0 0 #17120e}
+  #vaultUp .vbuy:not(.own):not(.locked){position:relative;padding:10px 22px 10px 48px;border-radius:9px;color:#3a2408;text-shadow:0 1px 0 rgba(255,245,210,.6);
+    background:radial-gradient(circle at 25% 35%,rgba(255,255,230,.5) 0 1px,transparent 2px) 0 0/13px 11px,radial-gradient(circle at 70% 70%,rgba(150,100,20,.18) 0 1px,transparent 2px) 0 0/17px 14px,linear-gradient(#ffe9a6,#f3c95a 48%,#dba63a 52%,#e9bb4d);
+    box-shadow:inset 0 0 0 2px rgba(255,250,225,.65),inset 0 0 0 3.5px rgba(130,85,20,.35),0 4px 0 #17120e}
+  #vaultUp .vbuy:not(.own):not(.locked)::before{content:'';position:absolute;left:12px;top:50%;width:24px;height:24px;margin-top:-12px;border-radius:50%;transform:rotate(-8deg);
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.6c1.3 1 2.8 2.4 4.1 3.8 2.7-4 6-7.6 9.6-10.6.7-.5 1.5.3 1 1-3.6 3.6-6.9 8.1-9.5 12.4-.4.6-1.2.6-1.6 0-1.3-1.7-2.7-3.4-4.6-5.1-.6-.6.3-1.9 1-1.5z' fill='%23fff1d8'/%3E%3C/svg%3E") center/78% no-repeat,radial-gradient(circle at 34% 28%,#ef6a4e,#c4301f 60%,#8f1d12);
+    box-shadow:0 0 0 2px #17120e,inset 0 0 0 1.5px rgba(255,214,186,.5)}
+  #vaultUp .vbuy:not(.own):not(.locked):active{transform:translateY(3px);box-shadow:inset 0 0 0 2px rgba(255,250,225,.65),inset 0 0 0 3.5px rgba(130,85,20,.35),0 1px 0 #17120e}
+  #vaultUp .vbuy.own,#vaultUp .vbuy.locked{border-radius:9px;box-shadow:inset 0 0 0 2px rgba(255,220,160,.12)}
 </style>
 </head>
 <body>
@@ -2907,7 +2956,7 @@ const CAT_INFO={
   Mochi:{title:'The Bold One',bio:'An orange tabby with more nerve than sense. Mochi has talked her way out of more trouble than most cats ever get into.',
     skill:'Hiss',type:'Once per heist',desc:'The first time a guard dog catches Mochi, she puffs up and hisses instead. The dog gets spooked and runs back to its bed.'},
   Kumo:{title:'The Shadow',bio:'A grey cat with white socks who is gone before anyone knows he was there. Nobody has ever seen Kumo hurry. He just arrives.',
-    skill:'Swift',type:'Always on',desc:'Kumo moves 1.5× faster. He walks between rooms, jumps and recovers sooner than the others.'},
+    skill:'Swift',type:'Always on',desc:'Kumo moves nearly twice as fast, as quick as a guard giving chase. He walks between rooms and jumps sooner than the others, and little clouds puff up under his paws.'},
   Hana:{title:'The Tough Cookie',bio:'A calico who grew up in a fish market and is afraid of nothing. Spikes and fumes barely slow Hana down.',
     skill:'Tough',type:'Always on',desc:'Hana takes half damage from traps like caltrops and poison mushrooms. A shield flashes whenever she shrugs off a hit.'},
   Shadow:{title:'The Silent Paw',bio:'Nobody knows where Shadow came from. A smoky cat who moves like spilled ink and never makes a sound.',
@@ -2918,7 +2967,7 @@ const CAT_INFO={
     skill:'Enthrall',type:'Once per heist',desc:'The first trap Nyakula meets falls under his spell. It sleeps for as long as he stays in that room, so the whole crew can slip past, and wakes the moment he leaves. Doesn\'t work on guard dogs.'},
   Kagi:{title:'The Lockpick',bio:'A lilac cat in a knitted cap, a brass key on a chain round her neck, who has never met a lock she could not talk round. No shutter stays shut for long.',
     skill:'Lockpick',type:'Until it breaks',desc:'Kagi rakes the wooden shutters open in a flash. The heavy iron doors on the east side are another way out, but they take everything Kagi has: picking one snaps the last pick, and that\'s the end of lockpicking for the heist.'}};
-const catSpeed=ct=>psv(ct)==='swift'?1.5:1;
+const catSpeed=ct=>psv(ct)==='swift'?H_DUR/DOG_RUN:1;   /* Kumo crosses a room as fast as a guard giving chase (a guard after a glowing cat) */
 const dmgMul=ct=>psv(ct)==='tough'?.5:1;
 const isOut=ct=>!!(ct.arrested||ct.fainted);
 const NC=NR+2; // grid columns: 0 = west balcony, 1..7 rooms, 8 = east balcony
@@ -2970,6 +3019,17 @@ function catWorldPos(ct){if(ct.fainted){const t=ct.fainted.t;return{x:ct.fainted
    then the backswing - it rises a touch past standing as the legs push back, dips once more and settles; head and tail counter-swing, ears flick at the end.
    Every offset dies away to nothing, so it melts into the idle. The first J_LAND seconds are the jump itself; the rest only plays if the cat is left alone. */
 const LAND_POST=.56;
+/* coming down on caltrops: a split-second touch, then a panicked leap straight back up off the spikes - legs scrabbling in the air, fur on
+   end, ears flat, eyes wide with tiny pupils, tail bristling - and it comes down again into the usual hot-foot hopping. Looks only: the damage
+   and timing are exactly as before (the leap fits inside the normal landing) */
+function spikeLanding(ct){const m=ct.mv;if(!m||m.type!=='jump'||!m.crossed||!ct.cell)return false;const ca=calAt(ct.cell.f,ct.cell.c);return !!ca&&!ca.held&&inSpikeZone(ct,ct.cell)}
+const SPK_TOUCH=.04;
+function spikeHop(ct){if(!spikeLanding(ct))return 0;const s=ct.mv.t-J_WIND-J_LEAP;if(s<SPK_TOUCH||s>=J_LAND)return 0;const q=(s-SPK_TOUCH)/(J_LAND-SPK_TOUCH);return 38*Math.sin(q*Math.PI)*(1-.25*q)}
+function spikeLandPose(P,s){P.rot=0;P.piv=0;P.sneak=false;if(s<SPK_TOUCH){const q=s/SPK_TOUCH;P.crouch=.4*q;P.sy=1-.1*q;P.sx=1+.08*q;P.earsBack=.6*q;P.scared=q;P.tailA=-2.3;P.tailCurl=.4;return}
+  const q=(s-SPK_TOUCH)/(J_LAND-SPK_TOUCH),up=Math.sin(q*Math.PI),k=easeOut(Math.min(1,q*4)),sc=Math.sin(s*62);
+  P.crouch=q>.8?.35*(q-.8)/.2:0;P.tuck=.3*up;P.stretch=.55*k+.25*up;P.reach=(.55+.45*sc)*k;P.reach2=(.55-.45*sc)*k;   /* scrabbling */
+  P.sy=1+.12*k*(1-q)-(q>.85?.08*(q-.85)/.15:0);P.sx=1-.07*k*(1-q);P.pivY=.35;P.tilt=Math.sin(s*41)*.08*k;P.rot=Math.sin(s*23)*.08*k;
+  P.headRot=-.28*k+Math.sin(s*37)*.06;P.scared=1;P.wide=1;P.earsBack=1;P.puff=.9*k;P.frizz=.4*k;P.tailA=-1.35+Math.sin(s*29)*.15;P.tailCurl=-.4}
 function landPose(P,s){const hit=1-Math.exp(-s*55),D=J_LAND+LAND_POST,fade=s<.52?1:Math.max(0,1-(v=>v*v*(3-2*v))(Math.min(1,(s-.52)/(D-.52))));
   const dip2=s>.46&&s<.82?Math.sin((s-.46)/.36*Math.PI):0;
   P.crouch=Math.min(1,1.2*Math.exp(-s*6.5)*hit+.1*dip2)*fade;P.stretch=.75*Math.exp(-s*9)*hit;
@@ -3016,7 +3076,7 @@ function catPose(ct){const P={sx:1,sy:1,rot:0,piv:0,crouch:0,sneak:false,tilt:0,
       P.stretch=1.2+.8*Math.sin(q*Math.PI);P.tuck=.6*Math.sin(q*Math.PI); // arms & legs flung out, spread widest at the top
       const sq=Math.cos(q*Math.PI);P.sy=1+.08*sq*sq;P.sx=1-.05*sq*sq;
       P.tailA=-2.6+Math.sin(q*Math.PI)*.5;P.tailCurl=.35+.2*Math.sin(q*Math.PI);P.crouch=Math.max(0,.4*(1-q/.15))}
-    else landPose(P,t-J_WIND-J_LEAP)}   /* the impact; if the cat is left alone it carries on into the settle below */
+    else if(spikeLanding(ct))spikeLandPose(P,t-J_WIND-J_LEAP);else landPose(P,t-J_WIND-J_LEAP)}   /* the impact (an 'OW' instead when it comes down on caltrops); if the cat is left alone it carries on into the settle below */
   if(b&&b.type==='nojump'){const t=Math.min(1,b.t/NJ_DUR);
     if(b.dx){   /* blocked sideways: scoots forward, bonks its nose on the shut way, squashes, recoils with a little hop, shakes it off */
       if(t<.22){const q=t/.22;P.sneak=true;P.crouch=.25*q;P.stretch=.35*q;P.reach=.5*q;P.earUp=1}
@@ -3168,7 +3228,7 @@ function drawManorCat2(c,ct,z,caged){const p=catDrawPos(ct);
     let crUp=0;if(ct.act&&ct.act.type==='crack'&&!ct.mv){const t=ct.act.t,up=t<.18?easeOut(t/.18):t<1.15?1:1-easeIO(Math.min(1,(t-1.15)/.2)),f=ct.face||1,tx=cellX0(VC)+V_CX-f*CAT_WORLD*.17;p.x+=(tx-p.x)*up;crUp=up}ct._dp={x:p.x,y:p.y,T,up:crUp};   /* where it's drawn this frame (effects like Hana's shield centre on it) */   // steps up to the dial while cracking (drawing only)   // drawing only: the rejected-move scoot / hop (the cat's real spot is unchanged)
     if(!caged)drawCatShadow(c,ct,p);
     {const bv=bumpVis(ct);p.x+=bv.x;p.y-=bv.y}
-    const hop=painHop(ct)+slipHop(ct)+stunHop(ct)+freeHop(ct);if(hop)p.y-=hop;
+    const hop=painHop(ct)+slipHop(ct)+stunHop(ct)+freeHop(ct)+spikeHop(ct);if(hop)p.y-=hop;
     let stl=null;if(ct.startleT!=null){const q=(T-ct.startleT)/.42;if(q>=0&&q<1&&!isOut(ct)){p.y-=Math.sin(Math.min(1,q/.75)*Math.PI)*11;stl=ct.pose;ct.pose={...stl,earUp:1,puff:Math.max(stl.puff||0,.75*(1-q)),wide:q<.7?1:0,tailA:-1.5,tailCurl:-.1,sy:(stl.sy||1)*(q<.12?.9:1.06-.06*q),sx:(stl.sx||1)*(q<.12?1.07:1)}}else if(q>=1)ct.startleT=null}   /* startled by the cans: a quick jump straight up, fur on end, eyes wide */
     if(ct.stun&&!ct.mv&&!isOut(ct)&&!shockLate(ct)&&ct.flashT<=0&&Math.sin(T*(ct.stun.shock?26:10))>0){ct.flashT=ct.stun.shock?.045:.09;ct.flashCol=ct.stun.shock?(Math.sin(T*9)>0?'255,255,255':'190,225,255'):'150,90,255'}
     drawPhantomAura(c,ct,p,false);drawReadyAura(c,ct,p,false);
@@ -4554,6 +4614,24 @@ function drawShrooms(c,list=SHROOMS,all=false){
     for(let k=0;k<4;k++){const q=((T*.35+k*.25+m.ph)%1),sx=x+Math.sin(q*6+k)*14,sy=fy-60-q*40;c.globalAlpha=Math.sin(q*Math.PI)*.7;c.fillStyle='#d9a8ff';c.beginPath();c.arc(sx,sy,2,0,7);c.fill()}c.globalAlpha=1}
   for(const f of fumes){const a=Math.min(1,f.life/f.max*1.5)*.55;c.globalAlpha=a;const fr=f.r*1.35,g=c.createRadialGradient(f.x,f.y,1,f.x,f.y,fr);g.addColorStop(0,'rgba(185,95,240,1)');g.addColorStop(.55,'rgba(140,60,210,.65)');g.addColorStop(1,'rgba(110,40,180,0)');   /* poison gas: all purple, drawn a bit bigger */
     c.fillStyle=g;c.beginPath();c.arc(f.x,f.y,fr,0,7);c.fill()}c.globalAlpha=1}
+/* Kumo ('cloud'): he runs on little clouds. Each footfall leaves a small puffy cartoon cloud that drifts back off his heels, swells a touch
+   and melts away; taking off and landing a jump each give a soft ring of puffs. Drawn in the game's outlined, cel-shaded style (cached
+   sprites), behind the cat. Looks only: its own list, nothing in the simulation reads it */
+const KCL=[];let kclSpr=null;
+function kclSprites(){if(kclSpr)return kclSpr;kclSpr=[];for(let v=0;v<3;v++){const S=96,cv2=document.createElement('canvas');cv2.width=cv2.height=S;const m=cv2.getContext('2d'),R0=S*.18;
+    const blobs=[[[-.9,.25,.85],[0,-.2,1.1],[.95,.2,.8],[.35,.45,.7],[-.4,.5,.7]],[[-.8,.2,.9],[.15,-.15,1],[.9,.3,.75],[0,.5,.75]],[[-.95,.3,.7],[-.25,-.1,.95],[.55,-.05,.9],[1.05,.35,.65],[.2,.5,.8]]][v];
+    const path=()=>{m.beginPath();for(const [x,y,r] of blobs){m.moveTo(S/2+x*R0+r*R0,S/2+y*R0);m.arc(S/2+x*R0,S/2+y*R0,r*R0,0,7)}};
+    path();m.lineWidth=S*.075;m.lineJoin='round';m.strokeStyle='#17120e';m.stroke();path();const g=m.createLinearGradient(0,S*.25,0,S*.75);g.addColorStop(0,'#ffffff');g.addColorStop(.55,'#e9eef8');g.addColorStop(1,'#bcc6dc');m.fillStyle=g;m.fill();
+    m.save();path();m.clip();m.fillStyle='rgba(150,165,200,.45)';m.beginPath();m.ellipse(S/2,S*.78,S*.5,S*.2,0,0,7);m.fill();m.fillStyle='rgba(255,255,255,.9)';m.beginPath();m.ellipse(S/2-R0*.3,S/2-R0*.55,R0*.55,R0*.22,-.3,0,7);m.fill();m.restore();
+    kclSpr.push(cv2)}return kclSpr}
+function drawKumoClouds(c){const now=T;
+  for(const ct of cats){if(psv(ct)!=='swift'||!ct.cell||isOut(ct)||ct.dragging||ct.escape){if(ct)ct._kw=null;continue}const p=catWorldPos(ct),m=ct.mv,f=ct.face||1;
+    if(m&&m.type==='walk'){const st=Math.floor((ct.walk||0)/Math.PI);if(ct._kw!=null&&st!==ct._kw){const n=KCL.length;KCL.push({x:p.x-f*CAT_WORLD*(.18+.08*phHash(n,1)),y:p.y-3,vx:-f*(28+18*phHash(n,2)),vy:-10-8*phHash(n,3),t0:now,life:.62+.2*phHash(n,4),s:.55+.25*phHash(n,5),v:n%3,rot:(phHash(n,6)-.5)*.4})}ct._kw=st}else ct._kw=null;
+    if(m&&m.type==='jump'){const ph=m.t<J_WIND?0:m.t<J_WIND+J_LEAP?1:2;if(ct._kj!=null&&ph!==ct._kj&&ph>=1){const n0=KCL.length,y0=ph===1?catWorldPos(ct).y:p.y;for(let k=0;k<5;k++){const a=(k/4-.5)*2.4,n=n0+k;KCL.push({x:p.x+Math.sin(a)*CAT_WORLD*.3,y:(ph===1?floorBottom(m.fromCell.f)-7:p.y)-2,vx:Math.sin(a)*60,vy:-6-10*phHash(n,3),t0:now,life:.55+.15*phHash(n,4),s:.5+.2*phHash(n,5),v:n%3,rot:(phHash(n,6)-.5)*.5})}}ct._kj=ph}else ct._kj=null}
+  const spr=kclSprites();for(let i=KCL.length-1;i>=0;i--){const k=KCL[i],a=now-k.t0;if(a<0||a>k.life){KCL.splice(i,1);continue}const q=a/k.life,dr=1-Math.exp(-a*3.2),x=k.x+k.vx*dr/3.2,y=k.y+k.vy*dr/3.2-a*a*6,
+    sc=k.s*(q<.2?.55+.45*easeOut(q/.2):1+.15*(q-.2))*(1-sstep((q-.6)/.4)*.55),al=1-sstep((q-.5)/.5),Wd=CAT_WORLD*.78*sc;
+    c.save();c.globalAlpha=al*.5;c.translate(x,y-Wd*.25);c.rotate(k.rot);c.drawImage(spr[k.v],-Wd/2,-Wd/2,Wd,Wd);c.restore()}
+  if(KCL.length>60)KCL.splice(0,KCL.length-60)}
 function drawPassiveFx(c){
   for(const ct of cats){if(!ct.cell||isOut(ct))continue;const p=catWorldPos(ct);
     if(ct.hissT>0){const q=1-ct.hissT/.9,a=Math.min(1,ct.hissT/.25),fc=ct.face,mx=p.x+fc*CAT_WORLD*.42,my=p.y-CAT_WORLD*.6;   /* Mochi's hiss: a blast of air from her mouth */
@@ -5235,9 +5313,10 @@ function updateBalloons(dt){for(const b of BALLOONS){b.t+=dt;
   if(b.state==='popped'){b.pt=(b.pt||0)+dt;if(b.pt>BAL_POP){b.state='refill';b.rp=0;b.p=0;if(balHeard(b))sfx('balReform')}}
   else if(b.state==='refill'){b.rp=Math.min(1,b.rp+dt/BAL_REFILL);if(b.rp>=1)b.state='idle'}   /* the censer breathes up a new one */
   else if(b.state==='idle'){if(inside.length&&b.seen){b.state='swell';b.p=0;b.ht=0;if(balHeard(b))sfx('balSwell')}}
-  else{if(!inside.length){popBalloon(b);continue}   /* the room's empty: it can't hold it any longer */
+  else{if((b.ins||[]).some(ct=>!inside.includes(ct))){b.ins=null;popBalloon(b);continue}   /* any cat that was in the room has left: it can't hold it any longer (not just the cat that set it off) */
     if(b.state==='swell'){b.p=Math.min(1,b.p+dt/BAL_FILL);if(b.p>=1){b.state='hold';b.ht=0}}
     else{const h0=b.ht;b.ht+=dt;if(Math.floor(h0/BAL_CREAK)!==Math.floor(b.ht/BAL_CREAK)&&balHeard(b))sfx('balHold')}}   /* holding it in, creaking */
+  b.ins=b.state==='swell'||b.state==='hold'?inside:null;
   b.s=b.state==='swell'||b.state==='hold'?BAL_BASE+(1-BAL_BASE)*b.p:b.state==='refill'?BAL_BASE*b.rp:b.state==='popped'?0:BAL_BASE}}
 function balloonPos(b){const x0=cellX0(b.c);return{x:x0+ROOM*.62,y:floorTop(b.f)+62}}
 function popBalloon(b){b.state='popped';b.pt=0;b.p=0;b.rp=0;b.pops=(b.pops||0)+1;sfx('balBurst');shake=Math.max(shake,.18);emitNoiseSq(b.f,b.c,{f:b.f,c:b.c})}   /* no harm done, but everyone around hears it */
@@ -5585,12 +5664,13 @@ function updateL5(dt){updateAlarms(dt);updateDrums(dt);updateRails(dt)}
 const WINDUPS=(L2ON?[[1,9]]:[]).map(([f,c],i)=>({f,c,state:'idle',t:0,cat:null,dir:1,tc:c,ph:i}));
 const windupAt=(f,c)=>WINDUPS.find(w=>w.f===f&&w.c===c);
 const MOUSE_RUN=.9,MOUSE_FZ=1.25;
-function updateWindups(dt){for(const w of WINDUPS){w.t+=dt;if(w.fz!=null){w.fz+=dt;if(w.fz>MOUSE_FZ||w.state!=='idle')w.fz=null}
+function updateWindups(dt){for(const w of WINDUPS){w.t+=dt;if(w.skip&&!w.held&&!cats.some(ct=>ct.cell&&!isOut(ct)&&!ct.escape&&!ct.dragging&&(v=>v.f===w.f&&v.c===w.c)(vcellOf(ct))))w.skip=false;   /* after the spell, it waits for the room to clear before it can be wound again */
+if(w.fz!=null){w.fz+=dt;if(w.fz>MOUSE_FZ||w.state!=='idle')w.fz=null}
   const live=cats.filter(ct=>ct.cell&&!isOut(ct)&&!ct.escape&&!ct.dragging),inRoom=ct=>{const v=vcellOf(ct);return v.f===w.f&&v.c===w.c};
   // any cat in the room winds it up; it stays wound while any cat is inside, and the first one to leave sideways sets it off that way
-  if(w.state==='idle'){const inside=live.filter(inRoom);if(inside.length){if(inside.some(ct=>tryDisarm(ct,WINDUPS,w,'Wind-up Mouse')))continue;   /* Nyakula's spell takes it even if another cat walked in first */w.state='armed';w.t=0;w.cat=inside[0];w.inside=inside;w.tick=0;if(heard(cellX0(w.c)+ROOM/2,floorBottom(w.f)-30,30))sfx('windup')}}
+  if(w.state==='idle'){const inside=live.filter(inRoom);if(inside.length){if(w.skip)continue;if(inside.some(ct=>tryDisarm(ct,WINDUPS,w,'Wind-up Mouse'))){w.skip=true;continue}   /* Nyakula's spell takes it even if another cat walked in first */w.state='armed';w.t=0;w.cat=inside[0];w.inside=inside;w.tick=0;if(heard(cellX0(w.c)+ROOM/2,floorBottom(w.f)-30,30))sfx('windup')}}
   else if(w.state==='armed'){if(Math.floor(w.t*5)!==Math.floor((w.t-dt)*5)&&heard(cellX0(w.c)+ROOM/2,floorBottom(w.f)-30,30))sfx('tick');
-    const cur=live.filter(inRoom);if(cur.some(ct=>tryDisarm(ct,WINDUPS,w,'Wind-up Mouse')))continue;   /* wound up by another cat: Nyakula in the room can still disarm it */
+    const cur=live.filter(inRoom);if(cur.some(ct=>tryDisarm(ct,WINDUPS,w,'Wind-up Mouse'))){w.state='idle';w.t=0;w.cat=null;w.inside=null;w.skip=true;continue}   /* wound up by another cat: Nyakula in the room can still disarm it */
     let fired=false,vert=false;
     for(const ct of (w.inside||[])){if(cur.includes(ct)||!ct.cell||isOut(ct)||ct.escape)continue;const v=vcellOf(ct);if(v.f!==w.f){vert=true;continue}   // left by jumping up or down: doesn't set it off
       w.cat=ct;w.dir=Math.sign(v.c-w.c);w.tc=Math.max(0,Math.min(NC-1,w.c+2*w.dir));w.tx=null;
@@ -5652,7 +5732,8 @@ function drawWindups(c,list=WINDUPS,all=false){
         const pr=((T*1.6)%1);c.beginPath();c.ellipse(hx,fy+2,18+pr*44,5+pr*9,0,0,7);c.lineWidth=3.4;c.strokeStyle=`rgba(255,220,120,${(1-pr)*.9})`;c.stroke();
         c.save();c.translate(kx,ky-6);c.scale(1.5,1.5);c.rotate(T*6);c.lineWidth=2.4;c.strokeStyle='#ffe28a';c.lineCap='round';for(let n=0;n<2;n++){c.rotate(Math.PI);c.beginPath();c.arc(0,0,11,.2,1.6);c.stroke();c.beginPath();c.moveTo(Math.cos(1.6)*11,Math.sin(1.6)*11);c.lineTo(Math.cos(1.6)*11+4,Math.sin(1.6)*11-1);c.moveTo(Math.cos(1.6)*11,Math.sin(1.6)*11);c.lineTo(Math.cos(1.6)*11+1,Math.sin(1.6)*11-4);c.stroke()}c.restore();
         const tk=Math.floor(T*5)%2;c.save();c.translate(hx-28,fy-48-(T*5%1)*5);c.rotate(-.12);c.font='900 15px system-ui,-apple-system,sans-serif';c.textAlign='center';c.lineJoin='round';c.lineWidth=4;c.strokeStyle=OUT;const tx2=tk?'tick':'tock';c.strokeText(tx2,0,0);c.fillStyle='#ffe28a';c.fillText(tx2,0,0);c.restore()}
-      if(!arm&&w.fz!=null){drawMouseFizzle(c,hx,fy,w.fz)}else drawToyMouse(c,hx+jit,fy-(arm?Math.abs(Math.sin(T*20))*1.5:0),1,1,arm?T*14:0)}}
+      if(w.held){c.save();c.globalAlpha*=.45}   /* under Nyakula's spell: faded, like every other spellbound trap */
+      if(!arm&&w.fz!=null){drawMouseFizzle(c,hx,fy,w.fz)}else drawToyMouse(c,hx+jit,fy-(arm?Math.abs(Math.sin(T*20))*1.5:0),1,1,arm?T*14:0);if(w.held)c.restore()}}
     else if(w.state==='run'||w.state==='back'){const back=w.state==='back',q=easeIO(Math.min(1,w.t/MOUSE_RUN)),tx=w.tx!=null?w.tx:cellX0(w.tc)+cellW(w.tc)/2,a0=back?tx:hx,a1=back?hx:tx,dir=back?-w.dir:w.dir,X=k=>a0+(a1-a0)*easeIO(Math.max(0,Math.min(1,k)));
       const vis=x=>{const cc=Math.max(0,Math.min(NC-1,x<BAL?0:x>=W-BAL?NC-1:Math.floor((x-BAL)/ROOM)+1));return all||fogAt(w.f,cc).disc};
       // glowing streak + fading after-images + sparkles left behind
@@ -6296,7 +6377,15 @@ function drawRails(c,list=RAILS,all=false){
     drawRailTrack(c,g,st);
     if(!all&&(st.inRoom||st.live.length)&&!r.held){c.save();c.globalCompositeOperation='lighter';c.lineWidth=1.4;const fl=.5+.25*Math.sin(T*23);   /* targeting lasers: straight up and straight down, never sideways - that's its line of fire */
       for(const [y0,y1] of [[g.yC-22,g.yT+8],[g.yC+20,g.yB-8]]){c.strokeStyle=`rgba(255,60,50,${fl})`;c.beginPath();c.moveTo(g.x,y0);c.lineTo(g.x,y1);c.stroke();c.fillStyle='rgba(255,120,100,.9)';c.beginPath();c.arc(g.x,y1,1.8,0,7);c.fill()}c.restore()}
-    if(!all&&(st.inRoom||st.live.length)&&!r.held)for(const dd of [1,-1]){const ff=r.f+dd;if(ff<0||ff>=FLOORS)continue;   /* red targets in the rooms above and below, where a cat that jumps out will land */
+    drawRailGun(c,g,st,r);
+    if(!all&&(st.fail<1||st.tense>.55)){c.save();const fp=st.fail<1?st.fail:-1,n=fp>=0?18:3;for(let k=0;k<n;k++){let px,py,r0,al;   /* steam: a thin leak from the fins under strain; a big venting burst when it gives up */
+      if(fp>=0){const t0=(k%7)*.045,q=(fp*RAIL_FAIL-t0)/1.15;if(q<=0||q>=1)continue;const src=k<9?[g.x-34,g.yC-12+(k%9)*3.2,-1]:[g.x+(k%2?13:-13),g.yC-30-(k%3)*9,k%2?1:-1];px=src[0]+src[2]*(14+q*46)+Math.sin(q*6+k)*5;py=src[1]-q*(36+(k%4)*10);r0=6+q*20;al=.8*(1-q)*Math.min(1,q*7)}
+      else{const q=((T*1.3+k/3)%1);px=g.x-34-q*12;py=g.yC-6+k*5-q*14;r0=2+q*5;al=.3*(1-q)*(st.tense-.55)/.45}
+      const gr=c.createRadialGradient(px,py,0,px,py,r0);gr.addColorStop(0,`rgba(235,238,245,${al})`);gr.addColorStop(1,'rgba(220,225,235,0)');c.fillStyle=gr;c.beginPath();c.arc(px,py,r0,0,7);c.fill()}c.restore()}
+    if(!all)drawRailCasings(c,r,g)}}
+/* the red targets in the rooms above and below, drawn over the cats and guards so a cat standing on one can't hide it */
+function drawRailTargets(c){for(const r of RAILS){if(!fogAt(r.f,r.c).disc)continue;const g=railGeo(r),st=railState(r);
+    if((st.inRoom||st.live.length)&&!r.held)for(const dd of [1,-1]){const ff=r.f+dd;if(ff<0||ff>=FLOORS)continue;   /* red targets in the rooms above and below, where a cat that jumps out will land */
       const lock=st.live.some(s=>(s.df>0?1:-1)===dd),tx=g.x,fy2=floorBottom(ff)-7,ty=fy2-CAT_WORLD*.42,pu=.5+.5*Math.sin(T*(lock?16:5)),rot=T*(lock?3:.7),R=lock?16-5*st.charge:17+1.5*Math.sin(T*3);
       c.save();c.lineCap='round';c.setLineDash([6,5]);c.lineDashOffset=-T*14;c.lineWidth=2.4;c.strokeStyle=`rgba(255,70,55,${.5+.3*pu})`;c.beginPath();c.ellipse(tx,fy2-1,26,6.5,0,0,7);c.stroke();c.setLineDash([]);   /* on the floor */
       const ink=(w,al)=>{c.lineWidth=w+2.6;c.strokeStyle=`rgba(20,10,10,${.45*al})`;c.stroke();c.lineWidth=w;c.strokeStyle=`rgba(255,${lock?60:80},55,${al})`;c.stroke()},al=lock?.95:.7+.2*pu;
@@ -6305,12 +6394,7 @@ function drawRails(c,list=RAILS,all=false){
       for(let k=0;k<4;k++){const a=-rot*.6+k*Math.PI/2+Math.PI/4,r2=R+11;c.beginPath();c.arc(tx,ty,r2,a-.3,a+.3);ink(1.6,al*.8)}   /* outer brackets */
       c.beginPath();c.arc(tx,ty,2.4,0,7);c.fillStyle=`rgba(255,90,70,${al})`;c.fill();
       c.globalCompositeOperation='lighter';const gg=c.createRadialGradient(tx,ty,0,tx,ty,R+14);gg.addColorStop(0,`rgba(255,60,40,${(lock?.3:.12)*(.6+.4*pu)})`);gg.addColorStop(1,'rgba(255,40,30,0)');c.fillStyle=gg;c.beginPath();c.arc(tx,ty,R+14,0,7);c.fill();c.restore()}
-    drawRailGun(c,g,st,r);
-    if(!all&&(st.fail<1||st.tense>.55)){c.save();const fp=st.fail<1?st.fail:-1,n=fp>=0?18:3;for(let k=0;k<n;k++){let px,py,r0,al;   /* steam: a thin leak from the fins under strain; a big venting burst when it gives up */
-      if(fp>=0){const t0=(k%7)*.045,q=(fp*RAIL_FAIL-t0)/1.15;if(q<=0||q>=1)continue;const src=k<9?[g.x-34,g.yC-12+(k%9)*3.2,-1]:[g.x+(k%2?13:-13),g.yC-30-(k%3)*9,k%2?1:-1];px=src[0]+src[2]*(14+q*46)+Math.sin(q*6+k)*5;py=src[1]-q*(36+(k%4)*10);r0=6+q*20;al=.8*(1-q)*Math.min(1,q*7)}
-      else{const q=((T*1.3+k/3)%1);px=g.x-34-q*12;py=g.yC-6+k*5-q*14;r0=2+q*5;al=.3*(1-q)*(st.tense-.55)/.45}
-      const gr=c.createRadialGradient(px,py,0,px,py,r0);gr.addColorStop(0,`rgba(235,238,245,${al})`);gr.addColorStop(1,'rgba(220,225,235,0)');c.fillStyle=gr;c.beginPath();c.arc(px,py,r0,0,7);c.fill()}c.restore()}
-    if(!all)drawRailCasings(c,r,g)}}
+}}
 /* ---- the shot: a blinding beam punching through the floorboards into the next room, wound with a spiralling field, a muzzle flash and shock ring,
    splinters and sparks bursting from the hole, and a heavy blast where it hits the cat. Looks only, shaped from a seed of its own ---- */
 function drawRailFx(c){for(const r of RAILS){if(!fogAt(r.f,r.c).disc)continue;const g=railGeo(r);
@@ -7063,11 +7147,22 @@ function showRecruit(k){const el=document.getElementById('recruit');if(!el)retur
     requestAnimationFrame(frame)};requestAnimationFrame(frame);
   const close=a=>{if(!live)return;el.classList.add('out');setTimeout(()=>{live=false;el.style.display='none';el.classList.remove('on','out','play');modalOpen=mkEl&&mkEl.style.display==='flex';if(a==='crew'){closeModals();mkEl.style.display='none';openTeam()}},380)};
   el.querySelectorAll('.btns button').forEach(b=>b.onclick=e=>{e.stopPropagation();close(b.dataset.a)})}
+/* long-press a cat on the crew board to read about it: after a short hold the polaroid gives a little lift and its read-me opens over the
+   board (a normal tap still pins or unpins it); closing the read-me goes back to the board */
+let infoFromTeam=false;
+function crewHold(b,k,i){let tm=null,x0=0,y0=0;const stop=()=>{clearTimeout(tm);tm=null;b.classList.remove('lpHold')};
+  b.addEventListener('pointerdown',e=>{if(e.button)return;b._lp=false;x0=e.clientX;y0=e.clientY;stop();setTimeout(()=>{if(tm)b.classList.add('lpHold')},120);
+    tm=setTimeout(()=>{tm=null;b.classList.remove('lpHold');b._lp=true;try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}sfx('itemPick');
+      b.animate([{scale:'1'},{scale:'1.08'},{scale:'1'}],{duration:240,easing:'ease-out'});const h=hubCats.find(x=>x.k.name===k.name)||{k,slot:i};infoFromTeam=true;openInfo(h);infoEl.style.zIndex='14'},480)});
+  b.addEventListener('pointermove',e=>{if(tm&&Math.hypot(e.clientX-x0,e.clientY-y0)>10)stop()});
+  for(const ev of ['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,stop);
+  b.addEventListener('contextmenu',e=>e.preventDefault())}
+function closeCrewInfo(){infoEl.style.display='none';infoEl.style.zIndex='';infoFromTeam=false;if(infoCat){infoCat.tagT=Math.max(infoCat.tagT||0,TAG_T-.2);infoCat=null}}
 function openTeam(){modalOpen=true;const grid=teamEl.querySelector('.grid');clearEl(grid);const fresh=new Set(prog.get('newCats',[]));if(fresh.size){prog.set('newCats',[]);saveProg();teamNudgeUI()}   /* the button's dot carries over as NEW tags on the cats themselves */
   COATS.map((k,i)=>[k,i]).sort((a,b)=>(CAT_LEAGUE[a[0].name]||9)-(CAT_LEAGUE[b[0].name]||9)||a[1]-b[1]).forEach(([k,i])=>{if(!owns(k.name))return;const b=document.createElement('button');b.className='tm';   /* ordered by the league each cat comes from */b.dataset.n=k.name;const cv2=document.createElement('canvas');cv2.width=160;cv2.height=160;b.appendChild(cv2);
     b.style.setProperty('--r',(((i*37)%7)-3)*.9+'deg');const nm=document.createElement('span');nm.className='nm';nm.textContent=k.name;b.appendChild(nm);const num=document.createElement('span');num.className='num';b.appendChild(num);
     const sb=document.createElement('canvas');sb.width=sb.height=48;sb.className='sk';skillBadge(sb,PASSIVE[k.name]);b.appendChild(sb);if(fresh.has(k.name)){const nw=document.createElement('span');nw.className='newTag';nw.textContent='NEW';b.appendChild(nw)}
-    portraitInto(cv2,{k,slot:i},170,.97,.34,true);b._noTap=()=>team.indexOf(k.name)<0&&team.length>=TEAM_MAX;b.onclick=()=>{const j=team.indexOf(k.name),n0=team.join();if(j<0&&team.length>=TEAM_MAX){sfx('teamFull');b.animate([{translate:'0 0'},{translate:'-5px 0'},{translate:'4px 0'},{translate:'-2px 0'},{translate:'0 0'}],{duration:260,easing:'ease-out'});return}   /* the crew is full: a soft 'no' and a little shake */
+    portraitInto(cv2,{k,slot:i},170,.97,.34,true);b._noTap=()=>b._lp||team.indexOf(k.name)<0&&team.length>=TEAM_MAX;crewHold(b,k,i);b.onclick=()=>{if(b._lp){b._lp=false;return}const j=team.indexOf(k.name),n0=team.join();if(j<0&&team.length>=TEAM_MAX){sfx('teamFull');b.animate([{translate:'0 0'},{translate:'-5px 0'},{translate:'4px 0'},{translate:'-2px 0'},{translate:'0 0'}],{duration:260,easing:'ease-out'});return}   /* the crew is full: a soft 'no' and a little shake */
     if(j>=0){if(team.length>1)team.splice(j,1)}else team.push(k.name);if(team.join()!==n0&&!prog.get('teamChanged',false)){prog.set('teamChanged',true);prog.set('teamNudge',false);saveProg();teamNudgeUI()}refreshTeam()};grid.appendChild(b)});
   teamEl.style.display='flex';refreshTeam()}
 function refreshTeam(){teamEl.querySelectorAll('.tm').forEach(b=>{const j=team.indexOf(b.dataset.n);b.classList.toggle('on',j>=0);b.querySelector('.num').textContent=j>=0?j+1:''});
@@ -7078,7 +7173,7 @@ function teamString(){const sv=teamEl.querySelector('svg.string'),bd=teamEl.quer
   const P=team.map(n=>teamEl.querySelector(`.tm[data-n="${n}"]`)).filter(Boolean).map(e=>[gr.offsetLeft+e.offsetLeft+e.offsetWidth/2,gr.offsetTop+e.offsetTop-6-e.offsetHeight*.04+1]);
   let d='';for(let i=1;i<P.length;i++){const [a,b]=[P[i-1],P[i]],mx=(a[0]+b[0])/2,my=Math.max(a[1],b[1])+18+Math.abs(a[0]-b[0])*.06;d+=`M${a[0]},${a[1]} Q${mx},${my} ${b[0]},${b[1]} `}
   sv.innerHTML=d?`<path d="${d}" fill="none" stroke="#17120e" stroke-width="3.6" stroke-linecap="round" opacity=".55"/><path d="${d}" fill="none" stroke="#d23a2e" stroke-width="2" stroke-linecap="round"/>`:''}
-function closeModals(){if(infoCat){infoCat.tagT=Math.max(infoCat.tagT||0,TAG_T-.2);infoCat=null}modalOpen=mkEl&&mkEl.style.display==='flex';infoEl.style.display='none';teamEl.style.display='none';vaultEl.style.display='none'}
+function closeModals(){infoFromTeam=false;infoEl.style.zIndex='';if(infoCat){infoCat.tagT=Math.max(infoCat.tagT||0,TAG_T-.2);infoCat=null}modalOpen=mkEl&&mkEl.style.display==='flex';infoEl.style.display='none';teamEl.style.display='none';vaultEl.style.display='none'}
 /* ---- vault upgrades (tap the vault on the hub) ---- */
 const vaultEl=document.getElementById('vaultUp');let vuIdx=0,vuRaf=0;
 function openVaultUp(){modalOpen=true;vuIdx=vaultDesign;renderVaultUp();vaultEl.style.display='flex';const card=vaultEl.querySelector('.card');card.style.animation='none';void card.offsetWidth;card.style.animation='';
@@ -7107,7 +7202,7 @@ vaultEl.querySelector('.vbuy').onclick=()=>{const b=vaultEl.querySelector('.vbuy
   toast(`${D.name} installed!`);renderVaultUp()};
 // swipe the preview left/right to browse
 {let sx=null;const cv2=vaultEl.querySelector('canvas');cv2.addEventListener('pointerdown',e=>{sx=e.clientX});cv2.addEventListener('pointerup',e=>{if(sx==null)return;const d=e.clientX-sx;sx=null;if(Math.abs(d)>30)vaultEl.querySelector(d<0?'.next':'.prev').click()})}
-for(const el of [infoEl,teamEl,vaultEl]){el.addEventListener('pointerdown',e=>{el._bd=e.target===el;e.stopPropagation()});el.addEventListener('click',e=>{if(e.target.closest('.x')||e.target.classList.contains('done')||(e.target===el&&el._bd))closeModals()})}
+for(const el of [infoEl,teamEl,vaultEl]){el.addEventListener('pointerdown',e=>{el._bd=e.target===el;e.stopPropagation()});el.addEventListener('click',e=>{if(e.target.closest('.x')||e.target.classList.contains('done')||(e.target===el&&el._bd)){if(el===infoEl&&infoFromTeam){closeCrewInfo();return}closeModals()}})}
 const HERO_STAR='<svg class="hs" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#ffd45a" stroke="#17120e" stroke-width="2" stroke-linejoin="round"/><path d="M9.5 8.5l1.5-3" stroke="#fff6cf" stroke-width="1.4" stroke-linecap="round"/></svg>';
 function drawTeamChips(){const box=document.getElementById('teamChips');clearEl(box);const hero=store.get('heroCat',null);team.forEach(n=>{const k=COATS.find(q=>q.name===n),i=COATS.indexOf(k);const w=document.createElement('span');w.className='chip';const cv2=document.createElement('canvas');cv2.width=72;cv2.height=72;portraitInto(cv2,{k,slot:i},78,.97,.34,true);w.appendChild(cv2);if(n===hero){w.insertAdjacentHTML('beforeend',HERO_STAR);w.title=n+' is the hero of your last heist'}box.appendChild(w)})}
 
@@ -7291,7 +7386,7 @@ const TRAP_DEFS=[
   {id:'phantom',name:'Spirit Gate',cost:3,price:1150,league:4,desc:'Sealed doors burst open whenever a cat comes in. Spirits possess it, and it loses its skill for the rest of the heist.'},
   {id:'haunter',name:'Haunter',cost:3,price:1010,league:4,desc:'A ghost dog follows a cat out of its room and stuns it in the next one.'},
   {id:'lantern',name:'Watchful Lantern',cost:2,price:940,league:4,desc:'Lights up and goes dark through the heist. A cat caught in the room while it\'s lit gets hurt and heard.'},
-  {id:'balloon',name:'Dog Balloon',cost:3,price:1080,league:4,desc:'A ghostly balloon dog. It blows up the moment a cat walks in and holds its breath. When the cat leaves the room, it bursts, and every room around it hears it.'},
+  {id:'balloon',name:'Dog Balloon',cost:3,price:1080,league:4,desc:'A ghostly balloon dog. It blows up the moment a cat walks in and holds its breath. When any cat leaves the room, it bursts, and every room around it hears it.'},
   {id:'bomber',name:'Bomber Dog',cost:5,price:1300,league:4,desc:'A robot guard that hunts like a dog, only faster, and explodes on contact. One use.'},
   {id:'drum',name:'Lightning Spirit',cost:5,price:1300,league:5,desc:'A little storm spirit. When a cat comes in, lightning strikes it, hurting it and leaving it shocked for a moment. The thunder is heard across the whole floor and in the rooms above and below.'},
   {id:'rail',name:'Rail Cannon',cost:4,price:1500,league:5,desc:'A railgun on a track from floor to ceiling, so it only aims up and down. A cat that leaves by jumping up or dropping down is shot as it lands: very heavy damage. It never runs out.'},
@@ -7610,7 +7705,7 @@ function flushRaids(){if(!ONLINE||!MYID||raidFlushing)return;const q=(prog.get('
   Promise.all(q.map(r=>Promise.resolve().then(()=>ONLINE.doc('raids/'+r.id).set(r.doc)).then(()=>drop(r.id)).catch(e=>{if(e&&e.code==='permission-denied')drop(r.id)})))   // denied = it's already on the server (records can't be overwritten) or was refused: stop retrying
     .finally(()=>{raidFlushing=false})}
 addEventListener('online',()=>{try{flushRaids()}catch(e){}});
-const GAME_V=58; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
+const GAME_V=59; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
 const RAID_KEEP_DAYS=30,RAID_KEEP_MAX=40,REPLAY_KEEP=10;   // the log lists up to 40 break-ins from the last 30 days; only the newest 10 keep a replay (and a copy on the server)
 function raidList(){const h=(prog.get('raidHist',[])||[]).filter(x=>x&&!RAIDS.some(r=>r.id===x.id));return[...RAIDS,...h].sort((a,b)=>b.at-a.at).slice(0,RAID_KEEP_MAX)}
 const DEF_WIN=12,DEF_LOSS=10; // your rank when someone raids you, at equal ranks: + for a base that held, - for a robbery
@@ -10022,9 +10117,11 @@ function draw(){
       c.setLineDash(hov?[]:[10,8]);c.lineWidth=hov?4:3;c.strokeStyle=`rgba(255,220,120,${hov?1:.45+.45*pulse})`;c.stroke();c.setLineDash([])}}
   if(MODE==='hub')drawHubCats(c,z);
   // cats in the manor
+  if(!HUB)drawKumoClouds(c);
   drawInk(c);for(const ct of cats){if(!ct.cell||ct.dragging||ct.escape||isOut(ct))continue;drawManorCat(c,ct,z)}
   if(!HUB)drawWindups(c,WINDUPS.filter(w=>fogAt(w.f,w.c).a<=.01));   // the wind-up mouse zips around in front of the guards and the cats (in rooms in view)
   drawDogs(c,z,true); // a biting dog is drawn in front of its prey
+  if(!HUB)drawRailTargets(c);
   drawScuffle(c);
   drawPassiveFx(c);drawFaintStars(c);drawSickFx(c);drawFallingApples(c);drawBonk(c);if(!HUB){drawSwarms(c);drawNetHints(c);drawLanternSpot(c);drawFireflyLures(c);drawCatFireflies(c);drawBooms(c);drawConfused(c);drawDisarmFx(c);drawPickFx(c);drawSpiritFx(c);drawRailFx(c);drawCurseFx(c);drawHaunters(c)}drawTreasureFlight(c);drawSparks(c);if(!HUB){drawLaserFx(c);drawPhantomFx(c);drawTutorialGuide(c)}
   const t0=Math.floor(vx0/TILE)*TILE;
