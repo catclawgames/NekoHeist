@@ -109,7 +109,7 @@ window.NEKO_FIREBASE = null;
   #welcome .wnext{font:900 18px NekoBaloo,system-ui;padding:11px 34px;margin-bottom:16px;border:3px solid #17120e;border-radius:14px;background:linear-gradient(#ffe38a,#e8a83a);color:#2a1c10;box-shadow:0 4px 0 #17120e;cursor:pointer}
   #welcome .wnext:active{transform:translateY(3px);box-shadow:0 1px 0 #17120e}
   /* a card layered over the panel (a friend's profile over the friends list) */
-  #panel .pLayer{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(8,10,24,.58);animation:plFade .2s ease-out both}
+  #panel .pLayer{position:absolute;inset:0;z-index:20;isolation:isolate;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(8,10,24,.58);animation:plFade .2s ease-out both}
   #panel .pLayer>.card{animation:plIn .32s cubic-bezier(.2,1.4,.4,1) both;box-shadow:inset 0 3px 0 rgba(255,220,160,.25),0 8px 0 #17120e,0 18px 40px rgba(0,0,0,.55)}
   #panel .pLayer.out{animation:plFade .2s ease-in reverse both}#panel .pLayer.out>.card{animation:plOut .2s ease-in both}
   @keyframes plFade{from{opacity:0}}@keyframes plIn{from{opacity:0;transform:translateY(26px) scale(.94)}}@keyframes plOut{to{opacity:0;transform:translateY(18px) scale(.96)}}
@@ -452,6 +452,7 @@ window.NEKO_FIREBASE = null;
   #vaultUp .vbuy{font:900 16px NekoBaloo,system-ui;padding:10px 22px;border:3px solid #17120e;border-radius:12px;background:#ffd45a;color:#2a1c10;box-shadow:0 4px 0 #17120e;display:inline-flex;align-items:center;gap:6px}
   #vaultUp .vbuy.own{background:#3a2715;color:#d9c08a;box-shadow:none}#vaultUp .vbuy.locked{background:#3a2715;color:#a8916a;box-shadow:none;font-size:13px}#vaultUp .vbuy.poor{filter:saturate(.4) brightness(.85)}
   #vaultUp .vstate{font:700 12px NekoBaloo,system-ui;opacity:.8;margin-top:9px;min-height:15px;display:flex;align-items:center;justify-content:center;gap:5px}
+  #vaultUp .vbuy{height:46px;box-sizing:border-box;padding-top:0;padding-bottom:0;vertical-align:top}#vaultUp .vstate{height:18px;min-height:0}#vaultUp .vname,#vaultUp .vnum{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* the window keeps one size whichever design is showing: the button and the line under it never change height */
   /* the new-recruit intro: a full-screen stage over everything (the market stays open underneath) */
   #recruit{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 18px calc(26px + env(safe-area-inset-bottom));opacity:0;transition:opacity .35s ease;font-family:NekoBaloo,system-ui,-apple-system,sans-serif;color:#fff;text-align:center;overflow:hidden}
   #recruit.on{opacity:1}#recruit.out{opacity:0;transition:opacity .4s ease}
@@ -793,7 +794,7 @@ window.NEKO_FIREBASE = null;
     background:linear-gradient(90deg,rgba(0,0,0,.22),transparent 18%,transparent 82%,rgba(0,0,0,.28)),linear-gradient(var(--pa),var(--pb));box-shadow:inset 0 6px 0 #e0645a,inset 0 8px 0 #17120e,inset 0 10px 0 #e8b84a}   /* lacquered wood: a lit top edge, a gold band under it, shading at the sides */
   #panel .lbP .ped::after{content:'';position:absolute;left:6px;right:6px;bottom:6px;height:2px;background:rgba(232,184,74,.55);border-radius:2px}
   #panel .lbP.p1 .ped{height:84px}#panel .lbP.p2 .ped{height:64px}#panel .lbP.p3 .ped{height:50px}
-  #panel .lbP .num{margin-top:6px;width:28px;height:28px;border-radius:50%;border:2.5px solid #17120e;display:flex;align-items:center;justify-content:center;font:900 15px/1 NekoBaloo,system-ui;padding-top:1px;box-sizing:border-box;box-shadow:0 2px 0 rgba(0,0,0,.4)}
+  #panel .lbP .num{position:relative;z-index:1;margin-top:6px;width:28px;height:28px;border-radius:50%;border:2.5px solid #17120e;display:flex;align-items:center;justify-content:center;font:900 15px/1 NekoBaloo,system-ui;padding-top:1px;box-sizing:border-box;box-shadow:0 2px 0 rgba(0,0,0,.4)}
   #panel .lbP.p1 .num{width:34px;height:34px;font-size:18px;background:radial-gradient(circle at 35% 30%,#fff4bf,#ffd45a 45%,#c98b1a);color:#5a3a00}
   #panel .lbP.p2 .num{background:radial-gradient(circle at 35% 30%,#ffffff,#cfd6df 45%,#8d97a5);color:#333b46}
   #panel .lbP.p3 .num{background:radial-gradient(circle at 35% 30%,#ffe0c0,#e09a5a 45%,#9a5a28);color:#4a2408}
@@ -805,7 +806,7 @@ window.NEKO_FIREBASE = null;
   @keyframes pedUp{from{transform:scaleY(0)}}@keyframes pedPop{from{opacity:0;transform:translateY(14px) scale(.6)}}
   #panel[data-k=lb] .lbRow{background:linear-gradient(#e8d5ab,#d6bb86);border:2px solid #17120e;box-shadow:0 2px 0 #17120e;color:#2a1c10}
   #panel[data-k=lb] .lbRow .who b{color:#2a1c10}#panel[data-k=lb] .lbRow .who small{color:#7a5a2e;opacity:1}
-  #panel[data-k=lb] .lbRow .pos{width:30px;height:30px;line-height:26px;border-radius:50%;border:2px solid #17120e;background:#3b2a18;color:#f3e2b8;font-size:13px;flex:none}
+  #panel[data-k=lb] .lbRow .pos{width:30px;height:30px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;line-height:1;padding:0 0 .5px;border-radius:50%;border:2px solid #17120e;background:#3b2a18;color:#f3e2b8;font-size:13px;flex:none}
   #panel[data-k=lb] .lbRow .pos.g1{background:radial-gradient(circle at 35% 30%,#fff4bf,#ffd45a 45%,#c98b1a);color:#5a3a00}
   #panel[data-k=lb] .lbRow .pos.g2{background:radial-gradient(circle at 35% 30%,#ffffff,#cfd6df 45%,#8d97a5);color:#333b46}
   #panel[data-k=lb] .lbRow .pos.g3{background:radial-gradient(circle at 35% 30%,#ffe0c0,#e09a5a 45%,#9a5a28);color:#4a2408}
@@ -9330,11 +9331,11 @@ window.__nhFont=0;try{const f=new FontFace('NHTap','url(data:font/woff;base64,d0
 /* your picture: the cat you picked in your profile; until you pick one, your crew's lead cat (so it changes with your team) */
 /* picking your picture: every cat you own, faces in round frames; the one you show is ringed in gold. Your pick sticks from then on
    (before you've ever picked, it follows your crew's lead cat), and goes out to your friends and the leaderboard */
-function pfpPicker(){const cur=myAvatarCat(),own=COATS.filter(k=>OWNED.includes(k.name));
+function pfpPicker(){const cur=myAvatarCat(),own=COATS.map((k,i)=>[k,i]).sort((a,b)=>(CAT_LEAGUE[a[0].name]||9)-(CAT_LEAGUE[b[0].name]||9)||a[1]-b[1]).map(e=>e[0]).filter(k=>OWNED.includes(k.name));   /* the same order as the team screen and the market (by league) */
   const L=panelLayer('Your picture','<p class="pfpNote">Shown on your profile, to your friends and on the leaderboard.</p><div class="pfpGrid"></div>');const g=L.querySelector('.pfpGrid');
   for(const k of own){const b=document.createElement('button');b.className='pfpOpt'+(k.name===cur?' on':'');const f=document.createElement('span');f.className='pf';const cv=document.createElement('canvas');cv.width=cv.height=120;avatarInto(cv,k.name);f.appendChild(cv);
-    const n=document.createElement('small');n.textContent=k.name;b.append(f,n);b.onclick=()=>{if(L._closing)return;prog.set('pfpCat',k.name);saveProg();sfx('place');
-      g.querySelectorAll('.pfpOpt').forEach(o=>o.classList.toggle('on',o===b));pfpChanged();setTimeout(()=>L._close(),220)};g.appendChild(b)}}
+    const n=document.createElement('small');n.textContent=k.name;b.append(f,n);b.onclick=()=>{if(L._closing||k.name===myAvatarCat()&&prog.get('pfpCat',null))return;prog.set('pfpCat',k.name);saveProg();sfx('place');
+      g.querySelectorAll('.pfpOpt').forEach(o=>o.classList.toggle('on',o===b));pfpChanged()};   /* stays open: close it when you're happy */g.appendChild(b)}}
 function pfpChanged(){const av=panel.querySelector('.ppAv');if(av){avatarInto(av,myAvatarCat());const b=panel.querySelector('.ppAvB');if(b){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}}
   try{profAvatar(leagueOf(RANK))}catch(e){}try{publishBase()}catch(e){}try{if(FR.code)frSaveDoc()}catch(e){}LBC=null}   /* the hub button, your manor's entry (the leaderboard) and your friends' copy all follow */
 function myAvatarCat(){const p=prog.get('pfpCat',null);if(p&&OWNED.includes(p))return p;return (team&&team[0])||OWNED[0]||'Mochi'}
