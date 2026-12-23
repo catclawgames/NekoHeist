@@ -8,5 +8,8 @@ window.NEKO_FIREBASE = window.NEKO_FIREBASE || {
   projectId: "nekoheist-90c0a",
   storageBucket: "nekoheist-90c0a.firebasestorage.app",
   messagingSenderId: "524285235680",
-  appId: "1:524285235680:web:675be2ff583b59f9199b85"
+  appId: "1:524285235680:web:675be2ff583b59f9199b85",
+  // Web Push key for notifications on the website: Firebase console > Project settings > Cloud Messaging > Web Push certificates
+  // > Generate key pair, then paste the "Key pair" here. Left empty, the Notifications switch is hidden on the website.
+  vapidKey: ""
 };

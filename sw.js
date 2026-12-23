@@ -2,7 +2,7 @@
 // Network-first with a time limit: when online the newest version is used, but if the connection is too slow to answer
 // within a couple of seconds, the saved copy opens instead and the new version keeps downloading in the background
 // for next time. (A weak signal used to leave the app on a black screen until the request finally gave up.)
-const CACHE = 'neko-heist-v5';
+const CACHE = 'neko-heist-v6';
 const CORE = ['./', './index.html', './game.html', './firebase-config.js', './pwa.js', './manifest.json', './icon-192.png', './icon-512.png'];
 const WAIT_MS = 2500;   // how long to wait for the network before falling back to the saved copy
 let slowUntil = 0;     // after one request times out, the connection is treated as slow for a while: saved copies are used straight away
@@ -36,5 +36,26 @@ self.addEventListener('fetch', e => {
     const fromNet = net.then(res => (res && res.ok ? res : cached), () => cached).finally(() => clearTimeout(timer));
     const timeout = new Promise(r => { timer = setTimeout(() => { slowUntil = Date.now() + 30000; r(cached); }, WAIT_MS); });
     return Promise.race([fromNet, timeout]);
+  }));
+});
+
+// Notifications from the server ("[Name] broke in to your manor", "[Name] sent you a friend request"). Only shown while the game isn't open
+// in front of you: when it is, the game shows the news itself. Tapping one brings the game up.
+self.addEventListener('push', e => {
+  let p = {};
+  try { p = e.data ? e.data.json() : {}; } catch (x) {}
+  const n = p.notification || {}, d = p.data || {};
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    if (cs.some(c => c.visibilityState === 'visible')) return;
+    return self.registration.showNotification(n.title || d.title || 'Neko Heist', {
+      body: n.body || d.body || '', icon: 'icon-192.png', badge: 'icon-192.png', tag: d.tag || 'neko-heist', data: { url: './' }
+    });
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    for (const c of cs) if ('focus' in c) return c.focus();
+    return self.clients.openWindow('./');
   }));
 });
