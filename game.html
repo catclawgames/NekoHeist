@@ -108,6 +108,18 @@ window.NEKO_FIREBASE = null;
   #welcome .wdots{display:flex;gap:6px;justify-content:center;margin:12px 0 12px}#welcome .wdots i{width:8px;height:8px;border-radius:50%;background:rgba(74,52,32,.25);transition:transform .25s,background .25s}#welcome .wdots i.on{background:#b8321f;transform:scale(1.25)}
   #welcome .wnext{font:900 18px NekoBaloo,system-ui;padding:11px 34px;margin-bottom:16px;border:3px solid #17120e;border-radius:14px;background:linear-gradient(#ffe38a,#e8a83a);color:#2a1c10;box-shadow:0 4px 0 #17120e;cursor:pointer}
   #welcome .wnext:active{transform:translateY(3px);box-shadow:0 1px 0 #17120e}
+  /* ---- the welcome card arrives: it bounces up into place, the logo is stamped down, the moon's glow breathes, and on every page the
+     pictures are dealt onto the paper one after another ---- */
+  #welcome[style*="flex"] .wcard{animation:welIn .62s cubic-bezier(.2,1.35,.4,1) both}
+  @keyframes welIn{0%{opacity:0;transform:translateY(46px) scale(.86) rotate(-2deg)}60%{opacity:1}}
+  #welcome[style*="flex"] .wlc{animation:welStamp .5s cubic-bezier(.25,1.6,.45,1) .28s both}
+  @keyframes welStamp{0%{opacity:0;transform:rotate(-12deg) scale(1.7)}70%{opacity:1}}
+  #welcome .wlogo::before{content:'';position:absolute;left:84%;top:34%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,240,190,.45),rgba(255,230,160,0));animation:moonGlow 3.4s ease-in-out infinite;pointer-events:none}
+  @keyframes moonGlow{0%,100%{transform:scale(.85);opacity:.6}50%{transform:scale(1.15);opacity:1}}
+  #welcome .wart canvas{animation:welDeal .5s cubic-bezier(.2,1.45,.4,1) both}
+  #welcome .wart canvas:nth-child(1){animation-delay:.05s}#welcome .wart canvas:nth-child(2){animation-delay:.16s}#welcome .wart canvas:nth-child(3){animation-delay:.27s}
+  @keyframes welDeal{0%{opacity:0;transform:translateY(34px) rotate(14deg) scale(.6)}}
+  #welcome .wnext{transition:transform .08s}#welcome .wnext:hover{transform:translateY(-1px)}
   /* a card layered over the panel (a friend's profile over the friends list) */
   #panel .pLayer{position:absolute;inset:0;z-index:20;isolation:isolate;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(8,10,24,.58);animation:plFade .2s ease-out both}
   #panel .pLayer>.card{animation:plIn .32s cubic-bezier(.2,1.4,.4,1) both;box-shadow:inset 0 3px 0 rgba(255,220,160,.25),0 8px 0 #17120e,0 18px 40px rgba(0,0,0,.55)}
@@ -664,6 +676,21 @@ window.NEKO_FIREBASE = null;
   #sgPop .sgIc{width:84px;height:84px;border-radius:18px;background:#1d1510;border:3px solid #17120e;box-shadow:inset 0 2px 0 rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;margin-bottom:10px}#sgPop .sgIc svg{width:68px;height:68px;overflow:visible}
   #sgPop h3{margin:0 0 6px;font:900 21px NekoBaloo,system-ui;color:#ffd45a;text-shadow:0 2px 0 #17120e}#sgPop p{margin:0;font:600 14px/1.45 NekoBaloo,system-ui;opacity:.92}
   #sgPop .sgDots{display:flex;gap:6px;justify-content:center;margin:12px 0 12px}#sgPop .sgDots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.22);transition:background .25s,transform .25s}#sgPop .sgDots i.on{background:#ffd45a;transform:scale(1.25)}
+  /* ---- the Security guide: an iron-bound card like the Security button, the paw-crest shield as a badge on its top edge, each step on a
+     washi panel with its picture on a night-blue tile, and paw prints for the page dots ---- */
+  #sgPop .sgCard{position:relative;overflow:visible;margin-top:30px;padding:38px 16px 16px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 2px,transparent 2px 13px),linear-gradient(var(--wA2,#57391d),var(--wB,#2f2012))}
+  #sgPop .irons{border-radius:15px;inset:2px}
+  #sgPop .sgCrest{position:absolute;left:50%;top:-38px;width:64px;height:69px;margin-left:-32px;filter:drop-shadow(0 3px 0 #17120e) drop-shadow(0 6px 10px rgba(0,0,0,.4));z-index:2}
+  #sgPop .sgCrest .glint{transform-box:view-box;transform-origin:12px 13px;animation:crestGlint 5.5s ease-in-out infinite}
+  #sgPop .sgTop{display:table;margin:0 auto 10px;padding:3px 12px 2px;border-radius:6px;background:linear-gradient(#b8322a,#8e221c);border:2px solid #17120e;color:#fff3c4;font:900 10.5px/1.3 NekoBaloo,system-ui;letter-spacing:2.2px;box-shadow:0 2px 0 #17120e}
+  #sgPop .sgBody{position:relative;min-height:0;padding:14px 14px 13px;border:2.5px solid #17120e;border-radius:10px;color:#3a2410;
+    background:radial-gradient(circle at 30% 40%,rgba(140,100,50,.12) 1px,transparent 1.6px) 0 0/12px 10px,linear-gradient(#f4e6c4,#e2cc9c);box-shadow:inset 0 2px 0 rgba(255,250,235,.6),0 3px 0 rgba(0,0,0,.35)}
+  #sgPop .sgIc{width:88px;height:88px;border-radius:12px;margin-bottom:10px;background:radial-gradient(circle at 50% 38%,#3a4f86,#141a36 80%);border:2.5px solid #17120e;box-shadow:0 0 0 3px #d9a848,0 0 0 5px #17120e,0 6px 10px rgba(60,30,5,.3)}
+  #sgPop h3{color:#9a2a1c;text-shadow:0 1px 0 rgba(255,250,230,.7)}#sgPop p{color:#4a3018;opacity:1}
+  #sgPop .sgDots{gap:7px;margin:14px 0 13px}
+  #sgPop .sgDots i{width:13px;height:13px;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23f3e2b8'%3E%3Cellipse cx='12' cy='15.5' rx='5' ry='4.2'/%3E%3Ccircle cx='6.3' cy='9.6' r='2.1'/%3E%3Ccircle cx='10' cy='6.6' r='2.1'/%3E%3Ccircle cx='14' cy='6.6' r='2.1'/%3E%3Ccircle cx='17.7' cy='9.6' r='2.1'/%3E%3C/g%3E%3C/svg%3E") center/100% no-repeat;opacity:.3;transform:rotate(-12deg)}
+  #sgPop .sgDots i.on{opacity:1;transform:rotate(-12deg) scale(1.35);filter:drop-shadow(0 0 4px rgba(255,212,90,.75));
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23ffd45a' stroke='%2317120e' stroke-width='1.4'%3E%3Cellipse cx='12' cy='15.5' rx='5' ry='4.2'/%3E%3Ccircle cx='6.3' cy='9.6' r='2.1'/%3E%3Ccircle cx='10' cy='6.6' r='2.1'/%3E%3Ccircle cx='14' cy='6.6' r='2.1'/%3E%3Ccircle cx='17.7' cy='9.6' r='2.1'/%3E%3C/g%3E%3C/svg%3E") center/100% no-repeat}
   #sgPop .sgNext{font:900 17px NekoBaloo,system-ui;padding:10px 34px;border:3px solid #17120e;border-radius:14px;background:linear-gradient(#ffe38a,#e8a83a);color:#2a1c10;box-shadow:0 4px 0 #17120e;cursor:pointer}#sgPop .sgNext:active{transform:translateY(3px);box-shadow:0 1px 0 #17120e}
   .sgPulse{transform-box:fill-box;transform-origin:center;animation:sgPulse 1.6s ease-in-out infinite}@keyframes sgPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
   .sgFill{animation:sgFill 2.4s ease-in-out infinite}@keyframes sgFill{0%,100%{width:8px}60%{width:30px}}
@@ -722,7 +749,7 @@ window.NEKO_FIREBASE = null;
   .sideBtn svg.crest{width:33px;height:35px;margin:-4px 0 -2px}
   .crest .glint{animation:crestGlint 5.5s ease-in-out infinite}@keyframes crestGlint{0%,70%{transform:rotate(25deg) translateX(0)}88%,100%{transform:rotate(25deg) translateX(34px)}}
   .crest .glint{transform-box:view-box;transform-origin:12px 13px}
-  #secBtn .irons,#secBar .irons{position:absolute;inset:1px;pointer-events:none;border-radius:9px;
+  #secBtn .irons,#secBar .irons,#sgPop .irons{position:absolute;inset:1px;pointer-events:none;border-radius:9px;
     background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M1 13V3a2 2 0 0 1 2-2h10v4H5v8z' fill='%23363230' stroke='%2317120e' stroke-width='1.2' stroke-linejoin='round'/%3E%3Cpath d='M2.3 11V3.4a1 1 0 0 1 1-1H11' fill='none' stroke='rgba(255,255,255,.22)' stroke-width='.9'/%3E%3Ccircle cx='3.2' cy='3.2' r='1.15' fill='%23a49c90' stroke='%2317120e' stroke-width='.6'/%3E%3C/svg%3E") 0 0/14px 14px no-repeat,
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M13 13V3a2 2 0 0 0-2-2H1v4h8v8z' fill='%23363230' stroke='%2317120e' stroke-width='1.2' stroke-linejoin='round'/%3E%3Cpath d='M11.7 11V3.4a1 1 0 0 0-1-1H3' fill='none' stroke='rgba(255,255,255,.22)' stroke-width='.9'/%3E%3Ccircle cx='10.8' cy='3.2' r='1.15' fill='%23a49c90' stroke='%2317120e' stroke-width='.6'/%3E%3C/svg%3E") 100% 0/14px 14px no-repeat,
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M1 1v10a2 2 0 0 0 2 2h10V9H5V1z' fill='%23363230' stroke='%2317120e' stroke-width='1.2' stroke-linejoin='round'/%3E%3Ccircle cx='3.2' cy='10.8' r='1.15' fill='%23a49c90' stroke='%2317120e' stroke-width='.6'/%3E%3C/svg%3E") 0 100%/14px 14px no-repeat,
@@ -865,7 +892,6 @@ window.NEKO_FIREBASE = null;
   #panel[data-k=fr] h2::before{content:'';position:absolute;left:6px;right:6px;top:-27px;height:32px;pointer-events:none;border:0;border-radius:0;
     background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 24'%3E%3Cg transform=''%3E%3Cpath d='M6.5 21 5 6.5l7 4.2M27.5 21 29 6.5l-7 4.2' fill='%23f0a85a' stroke='%2317120e' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M7.4 9.4l.8 4.6 3.2-2M26.6 9.4l-.8 4.6-3.2-2' fill='%23ffb3bd'/%3E%3Cpath d='M4.6 21C4.6 13 10 9 17 9s12.4 4 12.4 12z' fill='%23f0a85a' stroke='%2317120e' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M12.5 9.6q1 2.6 0 4.6M17 9v4.4M21.5 9.6q-1 2.6 0 4.6' fill='none' stroke='%23c8743a' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M10.6 17.4q1.6-1.8 3.2 0M20.2 17.4q1.6-1.8 3.2 0' fill='none' stroke='%2317120e' stroke-width='1.4' stroke-linecap='round'/%3E%3Cellipse cx='9.4' cy='19.6' rx='1.7' ry='1' fill='%23ff9aa8' opacity='.7'/%3E%3Cellipse cx='24.6' cy='19.6' rx='1.7' ry='1' fill='%23ff9aa8' opacity='.7'/%3E%3Cellipse cx='9.5' cy='21.6' rx='3.6' ry='2.3' fill='%23f0a85a' stroke='%2317120e' stroke-width='1.6'/%3E%3Cellipse cx='24.5' cy='21.6' rx='3.6' ry='2.3' fill='%23f0a85a' stroke='%2317120e' stroke-width='1.6'/%3E%3Cpath d='M8.4 21.2v1.4M10.6 21.2v1.4M23.4 21.2v1.4M25.6 21.2v1.4' stroke='%2317120e' stroke-width='.9' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E") 0 0/45px 32px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 24'%3E%3Cg transform='translate(34 0) scale(-1 1)'%3E%3Cpath d='M6.5 21 5 6.5l7 4.2M27.5 21 29 6.5l-7 4.2' fill='%239aa4b4' stroke='%2317120e' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M7.4 9.4l.8 4.6 3.2-2M26.6 9.4l-.8 4.6-3.2-2' fill='%23ffb3bd'/%3E%3Cpath d='M4.6 21C4.6 13 10 9 17 9s12.4 4 12.4 12z' fill='%239aa4b4' stroke='%2317120e' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M12.5 9.6q1 2.6 0 4.6M17 9v4.4M21.5 9.6q-1 2.6 0 4.6' fill='none' stroke='%236c7686' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M10.6 17.4q1.6-1.8 3.2 0M20.2 17.4q1.6-1.8 3.2 0' fill='none' stroke='%2317120e' stroke-width='1.4' stroke-linecap='round'/%3E%3Cellipse cx='9.4' cy='19.6' rx='1.7' ry='1' fill='%23ff9aa8' opacity='.7'/%3E%3Cellipse cx='24.6' cy='19.6' rx='1.7' ry='1' fill='%23ff9aa8' opacity='.7'/%3E%3Cellipse cx='9.5' cy='21.6' rx='3.6' ry='2.3' fill='%239aa4b4' stroke='%2317120e' stroke-width='1.6'/%3E%3Cellipse cx='24.5' cy='21.6' rx='3.6' ry='2.3' fill='%239aa4b4' stroke='%2317120e' stroke-width='1.6'/%3E%3Cpath d='M8.4 21.2v1.4M10.6 21.2v1.4M23.4 21.2v1.4M25.6 21.2v1.4' stroke='%2317120e' stroke-width='.9' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E") 100% 0/45px 32px no-repeat}
   #panel[data-k=fr] h2::after{content:none}
-  #panel[data-k=fr] h2::before{animation:peekBob 4.2s ease-in-out infinite}@keyframes peekBob{0%,78%,100%{transform:translateY(0)}84%{transform:translateY(-3px)}90%{transform:translateY(0)}}   /* now and then they pop up for a better look */
   /* Defense log: a paper notice tacked up with two brass pins, a little crooked, with the house's red seal stamped on its corner */
   #panel[data-k=log] h2{display:table;margin:14px auto 16px;position:relative;padding:8px 26px 7px;color:#3a2410;font-size:20px;letter-spacing:.3px;text-shadow:0 1px 0 rgba(255,250,230,.6);border:2.5px solid #17120e;border-radius:3px;transform:rotate(-1.6deg);
     background:radial-gradient(circle at 20% 30%,rgba(140,100,50,.14) 1px,transparent 1.6px) 0 0/11px 9px,radial-gradient(ellipse at 80% 70%,rgba(140,90,40,.18),transparent 60%),linear-gradient(#f6e9c8,#e4cd9e);box-shadow:inset 0 0 0 1.5px rgba(255,250,235,.5),0 4px 0 rgba(0,0,0,.4)}
@@ -1292,6 +1318,10 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
     hdCrunch(){const p=.9+sr()*.25;noise(.035,{vol:.07,f:2300*p,q:1.3,att:.002});noise(.025,{vol:.045,f:4200*p,q:2,at:.03,att:.002});tone(170*p,.03,{type:'sine',vol:.03,att:.002})},
     hdBoop(){tone(1020,.07,{type:'sine',vol:.05,f2:1480,att:.004});tone(2040,.05,{type:'sine',vol:.014,at:.01,att:.003})},
     hdHiss(){const V0=VS,W0=VV;VS*=.35;VV*=.35;try{P.hiss()}finally{VS=V0;VV=W0}},
+    broke(){ /* too expensive: a shake of an empty coin purse (a soft cloth rustle and one lonely coin), then two woodblock knocks going down - tok... tok */
+      for(let i=0;i<3;i++)noise(.07,{vol:.07-.015*i,f:520+i*60,type:'lowpass',at:i*.07,att:.01,fade:1.5});
+      tone(2450,.14,{type:'sine',vol:.05,at:.09,att:.001,fade:3});tone(3990,.08,{type:'sine',vol:.018,at:.09,att:.001,fade:3});noise(.012,{vol:.03,f:5200,q:3,at:.09,att:.0005});
+      for(const [f,a] of [[620,.3],[465,.5]]){tone(f,.12,{type:'triangle',vol:.11,f2:f*.92,at:a,att:.002,fade:2.5});tone(f*2.76,.05,{type:'sine',vol:.025,at:a,att:.001,fade:3});noise(.02,{vol:.05,f:1800,q:2,at:a,att:.001})}},
     wakeBark(n){const V=dogV(n); /* the bouncy cartoon 'ruff ruff!' after waking, in that dog's voice */
       for(let i=0;i<V.n;i++){const a=i*V.gap*.7,k=V.p*(1+i*.12);voice(.14/Math.sqrt(V.p),{at:a,f:[340*k,560*k,300*k],vol:.55*V.g,fm:[[650*V.fm,3.5,1],[1300*V.fm,5,.55]],rough:V.r*.3,att:.004,hold:.35,rev:.15});tone(160*k,.08,{type:'sine',vol:.14*V.g,f2:100*k,at:a,att:.003})}},
     alert(){ /* a dog waking: a sharp snort of breath through the nose, then a low rumbling growl that swells up in its chest */
@@ -3793,11 +3823,11 @@ const SG_STEPS=()=>[
   {ic:'drag',b:'Set your traps',s:'Drag traps from the tray at the bottom into the rooms of your manor'},
   {ic:'budget',b:'Mind your budget',s:`Every trap costs points. The bar at the top shows how much of your ${SEC_LIMIT} you've used`},
   {ic:'move',b:'Move the vault and dogs',s:'Drag them to new rooms. Put traps and dogs on the routes to your treasure'},
-  {ic:'test',b:'You can run test heists',s:'Break in as a burglar yourself to find the gaps before anyone else does'},
+  {ic:'test',b:'Run a test heist',s:'Break in as a burglar yourself to find the gaps before anyone else does'},
   {ic:'shield',b:'Make it tough!',s:'Real players will raid this manor while you\'re away. Build something they can\'t crack'}];
 /* the guide is a popup in the middle of the screen: read a page, press Next, and the last button takes you to the editing */
 function sgStart(){if(MODE!=='security'||store.get('secGuideDone',false)||document.getElementById('sgPop'))return;const N=SG_STEPS();let i=0;modalOpen=true;
-  const el=document.createElement('div');el.id='sgPop';el.innerHTML='<div class="sgCard"><div class="sgTop">Security guide</div><div class="sgBody"><div class="sgIc"></div><h3></h3><p></p></div><div class="sgDots"></div><button class="sgNext"></button></div>';document.body.appendChild(el);
+  const el=document.createElement('div');el.id='sgPop';el.innerHTML='<div class="sgCard"><i class="irons" aria-hidden="true"></i><svg class="sgCrest" viewBox="0 0 24 26" stroke="#17120e" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><defs><clipPath id="crestClip3"><path d="M12 2.2l8.6 3.1v6.6c0 5.4-3.6 9.2-8.6 10.6-5-1.4-8.6-5.2-8.6-10.6V5.3z"/></clipPath></defs><path d="M12 2.2l8.6 3.1v6.6c0 5.4-3.6 9.2-8.6 10.6-5-1.4-8.6-5.2-8.6-10.6V5.3z" fill="#c23a2c"/><g clip-path="url(#crestClip3)" stroke="none"><path d="M3 2h18v6.5C15 6.6 9 6.6 3 8.5z" fill="rgba(255,190,160,.28)"/><path d="M12 22.6c4.6-1.4 8-5 8.4-10.3L20.6 23H3.4z" fill="rgba(60,0,0,.25)"/><rect class="glint" x="-14" y="-4" width="6" height="34" fill="rgba(255,245,220,.6)" transform="rotate(25 12 13)"/></g><path d="M12 4.1l6.8 2.5v5.3c0 4.3-2.8 7.4-6.8 8.6-4-1.2-6.8-4.3-6.8-8.6V6.6z" fill="none" stroke="#e8b84a" stroke-width="1"/><g fill="#ffd45a" stroke-width="1.1"><ellipse cx="12" cy="15.2" rx="3" ry="2.5"/><ellipse cx="8.5" cy="11.6" rx="1.25" ry="1.6"/><ellipse cx="10.7" cy="9.6" rx="1.25" ry="1.65"/><ellipse cx="13.3" cy="9.6" rx="1.25" ry="1.65"/><ellipse cx="15.5" cy="11.6" rx="1.25" ry="1.6"/></g></svg><div class="sgTop">Security guide</div><div class="sgBody"><div class="sgIc"></div><h3></h3><p></p></div><div class="sgDots"></div><button class="sgNext"></button></div>';document.body.appendChild(el);
   const body=el.querySelector('.sgBody'),btn=el.querySelector('.sgNext'),fill=()=>{i=Math.max(0,Math.min(N.length-1,i));const S=N[i];el.querySelector('.sgIc').innerHTML=SG_IC[S.ic];el.querySelector('h3').textContent=S.b;el.querySelector('p').textContent=S.s;
     el.querySelector('.sgDots').innerHTML=N.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('');btn.textContent=i===N.length-1?'Start building':'Next';btn.classList.toggle('go',i===N.length-1)};
   fill();requestAnimationFrame(()=>el.classList.add('show'));
@@ -4292,9 +4322,15 @@ function drawDogRooms(c,z,list=DOGS,all=false){if(list===DOGS)drawDeadDocks(c);
     // food bowl with a bone
     const bx=x0+34;drawDogBowl(c,bx,fy);
     drawBone(c,bx+1,fy-14,-.22)}
-    // name plate on the wall
-    const V2=RVv(),px=x0+ROOM/2+18,py=floorTop(d.f)+34;rr(c,px-20,py-8,40,16,3);c.fillStyle=V2.celest?'#d4ac52':V2.maple?'#e8c88a':V2.ghost?'#b4b0a4':V2.bamboo?'#cbb878':'#d9c08a';c.fill();c.lineWidth=1.8;c.strokeStyle=OUT;c.stroke();
-    c.fillStyle='#3a2414';c.font='700 9px NekoBaloo,system-ui,sans-serif';c.textAlign='center';c.fillText(d.name,px,py+3);
+    // name tag on the wall: a little bone-shaped tag with the name engraved in it, hung from a brass nail on a cord in the dog's collar colour
+    {const px=x0+ROOM/2+18,py=floorTop(d.f)+36;c.save();c.font='800 9.5px NekoBaloo,system-ui,sans-serif';const hw=Math.max(15,c.measureText(d.name).width/2+5),kr=4.6,ky=3.3,ny=py-19;
+      for(const [col,lw] of [[OUT,3.4],[d.collar||'#c8323c',1.6]]){c.beginPath();c.moveTo(px-hw+2,py-6);c.lineTo(px,ny);c.lineTo(px+hw-2,py-6);c.lineWidth=lw;c.strokeStyle=col;c.lineJoin='round';c.stroke()}   /* the cord */
+      const bone=()=>{c.beginPath();c.rect(px-hw,py-5,hw*2,10);for(const sx of [-1,1])for(const sy of [-1,1]){c.moveTo(px+sx*hw+kr,py+sy*ky);c.arc(px+sx*hw,py+sy*ky,kr,0,7)}};
+      bone();c.lineWidth=3.6;c.strokeStyle=OUT;c.lineJoin='round';c.stroke();bone();const g=c.createLinearGradient(0,py-8,0,py+8);g.addColorStop(0,'#fff6e0');g.addColorStop(1,'#e2cfa4');c.fillStyle=g;c.fill();   /* outline first, then the fill over it: one clean silhouette */
+      c.fillStyle='rgba(255,255,255,.55)';c.fillRect(px-hw+2,py-4,hw*2-4,1.6);c.fillStyle='rgba(150,110,60,.25)';c.fillRect(px-hw+2,py+3,hw*2-4,1.4);
+      c.textAlign='center';c.textBaseline='middle';c.fillStyle='rgba(255,252,240,.8)';c.fillText(d.name,px,py+1.3);c.fillStyle='#4a2e14';c.fillText(d.name,px,py+.5);   /* engraved: dark letters with a light lip under them */
+      c.beginPath();c.arc(px,ny,2.6,0,7);c.fillStyle='#d9a03a';c.fill();c.lineWidth=1.3;c.strokeStyle=OUT;c.stroke();c.fillStyle='#fff3c0';c.beginPath();c.arc(px-.8,ny-.8,.9,0,7);c.fill();   /* the nail */
+      c.restore()}
   }
 }
 
@@ -7679,9 +7715,10 @@ function renderVaultUp(){const D=VAULT_DESIGNS[vuIdx],btn=vaultEl.querySelector(
   else{btn.textContent=`Unlock ${VAULT_DESIGNS[vuIdx-1].name} first`;btn.disabled=true;btn.classList.add('locked');st.innerHTML=`<i class="coin"></i>${D.price.toLocaleString()}`}}
 vaultEl.querySelector('.prev').onclick=()=>{if(vuIdx>0){sfx('tap');vuIdx--;renderVaultUp()}};
 vaultEl.querySelector('.next').onclick=()=>{if(vuIdx<VD_N-1){sfx('tap');vuIdx++;renderVaultUp()}};
+vaultEl.querySelector('.vbuy')._noTap=()=>{const D=VAULT_DESIGNS[vuIdx];return vuIdx===vaultLevel+1&&COINS<D.price};   /* too expensive: the purse sound plays instead of the tap */
 vaultEl.querySelector('.vbuy').onclick=()=>{const b=vaultEl.querySelector('.vbuy'),D=VAULT_DESIGNS[vuIdx];
   if(vuIdx<=vaultLevel){vaultDesign=vuIdx;prog.set('vaultDesign',vaultDesign);publishBase();sfx('place');renderVaultUp();return}
-  if(vuIdx!==vaultLevel+1)return;if(COINS<D.price){shakeEl(b);sfx('nope');return}
+  if(vuIdx!==vaultLevel+1)return;if(COINS<D.price){shakeEl(b);sfx('broke');return}
   COINS-=D.price;vaultLevel=vuIdx;vaultDesign=vuIdx;prog.set('vaultLevel',vaultLevel);prog.set('vaultDesign',vaultDesign);saveProg();refreshLeagueUI();sfx('buy');
   toast(`${D.name} installed!`);renderVaultUp()};
 // swipe the preview left/right to browse
@@ -8768,7 +8805,7 @@ function renderMarket(){mkEl.querySelectorAll('.bal').forEach(b=>b.innerHTML=`<i
       const btn=document.createElement('button');btn.className='buy';
       if(own){btn.textContent=CAT_PRICE[k.name]?'Owned':'Starter';btn.disabled=true;btn.classList.add('own')}
       else if(!unlocked){btn.innerHTML='🔒';btn.disabled=true}
-      else{btn.innerHTML=`<i class="coin"></i>${price}`;if(COINS<price)btn.classList.add('poor');btn.onclick=()=>{if(COINS<price){shakeEl(btn);return}const r0=btn.getBoundingClientRect(),b0=COINS;COINS-=price;OWNED.push(k.name);prog.set('ownedCats',OWNED);prog.set('newCats',[...new Set([...prog.get('newCats',[]),k.name])]);saveProg();teamNudgeUI();setTimeout(()=>showRecruit(k),450);   /* the new recruit arrives */   /* not equipped for you: the crew button lights up to show where new cats go */
+      else{btn.innerHTML=`<i class="coin"></i>${price}`;if(COINS<price)btn.classList.add('poor');btn._noTap=()=>COINS<price;btn.onclick=()=>{if(COINS<price){shakeEl(btn);sfx('broke');return}const r0=btn.getBoundingClientRect(),b0=COINS;COINS-=price;OWNED.push(k.name);prog.set('ownedCats',OWNED);prog.set('newCats',[...new Set([...prog.get('newCats',[]),k.name])]);saveProg();teamNudgeUI();setTimeout(()=>showRecruit(k),450);   /* the new recruit arrives */   /* not equipped for you: the crew button lights up to show where new cats go */
         hubAddCat(k,i);sfx('buy');refreshLeagueUI();renderMarket();spendFly(r0,price,b0);toast(`${k.name} joined your crew!`)}}
       g.appendChild(btn);g.onclick=e=>{if(e.target===btn)return;sfx('itemPick');openInfo({k,slot:i})};goods.appendChild(g)}
     const lt=TRAP_DEFS.filter(d=>d.league===L.n);
@@ -8776,7 +8813,7 @@ function renderMarket(){mkEl.querySelectorAll('.bal').forEach(b=>b.innerHTML=`<i
       g.insertAdjacentHTML('beforeend',`<span class="gn">${d.name}</span><span class="gs">Trap · ${d.cost} pts</span>`);const btn=document.createElement('button');btn.className='buy';
       if(d.unlocked){btn.textContent=d.price?'Owned':'Starter';btn.disabled=true;btn.classList.add('own')}
       else if(!unlocked){btn.innerHTML='🔒';btn.disabled=true}
-      else{btn.innerHTML=`<i class="coin"></i>${d.price}`;if(COINS<d.price)btn.classList.add('poor');btn.onclick=()=>{if(COINS<d.price){shakeEl(btn);return}const r0=btn.getBoundingClientRect(),b0=COINS;COINS-=d.price;OWNED_TRAPS.push(d.id);prog.set('ownedTraps',OWNED_TRAPS);prog.set('newTraps',[...prog.get('newTraps',[]),d.id]);saveProg();newsUI();sfx('buy');refreshLeagueUI();renderMarket();spendFly(r0,d.price,b0);toast(`${d.name} unlocked!`)}}
+      else{btn.innerHTML=`<i class="coin"></i>${d.price}`;if(COINS<d.price)btn.classList.add('poor');btn._noTap=()=>COINS<d.price;btn.onclick=()=>{if(COINS<d.price){shakeEl(btn);sfx('broke');return}const r0=btn.getBoundingClientRect(),b0=COINS;COINS-=d.price;OWNED_TRAPS.push(d.id);prog.set('ownedTraps',OWNED_TRAPS);prog.set('newTraps',[...prog.get('newTraps',[]),d.id]);saveProg();newsUI();sfx('buy');refreshLeagueUI();renderMarket();spendFly(r0,d.price,b0);toast(`${d.name} unlocked!`)}}
       g.appendChild(btn);g.onclick=e=>{if(e.target===btn)return;sfx('itemPick');openTrapInfo(d)};goods.appendChild(g)}}
     else{const soon=document.createElement('div');soon.className='good soon';soon.innerHTML=`<span class="q">?</span><span class="gn">New traps</span><span class="gs">Coming soon</span>`;goods.appendChild(soon);
       if(!cats.length){const s2=soon.cloneNode(true);s2.querySelector('.gn').textContent='New cat';goods.prepend(s2)}}
@@ -10361,7 +10398,7 @@ function frameRest(dt){
   if(hintT>0){hintT-=dt;hint.style.opacity=Math.min(1,Math.max(0,hintT))}
   tutTick(dt);sgTick(dt);
   /* the floating buttons: styles are only written when they change, so the page never has to redo its layout every frame */
-  if(MODE==='security'){const b=$id('secTest');setSt(b,'top',Math.round(secBar.getBoundingClientRect().bottom+8)+'px')}
+  if(MODE==='security'){const b=$id('secTest'),t=Math.round(secBar.getBoundingClientRect().bottom+8)+'px';setSt(b,'top',t);const sl=$id('secSlots');if(sl)setSt(sl,'top',t)}   /* the layout picker sits the same distance under the Security bar as Test heist */
   if(TEST_HEIST){const b=$id('testEdit');setSt(b,'display','flex');b.classList.toggle('off',!!(gameOver||trans||introOn()));setSt(b,'top',Math.round(Math.max(safeTop+10,mmH()*mmE+8))+'px')}
   if(REPLAY){const b=$id('replayBar');setSt(b,'display','flex');b.classList.toggle('off',!!trans||introOn()||document.documentElement.classList.contains('booting'));const bt=Math.round(Math.max(safeTop+10,mmH()*mmE+8));setSt(b,'top',bt+'px');const fb=$id('rpFollow');if(b._bh==null||b._bt!==bt){b._bt=bt;b._bh=b.offsetHeight}setSt(fb,'top',(bt+b._bh+10)+'px');if(trans||gameOver)fb.style.display='none';else if(rpFree&&fb.style.display==='none')fb.style.display='flex'}else{const fb=$id('rpFollow');if(fb.style.display!=='none')fb.style.display='none'}
 }
