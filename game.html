@@ -740,12 +740,12 @@ window.NEKO_FIREBASE = null;
   html[data-lg="5"] .topBtn,html[data-lg="5"] .sideBtn,html[data-lg="5"] .pillBtn,html[data-lg="5"] #teamBtn{background:linear-gradient(#383a4c,#1e1f2c);color:#e6dcc0;box-shadow:inset 0 0 0 1px rgba(212,172,82,.3),inset 0 2px 0 rgba(255,240,200,.1),0 5px 0 #17120e}
   /* ---- Market, Security and the profile button, each with a character of its own ---- */
   .sideBtn svg.noren{width:40px;height:33px;margin:-3px 0 -1px;overflow:visible}
-  .noren .np path{fill:var(--noren,#2f4f8f)}.noren .np path.nb{fill:var(--norenB,#24407a)}.noren .np path.hem{fill:none;stroke:rgba(240,230,210,.75);stroke-width:.9}.noren .np path.fold{fill:none;stroke:rgba(255,255,255,.16);stroke-width:.8}
+  .noren .np path{fill:var(--noren,#b8362a)}.noren .np path.nb{fill:var(--norenB,#8e2a22)}.noren .np path.hem{fill:none;stroke:rgba(240,230,210,.75);stroke-width:.9}.noren .np path.fold{fill:none;stroke:rgba(255,255,255,.16);stroke-width:.8}
   .noren .np{transform-box:fill-box;transform-origin:50% 0;animation:norenSway 3.4s ease-in-out infinite}
   .noren .p1{animation-delay:-.6s}.noren .p3{animation-delay:-1.5s;animation-duration:3.8s}.noren .p2{animation-duration:4.1s}
   @keyframes norenSway{0%,100%{transform:rotate(0) skewX(0)}50%{transform:rotate(1.6deg) skewX(-3deg)}}
   #marketBtn:active .np{animation-duration:.5s}   /* pushing through the curtain */
-  html[data-lg="3"]{--noren:#24406e;--norenB:#1b3258}html[data-lg="5"]{--noren:#8e2a22;--norenB:#6e1e18}   /* on the indigo Legend buttons the curtain is red */
+  /* the Market curtain is red in every league */
   .sideBtn svg.crest{width:33px;height:35px;margin:-4px 0 -2px}
   .crest .glint{animation:crestGlint 5.5s ease-in-out infinite}@keyframes crestGlint{0%,70%{transform:rotate(25deg) translateX(0)}88%,100%{transform:rotate(25deg) translateX(34px)}}
   .crest .glint{transform-box:view-box;transform-origin:12px 13px}
@@ -779,6 +779,11 @@ window.NEKO_FIREBASE = null;
   #secBar button{display:inline-flex;align-items:center;gap:4px}#secBar button svg.bi{width:15px;height:15px;flex:none;margin-left:-2px}
   @media (max-width:523.98px){#secBar .ttl{display:none}}   /* as soon as the board is narrower than its full 500px, the title (shield and word) goes first, before the points gauge gives up any room */
   html[data-lg] .sideBtn{text-shadow:0 1px 0 #17120e}   /* only the HEIST button shines; the others stay plain */
+  /* bigger icons on Market, Security and Team; the labels get an ink outline and sit over the bottom of the icon */
+  .sideBtn svg.noren{width:54px;height:45px;margin:-7px 0 -10px}
+  .sideBtn svg.crest{width:44px;height:48px;margin:-7px 0 -11px}
+  #teamBtn svg{width:42px;height:42px;margin:-5px 0 -10px}
+  .sideBtn span,#teamBtn span,html[data-lg] .sideBtn span,html[data-lg] #teamBtn span{position:relative;z-index:1;-webkit-text-stroke:3.5px #17120e;paint-order:stroke fill;text-shadow:0 1.5px 0 #17120e}
   html[data-lg="2"] #leagueBar{border-color:#2e4a20}html[data-lg="3"] #leagueBar{border-color:#8a2a1e;box-shadow:inset 0 0 0 1px #c9a24a}html[data-lg="4"] #leagueBar{border-color:#3a3646;box-shadow:0 0 8px rgba(160,175,255,.3)}html[data-lg="5"] #leagueBar{border-color:#d4ac52;background:rgba(10,12,40,.8)}
   html[data-lg="2"] .pb i{background:linear-gradient(#d6f8dc,#3e9a68)}
   html[data-lg="3"] .pb i{background:linear-gradient(#ffc09a,#d0352a)}
