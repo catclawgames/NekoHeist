@@ -808,6 +808,7 @@ window.NEKO_FIREBASE = null;
   #panel .lbP{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;min-width:0}
   #panel .lbP .pAv{position:relative;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#6a8cc4,#2a3a68 78%);border:2.5px solid #17120e;box-shadow:0 0 0 3px var(--rc),0 0 0 5px #17120e,0 4px 8px rgba(0,0,0,.4)}
   #panel .lbP .pAv canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:50%}
+  #panel .lbP .pAv,#panel .lbP .pAv canvas{will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden}   /* kept on their own layer the whole time, so when the opening animations finish the cat doesn't re-snap a fraction of a pixel */
   #panel .lbP .pAv::after{content:'';position:absolute;inset:0;border-radius:50%;background:linear-gradient(160deg,rgba(255,255,255,.3),transparent 42%);pointer-events:none}
   #panel .lbP.p1 .pAv{width:66px;height:66px}
   #panel .lbP.p1{--rc:#ffd45a;--pa:#b8322a;--pb:#6a1610}#panel .lbP.p2{--rc:#d7dde8;--pa:#a32c24;--pb:#5c140e}#panel .lbP.p3{--rc:#e09a5a;--pa:#9a2a22;--pb:#56120c}
@@ -871,7 +872,7 @@ window.NEKO_FIREBASE = null;
   @keyframes rowIn{from{opacity:0;transform:translateY(12px) scale(.98)}}
 
   /* Leaderboard ribbon: a red banner whose two folded tails tuck in behind it, a little lower down */
-  #panel[data-k=lb] .card{isolation:isolate}
+  #panel[data-k=lb] .card{isolation:isolate;will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden}   /* stays on its own layer, so the podium doesn't re-snap a pixel when the pop-in finishes (seen on phones; same fix as the cat card) */
   #panel[data-k=lb] h2{display:table;margin:4px auto 22px;position:relative;z-index:auto;box-sizing:border-box;height:44px;line-height:38px;padding:0 24px;margin-bottom:26px;background:linear-gradient(#e44a3c,#bd332b);color:#fff3c4;border:3px solid #17120e;border-radius:5px;box-shadow:inset 0 2px 0 rgba(255,190,170,.45),inset 0 -3px 0 rgba(110,18,12,.35);font-size:20px;letter-spacing:.6px;text-shadow:0 2px 0 #7a1c16}
   #panel[data-k=lb] h2::before,#panel[data-k=lb] h2::after{content:'';position:absolute;top:9px;width:40px;height:50px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='50'%3E%3Cpath d='M1.5 1.5H38.5V48.5H1.5L12.5 25Z' fill='%23962620'/%3E%3Cpath d='M2 4.5H38' stroke='%23b8392f' stroke-width='2'/%3E%3Cpath d='M1.5 1.5H38.5V48.5H1.5L12.5 25Z' fill='none' stroke='%2317120e' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M25.5 29.5L38.5 48.5V29.5Z' fill='%235c1410' stroke='%2317120e' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat;z-index:-1}   /* tails tucked behind the front piece, each joined to it by a dark fold; full outline all round */
   #panel[data-k=lb] h2::before{left:-26px}
@@ -1318,10 +1319,6 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
     hdCrunch(){const p=.9+sr()*.25;noise(.035,{vol:.07,f:2300*p,q:1.3,att:.002});noise(.025,{vol:.045,f:4200*p,q:2,at:.03,att:.002});tone(170*p,.03,{type:'sine',vol:.03,att:.002})},
     hdBoop(){tone(1020,.07,{type:'sine',vol:.05,f2:1480,att:.004});tone(2040,.05,{type:'sine',vol:.014,at:.01,att:.003})},
     hdHiss(){const V0=VS,W0=VV;VS*=.35;VV*=.35;try{P.hiss()}finally{VS=V0;VV=W0}},
-    broke(){ /* too expensive: a shake of an empty coin purse (a soft cloth rustle and one lonely coin), then two woodblock knocks going down - tok... tok */
-      for(let i=0;i<3;i++)noise(.07,{vol:.07-.015*i,f:520+i*60,type:'lowpass',at:i*.07,att:.01,fade:1.5});
-      tone(2450,.14,{type:'sine',vol:.05,at:.09,att:.001,fade:3});tone(3990,.08,{type:'sine',vol:.018,at:.09,att:.001,fade:3});noise(.012,{vol:.03,f:5200,q:3,at:.09,att:.0005});
-      for(const [f,a] of [[620,.3],[465,.5]]){tone(f,.12,{type:'triangle',vol:.11,f2:f*.92,at:a,att:.002,fade:2.5});tone(f*2.76,.05,{type:'sine',vol:.025,at:a,att:.001,fade:3});noise(.02,{vol:.05,f:1800,q:2,at:a,att:.001})}},
     wakeBark(n){const V=dogV(n); /* the bouncy cartoon 'ruff ruff!' after waking, in that dog's voice */
       for(let i=0;i<V.n;i++){const a=i*V.gap*.7,k=V.p*(1+i*.12);voice(.14/Math.sqrt(V.p),{at:a,f:[340*k,560*k,300*k],vol:.55*V.g,fm:[[650*V.fm,3.5,1],[1300*V.fm,5,.55]],rough:V.r*.3,att:.004,hold:.35,rev:.15});tone(160*k,.08,{type:'sine',vol:.14*V.g,f2:100*k,at:a,att:.003})}},
     alert(){ /* a dog waking: a sharp snort of breath through the nose, then a low rumbling growl that swells up in its chest */
@@ -2985,9 +2982,10 @@ function catFur(cat){if(cat.fur)return cat.fur;let sd=(cat.slot+1)*9301;const r=
   for(let i=0;i<34;i++){const a=r()*6.28,d=Math.sqrt(r())*.92;body.push([Math.cos(a)*.3*d,Math.sin(a)*.19*d,2.45+(r()-.5)*.6,.03+r()*.025,r()<.62])}
   for(let i=0;i<30;i++){const a=r()*6.28,d=.35+Math.sqrt(r())*.6;const x=Math.cos(a)*.28*d,y=Math.sin(a)*.25*d;head.push([x,y,Math.atan2(y,x)+(r()-.5)*.5,.025+r()*.02,r()<.6])}
   return cat.fur={body,head}}
-function furStrokes(c,list,k,lw){c.lineCap='round';
-  for(const [x,y,a,l,dark] of list){c.strokeStyle=dark?k.dark:k.belly;c.globalAlpha=dark?.42:.5;c.lineWidth=lw*.55;
-    c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+Math.cos(a)*l*.6+Math.cos(a+1.57)*l*.18,y+Math.sin(a)*l*.6+Math.sin(a+1.57)*l*.18,x+Math.cos(a)*l,y+Math.sin(a)*l);c.stroke()}
+function furStrokes(c,list,k,lw){c.lineCap='round';c.lineWidth=lw*.55;   /* the fur marks: all the dark ones as one path and all the light ones as another (two strokes instead of one per mark) */
+  for(const dk of [true,false]){let any=false;c.beginPath();
+    for(const [x,y,a,l,dark] of list){if(!dark!==!dk)continue;any=true;c.moveTo(x,y);c.quadraticCurveTo(x+Math.cos(a)*l*.6+Math.cos(a+1.57)*l*.18,y+Math.sin(a)*l*.6+Math.sin(a+1.57)*l*.18,x+Math.cos(a)*l,y+Math.sin(a)*l)}
+    if(any){c.strokeStyle=dk?k.dark:k.belly;c.globalAlpha=dk?.42:.5;c.stroke()}}
   c.globalAlpha=1}
 function catShade(c,x0,y0,w,h,sz,ppu,strength){
   const g=c.createLinearGradient(0,y0,0,y0+h);g.addColorStop(0,'rgba(255,240,210,.24)');g.addColorStop(.42,'rgba(255,240,210,0)');g.addColorStop(1,`rgba(25,12,40,${.34*strength})`);
@@ -3193,7 +3191,7 @@ const CAT_INFO={
   Mochi:{title:'The Bold One',bio:'An orange tabby with more nerve than sense. Mochi has talked her way out of more trouble than most cats ever get into.',
     skill:'Hiss',type:'Once per heist',desc:'The first time a guard dog catches Mochi, she puffs up and hisses instead. The dog gets spooked and runs back to its bed.'},
   Kumo:{title:'The Shadow',bio:'A grey cat with white socks who is gone before anyone knows he was there. Nobody has ever seen Kumo hurry. He just arrives.',
-    skill:'Swift',type:'Always on',desc:'Kumo moves nearly twice as fast, as quick as a guard giving chase. He walks between rooms and jumps sooner than the others, and little clouds puff up under his paws.'},
+    skill:'Swift',type:'Always on',desc:'Kumo runs nearly twice as fast as the others and springs into jumps sooner. His paws are just as quick on the dial, so he cracks vaults faster too. Little clouds puff up wherever he runs.'},
   Hana:{title:'The Tough Cookie',bio:'A calico who grew up in a fish market and is afraid of nothing. Spikes and fumes barely slow Hana down.',
     skill:'Tough',type:'Always on',desc:'Hana takes half damage from traps like caltrops and poison mushrooms. A shield flashes whenever she shrugs off a hit.'},
   Shadow:{title:'The Silent Paw',bio:'Nobody knows where Shadow came from. A smoky cat who moves like spilled ink and never makes a sound.',
@@ -3533,7 +3531,7 @@ function updateCat(cat,dt,roam){
         if(cat.queued||(cat===selCat&&isPOV()&&heldDir())){cat.mv=null;next();return}}
       if(m.t>=J_WIND+J_LEAP+J_LAND){cat.mv=null;cat.postLand=T;if(cat.loot&&isExitCol(cat.cell.c))startEscape(cat);else if(!arrive(cat))next()}}
     return}
-  if(cat.act){const a=cat.act;a.t+=dt;if(!a.fired&&a.t>=a.fire){a.fired=true;a.fn();if(a.type==='pick'&&pickDogNear(cat)){a.flee=true;const p=catWorldPos(cat);disarmFx.push({x:p.x,y:p.y-CAT_WORLD*1.15,t:0,label:'',txt:'!',col:'#ff6a5a'})}}
+  if(cat.act){const a=cat.act;a.t+=dt*(a.spd||1);if(!a.fired&&a.t>=a.fire){a.fired=true;a.fn();if(a.type==='pick'&&pickDogNear(cat)){a.flee=true;const p=catWorldPos(cat);disarmFx.push({x:p.x,y:p.y-CAT_WORLD*1.15,t:0,label:'',txt:'!',col:'#ff6a5a'})}}
     if(a.flee&&a.t>=a.fire+.14){pickFlee(cat);return}   /* a startled beat, then out through the door */
     if(a.type==='slip'&&a.t>=SLIP_CTRL||a.type==='free'&&a.t>=FREE_CTRL){unlockQ(cat);if(hauntRelease(cat))return}   /* a haunter in tow strikes the instant the cat breaks free, before it can take a step */
     if((a.type==='slip'&&a.t>=SLIP_CTRL||a.type==='free'&&a.t>=FREE_CTRL)&&(cat.queued&&qFresh(cat.queued)||(cat===selCat&&isPOV()&&heldDir()))){cat.act=null;next();return}
@@ -4065,8 +4063,9 @@ function doInteract(){
   const fy=floorBottom(VF)-22,cx=cellX0(VC)+V_CX;
   vault.catRef=ct;
   vault.crackT=0;vault.cracking=true;sfx('click');
-  ct.act={type:'crack',t:0,dur:1.35,fire:1.15,fn:()=>{vault.cracking=false;vault.popT=0;vault.opening=true;sfx('vaultOpen');shake=Math.max(shake,.16);sparkBurst(cx,fy-60,36,110)}};
+  ct.act={type:'crack',t:0,dur:1.35,fire:1.15,spd:psv(ct)==='swift'?CRACK_SWIFT:1,fn:()=>{vault.cracking=false;vault.popT=0;vault.opening=true;sfx('vaultOpen');shake=Math.max(shake,.16);sparkBurst(cx,fy-60,36,110)}};
 }
+const CRACK_SWIFT=1.6;   /* Kumo's quick paws: the whole crack (dial, clicks, the door glow) plays 1.6x faster - open in about 0.7s instead of 1.15s */
 // treasure flight: rise out of the alcove, hover above the cat, then dive into its sack
 const FLY_UP=.5,FLY_HOLD=.35,FLY_IN=.35;
 function updateVault(dt){
@@ -4075,7 +4074,7 @@ function updateVault(dt){
    if(vault.cracking&&(gone||!ct.act||ct.act.type!=='crack')){vault.cracking=false;vault.crackT=0;vault.clicks=[];vault.catRef=null}
    // caught while the treasure was on its way: it drops on the vault room floor for someone else to grab
    if(vault.fly>=0&&gone){vault.fly=-1;vault.looted=true;vault.catRef=null;const x=cellX0(VC)+V_CX;lootDrop={f:VF,c:VC,x,y:floorBottom(VF)-80,gx:x-50,gy:floorBottom(VF)-21,t:0,state:'drop'}}}
-  if(vault.cracking){const pt=vault.crackT;vault.crackT+=dt;for(const ck of [.3,.6,.9])if(pt<ck&&vault.crackT>=ck){vault.clicks=(vault.clicks||[]);vault.clicks.push({t:0,k:ck});sfx('click')}}
+  if(vault.cracking){const pt=vault.crackT,cr=vault.catRef&&vault.catRef.act;vault.crackT+=dt*((cr&&cr.type==='crack'&&cr.spd)||1);for(const ck of [.3,.6,.9])if(pt<ck&&vault.crackT>=ck){vault.clicks=(vault.clicks||[]);vault.clicks.push({t:0,k:ck});sfx('click')}}
   if(vault.clicks)for(const k of vault.clicks)k.t+=dt;if(vault.popT!=null)vault.popT+=dt;
   if(vault.opening){vault.open=Math.min(1,vault.open+dt/.6);if(vault.open>=1){vault.opening=false;vault.opened=true;if(!vault.looted)vault.fly=0}}
   if(vault.fly>=0){const prev=vault.fly;vault.fly+=dt;const ct=vault.catRef;
@@ -4292,6 +4291,15 @@ function drawDeadDocks(c){for(let i=deadDocks.length-1;i>=0;i--){const d=deadDoc
   c.restore()}}
 function drawDogBowl(c,bx,fy){const V=RVv();c.beginPath();c.moveTo(bx-14,fy-10);c.lineTo(bx+14,fy-10);c.lineTo(bx+10,fy);c.lineTo(bx-10,fy);c.closePath();c.fillStyle=V.bamboo?'#9a8448':V.maple?'#2a0e0c':V.ghost?'#5a5866':V.celest?'#d4ac52':'#3d6fb8';c.fill();c.lineWidth=2;c.strokeStyle=OUT;c.stroke();
   c.fillStyle='rgba(255,255,255,.3)';c.fillRect(bx-11,fy-8,22,2);if(V.ghost){c.strokeStyle='rgba(10,8,15,.8)';c.lineWidth=1;c.beginPath();c.moveTo(bx+4,fy-10);c.lineTo(bx+1,fy-5);c.lineTo(bx+4,fy);c.stroke()}if(V.maple){c.fillStyle='#c9a24a';c.fillRect(bx-14,fy-10,28,1.6)}}
+/* the hub's dog corners (bed, bowl and bone, name tag) never change, so each is drawn once into its own picture at the current zoom and
+   stamped every frame; it's redrawn only when the zoom moves to a new step (kept a little sharper than the screen needs, so it never looks soft) */
+const HUB_BED=new WeakMap();
+function drawHubBeds(c,z){const S=Math.abs(c.getTransform().a)||1,Sq=Math.pow(2,Math.ceil(Math.log2(S)*4)/4),lg=(SCENE&&SCENE.n)||1;
+  for(const d of MY_DOGS){if(d.robot){drawDogRooms(c,z,[d],true);continue}   /* the bomber's dock has pulsing charge lights, so it's drawn live */
+    const x0=cellX0(d.c),y0=floorTop(d.f)+6,w=ROOM,h=FH-2,key=[lg,d.name,d.collar,d.f,d.c,Sq].join('|');let e=HUB_BED.get(d);
+    if(!e||e.key!==key){try{if(!e)HUB_BED.set(d,e={cv:document.createElement('canvas'),key:''});const W=Math.ceil(w*Sq),H=Math.ceil(h*Sq);if(e.cv.width!==W||e.cv.height!==H){e.cv.width=W;e.cv.height=H}
+      const g=e.cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);g.setTransform(Sq,0,0,Sq,-x0*Sq,-y0*Sq);drawDogRooms(g,z,[d],true);e.key=key}catch(err){e=null;HUB_BED.delete(d)}}
+    if(e)c.drawImage(e.cv,x0,y0,w,h);else drawDogRooms(c,z,[d],true)}}
 function drawDogRooms(c,z,list=DOGS,all=false){if(list===DOGS)drawDeadDocks(c);
   for(const d of list){if(!all&&!fogAt(d.f,d.c).disc)continue; // undiscovered rooms keep their contents hidden
     const x0=cellX0(d.c),fy=floorBottom(d.f)-22,cx=x0+ROOM/2+18;
@@ -4802,12 +4810,19 @@ function drawCaltrop(c,x,y,rot,s,wob){
   spike(up[0],up[1],2.8,true);
   for(const L of legs)if(!L.back)spike(L.x,L.y,2.6,true);
   c.restore()}
+const CAL_PIC=new WeakMap();
 function drawCaltrops(c,list=CALTROPS,all=false){
   for(const t of list){if(!all&&!fogAt(t.f,t.c).disc)continue;const x0=cellX0(t.c),fy=floorBottom(t.f)-11;
     const busy=!all&&cats.some(ct=>ct.onSpikes&&ct.cell&&vcellOf(ct).f===t.f&&vcellOf(ct).c===t.c);   // they jostle while a cat is treading on them
-    c.save();c.strokeStyle='rgba(20,14,8,.35)';c.lineWidth=1.2;for(const k of t.spikes){const x=x0+12+k.u*(ROOM-24);c.beginPath();c.moveTo(x-6,fy+3);c.lineTo(x+5,fy+4.5);c.stroke()}c.restore();   // scratches on the boards
     const order=t.spikes.map(k=>({k,y:Math.sin(k.rot*3)*2.5})).sort((a,b)=>a.y-b.y);
-    for(const {k,y} of order){const x=x0+12+k.u*(ROOM-24),wob=busy?Math.sin(T*30+k.rot*7)*.12:0;drawCaltrop(c,x,fy+y,k.rot,k.s*1.2,wob);
+    const pile=()=>{c.save();c.strokeStyle='rgba(20,14,8,.35)';c.lineWidth=1.2;for(const k of t.spikes){const x=x0+12+k.u*(ROOM-24);c.beginPath();c.moveTo(x-6,fy+3);c.lineTo(x+5,fy+4.5);c.stroke()}c.restore();   // scratches on the boards
+      for(const {k,y} of order){const x=x0+12+k.u*(ROOM-24),wob=busy?Math.sin(T*30+k.rot*7)*.12:0;drawCaltrop(c,x,fy+y,k.rot,k.s*1.2,wob)}};
+    /* a still pile is the same picture every frame: drawn once into its own canvas at the current zoom step and stamped; it's drawn live while a cat jostles it */
+    if(busy)pile();else{const bx=x0-8,by=fy-28,bw=ROOM+16,bh=42,S=Math.abs(c.getTransform().a)||1,Sq=Math.pow(2,Math.ceil(Math.log2(S)*4)/4),key=[t.f,t.c,t.spikes.length,Sq].join('|');let e=CAL_PIC.get(t);
+      if(!e||e.key!==key||e.sp!==t.spikes){try{if(!e)CAL_PIC.set(t,e={cv:document.createElement('canvas')});const W=Math.ceil(bw*Sq),H=Math.ceil(bh*Sq);if(e.cv.width!==W||e.cv.height!==H){e.cv.width=W;e.cv.height=H}
+        const g=e.cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);g.setTransform(Sq,0,0,Sq,-bx*Sq,-by*Sq);const keep=c;c=g;pile();c=keep;e.key=key;e.sp=t.spikes}catch(err){CAL_PIC.delete(t);e=null}}
+      if(e)c.drawImage(e.cv,bx,by,bw,bh);else pile()}
+    for(const {k,y} of order){const x=x0+12+k.u*(ROOM-24);
       const tw=Math.sin(T*2+k.rot*5);if(tw>.95){const q=(tw-.95)/.05,gx=x+Math.sin(k.rot*2.3)*.18*11*k.s*1.2,gy=fy+y-11.5*k.s*1.2;c.save();c.globalCompositeOperation='lighter';c.fillStyle=`rgba(255,255,255,${.9*q})`;
         c.beginPath();for(let n=0;n<4;n++){const an=n*Math.PI/2;c.lineTo(gx+Math.cos(an)*4*q,gy+Math.sin(an)*4*q);c.lineTo(gx+Math.cos(an+.78),gy+Math.sin(an+.78))}c.fill();c.restore()}}}   // a glint on a tip
 }
@@ -7540,7 +7555,7 @@ function drawHubCats(c,z){
     // lifted from where it stood up to the finger
     const L=C.lift,e=1-Math.pow(1-L,3),sx=C.fx+.08*CAT_WORLD*h.face+(p.x-C.fx-.08*CAT_WORLD*h.face)*e,sy=(C.fy-CAT_WORLD*.62)+(p.y-(C.fy-CAT_WORLD*.62))*e;C.px=sx;C.py=sy;drawDangle(c,sx,sy,CAT_WORLD,z,h,h.face,C.sw,L)}
   /* name tags: a little wooden tag with the cat's name and mood pops up over a cat you touch (and stays while you pet it) */
-  for(const h of hubCats){if(h.carry||h.drop)h.tagT=Math.max(h.tagT||0,TAG_T-.2+1/60);   /* held: the tag stays fully up, and runs its normal time once the cat is put down */if(h===infoCat&&h.tagT<TAG_T-.2)h.tagT=TAG_T-.2+1/60;if(!(h.tagT>0))continue;h.tagT-=1/60;const t=h.tagT,a=Math.min(1,t/.4,(TAG_T-t)/.15+.0001),pop=t>TAG_T-.2?easeOut((TAG_T-t)/.2):1;if(a<=0)continue;
+  for(const h of hubCats){if(h.carry||h.drop)h.tagT=Math.max(h.tagT||0,TAG_T-.2+1/60);   /* held: the tag stays fully up, and runs its normal time once the cat is put down */if(h===infoCat&&h.tagT<TAG_T-.2)h.tagT=TAG_T-.2+1/60;if(!(h.tagT>0))continue;h.tagT-=Math.min(.05,_dt||1/60);const t=h.tagT,a=Math.min(1,t/.4,(TAG_T-t)/.15+.0001),pop=t>TAG_T-.2?easeOut((TAG_T-t)/.2):1;if(a<=0)continue;
     const md=MOODS[moodOf(h.k.name,h)],txt=h.k.name+'  '+md.icon,an=h.carry&&h.carry.px!=null?{x:h.carry.px-.08*CAT_WORLD*h.face,y:h.carry.py-CAT_WORLD*.6}:h.tagAt||{x:h.x,y:hubFY(h)-CAT_WORLD*1.22-(h.hop||0)},x=an.x,y=an.y;h.tagAt=null;   /* held or dropping: the tag rides above the cat, not its old spot */c.save();c.globalAlpha=Math.max(0,Math.min(1,a));const TS=Math.max(1,.85/(hubZ()*hubZf));c.translate(x,y);c.scale(pop*TS,pop*TS);c.translate(0,-16*(TS-1)/TS);   /* readable when zoomed out too */
     c.font='800 13px NekoBaloo,system-ui,-apple-system,sans-serif';const w=c.measureText(txt).width+18,x0=-w/2,x1=w/2,R8=8;   /* the tag and its pointer as one outline, so there's no seam where they meet */
     c.beginPath();c.moveTo(x0+R8,-11);c.lineTo(x1-R8,-11);c.arcTo(x1,-11,x1,-11+R8,R8);c.lineTo(x1,11-R8);c.arcTo(x1,11,x1-R8,11,R8);c.lineTo(6,11);c.lineTo(0,17);c.lineTo(-6,11);c.lineTo(x0+R8,11);c.arcTo(x0,11,x0,11-R8,R8);c.lineTo(x0,-11+R8);c.arcTo(x0,-11,x0+R8,-11,R8);c.closePath();
@@ -7697,7 +7712,7 @@ function closeModals(){infoDog=null;infoFromTeam=false;infoEl.style.zIndex='';if
 /* ---- vault upgrades (tap the vault on the hub) ---- */
 const vaultEl=document.getElementById('vaultUp');let vuIdx=0,vuRaf=0;
 function openVaultUp(){modalOpen=true;vuIdx=vaultDesign;renderVaultUp();vaultEl.style.display='flex';const card=vaultEl.querySelector('.card');card.style.animation='none';void card.offsetWidth;card.style.animation='';
-  cancelAnimationFrame(vuRaf);const loop=()=>{if(vaultEl.style.display!=='flex')return;drawVaultPreview();vuRaf=requestAnimationFrame(loop)};loop();sfx('click')}
+  cancelAnimationFrame(vuRaf);let vuLast=0;const loop=now=>{if(vaultEl.style.display!=='flex')return;if(!now||now-vuLast>=1000/65){vuLast=now||0;drawVaultPreview()}vuRaf=requestAnimationFrame(loop)};loop();sfx('click')}
 function drawVaultPreview(){const cv2=vaultEl.querySelector('canvas'),m=cv2.getContext('2d'),s=cv2.width/(ROOM+20);m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,cv2.width,cv2.height);
   m.fillStyle='#2b1d11';m.fillRect(0,0,cv2.width,cv2.height);m.setTransform(s,0,0,s,0,0);
   drawVaultStatic(m,0,0,vuIdx,10,10);const fl=10+FH-22;m.fillStyle='#5a3c20';m.fillRect(0,fl,ROOM+20,40);m.fillStyle='rgba(255,220,160,.12)';m.fillRect(0,fl+3,ROOM+20,2);m.fillStyle=OUT;m.fillRect(0,fl,ROOM+20,2);
@@ -7718,7 +7733,7 @@ vaultEl.querySelector('.next').onclick=()=>{if(vuIdx<VD_N-1){sfx('tap');vuIdx++;
 vaultEl.querySelector('.vbuy')._noTap=()=>{const D=VAULT_DESIGNS[vuIdx];return vuIdx===vaultLevel+1&&COINS<D.price};   /* too expensive: the purse sound plays instead of the tap */
 vaultEl.querySelector('.vbuy').onclick=()=>{const b=vaultEl.querySelector('.vbuy'),D=VAULT_DESIGNS[vuIdx];
   if(vuIdx<=vaultLevel){vaultDesign=vuIdx;prog.set('vaultDesign',vaultDesign);publishBase();sfx('place');renderVaultUp();return}
-  if(vuIdx!==vaultLevel+1)return;if(COINS<D.price){shakeEl(b);sfx('broke');return}
+  if(vuIdx!==vaultLevel+1)return;if(COINS<D.price){shakeEl(b);sfx('nope');return}
   COINS-=D.price;vaultLevel=vuIdx;vaultDesign=vuIdx;prog.set('vaultLevel',vaultLevel);prog.set('vaultDesign',vaultDesign);saveProg();refreshLeagueUI();sfx('buy');
   toast(`${D.name} installed!`);renderVaultUp()};
 // swipe the preview left/right to browse
@@ -8805,7 +8820,7 @@ function renderMarket(){mkEl.querySelectorAll('.bal').forEach(b=>b.innerHTML=`<i
       const btn=document.createElement('button');btn.className='buy';
       if(own){btn.textContent=CAT_PRICE[k.name]?'Owned':'Starter';btn.disabled=true;btn.classList.add('own')}
       else if(!unlocked){btn.innerHTML='🔒';btn.disabled=true}
-      else{btn.innerHTML=`<i class="coin"></i>${price}`;if(COINS<price)btn.classList.add('poor');btn._noTap=()=>COINS<price;btn.onclick=()=>{if(COINS<price){shakeEl(btn);sfx('broke');return}const r0=btn.getBoundingClientRect(),b0=COINS;COINS-=price;OWNED.push(k.name);prog.set('ownedCats',OWNED);prog.set('newCats',[...new Set([...prog.get('newCats',[]),k.name])]);saveProg();teamNudgeUI();setTimeout(()=>showRecruit(k),450);   /* the new recruit arrives */   /* not equipped for you: the crew button lights up to show where new cats go */
+      else{btn.innerHTML=`<i class="coin"></i>${price}`;if(COINS<price)btn.classList.add('poor');btn._noTap=()=>COINS<price;btn.onclick=()=>{if(COINS<price){shakeEl(btn);sfx('nope');return}const r0=btn.getBoundingClientRect(),b0=COINS;COINS-=price;OWNED.push(k.name);prog.set('ownedCats',OWNED);prog.set('newCats',[...new Set([...prog.get('newCats',[]),k.name])]);saveProg();teamNudgeUI();setTimeout(()=>showRecruit(k),450);   /* the new recruit arrives */   /* not equipped for you: the crew button lights up to show where new cats go */
         hubAddCat(k,i);sfx('buy');refreshLeagueUI();renderMarket();spendFly(r0,price,b0);toast(`${k.name} joined your crew!`)}}
       g.appendChild(btn);g.onclick=e=>{if(e.target===btn)return;sfx('itemPick');openInfo({k,slot:i})};goods.appendChild(g)}
     const lt=TRAP_DEFS.filter(d=>d.league===L.n);
@@ -8813,7 +8828,7 @@ function renderMarket(){mkEl.querySelectorAll('.bal').forEach(b=>b.innerHTML=`<i
       g.insertAdjacentHTML('beforeend',`<span class="gn">${d.name}</span><span class="gs">Trap · ${d.cost} pts</span>`);const btn=document.createElement('button');btn.className='buy';
       if(d.unlocked){btn.textContent=d.price?'Owned':'Starter';btn.disabled=true;btn.classList.add('own')}
       else if(!unlocked){btn.innerHTML='🔒';btn.disabled=true}
-      else{btn.innerHTML=`<i class="coin"></i>${d.price}`;if(COINS<d.price)btn.classList.add('poor');btn._noTap=()=>COINS<d.price;btn.onclick=()=>{if(COINS<d.price){shakeEl(btn);sfx('broke');return}const r0=btn.getBoundingClientRect(),b0=COINS;COINS-=d.price;OWNED_TRAPS.push(d.id);prog.set('ownedTraps',OWNED_TRAPS);prog.set('newTraps',[...prog.get('newTraps',[]),d.id]);saveProg();newsUI();sfx('buy');refreshLeagueUI();renderMarket();spendFly(r0,d.price,b0);toast(`${d.name} unlocked!`)}}
+      else{btn.innerHTML=`<i class="coin"></i>${d.price}`;if(COINS<d.price)btn.classList.add('poor');btn._noTap=()=>COINS<d.price;btn.onclick=()=>{if(COINS<d.price){shakeEl(btn);sfx('nope');return}const r0=btn.getBoundingClientRect(),b0=COINS;COINS-=d.price;OWNED_TRAPS.push(d.id);prog.set('ownedTraps',OWNED_TRAPS);prog.set('newTraps',[...prog.get('newTraps',[]),d.id]);saveProg();newsUI();sfx('buy');refreshLeagueUI();renderMarket();spendFly(r0,d.price,b0);toast(`${d.name} unlocked!`)}}
       g.appendChild(btn);g.onclick=e=>{if(e.target===btn)return;sfx('itemPick');openTrapInfo(d)};goods.appendChild(g)}}
     else{const soon=document.createElement('div');soon.className='good soon';soon.innerHTML=`<span class="q">?</span><span class="gn">New traps</span><span class="gs">Coming soon</span>`;goods.appendChild(soon);
       if(!cats.length){const s2=soon.cloneNode(true);s2.querySelector('.gn').textContent='New cat';goods.prepend(s2)}}
@@ -10305,9 +10320,17 @@ let last=performance.now(),T=0,_dt=0,camTw=null;
 // a struggling Mac graphics process shows up as a very slow start (and then blank images). If the first frame on a desktop took over 10 s,
 // switch this tab to software canvases and reload once; ?cpu=0 in the address turns it back off
 let lastFrameAt=0;
+/* power: the hub doesn't need 60 frames a second while you're just watching it. Touching, panning, zooming, carrying, dragging a part or
+   a camera still gliding keeps it at full speed; a few seconds after you stop it eases to ~30, and behind an open window to ~24. Heists,
+   replays and scene changes always run at full speed */
+let lastInputAt=0;for(const t of ['pointerdown','pointermove','wheel','keydown'])addEventListener(t,()=>{lastInputAt=performance.now()},{capture:true,passive:true});
+function frameGap(){if((MODE!=='hub'&&MODE!=='security')||trans||REPLAY)return 1000/90;try{if(hubIntro)return 1000/90;const now=performance.now();
+  if(now-lastInputAt<5000||hubPtrs.size||hubCarry||hubDrag||(typeof secDrag!=='undefined'&&secDrag)||Math.abs(hubVel)>2||Math.abs(hubVelY)>2)return 1000/90;
+  if(hubT&&(Math.abs(cam.x-hubT.x)>.5||Math.abs(cam.y-hubT.y)>.5||Math.abs(cam.z-hubT.z)>.002))return 1000/90;
+  return modalOpen&&MODE==='hub'?1000/24:1000/32}catch(e){return 1000/90}}
 function frame(now){if(LEAVING)return;   /* handed over to the next scene: freeze on the last frame */
-  if(now-lastFrameAt<1000/90&&!(typeof AISIM!=='undefined'&&AISIM)){requestAnimationFrame(frame);return}lastFrameAt=now;   /* fast screens: draw every other refresh (~60 fps) */
-  const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;_dt=dt;simAcc+=dt*(REPLAY&&!gameOver?rpSpeed:1);let n=0;perfWatch(raw);{const bt=bandTarget();bandCur=!bandCur||Math.abs(bt-bandCur)<.5?bt:bandCur+(bt-bandCur)*Math.min(1,dt*10)}
+  if(now-lastFrameAt<frameGap()-2&&!(typeof AISIM!=='undefined'&&AISIM)){requestAnimationFrame(frame);return}lastFrameAt=now;   /* fast screens: draw every other refresh (~60 fps) */
+  const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;_dt=dt;simAcc+=dt*(REPLAY&&!gameOver?rpSpeed:1);let n=0;if(frameGap()<20)perfWatch(raw);   /* only judges the device by full-speed frames: the hub's deliberately slower idle frames aren't a sign of a slow phone */{const bt=bandTarget();bandCur=!bandCur||Math.abs(bt-bandCur)<.5?bt:bandCur+(bt-bandCur)*Math.min(1,dt*10)}
   requestAnimationFrame(frame);   // scheduled first, so one bad frame can never stop the game loop for good
   while(simAcc>=SIM_DT&&n<12){simAcc-=SIM_DT;n++;if(AIBOT.on&&!introOn())AIBOT.tick();runSimStep()}if(n>=12)simAcc=0;
   if(AISIM)return;if(MODE==='heist')try{heistWatch();talkTick(dt)}catch(e){}try{frameRest(dt)}catch(e){console.error(e)}try{introTick(dt)}catch(e){console.error(e)}if(!titleCovers)try{draw()}catch(e){console.error(e)}   // nothing to draw under the (opaque) title screen
@@ -10643,7 +10666,7 @@ function draw(){
   {const tw=treeImg.width/RES,pad=(tw-200)/2,T2=(x,y,w,h)=>{const k=w/200;c.drawImage(treeImg,x-pad*k,y,tw*k,h)};T2(-330,-215,200,230);c.save();c.translate(W+330,0);c.scale(-1,1);T2(0,-200,180,207);c.restore();T2(-520,-170,150,172)}
   glassWarp(c,vx0,vx1);drawManorTiles(c,vx0,vx1);
   const HUB=isHub();
-  if(HUB){drawMyBase(c,z);if(isSec())drawNoisePreview(c);else drawDogRooms(c,z,MY_DOGS,true)}   /* at home: each guard's bed, bowl and name plate, where Security put them */
+  if(HUB){drawMyBase(c,z);if(isSec())drawNoisePreview(c);else drawHubBeds(c,z)}   /* at home: each guard's bed, bowl and name plate, where Security put them */
   if(!HUB){drawVault(c);
     const allTraps=c=>{drawTraps(c);drawCaltrops(c);drawShrooms(c);drawIce(c);drawLights(c);drawBananas(c);drawTrees(c);drawNests(c);drawTatami(c);drawBalloons(c);drawAlarms(c);drawLanterns(c);drawDrums(c);drawRails(c);drawJars(c);drawLasers(c);drawPhantoms(c);drawNets(c);drawNets(c,NETS,false,true)};
     {const L=[TRAPS,CALTROPS,SHROOMS,ICES,LIGHTS,BANANAS,TREES,NESTS,TATAMI,BALLOONS,ALARMS,LANTERNS,DRUMS,RAILS,JARS,LASERS,PHANTOMS,NETS];   /* a trap under Nyakula's spell is drawn faded: everything else first, then the spellbound ones at reduced opacity */
@@ -10733,7 +10756,7 @@ function drawCard(c,ct){const GA=c.globalAlpha;   /* drawn at whatever opacity i
   c.save();rr(c,ix,iy,iw,iw,9);c.clip();
   c.globalAlpha=.12*GA;c.fillStyle='#fff';for(let a=0;a<8;a++){c.beginPath();c.moveTo(ix+iw/2,iy+iw*.55);c.arc(ix+iw/2,iy+iw*.55,iw,a*.785+T*.1,a*.785+.3+T*.1);c.closePath();c.fill()}c.globalAlpha=GA;
   const sz=iw*1.4,PP=ct.pose||{},hcx=ix+iw/2,hcy=iy+iw*.6;c.globalAlpha=(ghost&&!active?.22:1)*GA;
-  {const ppx=Math.ceil(iw*dpr),key=k.name+'|'+(ct.phantom?1:0)+'|'+(ct.fainted?1:0)+'|'+(ct.arrested?1:0)+'|'+ppx+'|'+T;let pc=ct._cardPC;   /* the portrait, redrawn every frame into its own canvas so it animates smoothly */
+  {const ppx=Math.ceil(iw*dpr),key=k.name+'|'+(ct.phantom?1:0)+'|'+(ct.fainted?1:0)+'|'+(ct.arrested?1:0)+'|'+ppx+'|'+Math.floor(T*20);let pc=ct._cardPC;   /* the portrait, redrawn every frame into its own canvas so it animates smoothly */
     if(!pc||pc.key!==key){if(!pc)pc=ct._cardPC={cv:document.createElement('canvas'),key:''};if(pc.cv.width!==ppx){pc.cv.width=pc.cv.height=ppx}const g=pc.cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,ppx,ppx);g.setTransform(dpr,0,0,dpr,-ix*dpr,-iy*dpr);
       ct.pose=ct.arrested?{sad:1,earsBack:1,headRot:.1}:ct.fainted?{earsBack:1,headRot:.1}:{};   /* caught or knocked out: the head hangs down */drawCat(g,hcx-.19*sz,hcy+.62*sz,sz,1,ct,1,false);ct.pose=PP;pc.key=key}
     c.drawImage(pc.cv,ix,iy,iw,iw)}c.globalAlpha=GA;
