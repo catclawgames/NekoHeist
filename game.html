@@ -330,7 +330,20 @@ window.NEKO_FIREBASE = null;
   #market .good canvas{width:100%;aspect-ratio:1;border-radius:8px;background:radial-gradient(#4a3a28,#2a1d11)}
   #market .good.cat canvas{background:radial-gradient(#3a4f7a,#141a33)}
   #market .gn{font:800 12px NekoBaloo,system-ui;color:#fff}#market .gs{font:700 10px NekoBaloo,system-ui;opacity:.75}
-  #market .good.soon{justify-content:center;min-height:120px;opacity:.7}#market .good .q{font:900 34px NekoBaloo,system-ui;color:#d9c08a}
+  #market .good.soon{justify-content:center;min-height:120px;opacity:.7}
+  #market .soonBan{position:relative;display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:8px 12px 8px 6px;border:3px solid #17120e;border-radius:14px;overflow:hidden;cursor:pointer;
+    background:radial-gradient(1.3px 1.3px at 9% 18%,#fff 50%,transparent 60%),radial-gradient(1px 1px at 31% 82%,#cfe0ff 50%,transparent 60%),radial-gradient(1.5px 1.5px at 55% 14%,#fff 50%,transparent 60%),radial-gradient(1px 1px at 71% 74%,#cfe0ff 50%,transparent 60%),radial-gradient(1.3px 1.3px at 88% 24%,#fff 50%,transparent 60%),radial-gradient(1px 1px at 95% 86%,#cfe0ff 50%,transparent 60%),radial-gradient(ellipse 60% 90% at 14% 50%,rgba(70,100,200,.45),transparent 70%),linear-gradient(135deg,#151d48,#0b1030 60%,#1b1544);
+    box-shadow:inset 0 0 0 2px rgba(201,162,74,.6),0 3px 0 #17120e}
+  #market .soonBan canvas{width:84px;height:84px;flex:none;filter:drop-shadow(0 0 5px rgba(140,180,255,.75));animation:soonGlow 3.2s ease-in-out infinite}
+  @keyframes soonGlow{50%{filter:drop-shadow(0 0 9px rgba(160,195,255,.95))}}
+  #market .soonBan .tx{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left}
+  #market .soonBan .tg{align-self:flex-start;font:900 10px NekoBaloo,system-ui;letter-spacing:1px;text-transform:uppercase;color:#2a1c10;background:linear-gradient(#ffe08a,#e8a520);border:2px solid #17120e;border-radius:999px;padding:1px 8px}
+  #market .soonBan b{font:900 18px NekoBaloo,system-ui;color:#fff;text-shadow:0 2px 0 #0b1030}
+  #market .soonBan .ln{font:700 clamp(8.5px,2.6vw,11.5px)/1.35 NekoBaloo,system-ui;color:#b9cdf5;white-space:nowrap}
+  #market .soonBan .lg{font:800 10.5px NekoBaloo,system-ui;color:#8fa6d8}
+  #market .good.soonT{background:linear-gradient(#26305e,#121738)}#market .shelf .good.soonT canvas{background:none;filter:none}#market .good.soonT .gs{color:#9fb6e6}
+  #market .soonBan.twk canvas,#market .good.soonT.twk canvas{animation:soonTwk .6s ease-out}
+  @keyframes soonTwk{35%{transform:scale(1.08) rotate(-3deg);filter:drop-shadow(0 0 14px rgba(200,220,255,1))}}#market .good .q{font:900 34px NekoBaloo,system-ui;color:#d9c08a}
   #tutDir{position:fixed;left:calc(env(safe-area-inset-left,0px) + 6px);top:30%;bottom:20%;width:44px;z-index:4;pointer-events:none;display:flex;flex-direction:column;justify-content:space-around;align-items:center;opacity:0;transition:opacity .4s}
   #tutDir.on{opacity:1}#tutDir.r{left:auto;right:calc(env(safe-area-inset-right,0px) + 6px)}#tutDir.r i{scale:-1 1}
   #tutDir i{display:block;width:34px;height:min(110px,26%);filter:drop-shadow(0 0 5px rgba(255,214,120,.95)) drop-shadow(0 0 14px rgba(255,170,50,.6));animation:tdPulse 1.35s ease-in-out infinite}
@@ -350,6 +363,7 @@ window.NEKO_FIREBASE = null;
   .sideBtn:active{transform:translateY(4px);box-shadow:0 2px 0 #17120e}
   #secBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--st,0px) + 10px);display:none;align-items:center;gap:10px;z-index:5;
     background:linear-gradient(var(--wA,#4e341b),var(--wB,#2b1d11));border:3px solid #17120e;border-radius:14px;padding:8px 10px;box-shadow:0 4px 0 #17120e;color:#f3e2b8;font-family:NekoBaloo,system-ui,-apple-system,sans-serif;width:min(440px,calc(100% - 24px));box-sizing:border-box}
+  #endScreen .dailyNote{animation:dailyNoteIn .5s cubic-bezier(.2,.8,.3,1) .35s backwards}@keyframes dailyNoteIn{from{opacity:0;transform:translateY(7px) scale(.96);filter:blur(1.5px)}}   /* the streak note settles in just after the rewards land */
   #endScreen .testNote{margin:10px auto 2px;font:800 12px NekoBaloo,system-ui;color:#d9c08a;background:rgba(0,0,0,.3);border:2px solid #17120e;border-radius:10px;padding:6px 10px;display:inline-block}
   .pillBtn{position:fixed;right:10px;top:10px;z-index:6;display:none;align-items:center;gap:6px;font:900 13px NekoBaloo,system-ui;color:#f3e2b8;background:linear-gradient(var(--wA2,#5a3e20),var(--wC,#3a2715));border:3px solid #17120e;border-radius:12px;padding:7px 11px;box-shadow:0 3px 0 #17120e;cursor:pointer}
   #testEdit,#replayBar{transition:transform .38s cubic-bezier(.2,.9,.3,1.15),opacity .25s}#testEdit.off,#replayBar.off{transform:translateX(calc(100% + 40px));opacity:0;pointer-events:none}
@@ -626,7 +640,7 @@ window.NEKO_FIREBASE = null;
   #catInfo.dogInfo .skill{background:linear-gradient(90deg,rgba(190,44,32,.8) 0 4px,transparent 4px),radial-gradient(circle at 30% 40%,rgba(150,110,60,.1) 1px,transparent 1.6px) 0 0/13px 11px,linear-gradient(#f7eed6,#ecdcb6);border-color:#17120e;box-shadow:0 3px 0 rgba(60,30,5,.3);color:#33200f}
   #catInfo.dogInfo .sk-head b{color:#2a1c10}#catInfo.dogInfo .skill p{line-height:1.45}
   #catInfo .card{will-change:transform;backface-visibility:hidden}   /* stays on its own layer, so the icon doesn't re-snap a pixel down when the pop-in finishes (seen on phones) */
-  #catInfo .bio{font-size:13.5px;line-height:1.4;margin:10px 0 12px;opacity:.92}
+  #catInfo .bio{font-size:13.5px;line-height:1.4;margin:10px 0 12px;opacity:.92}#catInfo .bio.poem{line-height:1.5}#catInfo .bio.poem div{white-space:pre}#catInfo .bio.poem div+div{margin-top:6px}
   #catInfo .mood{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.25);font:700 12.5px NekoBaloo,system-ui,-apple-system,sans-serif;color:#f3e2b8}#catInfo.trapInfo .mood{display:none!important}
   /* hero of the last heist, and an IN TEAM stamp over the portrait (hub cats only) */
   #catInfo .hero{display:inline-flex;align-items:center;gap:5px;margin:6px 4px 0;padding:3px 10px 3px 6px;border-radius:999px;background:linear-gradient(#ffe68a,#e8a520);border:2px solid #17120e;color:#2a1c10;font:900 12px NekoBaloo,system-ui,-apple-system,sans-serif;box-shadow:0 2px 0 #17120e}
@@ -1050,7 +1064,7 @@ window.NEKO_FIREBASE = null;
   @keyframes hlSwing2{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-2px)}}
   /* empty and offline messages: an ink ensō (the zen brush circle) with a paw print inside, above the text, inked in the text's own colour so it shows on dark panels and on paper alike */
   #panel .body>p.muted:only-child::before{content:'';display:block;width:62px;height:62px;margin:2px auto 10px;opacity:.7;
-    background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M44 11C35 6 20 8 13 19 6 30 9 46 21 53c11 6 27 4 34-7 5-8 5-17 1-25' fill='none' stroke='%23e9dcc0' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M56 21c1-3 0-6-2-8' fill='none' stroke='%23e9dcc0' stroke-width='2.5' stroke-linecap='round' opacity='.7'/%3E%3Cg fill='%23e9dcc0' opacity='.85'%3E%3Cellipse cx='32' cy='37' rx='6.5' ry='5.4'/%3E%3Cellipse cx='24.4' cy='29.6' rx='2.6' ry='3.3'/%3E%3Cellipse cx='29.2' cy='25.4' rx='2.6' ry='3.4'/%3E%3Cellipse cx='34.8' cy='25.4' rx='2.6' ry='3.4'/%3E%3Cellipse cx='39.6' cy='29.6' rx='2.6' ry='3.3'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M44 11C35 6 20 8 13 19 6 30 9 46 21 53c11 6 27 4 34-7 5-8 5-17 1-25' fill='none' stroke='%23e9dcc0' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M56 21c1-3 0-6-2-8' fill='none' stroke='%23e9dcc0' stroke-width='2.5' stroke-linecap='round' opacity='.7'/%3E%3Cg fill='%23e9dcc0' opacity='.85'%3E%3Cellipse cx='32' cy='37' rx='6.5' ry='5.4'/%3E%3Cellipse cx='24.4' cy='29.6' rx='2.6' ry='3.3'/%3E%3Cellipse cx='29.2' cy='25.4' rx='2.6' ry='3.4'/%3E%3Cellipse cx='34.8' cy='25.4' rx='2.6' ry='3.4'/%3E%3Cellipse cx='39.6' cy='29.6' rx='2.6' ry='3.3'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+    background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M45.5 15.9A21 21 0 1 0 52.3 26.6' fill='none' stroke='%23e9dcc0' stroke-width='6' stroke-linecap='round'/%3E%3Cg fill='%23e9dcc0' opacity='.85'%3E%3Cellipse cx='32' cy='37' rx='6.5' ry='5.4'/%3E%3Cellipse cx='24.4' cy='29.6' rx='2.6' ry='3.3'/%3E%3Cellipse cx='29.2' cy='25.4' rx='2.6' ry='3.4'/%3E%3Cellipse cx='34.8' cy='25.4' rx='2.6' ry='3.4'/%3E%3Cellipse cx='39.6' cy='29.6' rx='2.6' ry='3.3'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M45.5 15.9A21 21 0 1 0 52.3 26.6' fill='none' stroke='%23e9dcc0' stroke-width='6' stroke-linecap='round'/%3E%3Cg fill='%23e9dcc0' opacity='.85'%3E%3Cellipse cx='32' cy='37' rx='6.5' ry='5.4'/%3E%3Cellipse cx='24.4' cy='29.6' rx='2.6' ry='3.3'/%3E%3Cellipse cx='29.2' cy='25.4' rx='2.6' ry='3.4'/%3E%3Cellipse cx='34.8' cy='25.4' rx='2.6' ry='3.4'/%3E%3Cellipse cx='39.6' cy='29.6' rx='2.6' ry='3.3'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
 
   /* the vault picker: red-lacquer tabs with a gold brush chevron for the arrows, and a gold-leaf plaque with a little seal for the main button */
   #vaultUp .prev,#vaultUp .next{color:transparent;font-size:0;width:36px;border-radius:9px;
@@ -1310,14 +1324,15 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
   // building blocks
   // a tiny lookahead: a sound scheduled at exactly currentTime can land in an audio block that's already rendering, which
   // chops off its attack (short clicks like the vault arrows came out wrong now and then)
-  const LA=.02;let VS=1,VV=1;   /* volume scale for the sound being built (a few sounds play louder than they're written) */
+  const LA=.02;let VS=1,VV=1,howlT=-9,heedT=-9;   /* volume scale for the sound being built (a few sounds play louder than they're written) */
   function tone(f,dur,{type='triangle',vol=.3,at=0,f2=null,att=.005,rev=0,dest=sfxG,fade=0}={}){if(!ac)return;const t=ac.currentTime+LA+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
     if(f2)o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*VS,t+att);
     if(fade){const N=96,cv=new Float32Array(N);for(let i=0;i<N;i++){const x=i/(N-1);cv[i]=vol*VS*Math.pow(1-x,fade)}g.gain.setValueCurveAtTime(cv,t+att+.001,Math.max(.01,dur-att-.001))}else g.gain.exponentialRampToValueAtTime(.0008,t+dur);
     o.connect(g);g.connect(dest);if(rev){const r=ac.createGain();r.gain.value=rev;g.connect(r);r.connect(sfxRev)}o.start(t);o.stop(t+dur+.05)}
   const DOGV={Taro:{p:1,fm:1,r:.55,n:2,gap:.27,g:1,gr:30},   /* Taro: a medium, clear, confident 'woof woof' */
     Yuki:{p:1.55,fm:1.3,r:.25,n:3,gap:.14,g:.85,gr:38},   /* Yuki: small and fluffy - quick, high, yappy */
-    Goma:{p:.66,fm:.78,r:.9,n:2,gap:.38,g:1.15,gr:24}};   /* Goma: big and gruff - slow, deep, chesty 'boof's */
+    Goma:{p:.66,fm:.78,r:.9,n:2,gap:.38,g:1.15,gr:24},   /* Goma: big and gruff - slow, deep, chesty 'boof's */
+    Sirius:{p:1.18,fm:1.12,r:.7,n:1,gap:.3,g:.7,gr:34}};   /* Sirius: one clear, airy bark */
   const dogV=v=>(v&&typeof v==='object')?v:DOGV[v]||DOGV.Taro;
   function voice(dur,{at=0,f=[200,300,180],vol=.5,fm=[[600,5,1],[1300,6,.6]],rough=.3,trem=0,tremD=.7,rev=0,att=.01,hold=.4,jit=0}={}){if(!ac)return;const t=ac.currentTime+LA+at,o=ac.createOscillator(),src=ac.createGain(),g=ac.createGain();o.type='sawtooth';vol*=VV;   /* VV: a volume scale for voices (the hub dogs speak softly) */
     o.frequency.setValueAtTime(f[0],t);if(f.length>1)o.frequency.exponentialRampToValueAtTime(Math.max(20,f[1]),t+dur*(f.length>2?.22:1));if(f.length>2)o.frequency.exponentialRampToValueAtTime(Math.max(20,f[2]),t+dur);
@@ -1409,6 +1424,28 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
       tone(900,.7,{type:'sawtooth',vol:.02,f2:90,att:.02});tone(450,.7,{type:'square',vol:.012,f2:45});
       [[1320,.15],[990,.3],[660,.45]].forEach(([f,a])=>tone(f,.07,{type:'square',vol:.035,at:a}));
       noise(.02,{vol:.06,f:3000,q:3,at:.62});tone(60,.6,{type:'sine',vol:.04,at:.62,f2:40})},
+    starHowl(){ /* Sirius howls: a soft, warm, rounded note that swells up a fifth, sways, and sighs back down, with a breath of air under it and
+                   a fainter echo across the night. Quiet, low and slow, so it sits under everything else; a few Sirius howling together make one voice */
+      if(!ac)return;const now=ac.currentTime;if(now-howlT<1.8)return;howlT=now;
+      const one=(at,vol,pm)=>{const t=now+LA+at,o=ac.createOscillator(),o2=ac.createOscillator(),lf=ac.createOscillator(),lg=ac.createGain(),lp=ac.createBiquadFilter(),g=ac.createGain(),g2=ac.createGain();
+        o.type='triangle';o2.type='sine';
+        for(const [k,fq] of [[0,262],[.34,392],[.95,404],[1.42,330],[1.8,300]]){const ff=fq*pm;if(!k){o.frequency.setValueAtTime(ff,t);o2.frequency.setValueAtTime(ff/2,t)}else{o.frequency.exponentialRampToValueAtTime(ff,t+k);o2.frequency.exponentialRampToValueAtTime(ff/2,t+k)}}
+        lf.type='sine';lf.frequency.value=4.6;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(0,t+.3);lg.gain.linearRampToValueAtTime(5*pm,t+.7);lg.gain.linearRampToValueAtTime(3*pm,t+1.5);lf.connect(lg);lg.connect(o.frequency);   /* a slow, gentle sway */
+        lp.type='lowpass';lp.frequency.value=1000;lp.Q.value=.4;g2.gain.value=.38;
+        g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*VS,t+.3);g.gain.setValueAtTime(vol*VS,t+.95);g.gain.linearRampToValueAtTime(vol*VS*.7,t+1.35);g.gain.exponentialRampToValueAtTime(.0005,t+1.95);
+        o.connect(lp);o2.connect(g2);g2.connect(lp);lp.connect(g);g.connect(sfxG);const r=ac.createGain();r.gain.value=.75;g.connect(r);r.connect(sfxRev);
+        for(const n of [o,o2,lf]){n.start(t);n.stop(t+2.05)}};
+      one(0,.026,1);one(.42,.009,.985);noise(1.5,{vol:.005,f:700,q:.8,att:.4,rev:.6})},
+    starHeed(){ /* Sirius hears something: a soft, curious 'hm?' in the howl's voice, a little murmur rising a third, round and quiet, with the night's echo after it */
+      if(!ac)return;const now=ac.currentTime;if(now-heedT<.5)return;heedT=now;   /* a few of them hearing the same sound make one murmur */
+      const t=now+LA+.4,o=ac.createOscillator(),o2=ac.createOscillator(),lp=ac.createBiquadFilter(),g=ac.createGain(),g2=ac.createGain();o.type='triangle';o2.type='sine';   /* it comes once it has hopped round to listen, clear of the sound that caught its ear */
+      for(const [n,k] of [[o,1],[o2,.5]]){n.frequency.setValueAtTime(440*k,t);n.frequency.setValueAtTime(440*k,t+.09);n.frequency.exponentialRampToValueAtTime(523*k,t+.3)}
+      lp.type='lowpass';lp.frequency.value=1200;lp.Q.value=.4;g2.gain.value=.38;
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.023*VS,t+.06);g.gain.setValueAtTime(.023*VS,t+.17);g.gain.exponentialRampToValueAtTime(.0005,t+.5);
+      o.connect(lp);o2.connect(g2);g2.connect(lp);lp.connect(g);g.connect(sfxG);const r=ac.createGain();r.gain.value=.6;g.connect(r);r.connect(sfxRev);
+      for(const n of [o,o2]){n.start(t);n.stop(t+.55)}noise(.22,{vol:.004,f:650,q:.8,at:.4,att:.06,rev:.4})},
+    starCatch(){ /* Sirius makes an arrest: a soft, glassy run of falling star notes */
+      for(const [f,v,at] of [[1318,.022,0],[1046,.024,.06],[880,.024,.12],[659,.026,.18]]){tone(f,.9,{type:'sine',vol:v,at,att:.008,rev:.6})}noise(.5,{vol:.012,f:5200,type:'highpass',att:.05,rev:.4})},
     leagueChime(){ // a soft temple-bell chord as the league emblem completes
       for(const [f,v,at] of [[523,.05,0],[784,.04,.06],[1046,.03,.12],[1568,.012,.12]]){tone(f,1.6,{type:'sine',vol:v,at,att:.01,rev:.6});tone(f*2.76,.5,{type:'sine',vol:v*.12,at,att:.005,rev:.5})}},
     dizzy(){ // seeing stars: a wobbly warble swirling round and little bird chirps circling the head
@@ -1618,14 +1655,16 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
       noise(.13,{vol:.2,f:1100,f2:700,q:1.2,att:.004});noise(.07,{vol:.12,f:2400,q:1.5,at:.01,att:.002});
       voice(.55,{at:.14,f:[82,98,86],vol:.6,fm:[[380,3,1],[820,5,.45],[1900,6,.12]],rough:.8,trem:27,tremD:.85,att:.12,hold:.6,rev:.15})},
     bite(){noise(.08,{vol:.4,f:2500,q:1.5});tone(180,.12,{type:'square',vol:.2,f2:90})},
-    cage(){ /* the cage slams down over the cat: a heavy thump into the floor, a bright crash of iron bars that keeps shimmering for half a second,
-       the bars rattling against each other in a burst of uneven hits with a low buzzing chatter under them, then a couple of last taps as it settles */
-      tone(92,.3,{type:'sine',vol:.5,f2:44,att:.002});noise(.1,{vol:.38,f:520,type:'lowpass',att:.001});
-      noise(.65,{vol:.3,f:5600,q:.7,att:.003,rev:.25});noise(.55,{vol:.2,f:2600,q:.9,att:.003,rev:.2});noise(.4,{vol:.12,f:1100,q:1.2,att:.004});   /* the crash */
-      for(const [f,v,d] of [[1020,.05,.75],[1046,.04,.7],[2710,.03,.5],[3920,.028,.45],[4310,.024,.4],[8650,.012,.3]])tone(f,d,{type:'sine',vol:v,att:.001,rev:.3});   /* the bars ringing (uneven, beating partials) */
-      let a=.01;for(let i=0;i<14;i++){a+=.012+sr()*.03;const v=.16*Math.pow(1-i/15,1.4);noise(.018,{vol:v,f:3000+sr()*4000,q:1.5,at:a,att:.0005});tone(900+sr()*2600,.07,{type:'sine',vol:v*.35,at:a,att:.0005})}   /* the rattle */
-      tone(24,.6,{type:'square',vol:.05,att:.01});tone(110,.5,{type:'triangle',vol:.06,f2:85,att:.01});   /* the low chatter of the bars shaking */
-      for(const at of [.5,.64]){noise(.02,{vol:.08,f:3600,q:2,at,att:.0005});tone(1800+sr()*600,.08,{type:'sine',vol:.025,at,att:.0005})}},
+    cage(){ /* the cage drops over the cat, warm and solid rather than a bright crash. It lands on the squash of its springy pop, a beat after
+       the dog's swipe: a deep wooden thunk with a hollow knock in it, the thick iron bars clunking home as a little cluster of dull,
+       quickly damped partials (no ringing), two soft rattles as it springs back and settles, and the latch catching with a quiet tk-tk */
+      const s=.07;
+      tone(130,.24,{type:'sine',vol:.38,f2:55,at:s,att:.002});noise(.09,{vol:.2,f:460,type:'lowpass',at:s,att:.001});   /* the thunk */
+      tone(250,.09,{type:'sine',vol:.13,f2:180,at:s,att:.001});noise(.04,{vol:.21,f:650,q:1.3,at:s,att:.002});   /* the wooden knock (what a phone speaker carries of the landing) */
+      for(const [f,at,v] of [[298,.012,.098],[316,.018,.115],[333,.014,.098],[351,.022,.082]]){tone(f,.22,{type:'sine',vol:v,at:s+at,att:.0015,rev:.1});tone(f*2.76,.15,{type:'sine',vol:v*.7,at:s+at,att:.0012,rev:.1});tone(f*5.4,.08,{type:'sine',vol:v*.2,at:s+at,att:.001})}
+      noise(.05,{vol:.23,f:1100,q:1.1,at:s+.014,att:.002});   /* the bars: an iron bar's partials (1 : 2.76 : 5.4), four bars a touch apart in pitch and time */
+      for(const [at,v] of [[.21,.095],[.31,.048]]){noise(.032,{vol:v,f:1000+sr()*250,q:2,at,att:.003});tone(600+sr()*120,.05,{type:'sine',vol:v*.4,at,att:.002})}   /* springing back, then settling */
+      noise(.014,{vol:.075,f:1500,q:3,at:.45,att:.003});tone(1100,.035,{type:'sine',vol:.033,at:.45,att:.002});noise(.016,{vol:.057,f:850,q:3,at:.48,att:.003})},   /* the latch */
 
     hiss(){ /* Mochi's hiss, with some oomph: a sharp spit to start it, the hiss itself sweeping up through the breathy formants of a cat's
        open mouth, a low snarl rumbling under it, and a punchy thump as the dog gets blown back */
@@ -3814,7 +3853,7 @@ function drawFootprints(c){if(T<printT-.5)PRINTS.length=0;printT=T;   // a repla
     if(Math.abs(p.x-st.x)>=SP)st.x=p.x;while(PRINTS.length>260)PRINTS.shift()};
   for(const ct of cats){if(!ct.cell||ct.dragging||ct.escape||isOut(ct))continue;const m=ct.mv;
     const air=m&&(m.type==='jump'||m.type==='fall'||m.type==='flung'||m.type==='slide')||ct.stun||ct.land;walk(ct,!!air,catDrawPos(ct),ct.cell.f,ct.cell.c,false)}
-  for(const d of DOGS){if(d.robot||!d.cell||d.state==='sleep'||d.state==='caught')continue;const air=!!(d.step&&d.step.v)||!!d.air;walk(d,air,{x:d.x,y:dogVisY(d)+15},d.cell.f,d.cell.c,true)}
+  for(const d of DOGS){if(d.robot||d.star||!d.cell||d.state==='sleep'||d.state==='caught')continue;const air=!!(d.step&&d.step.v)||!!d.air;walk(d,air,{x:d.x,y:dogVisY(d)+15},d.cell.f,d.cell.c,true)}
   const LIFE=7;while(PRINTS.length&&T-PRINTS[0].t>LIFE)PRINTS.shift();
   c.save();c.fillStyle='#1f1208';
   for(const q of PRINTS){const age=T-q.t,a=Math.min(1,age*6)*(1-age/LIFE);if(a<=.01)continue;c.globalAlpha=a*.42;
@@ -4110,7 +4149,7 @@ cv.addEventListener('pointerdown',e=>{if(e.isPrimary&&e.pointerType==='touch'&&(
     if(!c&&!gameOver&&e.clientY<roadTop()&&!(isPOV()&&e.clientY<mmH()*mmE)){const p=toWorld(e.clientX,e.clientY);for(const o of cats)if(o.netted&&o!==selCat&&o.cell&&!isOut(o)){const {f,c:cc}=o.cell;
       if(p.x>=cellX0(cc)&&p.x<=cellX0(cc)+ROOM&&p.y>=floorTop(f)&&p.y<=floorBottom(f)+4){c=o;break}}}   /* a tap anywhere in a trapped cat's room (not on another cat) picks the trapped cat again */
     if(gameOver||winRun())return;
-    if(c&&(isOut(c)||c.escape))return;
+    if(c&&(isOut(c)||c.escape)){if(isOut(c)&&e.clientY>=roadTop()&&!(T-(c.cardTap??-9)<.3)){c.cardTap=T;try{haptic('tap')}catch(er){}}return}   // a caught or fainted cat's card reacts to a tap
     if(c){press={cat:c,x:e.clientX,y:e.clientY,id:e.pointerId,card:e.clientY>=roadTop()};return}
     tap={x:e.clientX,y:e.clientY,t:performance.now()}}
   else{tap=null;press=null;swipe=null}});
@@ -4731,7 +4770,7 @@ function drawHubBeds(c,z){const S=Math.abs(c.getTransform().a)||1,Sq=Math.pow(2,
       const g=e.cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);g.setTransform(Sq,0,0,Sq,-x0*Sq,-y0*Sq);drawDogRooms(g,z,[d],true);e.key=key}catch(err){e=null;HUB_BED.delete(d)}}
     if(e)c.drawImage(e.cv,x0,y0,w,h);else drawDogRooms(c,z,[d],true)}}
 function drawDogRooms(c,z,list=DOGS,all=false){if(list===DOGS)drawDeadDocks(c);
-  for(const d of list){if(!all&&!fogAt(d.f,d.c).disc)continue; // undiscovered rooms keep their contents hidden
+  for(const d of list){if(d.star)continue;if(!all&&!fogAt(d.f,d.c).disc)continue;   /* Sirius never sleeps: no bed room */ // undiscovered rooms keep their contents hidden
     const x0=cellX0(d.c),fy=floorBottom(d.f)-22,cx=x0+ROOM/2+18;
     if(d.robot){drawBomberDock(c,cx,fy,x0+34);continue}else{
     const V=RVv();
@@ -4777,7 +4816,17 @@ const DOG_NOD=.55,DV_WIND=.18, DV_DUR=.92, DV_LOOK=.36, DOG_RUN=.8, DOG_WALK=1.1
 DOGS.forEach(d=>{d.cell={f:d.f,c:d.c};d.state='sleep';d.t=0;d.x=dogHomeX(d);d.face=-1;d.walk=0;d.step=null;d.target=null;d.alertT=0});
 function dogHomeX(d){return cellX0(d.c)+ROOM/2+12}
 const LIE_HOP=.3,LIE_TURN=.3,LIE_DOWN=.58;   // getting into bed: hop up, lower straight down (then the settle, until DOG_LIE)
-function dogCellX(c,d){return d&&c===d.c&&d.cell.f===d.f?dogHomeX(d):cellX0(c)+ROOM/2}
+function dogCellX(c,d){return d&&!d.star&&c===d.c&&d.cell.f===d.f?dogHomeX(d):cellX0(c)+ROOM/2}   /* Sirius has no bed: it stands in the middle of its room */
+/* ---- SIRIUS, THE DOG STAR (Legend League): a hound made of the night sky that paces back and forth between two rooms on its floor.
+   It never sleeps, never hears a thing and never leaves its walk; any cat it reaches is arrested, just as a guard dog would.
+   Its walk is painted on the floor in faint stars, so a sharp raider can read it and time the crossing ---- */
+const SIR_WALK=1.9,SIR_TURN=.9,SIR_HOWL=2.4,HEED_NOTICE=.55,HEED_FLIP=.16,HEED_LOOK=1.4,SIR_FLEE=1.05,FLEE_STARTLE=.35,FLEE_FLIP=.18,SHOCK_DUR=1.8,SIR_EAGER=1.3,SIR_RAMP=2;   /* a firefly cat in sight: it hurries, a room every 1.3s */   /* hissed at, it dashes a room every 1.05s (faster than a cat) */   /* a noise in its room: it takes a moment to look, walks over, and sniffs about */
+   /* a room every 1.9s (a cat takes 1.5s), a beat at each end to sniff the air and turn, and every third turn a longer stop to howl */
+const SIRIUS_PAL={name:'Sirius',base:'#2b3584',dark:'#181d55',belly:'#4f68cc',collar:'#6f86e6',star:true,ph:0};
+function sirEnd(c,e){if(Number.isInteger(e)&&e>=1&&e<=NC-2&&e!==c)return e;return c<=(NC-1)/2?Math.min(NC-2,c+2):Math.max(1,c-2)}   /* where it turns: as set, or two rooms in toward the middle */
+function sirEndFrom(c,off){if(!off)return sirEnd(c);let e=c+off;if(e<1||e>NC-2)e=c-off;return sirEnd(c,Math.max(1,Math.min(NC-2,e)))}   /* moving Sirius keeps the same length of walk */
+function sirSpan(c){return[Math.max(1,c-1),Math.min(NC-2,c+1)]}   /* its beat: a room to each side, or just the open side when it stands against a wall */
+function trapOut(o){return{type:o.type,f:o.f,c:o.c}}
 // the rooms a noise reaches, and their centre — the effect is drawn there, not at whatever made the sound
 /* a closed balcony shutter stops a noise at the door: the ripples here, and what guards hear in emitNoise */
 function shutClosed(f,side){try{const sh=shutterAt(f,side);return !!sh&&sh.target===0}catch(e){return false}}
@@ -4798,11 +4847,24 @@ function emitNoise(f,c,x,y,range=1,src=null,quiet=false,noDraw=false){if(!quiet)
   if(!noDraw)noises.push({f,c,x,y,t:0,range});
   const [nc0,nc1]=doorTrim(c-range,c+range,c,[f]);   /* a closed balcony shutter stops the sound at the door, just as the ripples show */
   for(const d of DOGS){if(d.cell.f!==f||Math.abs(d.cell.c-c)>range||d.cell.c<nc0||d.cell.c>nc1)continue;
+    if(d.star){sirHeed(d,sc);continue}   /* Sirius looks and walks over, but never leaves its beat to give chase */
     if(d.state!=='sleep'&&d.state!=='lie')continue;   /* an awake dog is never re-alerted: it stays on what it's already after, and never gets spun round mid-stride */
     const tgt=Math.max(1,Math.min(NC-2,sc));d.noiseGoal=true;d.outside=sc<1||sc>NC-2;d.target={f:sf,c:tgt};d.trail=[];d.order=Math.random()<.5?'h':'v';d.alertT=.9;if(tgt!==d.cell.c)d.face=tgt>d.cell.c?1:-1;
     d.state='wake';d.t=0;if(dogInView(d)){if(d.robot){sfx('botWake');setTimeout(()=>{if(dogInView(d))sfx('botAlarm')},700)}else{sfx('dogWake',d.name);setTimeout(()=>{if(dogInView(d))sfx('wakeBark',d.name)},500)}}}
 }
+function sirSees(d){const f=d.cell.f,c0=d.cell.c,c1=c0+d.face;for(const ct of cats){if(!ct.fireflies||!ct.cell||isOut(ct)||ct.escape||ct.dragging||ct.netted||ct.cell.f!==f)continue;if(ct.cell.c===c1)return true;if(ct.cell.c===c0){let x=null;try{x=catWorldPos(ct).x}catch(e){}if(x!=null&&(x-d.x)*d.face>6)return true}}return false}   /* a glowing cat ahead of it: in front of it in its own room, or anywhere in the next room it's walking toward. Never behind it */   /* a glowing cat in its room or the next one ahead */
+function sirHeed(d,sc){if(d.gone||d.state==='catch'||d.spooked||d.eager)return;const tc=Math.max(d.lo,Math.min(d.hi,sc)),nf=sc!==d.cell.c?Math.sign(sc-d.cell.c):d.face;
+  const look=()=>{if(d.step&&!d.step.v)d.step=null;d.state='heed';d.heedPh='notice';d.t=0;d.heedFrom=d.face;d.heedFace=nf;d.heedWait=false;d.howl=false;d.pause=0;
+    if(T-(d._hdS??-9)>1.1){d._hdS=T;if(dogInView(d))sfx('starHeed')}};   /* the moment a sound reaches it, it stops where it stands (mid-stride too) and hops round toward it, with a soft, curious 'hm?' */
+  if(d.state==='heed'){d.heedC=tc;if(nf!==(d.heedPh==='notice'?d.heedFace:d.face))look();else if(d.heedPh==='look')d.t=Math.min(d.t,.3);return}   // another noise: from the other side it looks round again at once; from the same side it just keeps listening
+  d.heedC=tc;look()}
 function hissAway(d,ct){sfx('hiss');ct.hissUsed=true;ct.hissT=.9;const p=catWorldPos(ct);ct.face=d.x<p.x?-1:1;
+  if(d.star){const m=ct.mv,c0=d.cell.c,side=m&&(m.type==='walk'||m.type==='slide')&&m.from&&m.to&&Math.abs(m.from.x-m.to.x)>1?Math.sign(m.from.x-m.to.x):Math.abs(p.x-d.x)>1?Math.sign(p.x-d.x):d.face,tgt=side<0?d.lo:d.hi;
+    /* the star wolf bolts toward the side she's coming in from (the side she's on, if she isn't walking), to the end of its beat there, so she gets past.
+       If that end is the room it's in, it has nowhere to run: it freezes in fright and lets her by */
+    d.yelpT=.8;d.spooked=true;d.spookT=99;d.howl=false;d.heedWait=false;d.step=null;d.pause=0;shake=Math.max(shake,.1);
+    if(tgt===c0){d.state='shock';d.t=0;return}
+    d.state='flee';d.fleePh='startle';d.t=0;d.fleeC=tgt;d.fleeCat=ct;d.fleeFrom=d.face;d.fleeFace=side;d.dir=side;d.x-=side*18;return}   // it jumps back from her, turns her way if it must, and dashes past
   d.spooked=true;d.yelpT=.8;d.state='return';d.t=0;d.step=null;d.pursuing=false;d.face=d.x<p.x?-1:1;d.x+=d.face*22;shake=Math.max(shake,.1);
   for(let k=0;k<6;k++)puff(d.x,floorBottom(d.cell.f)-30,(Math.random()-.5)*80,-20-Math.random()*30,3+Math.random()*3,.35)}
 const AR_POUNCE=.18,AR_LAND=.38,AR_CLEAR=1.06,AR_BITE=.17;
@@ -4815,7 +4877,7 @@ function arDogDx(d){const t=d.t;if(d.state!=='catch')return 0;
   if(t<AR_CLEAR)return -d.face*(AR_PD-4+4*(1-arBite(t-AR_LAND).head));                          // pinning and biting
   const q=Math.min(1,(t-AR_CLEAR)/.32),e=1-(1-q)*(1-q);return -d.face*AR_PD*(1-e)}               // springs back off the cat into the parting swipe
 const arBite=k=>{const u=(k/AR_BITE)%1;return{u,n:Math.floor(k/AR_BITE),head:u<.3?easeOut(u/.3):1-easeIO((u-.3)/.7),mouth:u<.3?1-u/.3:Math.min(1,(u-.3)/.35)}};   // arrest timeline: dog pounces, scuffle cloud, dust clears with the cat caged and the dog's parting swipe
-function catchCat(d,ct){dropLoot(ct);ct.netted=null;ffRelease(ct);if(dogInView(d))sfx('bark',d.name);
+function catchCat(d,ct){dropLoot(ct);ct.netted=null;ffRelease(ct);if(dogInView(d)){sfx('bark',d.name);if(d.star)sfx('starCatch')}
   const vc=vcellOf(ct),p=catWorldPos(ct);ct.cell={...vc};ct.mv=null;ct.bump=null;ct.act=null;ct.queued=null;ct.land=null;
   ct.arrested={t:0,x:p.x,y:floorBottom(vc.f)-(isBal(vc.c)?0:7),dx:(d.x<p.x?1:-1)*18,dog:d.name};ct.face=d.x<p.x?-1:1;   // dx: how far the cat flees as the dog pounces (it's pinned and caged there)
   d.state='catch';d.t=0;d.alertT=0;d.face=p.x>d.x?1:-1;d.step=null;d.cell={...vc};d.prey=ct;d.catchX=p.x;d.settled=false;d.hop=0;
@@ -4831,13 +4893,13 @@ function updateDogs(dt){
   for(const ct of cats)if(ct.arrested){const a=ct.arrested,pt=a.t;a.t+=dt;
     const iv=heard(a.x,a.y-30,20);
     if(pt<AR_POUNCE&&a.t>=AR_POUNCE){if(iv)sfx('whoosh');for(let k=0;k<5;k++)puff(a.x+ct.face*50,a.y-4,ct.face*(20+Math.random()*60),-10-Math.random()*20,3+Math.random()*3,.35)}
-    if(pt<AR_LAND&&a.t>=AR_LAND){if(iv){sfx('scuffle',a.dog);shake=Math.max(shake,.2)}for(let k=0;k<9;k++)puff(a.x,a.y-10,(Math.random()-.5)*160,-20-Math.random()*50,3+Math.random()*4,.4)}
-    if(pt<AR_CLEAR&&a.t>=AR_CLEAR){landFx(a.x,a.y);landFx(a.x,a.y);if(iv){sfx('poof');sfx('smack');sfx('cage');shake=Math.max(shake,.24)}}
+    if(pt<AR_LAND&&a.t>=AR_LAND){if(iv){sfx('scuffle',a.dog);shake=Math.max(shake,.2)}}   /* (its dust is drawn with the scuffle) */
+    if(pt<AR_CLEAR&&a.t>=AR_CLEAR){if(iv){sfx('poof');sfx('smack');sfx('cage');shake=Math.max(shake,.24)}}
     if(selCat===ct&&pt<2.3&&a.t>=2.3)selCat=null}
   for(const n of noises)n.t+=dt;for(let i=noises.length-1;i>=0;i--)if(noises[i].t>(noises[i].life||1.2))noises.splice(i,1);
-  for(const d of DOGS){dogStepSfx(d);d.t+=dt;if(d.lureT!=null)d.lureT+=dt;if(d.landT!=null&&d.landT<1)d.landT+=dt;if(d.alertT>0)d.alertT-=dt;if(d.pursuing)continue;
+  for(const d of DOGS){dogStepSfx(d);d.t+=dt;if(d.star&&d.spooked&&(d.spookT-=dt)<=0)d.spooked=false;if(d.star){if(d.state!=='patrol'){d.eager=false;d.spd=1}else if(!d.eager&&d.face===d.dir&&sirSees(d))d.eager=true;const S=d.eager&&!(d.step&&d.step.v)?SIR_WALK/SIR_EAGER:1;d.spd=d.spd==null?1:d.spd<S?Math.min(S,d.spd+SIR_RAMP*dt):Math.max(S,d.spd-SIR_RAMP*dt)}   /* once it spots the glow it hurries, easing up to speed, until it reaches the end and turns */if(d.lureT!=null)d.lureT+=dt;if(d.landT!=null&&d.landT<1)d.landT+=dt;if(d.alertT>0)d.alertT-=dt;if(d.pursuing)continue;
     // finish a step between rooms
-    d._carry=0;if(d.step){const st=d.step;st.t+=dt;const q=Math.min(1,st.t/st.dur);
+    d._carry=0;if(d.step){const st=d.step;st.t+=dt*(d.star&&!st.v&&d.spd?d.spd:1);const q=Math.min(1,st.t/st.dur);
       if(st.v){if(q>=DV_WIND/st.dur&&!st.sfx){st.sfx=true;if(dogInView(d))sfx(d.robot?'botJump':'jump')}}
       else if(st.t>0){d.x=st.x0+(st.x1-st.x0)*Math.max(0,q);d.walk+=dt*(st.dur<1?20:13)}   /* st.t<0: still coming out of a landing (see stepTo) */
       if(q>=.5&&!st.moved){st.moved=true;const prev={...d.cell};d.cell=st.v?{f:st.f1,c:d.cell.c}:{f:d.cell.f,c:st.c1};if(st.log&&d.trail&&(prev.f!==d.cell.f||prev.c!==d.cell.c)){const k=d.lureEver?d.trail.findIndex(q=>q.f===d.cell.f&&q.c===d.cell.c):-1;if(k>=0)d.trail.length=k;else d.trail.push(prev)}}   // a guard that followed the glow back and forth forgets the loops, so the way home is direct
@@ -4850,6 +4912,21 @@ function updateDogs(dt){
     const toward=(g,dur,order,log)=>{const hz=d.cell.c!==g.c,vt=d.cell.f!==g.f;if(!hz&&!vt)return false;
       if(hz&&(!vt||order==='h'))stepTo(g.c,dur,log);else climb(g.f,log);return true};
     fireflyLure(d);
+    if(d.state==='patrol'){   /* Sirius walks its beat: to one end, a look back, then to the other */
+      if(d.pause>0){d.pause-=dt;if(d.pause<SIR_TURN*.5)d.face=d.dir;if(d.howl&&!d._hs&&d.pause0-d.pause>=.45){d._hs=true;if(dogInView(d))sfx('starHowl')}}   /* the howl's voice swells in as its head goes up */
+      else{const goal=d.dir>0?d.hi:d.lo;if(d.cell.c!==goal)stepTo(goal,SIR_WALK,false);else{d.dir=-d.dir;d._fromFace=d.face;d.eager=false;d.spd=1;d.turns=(d.turns||0)+1;d.howl=d.turns%3===2;d._hs=false;d.pause=d.pause0=d.howl?SIR_HOWL:SIR_TURN}}
+      continue}
+    if(d.state==='shock'){if(d.t>=SHOCK_DUR){const nd=d.cell.c>=d.hi?-1:d.cell.c<=d.lo?1:d.face;d.state='patrol';d.t=0;d.dir=nd;d.spookT=.5;if(nd!==d.face){d._fromFace=d.face;d.howl=false;d.pause=d.pause0=SIR_TURN}else d.pause=0}continue}   /* frozen in fright while she slips past, then a shake and back to its rounds */
+    if(d.state==='flee'){   /* hissed at: a start, a hop round if it must run her way, then a dash to its far room; it can't catch anyone until it gets there and calms down */
+      if(d.fleePh==='startle'){if(d.t>=FLEE_FLIP)d.face=d.fleeFace;if(d.t>=FLEE_STARTLE){d.fleePh='run';d.t=0}}
+      if(d.fleePh==='run'){if(d.cell.c!==d.fleeC)stepTo(d.fleeC,SIR_FLEE,false);else{const nd=d.cell.c>=d.hi?-1:d.cell.c<=d.lo?1:-d.face;d.state='patrol';d.t=0;d.dir=nd;d.spookT=.5;if(nd!==d.face){d._fromFace=d.face;d.howl=false;d.pause=d.pause0=SIR_TURN}else d.pause=0}}
+      continue}
+    if(d.state==='heed'){   /* Sirius heard something: a look, a turn toward it, a walk over (never past the end of its beat), a sniff about, then back to its rounds */
+      if(d.heedWait){d.heedWait=false;d.t=0}
+      if(d.heedPh==='notice'){if(d.t>=HEED_FLIP)d.face=d.heedFace;if(d.t>=HEED_NOTICE){d.heedPh=d.cell.c!==d.heedC?'go':'look';d.t=0}}
+      if(d.heedPh==='go'){if(d.cell.c!==d.heedC)stepTo(d.heedC,SIR_WALK,false);else{d.heedPh='look';d.t=0}}
+      else if(d.heedPh==='look'&&d.t>=HEED_LOOK){const nd=d.cell.c>=d.hi?-1:d.cell.c<=d.lo?1:d.face;d.state='patrol';d.t=0;d.dir=nd;if(nd!==d.face){d._fromFace=d.face;d.howl=false;d.pause=d.pause0=SIR_TURN}else d.pause=0}   // at the end of its beat it turns round the usual way
+      continue}
     if(d.state==='notice'){updateNotice(d);continue}
     if(d.state==='wake'){if(d.t>=DOG_WAKE){d.state='chase';d.t=0;d.mouth=0}}
     else if(d.state==='chase'){if(!toward(d.target,DOG_RUN*(d.robot?.55:1),d.order,true)){d.state='search';d.t=0}}
@@ -4865,7 +4942,7 @@ function updateDogs(dt){
       else if(t<AR_CLEAR){d.lunge=dist;d.hop=0}                                                      // lost in the scuffle cloud
       else{if(!d.settled){d.settled=true;if(d.catchX!=null)d.x=d.catchX-d.face*72}const q=Math.min(1,(t-AR_CLEAR)/.32),e=1-(1-q)*(1-q);d.lunge=(d.catchX!=null?72:0)*(1-e);d.hop=Math.sin(q*Math.PI)*12}   // bursts out of the cloud with a parting swipe, bouncing back to stand guard by the cage
       d.mouth=t<AR_POUNCE?0:t<AR_LAND?1:t<AR_CLEAR?0:t<AR_CLEAR+.28?.9:t<1.8?.55*Math.abs(Math.sin(t*9)):0;
-      if(t>=1.8){d.state='return';d.t=0;d.lunge=0;d.hop=0;d.mouth=0;d.prey=null;d.settled=false;d.cell.c=Math.max(1,Math.min(NC-2,Math.floor((d.x-BAL)/ROOM)+1))}}   /* it backed off the cage, maybe into the next room: head home from the room it's really in */
+      if(t>=1.8){d.state=d.star?'patrol':'return';if(d.star){d.pause=d.pause0=.6;d.howl=false;d._fromFace=d.face}d.t=0;d.lunge=0;d.hop=0;d.mouth=0;d.prey=null;d.settled=false;d.cell.c=Math.max(1,Math.min(NC-2,Math.floor((d.x-BAL)/ROOM)+1))}}   /* it backed off the cage, maybe into the next room: head home from the room it's really in */
   }
 }
 /* guard footsteps: a step each time the walk cycle passes a footfall, for dogs on screen. Chasing (a cat or a noise) and heading back
@@ -4951,27 +5028,83 @@ function drawDogAwake(c,x,y,sz,ppu,d){
   c.restore();
   c.restore();
 }
+/* ---- arrest dust: billows drawn as one cel-shaded cluster in the game's moonlit dust (lavender-grey, a shadow along the bottom, light on
+   the top lumps, one outline round the whole lot). Each cluster is drawn on its own layer first, so it can fade without its inner edges showing */
+let _dcv=null;
+function dustBox(cl,p=6){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const [x,y,r,ry=r] of cl){x0=Math.min(x0,x-r);x1=Math.max(x1,x+r);y0=Math.min(y0,y-ry);y1=Math.max(y1,y+ry)}return [x0-p,y0-p,x1+p,y1+p]}
+function dustLayer(c,b,al,fn){if(al<=.01)return;if(al>=.99){c.save();fn(c);c.restore();return}   /* fully there: straight onto the screen; fading: via its own layer */
+  const [x0,y0,x1,y1]=b,m=c.getTransform(),s=Math.min(Math.hypot(m.a,m.b)||1,4,2000/(x1-x0),2000/(y1-y0)),w=Math.ceil((x1-x0)*s)+8,h=Math.ceil((y1-y0)*s)+8;if(w<4||h<4)return;   /* (the layer's resolution is capped: soft dust doesn't need more) */
+  if(!_dcv)_dcv=document.createElement('canvas');if(_dcv.width<w||_dcv.height<h){_dcv.width=Math.max(w,_dcv.width);_dcv.height=Math.max(h,_dcv.height)}
+  const g=_dcv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);g.setTransform(s,0,0,s,4-x0*s,4-y0*s);fn(g);
+  c.save();c.globalAlpha*=al;c.drawImage(_dcv,0,0,w,h,x0-4/s,y0-4/s,w/s,h/s);c.restore()}
+function dustBlob(g,cl){if(!cl.length)return;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const [x,y,r,ry=r] of cl){x0=Math.min(x0,x-r);x1=Math.max(x1,x+r);y0=Math.min(y0,y-ry);y1=Math.max(y1,y+ry)}
+  const path=()=>{g.beginPath();for(const [x,y,r,ry=r] of cl){g.moveTo(x+r,y);g.ellipse(x,y,r,ry,0,0,7)}};
+  g.lineJoin='round';g.lineWidth=4.6;g.strokeStyle='rgba(74,78,104,.8)';for(const [x,y,r,ry=r] of cl){g.beginPath();g.ellipse(x,y,r,ry,0,0,7);g.stroke()}   /* outline round the whole cluster */
+  path();g.fillStyle='#d9dcea';g.fill();
+  g.save();path();g.clip();g.fillStyle='#b2b7cc';g.beginPath();g.ellipse((x0+x1)/2,y1+(y1-y0)*.12,(x1-x0)*.62,(y1-y0)*.5,0,0,7);g.fill();   /* one soft shadow along the bottom */
+  g.fillStyle='rgba(255,255,255,.62)';for(const [x,y,r,ry=r] of cl)if(y-ry<y0+(y1-y0)*.4&&r>3.5){g.beginPath();g.ellipse(x-r*.22,y-ry*.34,r*.46,ry*.28,-.3,0,7);g.fill()}g.restore()}   /* light on the top lumps */
+/* the cage lands: dust bursts out from under it. back: inside the cage, over the cat, a puff thrown up as it lands that thins to show who's in it.
+   Front: a flat skirt squeezed out from under the base, a rolling plume racing out along the floor each way (curling up at its head, a swirl
+   rolling inside it), streaks skimming the boards, chips of grit skipping once, and a few soft wisps left hanging as it settles. u: time since it dropped */
+function drawCageDust(c,a,u,back){const x=a.x,y=a.y,sd=Math.floor(Math.abs(a.x))%89;
+  if(back){if(u<0||u>.55)return;const q=u/.55,E=1-Math.pow(1-q,3),cl=[];
+    for(let i=0;i<5;i++)cl.push([x+(i-2)*13*(1+.3*E)+(phHash(i+sd,61)-.5)*6,y-9-E*12-phHash(i+sd,62)*7,(12+phHash(i+sd,63)*5)*(1-.5*q)]);
+    dustLayer(c,dustBox(cl),Math.pow(1-q,1.6),g=>dustBlob(g,cl));return}
+  if(u<0||u>1.4)return;
+  const cl=[],heads=[];
+  if(u<.28){const q=u/.28,E=1-Math.pow(1-q,2.2);cl.push([x,y-3,30+26*E,6.5*(1-.4*q)]);for(let i=0;i<3;i++){const r=(6.5+phHash(i+sd,69)*2.5)*(1-.5*q);cl.push([x+(i-1)*(15+12*E),y-5-r*.35,r])}}   // squeezed out from under the base: a low bank with a few lumps on it
+  if(u>.015&&u<.8){const q=Math.min(1,(u-.015)/.58),E=1-Math.pow(1-q,3),dis=q>.45?(q-.45)/.55:0;
+    for(const s of [-1,1]){const D=74*E,rh=7+8*E,rise=12*E*E,N=6;
+      for(let i=0;i<N;i++){const p0=i/(N-1),p=p0+(1-p0)*dis*.6;   // as it thins out, the tail draws in toward the head, so it never breaks into beads
+        const r=(5+(rh-5)*Math.pow(p0,1.2))*(1-.5*dis)*(1+(phHash(i*2+(s>0?1:0)+sd,64)-.5)*.18);if(r<4.2)continue;
+        const px=x+s*(30+p*D),py=y-3-r*.62-rise*p*p+(phHash(i+sd,65)-.5)*2;cl.push([px,py,r]);if(i===N-1)heads.push([px,py,r,s])}}}
+  const qa=u<.42?1:Math.max(0,1-(u-.42)/.36);
+  if(cl.length)dustLayer(c,dustBox(cl),qa,g=>{dustBlob(g,cl);
+    g.lineCap='round';g.strokeStyle='rgba(74,78,104,.5)';g.lineWidth=1.5;for(const [hx,hy,r,s] of heads){if(r<6)continue;const rot=u*9*s;g.beginPath();for(let k=0;k<=18;k++){const an=k/18*4.4,rr=r*.6*(1-an/6.3);g.lineTo(hx+Math.cos(rot+an*s)*rr,hy+Math.sin(rot+an*s)*rr*.9)}g.stroke()}});
+  if(u>.02&&u<.26){const q=(u-.02)/.24,E=1-Math.pow(1-q,2);c.save();c.lineCap='round';c.strokeStyle='rgb(236,240,252)';
+    for(const s of [-1,1])for(let j=0;j<3;j++){const x0=x+s*(40+(j===1?8:0)+74*E),len=(22-j*4)*(1-q),yy=y-2-j*6.5-(j===2?q*3:0);c.globalAlpha=(1-q)*.85;c.lineWidth=2.2-j*.4;c.beginPath();c.moveTo(x0,yy);c.lineTo(x0+s*len,yy-(j===2?len*.18:0));c.stroke()}c.restore()}
+  if(u>.02&&u<.8){c.save();for(let i=0;i<8;i++){const s=i%2?1:-1,vx=s*(55+phHash(i+sd,66)*95),vy=-(70+phHash(i+sd,67)*110),G=900,t=u-.02,th=-2*vy/G;let px,py;
+      if(t<th){px=vx*t;py=vy*t+.5*G*t*t}else{const t2=t-th,v2=-vy*.32;px=vx*th+vx*.6*t2;py=Math.min(0,-v2*t2+.5*G*t2*t2)}
+      const al=Math.min(1,(.8-u)/.25);if(al<=0)continue;c.globalAlpha=al;c.save();c.translate(x+s*26+px,y-2+py);c.rotate(t*14*s+i);const sz=1.6+phHash(i+sd,68)*1.6;
+      c.beginPath();c.moveTo(-sz,-sz*.6);c.lineTo(sz*1.1,-sz*.3);c.lineTo(sz*.6,sz*.7);c.lineTo(-sz*.8,sz*.5);c.closePath();c.fillStyle=i%3?'#8a7a6a':'#cfc7bb';c.fill();c.lineWidth=1;c.strokeStyle=OUT;c.stroke();c.restore()}c.restore()}
+  if(u>.28){const q=(u-.28)/1.12;c.save();for(let i=0;i<4;i++){const s=i<2?-1:1,px=x+s*(24+i%2*30+q*10),py=y-10-q*34-i%2*6,r=7+q*9;c.globalAlpha=Math.sin(Math.min(1,q*1.2)*Math.PI)*.32;
+      const gr=c.createRadialGradient(px,py,0,px,py,r);gr.addColorStop(0,'rgba(217,220,234,.9)');gr.addColorStop(1,'rgba(217,220,234,0)');c.fillStyle=gr;c.beginPath();c.arc(px,py,r,0,7);c.fill()}c.restore()}}
+/* the tussle kicks up dust round their feet: billows churning round the pair, swelling with every bite, and a splash as the guard lands on the cat */
+function drawScuffleDust(c,a,ct,kk,al){const B=arBite(kk),pulse=B.u<.3?Math.sin(B.u/.3*Math.PI):0,f=ct.face,mx=a.x+f*16,y=a.y,sd=Math.floor(Math.abs(a.x))%89,fin=Math.min(1,kk/.08),cl=[];
+  for(let i=0;i<8;i++){const an=i/8*Math.PI*2+kk*2.2*(i%2?1:-1)+phHash(i+sd,71)*1.5,ox=Math.cos(an)*(26+phHash(i+sd,72)*8),r=(10+phHash(i+sd,73)*4+pulse*(2.5+1.5*(i%3)))*fin;cl.push([mx+ox,y-6-r*.5-(Math.sin(an)+1)*2,r])}   // churning round their feet
+  for(let i=0;i<3;i++){const r=(9+phHash(i+sd,74)*3+pulse*3)*fin;cl.push([mx+(i-1)*15+Math.sin(kk*5+i*2)*3,y-18-phHash(i+sd,75)*4-pulse*2,r])}   // heaped up in the middle
+  if(kk<.2){const q=kk/.2,E=1-Math.pow(1-q,2.6);for(const s of [-1,1])for(let i=0;i<2;i++){const p=(i+1)/2,r=(7+5*E*p)*(1-q*.5);cl.push([mx+s*(26+E*22*p),y-4-r*.6-4*E*p,r])}}   // the splash as the guard lands
+  dustLayer(c,dustBox(cl),al,g=>dustBlob(g,cl))}
+const furTuft=c=>{c.beginPath();c.moveTo(-5.5,1.2);c.quadraticCurveTo(-3,-2.4,-.8,-4.6);c.quadraticCurveTo(0,-1.6,1.4,-3.6);c.quadraticCurveTo(1.8,-.8,5.2,-1.4);c.quadraticCurveTo(2.2,3.2,-5.5,1.2);c.closePath()};   /* a little clump of fur, three tips */
 // ---- the arrest: the guard pounces, cat and dog vanish into a cartoon scuffle cloud, and when the dust clears the cat is in a cage
 //      after the dog bursts out with a parting swipe ----
 function drawScuffle(c){for(const ct of cats){const a0=ct.arrested;if(!a0||!ct.cell)continue;const a={...a0,x:a0.x+(a0.dx||0)};const t=a.t;if(t>3)continue;const d=DOGS.find(q=>q.prey===ct),k=ct.phantom?phantomCoat(ct.k):ct.k,
     cx=a.x+ct.face*10,cy=a.y-34;
+  if(t>=AR_LAND&&t<AR_CLEAR+.12)drawScuffleDust(c,a,ct,t-AR_LAND,(t<AR_CLEAR?1:1-(t-AR_CLEAR)/.12)*.5);   // see-through, so the tussle shows through it (and it hands over to the cage's own dust as it drops)
   if(t>=AR_LAND&&t<AR_CLEAR&&d){const coat=k,kk=t-AR_LAND,B=arBite(kk),J=d._jaw&&Math.abs(d._jaw.t-d.t)<.1?d._jaw:null,bx=J?J.x:a.x-ct.face*4,by=J?J.y:a.y-30;
-    // each bite: an impact burst where the jaws snap shut, with speed lines
-    if(B.u<.45){const q=B.u/.45,ix=bx+phHash(B.n,31)*6-3,iy=by+phHash(B.n,32)*6-3;c.save();c.translate(ix,iy);c.rotate(B.n*.7);c.scale(.5+q*.8,.5+q*.8);c.globalAlpha=1-q;
-      c.beginPath();for(let j=0;j<14;j++){const r=j%2?6:15,an=j*Math.PI/7;c.lineTo(Math.cos(an)*r,Math.sin(an)*r)}c.closePath();c.fillStyle='#fff6c8';c.fill();c.lineWidth=2.2;c.strokeStyle=OUT;c.stroke();c.restore();
-      c.save();c.globalAlpha=1-q;c.strokeStyle=OUT;c.lineWidth=2.6;c.lineCap='round';for(let j=0;j<3;j++){const an=-Math.PI/2+(j-1)*.55+(d.face>0?-.35:.35),r0=20+q*10,r1=r0+9;c.beginPath();c.moveTo(ix+Math.cos(an)*r0,iy+Math.sin(an)*r0);c.lineTo(ix+Math.cos(an)*r1,iy+Math.sin(an)*r1);c.stroke()}c.restore()}
+    // each bite: a punchy two-tone impact star where the jaws snap shut (it pops past full size and settles as it fades), with sparks flying off it
+    if(B.u<.45){const q=B.u/.45,ix=bx+phHash(B.n,31)*8-4,iy=by+phHash(B.n,32)*8-4,pop=q<.22?.45+.8*(q/.22):1.25-.25*Math.min(1,(q-.22)/.4),al=q<.55?1:1-(q-.55)/.45;
+      c.save();c.translate(ix,iy);c.rotate(B.n*.9+q*.25);c.scale(pop,pop);c.globalAlpha=al;c.lineJoin='round';
+      const star=(R0,r0,n,j)=>{c.beginPath();for(let k=0;k<n*2;k++){const rr=(k%2?r0:R0)*(1+(phHash(B.n*31+k,35+j)-.5)*.3),an=k*Math.PI/n;c.lineTo(Math.cos(an)*rr,Math.sin(an)*rr)}c.closePath()};
+      star(18,8,6,0);c.fillStyle='#ffd45a';c.fill();c.lineWidth=2.4;c.strokeStyle=OUT;c.stroke();star(10,4.5,6,1);c.fillStyle='#fff8e2';c.fill();c.restore();
+      c.save();c.globalAlpha=al;c.lineCap='round';for(let j=0;j<4;j++){const an=phHash(B.n*7+j,36)*Math.PI*2,r0=16+q*18,r1=r0+7-q*3,x0=ix+Math.cos(an)*r0,y0=iy+Math.sin(an)*r0,x1=ix+Math.cos(an)*r1,y1=iy+Math.sin(an)*r1;
+        c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.lineWidth=3.6;c.strokeStyle=OUT;c.stroke();c.lineWidth=1.6;c.strokeStyle='#fff6c8';c.stroke()}c.restore()}
     // fur tufts torn loose by every bite, tumbling down
     for(let n=Math.max(0,B.n-3);n<=B.n;n++){const age=kk-n*AR_BITE-.05;if(age<0||age>.7)continue;for(let i=0;i<3;i++){const vx=(phHash(n*3+i,33)-.5)*130,vy=-90-phHash(n*3+i,34)*70,fx=bx+vx*age,fy2=by+vy*age+260*age*age;
-      c.save();c.globalAlpha=Math.min(1,(.7-age)/.25);c.translate(fx,fy2);c.rotate(age*9+i);c.beginPath();c.ellipse(0,0,5,2.2,0,0,7);c.fillStyle=i===2?coat.belly:coat.base;c.fill();c.lineWidth=1.2;c.strokeStyle=OUT;c.stroke();c.restore()}}
+      c.save();c.globalAlpha=Math.min(1,(.7-age)/.25);c.translate(fx,fy2);c.rotate(age*9+i);furTuft(c);c.fillStyle=i===2?coat.belly:coat.base;c.fill();c.lineWidth=1.2;c.strokeStyle=OUT;c.stroke();c.restore()}}
+    // the cat panicking: sweat drops flying off it on each yowl
+    for(let n=Math.max(0,B.n-3);n<=B.n;n++){if(n%2)continue;const age=kk-n*AR_BITE-.03;if(age<0||age>.42)continue;for(let j=0;j<2;j++){const sx=j?1:-1,vx=sx*(45+phHash(n*2+j,37)*35),vy=-120-phHash(n*2+j,38)*50,px=a.x+vx*age,py=a.y-24+vy*age+420*age*age;
+      c.save();c.globalAlpha=Math.min(1,(.42-age)/.15);c.translate(px,py);c.rotate(Math.atan2(vy+840*age,vx)+Math.PI/2);c.beginPath();c.moveTo(0,-5.2);c.quadraticCurveTo(3.8,.4,0,3.4);c.quadraticCurveTo(-3.8,.4,0,-5.2);c.closePath();
+      c.fillStyle='#a8e1ff';c.fill();c.lineWidth=1.3;c.strokeStyle=OUT;c.stroke();c.beginPath();c.ellipse(-1.1,.4,.9,1.4,0,0,7);c.fillStyle='rgba(255,255,255,.85)';c.fill();c.restore()}}
     // the cat swiping back: claw marks raking toward the guard on every other bite
     if(B.n%2===1&&B.u>.35&&B.u<.85){const q=(B.u-.35)/.5,sx=bx,sy=by-4;c.save();c.globalAlpha=Math.sin(q*Math.PI);c.lineCap='round';
       for(let j=0;j<3;j++){c.beginPath();const ox=ct.face*(j-1)*5,oy=-8+j*7;c.moveTo(sx+ox-ct.face*-8,sy+oy-10);c.quadraticCurveTo(sx+ox+ct.face*-14,sy+oy,sx+ox-ct.face*-4,sy+oy+12);c.lineWidth=4.2;c.strokeStyle=OUT;c.stroke();c.lineWidth=2;c.strokeStyle='#fff';c.stroke()}c.restore()}
     // a growl and a yowl
     const gl=B.n%2?'GRR!':'MRAOW!',gq=B.u;c.save();c.globalAlpha=gq<.8?1:(1-gq)/.2;c.translate(a.x+(B.n%2?d.face*-30:ct.face*-6),a.y-82-gq*8);c.rotate((B.n%2?-1:1)*.12);c.font='900 15px NekoBaloo,system-ui,-apple-system,sans-serif';c.textAlign='center';c.lineJoin='round';c.restore()}   /* no shouted words over the scuffle */
-  // the cloud bursts apart when the dust settles
-  if(t>=AR_CLEAR&&t<AR_CLEAR+.35){const q=(t-AR_CLEAR)/.35;for(let i=0;i<12;i++){const an=i/12*Math.PI*2,r=30+q*50,px=cx+Math.cos(an)*r,py=cy+Math.sin(an)*r*.6;c.globalAlpha=(1-q)*.9;c.beginPath();c.arc(px,py,(13+phHash(i,23)*6)*(1-q*.6),0,7);c.fillStyle='#e9dcc2';c.fill();c.lineWidth=2;c.strokeStyle=`rgba(23,18,14,${1-q})`;c.stroke()}c.globalAlpha=1}
+  // the cage drops: dust bursts out from under it
+  if(t>=AR_CLEAR&&t<AR_CLEAR+1.4)drawCageDust(c,a,t-AR_CLEAR,false);
   // tufts of fur drifting down, and stars circling the dazed cat's head
-  if(t>=AR_CLEAR&&t<AR_CLEAR+1.4){const q=(t-AR_CLEAR)/1.4;for(let i=0;i<4;i++){const fx=cx+(i-1.5)*18+Math.sin(t*4+i*2)*8,fy2=cy-20+q*40+i*4;c.globalAlpha=1-q;c.save();c.translate(fx,fy2);c.rotate(Math.sin(t*5+i)*.8);c.beginPath();c.ellipse(0,0,5,2.2,0,0,7);c.fillStyle=i%2&&d?d.base:k.base;c.fill();c.lineWidth=1.2;c.strokeStyle=OUT;c.stroke();c.restore()}c.globalAlpha=1}
+  if(t>=AR_CLEAR&&t<AR_CLEAR+1.4){const q=(t-AR_CLEAR)/1.4;for(let i=0;i<4;i++){const fx=cx+(i-1.5)*18+Math.sin(t*4+i*2)*8,fy2=cy-20+q*40+i*4;c.globalAlpha=1-q;c.save();c.translate(fx,fy2);c.rotate(Math.sin(t*5+i)*.8);furTuft(c);c.fillStyle=i%2&&d?d.base:k.base;c.fill();c.lineWidth=1.2;c.strokeStyle=OUT;c.stroke();c.restore()}c.globalAlpha=1}
   if(t>=AR_CLEAR&&t<2.8){const p=catWorldPos(ct),hx=p.x+ct.face*CAT_WORLD*.17,hy=p.y-CAT_WORLD*.92,al=Math.min(1,(2.8-t)/.4);c.save();c.globalAlpha=al;
     for(let i=0;i<3;i++){const an=T*4.5+i*2.09;c.save();c.translate(hx+Math.cos(an)*15,hy+Math.sin(an)*4);c.beginPath();for(let j=0;j<10;j++){const rr2=j%2?2:5,a2=j*Math.PI/5-Math.PI/2;c.lineTo(Math.cos(a2)*rr2,Math.sin(a2)*rr2)}c.closePath();c.fillStyle='#ffe28a';c.fill();c.lineWidth=1.4;c.strokeStyle=OUT;c.stroke();c.restore()}c.restore()}
   // the parting shot: the guard's paw follows through as it springs back out of the cloud, with a WHAM on the cat
@@ -4983,6 +5116,7 @@ function drawScuffle(c){for(const ct of cats){const a0=ct.arrested;if(!a0||!ct.c
 function drawCage(c,a0){const a={...a0,x:a0.x+(a0.dx||0)};
   const w=78,h=84,t=a.t-AR_CLEAR;if(t<0)return;const sc=t<.1?.5+.65*(t/.1):1+.15*Math.exp(-(t-.1)*12)*Math.cos((t-.1)*32);   // pops out of the dust with a springy wobble
   const x=a.x-w/2,yb=a.y,y=yb-h;
+  drawCageDust(c,a,t,true);
   c.save();c.translate(a.x,a.y);c.scale(sc,2-sc);c.translate(-a.x,-a.y);c.lineJoin='round';
   for(let i=0;i<=6;i++){const bx=x+6+i*(w-12)/6;c.beginPath();c.moveTo(bx,y+8);c.lineTo(bx,yb-8);c.lineWidth=5.5;c.strokeStyle=OUT;c.stroke();c.lineWidth=3;c.strokeStyle='#8c919c';c.stroke();
     c.beginPath();c.moveTo(bx-.8,y+10);c.lineTo(bx-.8,yb-10);c.lineWidth=1;c.strokeStyle='rgba(255,255,255,.45)';c.stroke()}
@@ -5047,11 +5181,248 @@ function drawDogWake(c,z,d,fy){const t=d.t,R=d.robot,hx=d.x+20,hy=fy-34;d.wakeLe
     c.restore()}
   wakeBubble(c,d.x+d.face*10,fy-58,t);wakeMarkOn(d);return false}
 const DOG_FADE=new WeakMap(),LURE_VIS=new WeakMap();   /* LURE_VIS: the firefly lure's look per guard (drawing only) */
-function drawDogs(c,z,front){
+/* Sirius on screen: the guard-dog rig in midnight blues with the night sky showing through it (the stars stay put as it walks, so the hound
+   is a window onto the sky), a soft blue aura, the Dog Star itself shining at its collar, constellation lines along its spine, and a trail
+   of twinkles where it has walked. Its beat is painted on the floor in faint stars, with a little ring of them where it turns */
+let SIR_TILE=null,SIR_OFF=null;
+function sirStarTile(){if(SIR_TILE)return SIR_TILE;const N=256,cv=mk(N,N),m=cv.getContext('2d');let sd=11;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  for(let k=0;k<6;k++){const x=R()*N,y=R()*N,r=50+R()*80,col=k%3===0?'150,110,255':k%3===1?'70,160,255':'90,220,255',a=.22+R()*.12;
+    for(const ox of [-N,0,N])for(const oy of [-N,0,N]){const g=m.createRadialGradient(x+ox,y+oy,0,x+ox,y+oy,r);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(1,`rgba(${col},0)`);m.fillStyle=g;m.fillRect(x+ox-r,y+oy-r,r*2,r*2)}}
+  for(let k=0;k<140;k++){const x=R()*N,y=R()*N,big=R()<.12,r=big?1.4+R()*1.1:.5+R()*.8,q=R();m.globalAlpha=.5+R()*.5;m.fillStyle=q<.6?'#ffffff':q<.85?'#c4dcff':'#ffe6a8';
+    m.beginPath();m.arc(x,y,r,0,7);m.fill();if(big){m.strokeStyle=m.fillStyle;m.lineWidth=.6;m.globalAlpha*=.7;m.beginPath();m.moveTo(x-r*3,y);m.lineTo(x+r*3,y);m.moveTo(x,y-r*3);m.lineTo(x,y+r*3);m.stroke()}}
+  m.globalAlpha=1;return SIR_TILE=cv}
+function sirSpark(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.moveTo(x,y-r*2.2);c.quadraticCurveTo(x,y,x+r*2.2,y);c.quadraticCurveTo(x,y,x,y+r*2.2);c.quadraticCurveTo(x,y,x-r*2.2,y);c.quadraticCurveTo(x,y,x,y-r*2.2);c.fill()}
+/* ---- Tenrō, the Heavenly Wolf: Sirius's own rig. A lean wolf with a mane of night-sky fur, a shrine rope round its neck with a paper
+       streamer, and the Dog Star as the knot. Its coat is a window onto the sky (the stars stay put in the world as it walks past them).
+       It moves like an animal, not a puppet: a steady trot with planted paws and jointed legs, a body that rocks over them, and a tail,
+       head and streamer that lag and settle on springs. At the ends of its beat it sniffs the air and turns round with a little hop; a noise in its room makes it look and walk over; every third turn
+       it stops to howl. ---- */
+const WOLF_PAL={base:'#2a3482',dark:'#171c52',light:'#93a8ee',ruff:'#3f53b8',inner:'#c4a3dc',rope:'#dcb867',ropeD:'#9c7633'};
+const wSm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+const wBack=t=>{const c1=1.1,c3=c1+1;return 1+c3*Math.pow(t-1,3)+c1*Math.pow(t-1,2)};   // eases in, overshoots a touch, settles
+function wolfIK(ax,ay,bx,by,l1,l2,sg){let dx=bx-ax,dy=by-ay,dd=Math.hypot(dx,dy)||1e-6;const mx=l1+l2-1e-4,mn=Math.abs(l1-l2)+1e-4;
+  if(dd>mx){dx*=mx/dd;dy*=mx/dd;bx=ax+dx;by=ay+dy;dd=mx}if(dd<mn)dd=mn;const a=Math.atan2(dy,dx),al=Math.acos(Math.max(-1,Math.min(1,(l1*l1+dd*dd-l2*l2)/(2*l1*dd))));
+  return[ax+Math.cos(a+sg*al)*l1,ay+Math.sin(a+sg*al)*l1,bx,by]}   /* a two-bone leg: where the knee goes, and where the foot really reaches */
+function drawWolf(c,x,y,sz,ppu,d,rec){
+  const P=WOLF_PAL,PI=Math.PI,W0=c.getTransform(),W0i=W0.inverse(),cr=d.crouch||0,R=rec?{}:null;
+  let pat=null;try{pat=c.createPattern(sirStarTile(),'repeat')}catch(e){}
+  const patT=()=>{try{pat.setTransform(c.getTransform().inverse().multiply(W0).scale(150/256));return true}catch(e){return false}};
+  const stars=(path,a)=>{if(!pat||a<=0||!patT())return;c.save();path();c.clip();c.globalAlpha*=a;c.fillStyle=pat;c.fillRect(-3,-3,6,6);c.restore()};
+  const mark=(k,px,py)=>{if(!R)return;const p=W0i.multiply(c.getTransform()).transformPoint(new DOMPoint(px,py));R[k]=[p.x,p.y]};
+  // ---- time, springs and the stride: all read off what the guard is doing in the game, so the drawing never drifts out of step ----
+  let dt=0;if(rec){if(d._lt!=null)dt=Math.max(0,Math.min(.05,T-d._lt));d._lt=T}
+  const SP=rec?(d._s||(d._s={})):null;
+  const spr=(k,tg,K,C)=>{if(!SP)return tg;let s=SP[k];if(!s||!isFinite(s.x))s=SP[k]={x:tg,v:0};if(dt>0){s.v+=((tg-s.x)*K-s.v*C)*dt;s.x+=s.v*dt}return s.x};
+  const walking=!!d.step&&!d.step.v,rn0=d.state==='flee'&&d.fleePh==='run'?1:0;let mv=walking?1:0,gp=(d.walk||0)/(2*PI),rn=rn0;
+  if(rec){d._rn=d._rn==null?rn0:d._rn+(rn0-d._rn)*Math.min(1,dt*6);rn=d._rn}
+  if(rec&&Number.isFinite(d.x)){if(!Number.isFinite(d._lx))d._lx=d.x;const dx=Math.abs(d.x-d._lx);d._dist=(d._dist||0)+dx;d._gp=(d._gp||0)+dx/(55+17*rn);d._lx=d.x;d._mv=d._mv==null?mv:d._mv+(mv-d._mv)*Math.min(1,dt*7);mv=d._mv;gp=d._gp}   // (a portrait has no place in the world: it just stands)
+  if(!Number.isFinite(gp))gp=0;   // a full stride per 55px walked: the paws stay planted
+  const PN=d.pin!=null?arBite(d.pin):null;
+  let eg=d.eager?1:0;if(rec){d._eg=d._eg==null?eg:d._eg+(eg-d._eg)*Math.min(1,dt*5);eg=d._eg}   // a firefly cat in sight: it perks up and hurries
+  // ---- what it is doing at the end of its beat ----
+  const pz=d.state==='patrol'&&d.pause>0,p0=d.pause0||SIR_TURN,e=pz?Math.max(0,p0-d.pause):0,howl=pz&&!!d.howl,huffK=pz&&!d.howl&&p0<.8,turnK=pz&&!d.howl&&!huffK;
+  let up=0,dip=0,inh=0,mo=0,shut=0,earB=0,sitP=0,drop=0,hold=0,trem=0,sniff=0,snb=0,huff=0,push=0,tailLow=0,wag=0,perk=0,drift=0;
+  if(howl){   /* settle, a breath in with the head dipped, the head swings up as it sits back, the note rises and trails away, the head comes down, it turns */
+    dip=wSm(.08,.4,e)*(1-wSm(.4,.6,e));inh=wSm(.1,.45,e)*(1-wSm(.6,.85,e))+.5*wSm(.62,.85,e)*(1-wSm(1.5,1.8,e));
+    up=wBack(wSm(.4,.8,e))*(1-wSm(1.62,2.0,e));drift=(wSm(.8,1.45,e)-1.3*wSm(1.45,1.7,e))*(1-wSm(1.75,2.05,e));
+    hold=wSm(.62,.82,e)*(1-wSm(1.5,1.72,e));mo=.72*hold;shut=Math.max(.45*wSm(.18,.4,e),wSm(.5,.72,e))*(1-wSm(1.74,1.94,e));
+    const u1=Math.min(1,up);earB=-.38*u1;sitP=-.16*Math.min(1.05,up);drop=.036*u1;trem=hold*Math.sin(e*2*PI*6.5);tailLow=.24*u1+.05*hold*Math.sin(e*3.4);push=wSm(2.05,2.4,e)}
+  else if(turnK){sniff=wSm(.03,.2,e)*(1-wSm(.3,.48,e));snb=Math.sin(Math.max(0,e-.1)*2*PI*8.5)*wSm(.1,.15,e)*(1-wSm(.3,.36,e));perk=sniff;push=wSm(.58,.9,e)}   /* a sniff of the air, then round */
+  else if(huffK){huff=wSm(0,.16,e)*(1-wSm(.3,.52,e));wag=Math.sin(e*24)*(1-wSm(.15,.6,e));perk=huff;push=.6*wSm(.36,.6,e)}   /* setting off on its rounds, or done with an arrest: a lift of the head and a wag */
+  // heard a noise: a start, ears up, head up toward it; then it walks over and has a sniff about, not much bothered
+  const hd=d.state==='heed',hph=hd?(d.heedWait?'notice':d.heedPh):'',ht=hd&&!d.heedWait?d.t:0;let nUp=0,goUp=0,lsn=0,lsb=0,lk=0,startle=0;
+  if(hph==='notice'){startle=Math.exp(-ht*9);nUp=wSm(0,.15,ht);perk=1}
+  else if(hph==='go'){goUp=1;perk=.7}
+  else if(hph==='look'){lsn=wSm(.05,.2,ht)*(1-wSm(.65,.85,ht));lsb=Math.sin(Math.max(0,ht-.18)*2*PI*7.5)*wSm(.18,.24,ht)*(1-wSm(.55,.62,ht));lk=wSm(.75,1,ht)*(1-wSm(1.2,1.4,ht));perk=.8*lsn;wag=.4*Math.sin(ht*5)*lk}
+  const yl=Math.max(0,Math.min(1,(d.yelpT||0)/.8)),spk=d.spooked?1:0;
+  perk=Math.max(perk,eg);wag+=.55*eg*Math.sin(T*15);
+  // the fright (nowhere to run from her hiss): a jolt into the air, then a trembling cower while she slips past, a peek, a shake, and up again
+  const shk=d.state==='shock',sT=shk?d.t:0,jolt=shk&&sT<.32?Math.sin(sT/.32*PI):0,cow=shk?wSm(.2,.38,sT)*(1-wSm(1.3,1.55,sT)):0,trm=shk?cow*(1-wSm(.6,1.2,sT))*Math.sin(sT*46):0,shkO=shk?wSm(1.42,1.5,sT)*(1-wSm(1.68,1.8,sT)):0,peek=shk?wSm(.85,1.05,sT):0;
+  if(jolt>mo)mo=.32*jolt;
+  // dashing past her, it leaps clean over her
+  let leap=0;if(rec&&rn0&&d.fleeCat&&d.fleeCat.cell&&d.cell&&d.fleeCat.cell.f===d.cell.f&&!isOut(d.fleeCat)){const pc=catWorldPos(d.fleeCat),q=(d.x-pc.x)/66;if(Math.abs(q)<1)leap=1-q*q}
+  // the turn: a little bounce - it dips, springs up, swaps round at the top of the hop and lands with a squash
+  const fst=d.state==='flee'&&d.fleePh==='startle';   // hissed at: if it has to run past her, it hops round first
+  const flip=pz?d._fromFace!=null&&d._fromFace!==d.dir:hph==='notice'?!d.heedWait&&d.heedFrom!==d.heedFace:fst&&d.fleeFrom!==d.fleeFace,eF=pz?p0-SIR_TURN*.5:hph==='notice'?HEED_FLIP:FLEE_FLIP,kT=flip?Math.max(0,Math.min(1,((pz?e:hph==='notice'?ht:d.t)-eF+.16)/.36)):0;
+  const crch=kT>0&&kT<.25?Math.sin(PI*kT/.25):0,air=kT>.25&&kT<.75?Math.sin(PI*(kT-.25)/.5):0,land=kT>.75&&kT<1?Math.sin(PI*(kT-.75)/.25):0;
+  const sxB=1+.05*(crch+land),sqY=1-.07*(crch+land)+.03*air+.1*jolt-.05*cow,hSg=1,sxH=1;
+  // the trot: diagonal pairs (near fore with far hind, far fore with near hind) swing together, each paw down for half its stride
+  const A=.16+.045*rn,gait=(off,front)=>{const u=(((gp+off)%1)+1)%1;let dx,lift=0,flex=0;if(u<.5)dx=A-4*A*u;else{const s=(u-.5)/.5,q=s*s*(3-2*s);dx=-A+2*A*q;lift=Math.pow(Math.sin(PI*s),1.15)*((front?.085:.07)+.03*rn);flex=Math.sin(PI*Math.min(1,s*1.1))}return{dx:dx*mv,lift:lift*mv,flex:flex*mv}};
+  const bob=(.013+.008*rn)*mv*Math.cos(4*PI*(gp-.25)),rock=.014*mv*Math.sin(4*PI*gp);   // it sinks a little onto each pair of paws and springs off them, rocking front to back
+  const lean=spr('lean',.035*mv+.05*rn+.05*push-.11*yl-.07*startle,70,7);   // it leans right into a dash   // leans into the walk, rocks back when it stops, recoils from a hiss
+  const B=-.37,pv=[-.2,B],pitch=rock+lean+sitP+.1*Math.sin(sT*38)*shkO,bodyDy=bob+drop+cr*.15+.04*crch+.035*land-.155*air-.42*leap-.22*jolt+.15*cow+.006*trm,cp=Math.cos(pitch),spn=Math.sin(pitch);
+  const bp=(px,py)=>{const dx=px-pv[0],dy=py-pv[1];return[pv[0]+dx*cp-dy*spn,pv[1]+dx*spn+dy*cp+bodyDy]};
+  const bodyFrame=()=>{c.translate(0,bodyDy);c.translate(pv[0],pv[1]);c.rotate(pitch);c.translate(-pv[0],-pv[1])};
+  const T0=d.pin!=null?c.getTransform():null;c.save();c.translate(x+trm*1.8+3.2*Math.sin(sT*40)*shkO,y);c.scale(sz*d.face*sxB,sz*sqY);
+  if(PN){c.translate(0,-.3);c.rotate(.1+.07*PN.head);c.translate(0,.3)}
+  if(d.air){const k=d.air.k,nose=d.air.up?.32-.55*Math.min(1,k/.85):-.34*Math.sin(Math.min(1,k/.9)*PI*.85),sq=k<.2?1+.08*(1-k/.2):k>.8?1-.06*(k-.8)/.2:1;c.translate(0,-.3);c.rotate(-nose);c.scale(2-sq,sq);c.translate(0,.3)}
+  const lw=Math.min(.07,3/Math.max(1,sz*ppu));c.lineJoin='round';c.lineCap='round';
+  let LW=lw;const S=(w)=>{c.lineWidth=LW*(w||1);c.strokeStyle=OUT;c.stroke()};
+  // ---- the tail: long and bushy, carried low; its root swings with the hips and the tip trails behind on a spring ----
+  const tb=spr('tb',.05*mv*Math.sin(4*PI*gp+.6)+tailLow+.45*spk+.2*cow+.13*wag-lean*1.3-.25*(air+leap)-.22*eg,45,5.5),tt=spr('tt',tb,32,4.5);
+  c.save();bodyFrame();c.translate(-.33,B-.055);
+  {const NS=14,TL=.4,cx=[0],cy=[0],ca=[];let px=0,py=0;for(let i=0;i<NS;i++){const s=(i+.5)/NS,a=3.5+tb-1.85*s+(tt-tb)*1.6*s*s;ca.push(a);px+=Math.cos(a)*TL/NS;py+=Math.sin(a)*TL/NS;cx.push(px);cy.push(py)}
+   const wpf=s=>(.028+.085*Math.sin(PI*Math.pow(s,.75)))*(1-Math.pow(s,6)),E1=[],E2=[],an=i=>i<=0?ca[0]:i>=NS?ca[NS-1]:(ca[i-1]+ca[i])/2;
+   const flf=1+.55*jolt+.25*cow;for(let i=0;i<=NS;i++){const a=an(i),w=wpf(i/NS)/2*flf;E1.push([cx[i]-Math.sin(a)*w,cy[i]+Math.cos(a)*w]);E2.push([cx[i]+Math.sin(a)*w,cy[i]-Math.cos(a)*w])}
+   const tail=()=>{c.beginPath();c.moveTo(E1[0][0],E1[0][1]);for(let i=1;i<=NS;i++)c.quadraticCurveTo(E1[i-1][0],E1[i-1][1],(E1[i-1][0]+E1[i][0])/2,(E1[i-1][1]+E1[i][1])/2);c.lineTo(cx[NS],cy[NS]);
+     for(let i=NS;i>0;i--)c.quadraticCurveTo(E2[i][0],E2[i][1],(E2[i][0]+E2[i-1][0])/2,(E2[i][1]+E2[i-1][1])/2);c.lineTo(E2[0][0],E2[0][1]);c.closePath()};
+   {const g=c.createLinearGradient(0,0,cx[NS],cy[NS]);g.addColorStop(0,P.base);g.addColorStop(.55,P.base);g.addColorStop(1,'#a9bcf6');tail();c.fillStyle=g;c.fill()}
+   c.save();tail();c.clip();catShade(c,-.5,-.25,.65,.65,sz,ppu,.8);c.restore();stars(tail,1);tail();S();
+   const fur=(s0,s1,k)=>{c.beginPath();for(let j=0;j<=5;j++){const s=s0+(s1-s0)*j/5,i=Math.min(NS,Math.round(s*NS)),a=an(i),w=wpf(s)/2*k,X_=cx[i]+Math.sin(a)*w,Y_=cy[i]-Math.cos(a)*w;j?c.lineTo(X_,Y_):c.moveTo(X_,Y_)}S(.6)};fur(.3,.56,.35);fur(.5,.8,-.25);
+   mark('tail',cx[NS],cy[NS])}
+  c.restore();
+  // ---- legs: shoulder/hip -> elbow/stifle -> wrist/hock -> paw, solved so each paw lands where the stride puts it ----
+  const leg=(off,front,near)=>{const g=gait(off,front),ax=front?(near?.21:.15):(near?-.205:-.27),A0=bp(ax+(front?.5:.4)*g.dx,B+.012);let px,py;   // the shoulder blade and hip swing a little with the leg
+    if(PN){px=front?ax+.3:ax-.08;py=front?-.07-.03*PN.head:0}
+    else if(d.air){const k=d.air.k,ext=Math.max(0,1-k/.3),tuck=Math.max(0,Math.sin(Math.min(1,Math.max(0,(k-.15)/.6))*PI)),reach=Math.max(0,(k-.6)/.4),tw=ext+tuck+reach+1e-6;
+      const P0=front?[.12,-.1]:[-.13,.03],P1=front?[-.03,-.15]:[.04,-.14],P2=front?[.08,.03]:[-.09,-.05];px=ax+(P0[0]*ext+P1[0]*tuck+P2[0]*reach)/tw;py=(P0[1]*ext+P1[1]*tuck+P2[1]*reach)/tw}
+    else{px=ax+(front?.012:-.025)+g.dx+(front?-.045:.045)*air+(front?.06:-.06)*leap+(front?.08:-.08)*jolt;py=-g.lift-.125*air-.36*leap-.17*jolt}   // in the hop the paws leave the floor and tuck in
+    py-=.03;const th=(front?.7:.6)*g.flex,vx=front?0:-.042,vy=front?-.055:-.118,ct=Math.cos(th),st=Math.sin(th),jx=px+vx*ct-vy*st,jy=py+vx*st+vy*ct;   // the wrist/hock, folding as the paw swings
+    const k=wolfIK(A0[0],A0[1],jx,jy,.12,.17,front?1:-1);px+=k[2]-jx;py+=k[3]-jy;
+    const pts=[A0,[k[0],k[1]],[k[2],k[3]],[px,py]],ws=front?[.07,.058,.052]:[.085,.064,.056],col=near?P.base:P.dark;
+    for(let pass=0;pass<2;pass++)for(let i=0;i<3;i++){c.beginPath();c.moveTo(pts[i][0],pts[i][1]);c.lineTo(pts[i+1][0],pts[i+1][1]);c.lineWidth=ws[i]+(pass?0:lw*2);c.strokeStyle=pass?col:OUT;c.stroke()}
+    if(near&&pat&&patT()){c.save();c.globalAlpha*=.85;c.strokeStyle=pat;for(let i=0;i<3;i++){c.beginPath();c.moveTo(pts[i][0],pts[i][1]);c.lineTo(pts[i+1][0],pts[i+1][1]);c.lineWidth=ws[i];c.stroke()}c.restore()}
+    const pa=Math.atan2(py-k[3],px-k[2])-PI/2;c.save();c.translate(px,py);c.rotate(pa*.6);c.beginPath();c.ellipse(.016,0,.05,.031,0,0,7);c.fillStyle=near?P.light:'#6f82d0';c.fill();S();c.restore()};
+  leg(0,false,false);leg(.5,true,false);leg(.5,false,true);leg(0,true,true);   // all four tuck under the body's outline, the near pair lighter and starrier
+  // ---- body: deep chest, a straight back and a tucked-up waist ----
+  const bodyP=nb=>{if(!nb)c.beginPath();c.moveTo(-.37,B-.05);c.quadraticCurveTo(-.1,B-.14,.13,B-.145);c.bezierCurveTo(.29,B-.15,.35,B-.02,.27,B+.11);c.quadraticCurveTo(.1,B+.16,-.1,B+.075);c.bezierCurveTo(-.24,B+.1,-.42,B+.08,-.37,B-.05);c.closePath()},body=()=>bodyP(false);
+  c.save();bodyFrame();body();c.fillStyle=P.base;c.fill();
+  c.save();body();c.clip();c.globalAlpha=.5;c.fillStyle=P.light;c.beginPath();c.ellipse(.13,B+.16,.18,.06,0,0,7);c.fill();c.globalAlpha=1;c.fillStyle=P.dark;c.beginPath();c.ellipse(-.08,B-.155,.32,.06,0,0,7);c.fill();catShade(c,-.42,B-.16,.8,.33,sz,ppu,.9);c.restore();
+  stars(body,1);body();S();c.beginPath();c.ellipse(-.225,B+.02,.11,.088,-.3,.45,2.6);S(.7);mark('hip',-.27,B-.075);mark('back',.02,B-.13);c.restore();   // the line of the haunch
+  c.save();bodyFrame();
+  // ---- the mane: a ruff of fur over the neck and shoulders; it swells with a breath and shivers with the note ----
+  const rs=1+.012*Math.sin(T*2.4+d.ph)*(1-mv)*(1-hold)+.07*inh+.012*Math.sin(e*2*PI*13)*hold+.2*jolt+.1*cow;   // hackles up in a fright
+  const RC={x:.235,y:B-.1},a0=-2.5,a1=1.5,N=8,RR=.145;const dir=a=>[Math.cos(a),Math.sin(a)*1.05];
+  const ruff=()=>{c.beginPath();let v=dir(a0);c.moveTo(RC.x+v[0]*RR,RC.y+v[1]*RR);
+    for(let i=1;i<=N;i++){const am=a0+(a1-a0)*(i-.45)/N,ai=a0+(a1-a0)*i/N,t=dir(am-.1),v2=dir(ai),cq=dir(am-.28);
+      c.quadraticCurveTo(RC.x+cq[0]*(RR+.03),RC.y+cq[1]*(RR+.03),RC.x+t[0]*(RR+.042),RC.y+t[1]*(RR+.042));c.quadraticCurveTo(RC.x+v2[0]*(RR+.012),RC.y+v2[1]*(RR+.012),RC.x+v2[0]*RR,RC.y+v2[1]*RR)}
+    for(const [tx,ty,vx,vy] of [[.14,B+.085,.15,B+.02],[.045,B+.0,.1,B-.06],[.01,B-.105,.09,B-.13]]){c.quadraticCurveTo((tx+vx)/2+.03,ty-.005,tx,ty);c.quadraticCurveTo(vx-.01,(ty+vy)/2,vx,vy)}
+    c.closePath()};
+  const swell=()=>{c.translate(RC.x,RC.y);c.scale(rs,rs);c.translate(-RC.x,-RC.y)};
+  c.save();swell();{const g=c.createLinearGradient(RC.x,RC.y-.15,RC.x,RC.y+.15);g.addColorStop(0,'#6276d6');g.addColorStop(1,'#4558bd');ruff();c.fillStyle=g;c.fill()}
+  c.save();ruff();c.clip();catShade(c,RC.x-.25,RC.y-.2,.45,.4,sz,ppu,.6);c.restore();stars(ruff,.75);ruff();S(.55);c.restore();
+  c.save();c.beginPath();c.rect(-1,-2,2,2);bodyP(true);c.clip('evenodd');swell();ruff();S();c.restore();   // bold line only where the mane meets the sky
+  c.beginPath();c.moveTo(.13,B-.06);c.quadraticCurveTo(.16,B-.02,.15,B+.03);c.moveTo(.19,B-.02);c.quadraticCurveTo(.21,B+.03,.2,B+.07);S(.55);
+  // ---- the shrine rope, twisted straw, with a zigzag paper streamer that swings and settles ----
+  const q0=[.1,B-.165],q1=[.235,B-.1],q2=[.295,B+.035],qp=t=>[(1-t)*(1-t)*q0[0]+2*(1-t)*t*q1[0]+t*t*q2[0],(1-t)*(1-t)*q0[1]+2*(1-t)*t*q1[1]+t*t*q2[1]],qd=t=>{const a=2*(1-t)*(q1[0]-q0[0])+2*t*(q2[0]-q1[0]),b=2*(1-t)*(q1[1]-q0[1])+2*t*(q2[1]-q1[1]),l=Math.hypot(a,b)||1;return[a/l,b/l]};
+  c.beginPath();c.moveTo(...q0);c.quadraticCurveTo(...q1,...q2);c.lineWidth=.056+lw*2;c.strokeStyle=OUT;c.stroke();c.lineWidth=.056;c.strokeStyle=P.rope;c.stroke();
+  c.lineWidth=lw*.85;c.strokeStyle=P.ropeD;c.beginPath();for(let i=1;i<7;i++){const t=i/7.2,p=qp(t),tn=qd(t),n=[-tn[1],tn[0]];c.moveTo(p[0]-n[0]*.024+tn[0]*.014,p[1]-n[1]*.024+tn[1]*.014);c.lineTo(p[0]+n[0]*.024-tn[0]*.014,p[1]+n[1]*.024-tn[1]*.014)}c.stroke();
+  c.lineWidth=lw*.8;c.strokeStyle='rgba(255,240,200,.55)';c.beginPath();for(let i=0;i<=10;i++){const t=i/10,p=qp(t),tn=qd(t);i?c.lineTo(p[0]+tn[1]*.014,p[1]-tn[0]*.014):c.moveTo(p[0]+tn[1]*.014,p[1]-tn[0]*.014)}c.stroke();
+  {const p=qp(.3),swy=spr('sh',-pitch*.9+.07*mv*Math.sin(4*PI*gp+1.2)+.06-.15*Math.min(1,up),38,3.5);c.save();c.translate(p[0]-.01,p[1]+.02);c.rotate(swy);c.lineJoin='miter';c.miterLimit=4;
+    c.beginPath();c.moveTo(0,0);c.lineTo(0,.045);c.lineTo(.036,.058);c.lineTo(.036,.1);c.lineTo(0,.113);c.lineTo(0,.152);c.lineWidth=.026+lw*2;c.strokeStyle=OUT;c.stroke();c.lineWidth=.026;c.strokeStyle='#fbf6ea';c.stroke();c.restore();c.lineJoin='round'}
+  c.beginPath();c.ellipse(q2[0],q2[1],.034,.028,.6,0,7);c.fillStyle=P.rope;c.fill();S();mark('chest',q2[0],q2[1]);   // the knot, where the Dog Star sits
+  c.restore();
+  // ---- head: long muzzle, tall ears, cheek tufts, a pale mask and a cold starlit eye. It has a frame of its own, so it can turn a beat
+  //      ahead of the body and never smears while the body is edge-on ----
+  const u1=Math.min(1,up),hrT=.05*mv-(.8*up+.1*drift)+.14*dip+.02*trem-.32*sniff+.035*snb-.28*huff+.06*push+.1*crch-.08*air-.24*nUp-.1*goUp-.26*lsn+.035*lsb+.06*lk+.07*rn-.1*eg-.12*leap-.28*jolt+.3*cow-.12*cow*peek+(d.headRot||0)+.03*mv*Math.sin(4*PI*gp-.9);
+  const hr=spr('hr',hrT,110,13)-lean*.6+(PN?.12+.5*PN.head:0),an=bp(.35+(d.headDx||0)-.03*u1-.035*yl-.04*cow,B-.2-.065*u1+.02*dip+.07*cow);
+  c.save();c.scale(1/sxB,1);c.translate(an[0]*sxB,an[1]);c.rotate(pitch+hr);c.scale(1.34*hSg*sxH,1.28);LW=lw/1.31;   /* outlines on the head stay the same weight as the body's */
+  const tw=Math.pow(Math.max(0,Math.sin((T*.23+d.ph*.37)*2*PI)),40),eb=-earB-.6*spk+.1*perk+.6*jolt;   // now and then an ear flicks
+  const ear=(ex,ey,a,near)=>{c.save();c.translate(ex,ey);c.rotate(a);c.scale(.01,.01*(1-.2*u1));c.miterLimit=2;
+    const pth=()=>{c.beginPath();c.moveTo(-6.2,3);c.lineTo(-1.1,-15.2);c.quadraticCurveTo(0,-17.6,1.1,-15.2);c.lineTo(6.6,3);c.closePath()};pth();c.fillStyle=near?P.base:P.dark;c.fill();if(near)stars(pth,.9);pth();c.lineWidth=LW*100;c.strokeStyle=OUT;c.stroke();
+    if(near){c.beginPath();c.moveTo(-2.9,1.5);c.lineTo(-.2,-10.4);c.lineTo(3.2,1.5);c.closePath();c.fillStyle=P.inner;c.fill();mark('ear',0,-15)}c.restore()};
+  ear(-.075,-.075,-.24+eb,false);ear(.025,-.088,.02+eb-.35*tw,true);
+  const head=()=>{c.beginPath();c.moveTo(-.13,.02);c.bezierCurveTo(-.15,-.08,-.07,-.125,0,-.12);c.quadraticCurveTo(.07,-.115,.1,-.078);c.quadraticCurveTo(.16,-.06,.222,-.036);c.quadraticCurveTo(.256,-.024,.254,.014);c.quadraticCurveTo(.252,.058,.205,.064);
+    c.quadraticCurveTo(.145,.07,.1,.09);c.quadraticCurveTo(.04,.108,-.02,.108);c.lineTo(-.075,.138);c.lineTo(-.062,.098);c.lineTo(-.125,.118);c.lineTo(-.112,.072);c.quadraticCurveTo(-.132,.05,-.13,.02);c.closePath()};
+  head();c.fillStyle=P.base;c.fill();
+  c.save();head();c.clip();c.fillStyle=P.light;c.beginPath();c.moveTo(.035,.012);c.quadraticCurveTo(.13,-.004,.27,.02);c.lineTo(.27,.11);c.lineTo(-.2,.16);c.lineTo(-.06,.03);c.quadraticCurveTo(-.01,.03,.035,.012);c.fill();   // the pale mask: cheek and under the muzzle
+  catShade(c,-.16,-.13,.48,.27,sz,ppu,.7);c.restore();stars(head,.95);head();S();
+  const bite=!!PN||(d.mouth||0)>.02;
+  if(bite){const m2=d.mouth||0;c.save();c.translate(.11,.074);c.rotate(.5*m2);c.beginPath();c.moveTo(0,-.008);c.lineTo(.12,-.01);c.quadraticCurveTo(.14,.008,.115,.022);c.lineTo(.01,.03);c.closePath();c.fillStyle=P.light;c.fill();S();c.restore();
+    c.beginPath();c.moveTo(.11,.07);c.lineTo(.215,.062);c.lineTo(.11+Math.cos(.5*m2)*.115,.074+Math.sin(.5*m2)*.115);c.closePath();c.fillStyle='#3a1630';c.fill();
+    c.fillStyle='#fff';for(const tx of [.135,.18]){c.beginPath();c.moveTo(tx,.068);c.lineTo(tx+.009,.09);c.lineTo(tx+.018,.066);c.fill()}}
+  else if(mo>.02){   /* the howl: a round, open mouth and no teeth, the jaw trembling with the note */
+    const ja=.5*mo+.04*trem,jx=.11+Math.cos(ja)*.115-Math.sin(ja)*.022,jy=.074+Math.sin(ja)*.115+Math.cos(ja)*.022;
+    c.beginPath();c.moveTo(.1,.071);c.lineTo(.206,.062);c.quadraticCurveTo(jx+.035,(.062+jy)/2+.006,jx,jy);c.closePath();c.fillStyle='#2b1030';c.fill();
+    c.save();c.clip();c.fillStyle='#c76a8c';c.beginPath();c.ellipse((.12+jx)/2,jy-.004,.042,.015,ja*.6,0,7);c.fill();c.restore();
+    c.save();c.translate(.11,.074);c.rotate(ja);c.beginPath();c.moveTo(0,-.006);c.lineTo(.11,-.008);c.quadraticCurveTo(.132,.006,.112,.021);c.lineTo(.008,.028);c.closePath();c.fillStyle=P.light;c.fill();S();c.restore();
+    c.beginPath();c.moveTo(.206,.062);c.lineTo(.1,.072);S(.8)}
+  else{c.beginPath();c.moveTo(.218,.058);c.quadraticCurveTo(.17,.062,.135,.076);S(.75)}
+  c.beginPath();c.ellipse(.238,-.008,.028,.022,.2,0,7);c.fillStyle='#120e1c';c.fill();c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.ellipse(.232,-.017,.009,.005,0,0,7);c.fill();
+  if(T0){const m=T0.inverse().multiply(c.getTransform()).transformPoint(new DOMPoint(.17,.08));d._jaw={x:m.x,y:m.y,t:d.t}}
+  {const bl=((T*.31+d.ph*.17)%1)<.025&&!PN,sh=Math.max(shut,bl?1:0,.92*cow*(1-peek));c.save();c.translate(.068,-.04);c.rotate(-.2);c.scale(1.22,1.22);LW=lw/1.6;
+    if(sh>.8){c.beginPath();c.moveTo(-.031,-.001);c.quadraticCurveTo(.002,.017,.037,-.006);S(1.25)}   // shut: a calm, curved lid
+    else{const eye=()=>{c.beginPath();c.moveTo(-.031,.005);c.quadraticCurveTo(-.002,-.036,.037,-.004);c.quadraticCurveTo(.004,.024,-.031,.005);c.closePath()};eye();c.fillStyle='#e4f1ff';c.fill();
+      c.save();eye();c.clip();c.fillStyle='#8fb8ff';c.beginPath();c.arc(.006,-.003,.016,0,7);c.fill();c.fillStyle='#120f2c';c.beginPath();c.ellipse(.007,-.003,.006,.012,0,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(.001,-.009,.004,0,7);c.fill();if(eg>.05){c.globalAlpha*=eg;c.fillStyle='#d8ff8a';c.beginPath();c.arc(.012,.002,.0055,0,7);c.fill();c.globalAlpha/=eg}
+        if(sh>.04){const ly=-.036+.05*sh;c.fillStyle=P.base;c.fillRect(-.05,-.06,.1,ly+.06);c.beginPath();c.moveTo(-.05,ly);c.lineTo(.05,ly);S(1)}c.restore();eye();S(.9);   // a heavy lid as it breathes in
+      c.save();c.globalCompositeOperation='lighter';c.globalAlpha*=1-sh;const g=c.createRadialGradient(.004,-.004,0,.004,-.004,.055);g.addColorStop(0,'rgba(150,190,255,.45)');g.addColorStop(1,'rgba(120,160,255,0)');c.fillStyle=g;c.beginPath();c.arc(.004,-.004,.055,0,7);c.fill();c.restore()}
+    c.restore();LW=lw/1.31}
+  c.beginPath();c.moveTo(.018,-.084-.01*u1);c.quadraticCurveTo(.065,-.09-.022*u1,.108,-.068+.004*u1);S(.95);   // a level, watchful brow, arching as it sings
+  mark('head',.02,-.05);mark('nose',.235,-.012);mark('eye',.068,-.04);mark('nape',-.105,-.035);mark('mouth',.2,.075);LW=lw;
+  c.restore();c.restore();if(R){R.eg=eg;R.howl=hold;R.flare=.8*jolt;R.up=up;R.land=land;d._wp=R;d._wpT=T}}
+const SIR_SZ=86;   /* a touch bigger than the guard dogs */
+function drawSiriusBody(c,x,y,z,d){c.save();c.globalCompositeOperation='lighter';const ax=x+d.face*8,ay=y-38,a=c.createRadialGradient(ax,ay,4,ax,ay,66);a.addColorStop(0,'rgba(120,160,255,.28)');a.addColorStop(1,'rgba(90,120,255,0)');c.fillStyle=a;c.beginPath();c.arc(ax,ay,66,0,7);c.fill();c.restore();
+  drawWolf(c,x,y,SIR_SZ,z,d,true);drawSiriusHowl(c,d);
+  {const W=d._wp,eg=W&&W.eg||0;if(eg>.03&&W.eye&&W.head){const GA=c.globalAlpha,e=W.eye,h=W.head;c.save();c.globalCompositeOperation='lighter';   /* it has seen fireflies: the green light in its eye, and a few motes caught round its head */
+    const g=c.createRadialGradient(e[0],e[1],0,e[0],e[1],11);g.addColorStop(0,`rgba(200,255,130,${.6*eg})`);g.addColorStop(1,'rgba(150,255,90,0)');c.fillStyle=g;c.beginPath();c.arc(e[0],e[1],11,0,7);c.fill();
+    for(let k=0;k<3;k++){const a=T*2.4+k*2.1,bl=.5+.5*Math.sin(T*7+k*2.3),mx=h[0]+Math.cos(a)*20,my=h[1]-8+Math.sin(a)*11;c.globalAlpha=GA*eg*bl;const mg=c.createRadialGradient(mx,my,0,mx,my,6);mg.addColorStop(0,'rgba(220,255,150,.9)');mg.addColorStop(1,'rgba(150,255,90,0)');c.fillStyle=mg;c.beginPath();c.arc(mx,my,6,0,7);c.fill()}
+    c.restore()}}
+  if(d.state==='shock'&&d.t<.5&&d._wp&&d._wp.head){const h=d._wp.head,k=d.t,pop=Math.min(1,k/.1),fa=k<.3?1:1-(k-.3)/.2;c.save();c.globalAlpha*=fa;c.lineCap='round';for(const a of [-2.25,-1.57,-.89]){const r0=26,r1=26+12*pop,x0=h[0]+Math.cos(a)*r0,y0=h[1]-12+Math.sin(a)*r0,x1=h[0]+Math.cos(a)*r1,y1=h[1]-12+Math.sin(a)*r1;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.lineWidth=5;c.strokeStyle=OUT;c.stroke();c.lineWidth=2.6;c.strokeStyle='#fff';c.stroke()}c.restore()}   /* comic shock lines */
+  if(d.state==='shock'&&d.t>1.44&&d.t<1.72&&T-(d._shT??-9)>.05){d._shT=T;const tw=d._tw||(d._tw=[]);for(let i=0;i<3;i++){const a=T*13+i*2.1;tw.push({x:x+Math.cos(a)*30,y:y-36+Math.sin(a)*16,t:T})}}   /* shaking off the fright: stardust flies */
+  if(d.state==='heed'&&(d.heedWait||d.heedPh==='notice')){const W=d._wp,k=d.heedWait?0:d.t;if(W&&W.head&&k<.55){const pop=Math.min(1,k/.12),s=pop<1?pop*(1+.5*Math.sin(pop*Math.PI)):1;c.save();c.globalAlpha*=k<.4?1:1-(k-.4)/.15;c.translate(W.head[0],W.head[1]-40);c.scale(s,s);bubble(c,0,0,'!','#3a52c8');c.restore()}}   /* it heard something */
+  {const W=d._wp;if(W&&W.land>.3&&T-(d._lndT??-9)>.6){d._lndT=T;const tw=d._tw||(d._tw=[]);for(let i=0;i<6;i++)tw.push({x:x+(i-2.5)*11+Math.sin(T*31+i)*3,y:y-3-Math.abs(Math.sin(T*17+i*1.7))*8,t:T})}}}   /* a puff of stardust where it lands from its turn */
+function drawSiriusHowl(c,d){const GA0=c.globalAlpha;const W=d._wp;if(!W||!W.mouth||!W.nose||!W.head)return;const h=W.howl||0,hm=d._hm||(d._hm=[]);   /* starlight drifting up out of the howl, and faint rings of sound */
+  const dx=W.nose[0]-W.head[0],dy=W.nose[1]-W.head[1],dl=Math.hypot(dx,dy)||1,ux=dx/dl,uy=dy/dl,an=Math.atan2(uy,ux);
+  if(h>.4&&T-(d._hmT||0)>.075){d._hmT=T;const r1=Math.sin(T*17.3+d.ph*5),r2=Math.sin(T*9.7+d.ph*3);hm.push({x:W.mouth[0]+ux*6,y:W.mouth[1]+uy*6,t:T,vx:ux*22+r1*10,vy:Math.min(-18,uy*30)-14-Math.abs(r2)*14,s:1.3+Math.abs(r1)*1.3,w:r2*3})}
+  if(!hm.length&&h<=.02)return;c.save();c.globalCompositeOperation='lighter';
+  if(h>.02)for(let k=0;k<3;k++){const q=((T*1.15)+k/3)%1,r=17+40*q;c.globalAlpha=GA0*h*Math.pow(1-q,1.4)*.45*Math.min(1,q/.16);   /* each ring starts clear of the snout and fades in, so none smears over the face or pops in */c.strokeStyle='rgba(190,215,255,1)';c.lineWidth=2.4*(1-q)+.6;c.beginPath();c.arc(W.mouth[0],W.mouth[1],r,an-.55,an+.55);c.stroke()}
+  for(let i=hm.length-1;i>=0;i--){const p=hm[i],tt=T-p.t,a=tt/1.5;if(a<0||a>=1){hm.splice(i,1);continue}const px=p.x+p.vx*tt+Math.sin(tt*5+p.w)*4,py=p.y+p.vy*tt+6*tt*tt,tw=.6+.4*Math.sin(T*9+p.w*3);c.globalAlpha=GA0*Math.pow(1-a,1.3)*.95*tw;sirSpark(c,px,py,p.s*(1-.4*a),'rgba(214,230,255,1)')}
+  c.restore()}   /* a soft halo of starlight, then the wolf */
+function drawSiriusStars(c,x,y,d,al){if(al<=.01)return;const f=d.face,P=(px,py)=>[x+f*px*SIR_SZ,y+py*SIR_SZ],Wp=d._wp&&d._wpT===T?d._wp:null,pts=Wp?{tail:Wp.tail,hip:Wp.hip,back:Wp.back,chest:Wp.chest,nape:Wp.nape,ear:Wp.ear}:{tail:P(-.58,-.16),hip:P(-.27,-.445),back:P(.02,-.5),chest:P(.295,-.335),nape:P(.24,-.62),ear:P(.39,-.86)};   /* the stars sit on the wolf's own joints, so they ride every pose */
+  const hw=Wp?Math.max(Wp.howl||0,Wp.flare||0):0;c.save();c.globalCompositeOperation='lighter';c.globalAlpha*=al;c.lineCap='round';c.strokeStyle=`rgba(185,210,255,${.5+.35*hw})`;c.lineWidth=1.1+.5*hw;c.beginPath();
+  for(const [a,b] of [['tail','hip'],['hip','back'],['back','nape'],['nape','ear'],['back','chest']]){c.moveTo(pts[a][0],pts[a][1]);c.lineTo(pts[b][0],pts[b][1])}c.stroke();
+  for(const k in pts){if(k==='chest')continue;const p=pts[k],tw=.6+.4*Math.sin(T*3+p[0]*.07+p[1]*.05);sirSpark(c,p[0],p[1],(1.5*tw+.5)*(1+.6*hw),'rgba(225,238,255,.95)')}
+  const p=pts.chest,tw=.85+.15*Math.sin(T*5+d.ph),GR=16*(1+.7*hw),gl=c.createRadialGradient(p[0],p[1],0,p[0],p[1],GR);gl.addColorStop(0,'rgba(220,235,255,.9)');gl.addColorStop(.3,'rgba(140,180,255,.35)');gl.addColorStop(1,'rgba(100,140,255,0)');c.fillStyle=gl;c.beginPath();c.arc(p[0],p[1],GR,0,7);c.fill();
+  c.strokeStyle='rgba(235,244,255,.85)';c.lineWidth=1.2;const L=9*tw*(1+.5*hw);c.beginPath();c.moveTo(p[0]-L,p[1]);c.lineTo(p[0]+L,p[1]);c.moveTo(p[0],p[1]-L);c.lineTo(p[0],p[1]+L);c.stroke();
+  c.fillStyle='#fff';c.beginPath();c.arc(p[0],p[1],2.4,0,7);c.fill();c.restore()}   /* the Dog Star itself, worn at the collar */
+function sirDogStar(c,x,y,d,a,boost){if(a<=.01)return;const tw=.85+.15*Math.sin(T*5+d.ph),R=16*(1+boost*.9),gl=c.createRadialGradient(x,y,0,x,y,R);c.save();c.globalCompositeOperation='lighter';c.globalAlpha*=a;
+  gl.addColorStop(0,'rgba(225,238,255,.95)');gl.addColorStop(.3,'rgba(140,180,255,'+(.35+.25*boost)+')');gl.addColorStop(1,'rgba(100,140,255,0)');c.fillStyle=gl;c.beginPath();c.arc(x,y,R,0,7);c.fill();
+  const L=9*tw*(1+boost*1.6);c.strokeStyle='rgba(235,244,255,.9)';c.lineCap='round';c.lineWidth=1.2+boost;c.beginPath();c.moveTo(x-L,y);c.lineTo(x+L,y);c.moveTo(x,y-L);c.lineTo(x,y+L);c.stroke();
+  c.fillStyle='#fff';c.beginPath();c.arc(x,y,2.4+boost*1.2,0,7);c.fill();c.restore()}
+function drawSiriusCatch(c,x,y,d){const GA0=c.globalAlpha;const k=d.t,f=d.face,Wc=d._wp&&d._wpT===T?d._wp.chest:null,cx=Wc?Wc[0]:x+f*.295*SIR_SZ,cy=Wc?Wc[1]:y-.335*SIR_SZ,cr=Wc?0:(d.crouch||0)*7;   /* the arrest: the lines fold away while it pounces, the star burns, then it all comes back */
+  const al=Wc?(k<AR_POUNCE?1:k<AR_CLEAR?.45:Math.min(1,.45+(k-AR_CLEAR)/.6)):k<AR_POUNCE?1-k/AR_POUNCE:k<AR_CLEAR?0:Math.min(1,(k-AR_CLEAR)/.35);drawSiriusStars(c,x,y,d,al);
+  const q=k<AR_LAND?0:(k-AR_LAND)/.75,bo=q>0&&q<1?Math.pow(1-q,1.6):0;sirDogStar(c,cx,cy+cr,d,1-al,bo);
+  if(q<=0||q>=1)return;const e=easeOut(q);c.save();c.globalCompositeOperation='lighter';
+  c.globalAlpha=GA0*(1-q)*(1-q)*.75;c.strokeStyle='rgba(190,215,255,1)';c.lineWidth=2.4*(1-q)+.6;c.beginPath();c.ellipse(cx,cy+cr,12+58*e,(12+58*e)*.62,0,0,7);c.stroke();   /* a ring of starlight rolls out across the room */
+  for(let i=0;i<4;i++){const an=i*Math.PI/2+.4+q*.5,L=26*(1-q)+6;c.globalAlpha=GA0*(1-q)*.8;c.lineWidth=1.4;c.beginPath();c.moveTo(cx+Math.cos(an)*6,cy+cr+Math.sin(an)*6);c.lineTo(cx+Math.cos(an)*(6+L),cy+cr+Math.sin(an)*(6+L));c.stroke()}
+  for(let i=0;i<7;i++){const an=i/7*Math.PI*2+d.ph+.3,r=14+46*e,sz=(1.9-1.2*q)*(.8+.4*((i*37)%5)/4);c.globalAlpha=GA0*(1-q)*.95;sirSpark(c,cx+Math.cos(an)*r,cy+cr+Math.sin(an)*r*.62-q*10,sz,'rgba(225,238,255,1)')}
+  c.restore()}
+function drawSiriusTrail(c,d,y){const GA0=c.globalAlpha;   /* the way ahead lights up: stars pop up on the floor in front of it as it walks, joined like a constellation
+     being drawn, and fade as it steps over them. The path stops where it will turn, marked with a ring. A soft pool of starlight rides ahead */
+  const ps=d._ps||(d._ps=[]),f=d.face,walking=!!d.step&&!d.step.v,X=cc=>cellX0(cc)+ROOM/2,L0=Math.min(X(d.lo),X(d.hi)),L1=Math.max(X(d.lo),X(d.hi)),inS=x=>x>=L0-1&&x<=L1+1;
+  const add=(x,k,dl)=>{if(inS(x)){ps.push({x,y:y+(k%2?2.5:-2),t:T+dl,ph:k*1.7+d.ph,leg:d._leg});return true}if(!d._pEnd){d._pEnd=true;ps.push({x:f>0?L1:L0,y:y+.5,t:T+dl,ph:k,leg:d._leg,end:true})}return false};
+  if(walking){const dist=d._dist||0;
+    if(!ps.some(q=>!q.passT)){d._leg=(d._leg||0)+1;d._pd=dist;d._pEnd=false;for(let k=0;k<8;k++)add(d.x+f*(34+22*k),k,k*.05)}   // setting off: the path draws itself outward, star by star
+    else if(dist-(d._pd??dist)>=22){d._pd=dist;d._pk=(d._pk||0)+1;add(d.x+f*188,d._pk,0)}}
+  for(const q of ps)if(!q.passT&&(q.x-d.x)*f<16)q.passT=T;
+  for(let i=ps.length-1;i>=0;i--)if(ps[i].passT&&T-ps[i].passT>.5)ps.splice(i,1);
+  const mvA=d._mv??(walking?1:0);
+  if(ps.length||mvA>.02){c.save();c.globalCompositeOperation='lighter';
+    const eg=(d._wp&&d._wp.eg)||0,mixc=(a,b)=>a.map((v,i)=>Math.round(v+(b[i]-v)*eg)).join(','),cS=mixc([236,244,255],[236,255,170]),cL=mixc([180,208,255],[200,245,140]),cG=mixc([140,175,255],[170,240,110]);
+    if(mvA>.02){const far=f>0?L1-d.x:d.x-L0,dEnd=Math.max(30,Math.min(176,far+6)),N=6;   // the light reaches on ahead, dimming, as far as the turn: a chain of soft pools that slides in as the turn comes closer (none of them pops out)
+      for(let i=0;i<N;i++){const t=i/(N-1),dx=30+(dEnd-30)*t,R0=(46-10*t)*(dEnd<90?.75+.25*dEnd/90:1),k=.5*(1-.82*t),gx=d.x+f*dx;c.save();c.translate(gx,y-4);c.scale(1,.17);   /* (lifted and flattened, so it fades out on the boards before the floor's front beam, which would cut it off) */const g=c.createRadialGradient(0,0,2,0,0,R0+12*eg);g.addColorStop(0,`rgba(${cG},${(.24+.12*eg)*mvA*k})`);g.addColorStop(1,'rgba(100,140,255,0)');c.fillStyle=g;c.beginPath();c.arc(0,0,R0+12*eg,0,7);c.fill();c.restore()}}
+    const al=q=>{const a=T-q.t;if(a<0)return 0;let v=Math.min(1,a/.16);if(q.passT)v*=Math.max(0,1-(T-q.passT)/.45);return v};
+    c.lineCap='round';c.strokeStyle=`rgba(${cL},1)`;c.lineWidth=1.2+.4*eg;
+    for(let i=0;i<ps.length-1;i++){const A=ps[i],B=ps[i+1];if(A.leg!==B.leg)continue;const v=Math.min(al(A),al(B));if(v<=0)continue;c.globalAlpha=GA0*.42*v;c.beginPath();c.moveTo(A.x,A.y);c.lineTo(B.x,B.y);c.stroke()}
+    for(const q of ps){const v=al(q);if(v<=0)continue;const a=T-q.t,pop=Math.min(1,a/.16),sc=pop<1?pop*(1+.6*Math.sin(pop*Math.PI)):1,tw=.75+.25*Math.sin(T*6+q.ph),r=(q.end?3.1:2.3)*sc*tw*(q.passT?1-.4*Math.min(1,(T-q.passT)/.45):1);
+      c.globalAlpha=GA0*v*.5;const g=c.createRadialGradient(q.x,q.y,0,q.x,q.y,r*4);g.addColorStop(0,'rgba(170,200,255,.9)');g.addColorStop(1,'rgba(120,160,255,0)');c.fillStyle=g;c.beginPath();c.arc(q.x,q.y,r*4,0,7);c.fill();
+      c.globalAlpha=GA0*v;sirSpark(c,q.x,q.y,r*(1+.25*eg),`rgba(${cS},1)`);
+      if(a<.4){c.globalAlpha=GA0*.55*(1-a/.4);c.lineWidth=1.2;c.beginPath();c.ellipse(q.x,q.y,3+16*(a/.4),(3+16*(a/.4))*.32,0,0,7);c.stroke()}   // each one pops in with a ripple on the floor
+      if(q.end&&!q.passT){c.globalAlpha=GA0*v*(.55+.3*Math.sin(T*4));c.lineWidth=1.1;c.beginPath();c.ellipse(q.x,q.y,10,3.2,0,0,7);c.stroke()}}   // where it will turn
+    c.restore()}
+  if(!d._tw||!d._tw.length)return;c.save();c.globalCompositeOperation='lighter';for(let i=d._tw.length-1;i>=0;i--){const p=d._tw[i],a=(T-p.t)/1.3;if(a>=1||a<0){d._tw.splice(i,1);continue}c.globalAlpha=GA0*(1-a)*(1-a)*.8;sirSpark(c,p.x,p.y-a*8,1.6*(1-a*.5),'rgba(200,225,255,1)')}c.restore()}   /* the stardust puff from a hop */
+function drawSiriusRoute(c){for(const d of DOGS){if(!d.star||d.gone)continue;const f=d.f,lo=d.lo,hi=d.hi,x0=cellX0(lo)+ROOM/2,x1=cellX0(hi)+ROOM/2,y=floorBottom(f)-5;
+  c.save();c.globalCompositeOperation='lighter';let i=0;
+  for(let x=x0;x<=x1+.1;x+=25,i++){const cc=Math.floor((x-BAL)/ROOM)+1;if(!fogAt(f,cc).disc)continue;const tw=.5+.5*Math.sin(T*2.2+i*1.7);c.globalAlpha=.2+.25*tw;sirSpark(c,x,y,1.4+.5*tw,'rgba(170,200,255,1)')}
+  for(const xe of [x0,x1]){const cc=Math.floor((xe-BAL)/ROOM)+1;if(!fogAt(f,cc).disc)continue;c.globalAlpha=.42;for(let k=0;k<5;k++){const an=T*.6+k/5*Math.PI*2;sirSpark(c,xe+Math.cos(an)*10,y-2+Math.sin(an)*3,1.2,'rgba(200,220,255,1)')}}
+  c.restore()}}
+function guardFogA(d){const st=d.step;if(!st||st.v||st.c1==null)return 1;const dir=Math.sign(st.x1-st.x0)||d.face,to=st.c1,from=to-dir,f=d.cell.f,dist=Math.abs(d.x-cellX0(Math.max(from,to))),o=st.moved?fogAt(f,from):fogAt(f,to);
+  return o&&!o.disc?Math.min(1,dist/70):1}   /* walking into a room nobody's found yet it fades into the dark as it nears the doorway; coming out of one it fades back in */
+function drawDogs(c,z,front){if(!front)drawSiriusRoute(c);
   const asleep=d=>d.state==='sleep'||d.state==='lie';   // sleeping dogs first, so an awake dog walking past is drawn in front
   for(const d of [...DOGS.filter(asleep),...DOGS.filter(d=>!asleep(d))]){if(d.gone)continue;const f=d.cell.f,cc=d.cell.c;if(!fogAt(f,cc).disc){DOG_FADE.set(d,{a:0,lt:T});continue}if((d.state==='catch')!==!!front)continue;
     {const fd=DOG_FADE.get(d);if(!fd)DOG_FADE.set(d,{a:1,lt:T});else{fd.a=Math.min(1,fd.a+Math.max(0,T-fd.lt)/.4);fd.lt=T}}   /* walking out of a room you haven't found yet: it fades in instead of popping up */
-    const fa=DOG_FADE.get(d).a;c.save();if(fa<1)c.globalAlpha*=fa*fa*(3-2*fa);try{
+    const fa=Math.min(DOG_FADE.get(d).a,guardFogA(d));c.save();if(fa<1)c.globalAlpha*=fa*fa*(3-2*fa);try{
     let fy=floorBottom(f)-22;const st=d.step;
     if(st&&st.v){const q=Math.min(1,st.t/st.dur),w=DV_WIND/st.dur;d.look=0;
       if(q<0){const p=(st.t+DV_LOOK)/DV_LOOK;fy=floorBottom(st.f0)-22;d.crouch=0;d.look=(st.f1>st.f0?-1:1)*easeOut(Math.min(1,p/.4))}   // peeks at the floor it's about to jump to
@@ -5080,7 +5451,7 @@ function drawDogs(c,z,front){
     c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(d.x+(d.lunge||0)*d.face,fy+14,30*(1-(d.hop||0)/90),5,0,0,7);c.fill();
     {const cfz=d.state==='search'&&d.outside,f0=d.face;if(cfz)d.face=f0*dogConfFace(d.t);const pn=d.pin!=null?arBite(d.pin):null,m0=d.mouth,pq=d.state==='catch'&&d.t>=AR_POUNCE&&d.t<AR_LAND?(d.t-AR_POUNCE)/(AR_LAND-AR_POUNCE):-1;if(pn)d.mouth=pn.mouth;
       if(pq>=0)d.air={k:pq,up:false};   // airborne legs through the pounce: push off, tuck, reach down onto the cat
-      drawDogAwake(c,d.x+(d.lunge||0)*d.face+arDogDx(d),fy+15-(d.hop||0),78,z,d);d.mouth=m0;d.pin=null;if(pq>=0)d.air=null;if(d.robot)drawBombPack(c,d.x-d.face*6,fy-26+(d._packDy||0),true);d.face=f0}
+      {const bx=d.x+(d.lunge||0)*d.face+arDogDx(d),by=fy+15-(d.hop||0);if(d.star){drawSiriusTrail(c,d,by);drawSiriusBody(c,bx,by,z,d);if(d.state==='catch')drawSiriusCatch(c,bx,by,d);else drawSiriusStars(c,bx,by,d,1)}else drawDogAwake(c,bx,by,78,z,d)}d.mouth=m0;d.pin=null;if(pq>=0)d.air=null;if(d.robot)drawBombPack(c,d.x-d.face*6,fy-26+(d._packDy||0),true);d.face=f0}
     const hy=fy+15-78*.78;
     {const al=d.state!=='catch'&&d.state!=='wake'&&d.alertT>0&&!((LURE_VIS.get(d)||{}).g>0),yl=d.yelpT>0;   /* while the glow is leading it, the green '!' is up, so the red one stays down */
       dogMark(c,d,'!',al,d.x+d.face*10,hy-6,'#c8323c');dogMark(c,d,'!!',yl,d.x-d.face*6,hy-8,'#3a7bd5');   /* heading for where the glow was last seen: the same '?' carries straight on into the search */
@@ -6754,11 +7125,30 @@ function spotByLantern(l,ct){if(tryDisarm(ct,LANTERNS,l,'Watchful Lantern'))retu
   ct.hp=Math.max(0,(ct.hp==null?1:ct.hp)-LAN_DMG*dmgMul(ct));ct.flashT=.2;ct.flashCol='255,40,50';if(dmgMul(ct)<1){ct.shieldT=.35;sfx('shieldHit');ct.flashCol='255,150,150'}   /* the same red hurt flash as every other hit */if(ct.hp<=0)faint(ct)}
 function updateLanterns(dt){for(let i=LANTERNS.length-1;i>=0;i--){const l=LANTERNS[i];l.flash+=dt;if(!lanternOn(l)||lanternWarm(l)<.6)continue;const cyc=Math.floor((T+l.ph)/LAN_P);
   for(const ct of cats){if(!ct.cell||isOut(ct)||ct.escape||ct.dragging)continue;const v=vcellOf(ct);if(v.f!==l.f||v.c!==l.c)continue;if(ct.mv&&ct.mv.type==='jump'&&!ct.mv.crossed&&ct.mv.t>=J_WIND)continue;   /* already leaping out of the room */if(ct['lanSeen'+i]===cyc)continue;ct['lanSeen'+i]=cyc;spotByLantern(l,ct);break}}}
+/* spotting a cat is a whole little scene for the eye, and it outlasts the beam: the eye springs wide with a pinpoint pupil and the lantern
+   jumps on its cord; a fiery iris flashes in and the pupil darts onto the cat and follows it, trembling; then the lid comes down into a
+   slanted glare as the lantern leans over toward the cat; and at last the red fades and the eye settles (or shuts, if the light has gone out) */
+const EYE_SPOT=2.1;
+function lanSway(l){let a=Math.sin(T*1.3+l.ph)*.06,dy=0;const t=l.flash,ct=l.spot;if(!ct||!(t<EYE_SPOT))return{a,dy};
+  let sd=l.sd||1;if(ct.cell&&!isOut(ct)){sd=Math.sign(catWorldPos(ct).x-(cellX0(l.c)+ROOM/2))||sd;l.sd=sd}
+  dy=-7*Math.exp(-t*6.5)*Math.abs(Math.sin(t*12));   /* a start: it hops on its cord */
+  a+=-sd*(.11*sstep((t-.12)/.45)*(1-sstep((t-EYE_SPOT+.6)/.6))+.05*Math.exp(-t*5)*Math.sin(t*16));   /* a startled wobble, then it leans over toward the cat */
+  return{a,dy}}
+function lanEye(l,w,all,cx,ey0,sw){const lit=all?1:(w>.3?1:0);let o=lit,s=0,q=0,px=Math.sin(T*.9+l.ph)*3,py=0,pr=5,ia=0,gl=0;
+  const t=l.flash,ct=l.spot;if(all||!ct||!(t<EYE_SPOT))return{o,s,q,px,py,pr,ia,gl};
+  let ax=0,ay=1;if(ct.cell&&!isOut(ct)){const p=catWorldPos(ct),dx=p.x-cx,dy=p.y-CAT_WORLD*.45-(ey0+44),ca=Math.cos(sw),sa=Math.sin(sw);ax=dx*ca+dy*sa;ay=-dx*sa+dy*ca;const n=Math.hypot(ax,ay)||1;ax/=n;ay/=n}   /* the cat, as the eye sees it (in the lantern's own tilt) */
+  const pop=Math.min(1.25,1-Math.exp(-t*13)*Math.cos(t*20)),g=sstep((t-.5)/.35),rel=sstep((t-EYE_SPOT+.6)/.6);gl=g*(1-rel);
+  o=((lit+(1.3-lit)*pop)*(1-g)+.55*g)*(1-rel)+lit*rel;   /* springs wide, narrows into the glare, then settles back */
+  s=-Math.sign(ax||1)*.62*gl;q=.3*gl;   /* the narrowed lid slants open toward the cat, and the lower lid pushes up into a squint */
+  const lock=sstep(t/.09)*(1-rel),j=.8*(1-sstep(t/.45));
+  px=px*(1-lock)+ax*6.2*lock+Math.sin(t*97)*j;py=ay*3.6*lock+Math.sin(t*71+1)*j*.6;   /* darts onto the cat and follows it, trembling at first */
+  ia=sstep(t/.05)*(1-rel);pr=t<.1?5-3*(t/.1):t<.5?2+1.4*sstep((t-.1)/.4):3.4-.8*g;   /* a pinpoint with the shock, opening as it focuses, tightening in the glare */
+  return{o,s,q,px,py,pr,ia,gl}}
 function drawLanterns(c,list=LANTERNS,all=false){
-  for(const l of list){if(!all&&!fogAt(l.f,l.c).disc)continue;const cx=cellX0(l.c)+ROOM/2,y0=floorTop(l.f),w=all&&l.lit!=null?l.lit:lanternWarm(l),sw=Math.sin(T*1.3+l.ph)*.06,fl=l.flash<.5?1-l.flash/.5:0;
+  for(const l of list){if(!all&&!fogAt(l.f,l.c).disc)continue;const cx=cellX0(l.c)+ROOM/2,y0=floorTop(l.f),w=all&&l.lit!=null?l.lit:lanternWarm(l),LP=all?{a:Math.sin(T*1.3+l.ph)*.06,dy:0}:lanSway(l),sw=LP.a,fl=l.flash<.5?1-l.flash/.5:0;
     if(w>0&&!all){c.save();c.beginPath();c.rect(cellX0(l.c),y0,ROOM,FH);c.clip();c.globalAlpha=Math.min(1,.42*w+.4*fl)/.42*.42;c.globalCompositeOperation='lighter';const R=ROOM*.75;c.drawImage(glowSprite(),cx-R,y0+70-R,R*2,R*2);c.restore()}
-    c.save();c.translate(cx,y0);c.rotate(sw);c.lineJoin='round';
-    c.beginPath();c.moveTo(0,0);c.lineTo(0,18);c.lineWidth=4;c.strokeStyle=OUT;c.stroke();c.lineWidth=2;c.strokeStyle='#5a3a1e';c.stroke();
+    c.save();c.translate(cx,y0+LP.dy);c.rotate(sw);c.lineJoin='round';
+    c.beginPath();c.moveTo(0,-LP.dy);c.lineTo(0,18);c.lineWidth=4;c.strokeStyle=OUT;c.stroke();c.lineWidth=2;c.strokeStyle='#5a3a1e';c.stroke();
     rr(c,-14,16,28,7,2);c.fillStyle='#2a1c10';c.fill();c.lineWidth=2;c.strokeStyle=OUT;c.stroke();rr(c,-14,66,28,7,2);c.fill();c.stroke();
     // paper body with ribs
     const body=()=>{c.beginPath();c.moveTo(-14,23);c.bezierCurveTo(-30,30,-30,58,-14,66);c.lineTo(14,66);c.bezierCurveTo(30,58,30,30,14,23);c.closePath()};
@@ -6766,9 +7156,18 @@ function drawLanterns(c,list=LANTERNS,all=false){
     c.save();body();c.clip();c.strokeStyle='rgba(90,40,20,.4)';c.lineWidth=1.2;for(let k=1;k<6;k++){const yy=23+k*7.2;c.beginPath();c.moveTo(-30,yy);c.lineTo(30,yy);c.stroke()}c.restore();
     body();c.lineWidth=2.6;c.strokeStyle=OUT;c.stroke();
     // the painted eye: wide open and glowing when lit, a sleepy line when dark
-    if(w>.3||all&&w>0){c.beginPath();c.moveTo(-12,44);c.quadraticCurveTo(0,32,12,44);c.quadraticCurveTo(0,56,-12,44);c.fillStyle='#fff6e0';c.fill();c.lineWidth=2;c.strokeStyle=OUT;c.stroke();
-      const lk=fl>0?0:Math.sin(T*.9+l.ph)*3;c.beginPath();c.arc(lk,44,5,0,7);c.fillStyle=fl>0?'#e0302a':'#2a1c10';c.fill();c.beginPath();c.arc(lk-1.5,42.5,1.4,0,7);c.fillStyle='#fff';c.fill()}
-    else{c.beginPath();c.moveTo(-11,44);c.quadraticCurveTo(0,50,11,44);c.lineWidth=2.4;c.strokeStyle='#4a2a14';c.stroke();for(const lx of [-7,0,7]){c.beginPath();c.moveTo(lx,47.5);c.lineTo(lx,51);c.lineWidth=1.6;c.stroke()}}
+    {const E=lanEye(l,w,all,cx,y0+LP.dy,sw);
+      if(E.o<.1){c.beginPath();c.moveTo(-11,44);c.quadraticCurveTo(0,50,11,44);c.lineWidth=2.4;c.strokeStyle='#4a2a14';c.stroke();for(const lx of [-7,0,7]){c.beginPath();c.moveTo(lx,47.5);c.lineTo(lx,51);c.lineWidth=1.6;c.stroke()}}
+      else{const W=12+2*Math.max(0,E.o-1),up=8*E.o,dn=8*(.8+.2*Math.min(1,E.o))*(1-E.q),sl=E.s;
+        const lid=()=>{c.moveTo(-W,44);c.bezierCurveTo(-W*.5,44-up*(1+sl),W*.5,44-up*(1-sl),W,44)},eye=()=>{c.beginPath();lid();c.bezierCurveTo(W*.5,44+dn,-W*.5,44+dn,-W,44);c.closePath()};
+        eye();c.fillStyle='#fff6e0';c.fill();c.save();eye();c.clip();const px=E.px,py=44+E.py;
+        c.beginPath();c.arc(px,py,5,0,7);c.fillStyle='#2a1c10';c.fill();
+        if(E.ia>0){c.globalAlpha=E.ia;const g=c.createRadialGradient(px-1.2,py-1.2,.5,px,py,6);g.addColorStop(0,'#ffd76e');g.addColorStop(.55,'#ff6a2a');g.addColorStop(1,'#c2241b');c.fillStyle=g;c.beginPath();c.arc(px,py,5.6,0,7);c.fill();c.lineWidth=1.1;c.strokeStyle='rgba(90,12,10,.85)';c.stroke();
+          c.beginPath();c.arc(px,py,E.pr,0,7);c.fillStyle='#160a0a';c.fill();c.globalAlpha=1}   /* the fiery iris it flashes at a cat */
+        c.beginPath();c.arc(px-1.6,py-1.6,1.4,0,7);c.fillStyle='#fff';c.fill();
+        if(E.gl>0){c.globalAlpha=.28*E.gl;c.beginPath();c.moveTo(-W,44);c.bezierCurveTo(-W*.5,44-up*(1+sl)+3.2,W*.5,44-up*(1-sl)+3.2,W,44);c.bezierCurveTo(W*.5,44-up*(1-sl)-6,-W*.5,44-up*(1+sl)-6,-W,44);c.fillStyle='#5a2a10';c.fill();c.globalAlpha=1}   /* the heavy lid's shadow along the top of the eye */
+        c.restore();eye();c.lineWidth=2;c.strokeStyle=OUT;c.stroke();
+        if(E.gl>0){const th=3.6*E.gl;c.beginPath();lid();c.bezierCurveTo(W*.5,44-up*(1-sl)-th,-W*.5,44-up*(1+sl)-th,-W,44);c.closePath();c.fillStyle=OUT;c.fill()}}}   /* the narrowed lid as a heavy brushstroke: thick in the middle, tapering to the corners */
     c.restore();
     if(fl>0){c.save();c.translate(cx+30,y0+40-(1-fl)*12);c.globalAlpha=fl;c.font='900 20px NekoBaloo,system-ui,-apple-system,sans-serif';c.textAlign='center';c.lineJoin='round';c.lineWidth=6;c.strokeStyle=OUT;c.strokeText('SPOTTED!',0,0);c.fillStyle='#ffb03a';c.fillText('SPOTTED!',0,0);c.restore()}}}
 
@@ -6776,7 +7175,7 @@ function drawLanterns(c,list=LANTERNS,all=false){
    rays burst off the lantern and an alert mark pops up over the cat's head */
 const SPOT_T=1.25;
 function drawLanternSpot(c){for(const l of LANTERNS){const ct=l.spot,t=l.flash;if(!ct||t>=SPOT_T||!fogAt(l.f,l.c).disc)continue;
-  const ex=cellX0(l.c)+ROOM/2-Math.sin(Math.sin(T*1.3+l.ph)*.06)*44,ey=floorTop(l.f)+44,p=catWorldPos(ct),bx=p.x,by=p.y-CAT_WORLD*.45,fx=p.x,fy=p.y+2;
+  const LP=lanSway(l),ex=cellX0(l.c)+ROOM/2-Math.sin(LP.a)*44,ey=floorTop(l.f)+LP.dy+Math.cos(LP.a)*44,p=catWorldPos(ct),bx=p.x,by=p.y-CAT_WORLD*.45,fx=p.x,fy=p.y+2;
   const a=t<.07?t/.07:Math.max(0,1-(t-.07)/(SPOT_T-.07)),flick=.85+.15*Math.sin(t*70);
   c.save();c.beginPath();c.rect(cellX0(l.c),floorTop(l.f),ROOM,FH);c.clip();c.globalCompositeOperation='lighter';
   // the beam: a searchlight cone from the eye down to the floor around the cat
@@ -7978,7 +8377,7 @@ function openDogInfo(d){const I=HD_INFO[d.name];if(!I)return;modalOpen=true;info
   infoEl.classList.remove('trapInfo');infoEl.classList.add('dogInfo');infoEl.querySelector('.badge').style.background=d.collar;dogPortraitInto(infoEl.querySelector('canvas'),d);
   {let me=infoEl.querySelector('.mood');if(!me){me=document.createElement('div');me.className='mood';infoEl.querySelector('.sub').after(me)}const s=hdStatus(d);me.textContent=`Right now: ${s[0]} ${s[1]}`;me.style.display=''}
   for(const s of ['.hero','.inTeam']){const e=infoEl.querySelector(s);if(e)e.style.display='none'}
-  infoEl.style.display='flex';const card=infoEl.querySelector('.card');card.style.animation='none';void card.offsetWidth;card.style.animation=''}
+  infoEl.style.display='flex';const card=infoEl.querySelector('.card');card.style.animation='none';void card.offsetWidth;card.style.animation='';fitInfoCard()}
 
 function updateHub(dt){
   if(hubRoomsDirty)hubFixRooms();
@@ -8178,7 +8577,7 @@ function hubDown(e){if(modalOpen||trans||finding||!BOOT.done)return;hubIntro=nul
   if(hubPtrs.size===1&&MODE==='hub'){const h=hubCatAt(e.clientX,e.clientY)||hubDogAt(e.clientX,e.clientY);if(h){if(h.isDog)hdTouch(h);else{h.react={t:0};h.hop=0;h.tagT=TAG_T;sfx('mew',h.slot);if(h.act==='nap'){h.blink=0;hubPick(h,true)}}hubPress={h,pid:e.pointerId,t0:performance.now(),x0:e.clientX,y0:e.clientY}}else hubPress=null}else hubPress=null;
   if(hubPtrs.size===1)hubDrag={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,moved:false,lt:performance.now()};
   else{const [a,b]=[...hubPtrs.values()];hubPinch={d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,my:(a.y+b.y)/2};hubDrag=null}}
-function secCancel(){const d=secDrag;if(!d)return;if(d.picked&&d.from)myTraps.push({type:d.type,f:d.from.f,c:d.from.c});secDrag=null;secTray.classList.remove('dragging');refreshSec()}
+function secCancel(){const d=secDrag;if(!d)return;if(d.picked&&d.from)myTraps.push(d.type==='sirius'?{type:d.type,f:d.from.f,c:d.from.c,e:sirEndFrom(d.from.c,d.eo)}:{type:d.type,f:d.from.f,c:d.from.c});secDrag=null;secTray.classList.remove('dragging');refreshSec()}
 function hubMove(e){const p=hubPtrs.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;
   if(hubCarry&&hubCarry.carry&&hubCarry.carry.pid===e.pointerId){const C=hubCarry.carry;hubDangleVel(C,e.clientX);C.x=e.clientX;C.y=e.clientY;return}
   if(hubPress&&hubPress.pid===e.pointerId&&Math.hypot(e.clientX-hubPress.x0,e.clientY-hubPress.y0)>8)hubPress=null;
@@ -8228,7 +8627,7 @@ function openInfo(h){const d=CAT_INFO[h.k.name];if(!d)return;modalOpen=true;info
   {let me=infoEl.querySelector('.mood');if(!me){me=document.createElement('div');me.className='mood';infoEl.querySelector('.sub').after(me)}const md=MOODS[moodOf(h.k.name,h)];me.textContent=`Mood today: ${md.label} ${md.icon}`;me.style.display=h.slot!=null&&hubCats.includes(h)?'':'none'}
   {const card=infoEl.querySelector('.card');
     let it=card.querySelector('.inTeam');if(!it){it=document.createElement('div');it.className='inTeam';it.textContent='IN TEAM';card.appendChild(it)}it.style.display=hubCats.includes(h)&&team.includes(h.k.name)?'':'none'}
-  infoEl.style.display='flex';const card=infoEl.querySelector('.card');card.style.animation='none';void card.offsetWidth;card.style.animation=''}
+  infoEl.style.display='flex';const card=infoEl.querySelector('.card');card.style.animation='none';void card.offsetWidth;card.style.animation='';fitInfoCard()}
 const TRAP_FLAVOR={cans:'Empty cat-food tins strung on a cord. Brush past them and the whole house hears it.',
   caltrops:'Little iron spikes scattered across the floor. Every step stings.',
   shroom:'A pretty purple mushroom that puffs out sickly spores.',
@@ -8248,13 +8647,14 @@ const TRAP_FLAVOR={cans:'Empty cat-food tins strung on a cord. Brush past them a
   haunter:'The old house dog never really left. It just got a bit see-through.',
   drum:'A tiny storm in a raindrop. It means well. Mostly.',
   rail:'It never chases. It waits for you to jump.',
+  sirius:'One room left and one room right,\nthe brightest watch that keeps the night.\n\nEvery third turn, like a bell,\nhe howls the hour. All is well.\n\nHe\'ll hurry when a firefly glows:\na fallen star, for all he knows.',   /* a poem: its verses are split at the blank lines */
   alarm:'A brass bell and a red beacon wired to the floorboards. Subtle it is not.',
   bomber:'Fresh off the factory line. Wags its tail, beeps, and is very, very explosive.'};
 function openTrapInfo(d){modalOpen=true;const L=LEAGUES[d.league-1];
-  infoEl.querySelector('h2').textContent=d.name;infoEl.querySelector('.sub').textContent=`Trap · ${L.name}`;infoEl.querySelector('.bio').textContent=TRAP_FLAVOR[d.id]||'';
+  infoEl.querySelector('h2').textContent=d.name;infoEl.querySelector('.sub').textContent=`Trap · ${L.name}`;{const bio=infoEl.querySelector('.bio'),tx=TRAP_FLAVOR[d.id]||'',poem=tx.includes('\n');bio.classList.toggle('poem',poem);bio.textContent=poem?'':tx;if(poem)for(const v of tx.split('\n\n')){const e=document.createElement('div');e.textContent=v;bio.appendChild(e)}}
   infoEl.querySelector('.sk-head b').textContent='How it works';infoEl.querySelector('.tag').textContent=`${d.cost} security pts`;infoEl.querySelector('.skill p').textContent=d.desc;
   infoEl.classList.remove('dogInfo');infoEl.classList.add('trapInfo');infoEl.querySelector('.badge').style.background='#e8a33a';const cv2=infoEl.querySelector('canvas');cv2.width=cv2.height=250;trapIcon(cv2,d.id);
-  infoEl.style.display='flex';const card=infoEl.querySelector('.card');card.style.animation='none';void card.offsetWidth;card.style.animation=''}
+  infoEl.style.display='flex';const card=infoEl.querySelector('.card');card.style.animation='none';void card.offsetWidth;card.style.animation='';fitInfoCard()}
 /* each cat's catchphrase: their personality in a line, said when they arrive */
 const CAT_QUOTE={Mochi:'Snacks first. Heists second. Actually... snacks during.',Kumo:'Blink and you\'ll miss me. Really. Try it.',Hana:'Go on, hit me. I dare you.',Shadow:'...',Miru:'I see everything. Absolutely everything.',
   Nyakula:'I never break a thing, darling. I simply ask it to sleep.',Kagi:'No lock has ever told me no. Well. Once.'};
@@ -8296,6 +8696,10 @@ function crewHold(b,k,i){let tm=null,x0=0,y0=0;const stop=()=>{clearTimeout(tm);
   b.addEventListener('pointermove',e=>{if(tm&&Math.hypot(e.clientX-x0,e.clientY-y0)>10)stop()});
   for(const ev of ['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,stop);
   b.addEventListener('contextmenu',e=>e.preventDefault())}
+function fitInfoCard(){const card=infoEl.querySelector('.card');if(!card||infoEl.style.display!=='flex')return;const bio=infoEl.querySelector('.bio');card.style.zoom='';
+  if(bio){bio.style.fontSize='';if(bio.classList.contains('poem')&&bio.scrollWidth>bio.clientWidth+1){const fs=parseFloat(getComputedStyle(bio).fontSize)||13.5;bio.style.fontSize=Math.max(10.5,fs*bio.clientWidth/bio.scrollWidth*.98).toFixed(2)+'px'}}
+  const av=innerHeight-48,h=card.offsetHeight;if(h>av)card.style.zoom=Math.max(.6,av/h).toFixed(3)}   /* (48: the overlay's padding and the card's drop shadow) */
+addEventListener('resize',()=>{if(infoEl.style.display==='flex')fitInfoCard()});
 function closeCrewInfo(){infoDog=null;infoEl.style.display='none';infoEl.style.zIndex='';infoFromTeam=false;if(infoCat){infoCat.tagT=Math.max(infoCat.tagT||0,TAG_T-.2);infoCat=null}}
 function openTeam(){modalOpen=true;const grid=teamEl.querySelector('.grid');clearEl(grid);const fresh=new Set(prog.get('newCats',[]));if(fresh.size){prog.set('newCats',[]);saveProg();teamNudgeUI()}   /* the button's dot carries over as NEW tags on the cats themselves */
   COATS.map((k,i)=>[k,i]).sort((a,b)=>(CAT_LEAGUE[a[0].name]||9)-(CAT_LEAGUE[b[0].name]||9)||a[1]-b[1]).forEach(([k,i])=>{if(!owns(k.name))return;const b=document.createElement('button');b.className='tm';   /* ordered by the league each cat comes from */b.dataset.n=k.name;const cv2=document.createElement('canvas');cv2.width=160;cv2.height=160;b.appendChild(cv2);
@@ -8671,11 +9075,16 @@ const TRAP_DEFS=[
   {id:'bomber',name:'Bomber Dog',cost:5,price:1300,league:4,desc:'A robot guard that hunts like a dog, only faster, and explodes on contact. One use.'},
   {id:'drum',name:'Lightning Spirit',cost:4,price:1300,league:5,desc:'Strikes a cat that walks in, hurting and stunning it. The thunder carries along its floor, and up and down.'},
   {id:'rail',name:'Rail Cannon',cost:4,price:1500,league:5,desc:'Aims only up and down. A cat that jumps or drops out of its room is shot as it lands, for heavy damage.'},
-  {id:'alarm',name:'Alarm',cost:5,price:1440,league:5,desc:'Goes off when a cat walks in, and every sleeping guard comes running.'}];
+  {id:'alarm',name:'Alarm',cost:5,price:1440,league:5,desc:'Goes off when a cat walks in, and every sleeping guard comes running.'},
+  {id:'sirius',name:'Sirius',cost:6,price:1600,league:5,desc:'He never sleeps, pacing his room and the rooms on either side. Any cat he reaches is caught. Noise draws him over to look, but never off his beat.'}];
 TRAP_DEFS.forEach(d=>{if(!d.league)d.league=1});
+/* traps that are made but not out yet: kept out of the shop and its news, and a teaser shows in their place. Their gameplay is already in the
+   game, so releasing one is just taking it off this list: nothing about a heist changes, and replays stay current */
+const SOON_TRAPS=new Set(['sirius']),trapLive=id=>!SOON_TRAPS.has(id);
+const DEV_SOON=false;
 const SEC_LIMIT=40;
 let OWNED_TRAPS=prog.get('ownedTraps',['cans','caltrops']);
-TRAP_DEFS.forEach(d=>Object.defineProperty(d,'unlocked',{get:()=>OWNED_TRAPS.includes(d.id)}));
+TRAP_DEFS.forEach(d=>Object.defineProperty(d,'unlocked',{get:()=>OWNED_TRAPS.includes(d.id)&&(trapLive(d.id)||DEV_SOON)}));
 // the vault and guard dogs are placed for you and can't be moved
 const MY_VAULT={f:VF,c:VC},MY_DOGS=DOGS.map(d=>({...d,state:'sleep',x:dogHomeX(d)}));
 try{const L=JSON.parse(localStorage.getItem('myBaseFixed')||'null');if(L&&L.vault&&Array.isArray(L.dogs)&&L.dogs.length===MY_DOGS.length){Object.assign(MY_VAULT,L.vault);L.dogs.forEach((p,i)=>{MY_DOGS[i].f=p.f;MY_DOGS[i].c=p.c;MY_DOGS[i].x=dogHomeX(MY_DOGS[i])})}}catch(e){}
@@ -8710,12 +9119,12 @@ function applyEv(e){const [,ty,a,b,c2,d2]=e,ct=cats[a];
   if(ty==='h')SIMHELD=a;else if(ty==='m'&&ct)moveCat(ct,b,c2,d2);else if(ty==='s')selectCat(a<0?null:cats[a]);else if(ty==='d'&&ct)deployCat(ct,b);else if(ty==='i')doInteract();else if(ty==='n'&&ct)netTap(ct)}
 try{if(location.hash==='#heist')OPP=JSON.parse(SS.getItem('opp')||'null')}catch(e){}
 const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r('timeout'),ms))]);
-const TRAP_IDS=new Set(['cans','caltrops','shroom','light','banana','jar','apple','hornet','ice','net','tatami','balloon','bomber','alarm','windup','haunter','lantern','drum','laser','phantom','rail']);
+const TRAP_IDS=new Set(['cans','caltrops','shroom','light','banana','jar','apple','hornet','ice','net','tatami','balloon','bomber','alarm','windup','haunter','lantern','drum','laser','phantom','rail','sirius']);
 // someone else's layout is untrusted: keep only known traps on real rooms, one piece per room, within the points limit
 function cleanBase(d){if(!d||!Array.isArray(d.traps)||!d.vault||!Array.isArray(d.dogs))return null;const okCell=o=>o&&Number.isInteger(o.f)&&Number.isInteger(o.c)&&o.f>=0&&o.f<FLOORS&&o.c>=1&&o.c<=NC-2;
   const used=new Set(),take=o=>{const k=o.f+','+o.c;if(used.has(k))return false;used.add(k);return true};
   if(!okCell(d.vault)||!take(d.vault))return null;const dogs=d.dogs.filter(okCell).slice(0,3);if(dogs.length!==3||!dogs.every(take))return null;
-  let pts=0;const traps=[];for(const o of d.traps.slice(0,40)){if(!okCell(o)||!TRAP_IDS.has(o.type))continue;const c=trapCost(o.type);if(pts+c>SEC_LIMIT||!take(o))continue;pts+=c;traps.push({type:o.type,f:o.f,c:o.c})}
+  let pts=0;const traps=[];for(const o of d.traps.slice(0,40)){if(!okCell(o)||!TRAP_IDS.has(o.type))continue;const c=trapCost(o.type);if(pts+c>SEC_LIMIT||!take(o))continue;pts+=c;traps.push(trapOut(o))}
   return{traps,vault:{f:d.vault.f,c:d.vault.c,d:vdClamp(d.vault.d)},dogs:dogs.map(g=>({f:g.f,c:g.c}))}}
 // ---- online backend: Claude when running as a Claude artifact, Firebase everywhere else (website, phone and desktop builds) ----
 // Firebase settings live in the NEKO_FIREBASE block at the top of this file. With none set, the game simply plays offline.
@@ -8925,7 +9334,7 @@ function pubWrite(){const L=pubLayout(),mk=av=>{const d={traps:L.traps,vault:{f:
 function publishBase(){if(pubBlocked())return;clearTimeout(pubT);pubT=setTimeout(()=>{try{pubWrite().catch(()=>{})}catch(e){PUB_ERR=String(e&&e.message||e)}},800)}
 async function publishNow(){const why=pubBlocked();if(why)throw new Error(why);clearTimeout(pubT);await pubWrite()}
 const CPU_NAMES=['Lord Tanuki','Lady Kitsune','Old Man Kappa','Baron Fugu','Madam Koi','Sir Hachi','Auntie Tsuru','Count Mogura','Duchess Usagi','Master Kame'];
-const LEAGUE_TRAPS={1:['cans','caltrops','shroom'],2:['windup','light','banana','jar','apple'],3:['hornet','ice','tatami','net','laser'],4:['haunter','lantern','balloon','bomber','phantom'],5:['drum','alarm','rail']};
+const LEAGUE_TRAPS={1:['cans','caltrops','shroom'],2:['windup','light','banana','jar','apple'],3:['hornet','ice','tatami','net','laser'],4:['haunter','lantern','balloon','bomber','phantom'],5:['drum','alarm','rail']};   /* (Sirius never appears in CPU manors) */
 const NOISY=new Set(['cans','banana','net','balloon','alarm','windup','lantern','drum','laser']);
 // computer manors: 10 per league, built the way a good player builds (vault tucked away, a crowd of traps on the approach to it, the rest
 // scattered on the routes in, noisy traps next to a guard). Difficulty climbs with the league: more of the 40 points spent, a tighter crowd
@@ -9069,7 +9478,7 @@ function flushRaids(){if(!ONLINE||!MYID||raidFlushing)return;const q=(prog.get('
   Promise.all(q.map(r=>Promise.resolve().then(()=>ONLINE.doc('raids/'+r.id).set(r.doc)).then(()=>drop(r.id)).catch(e=>{if(e&&e.code==='permission-denied')drop(r.id)})))   // denied = it's already on the server (records can't be overwritten) or was refused: stop retrying
     .finally(()=>{raidFlushing=false})}
 addEventListener('online',()=>{try{flushRaids()}catch(e){}});
-const GAME_V=60; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
+const GAME_V=61; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
 const RAID_KEEP_DAYS=30,RAID_KEEP_MAX=40,REPLAY_KEEP=10;   // the log lists up to 40 break-ins from the last 30 days; only the newest 10 keep a replay (and a copy on the server)
 function raidList(){const h=(prog.get('raidHist',[])||[]).filter(x=>x&&!RAIDS.some(r=>r.id===x.id));return[...RAIDS,...h].sort((a,b)=>b.at-a.at).slice(0,RAID_KEEP_MAX)}
 const DEF_WIN=12,DEF_LOSS=10; // your rank when someone raids you, at equal ranks: + for a base that held, - for a robbery
@@ -9123,12 +9532,13 @@ function replayEnd(win,ct){sfx(win?'lose':'win');const ov=document.getElementByI
 function applyTestBase(){applyBase({traps:myTraps,vault:{f:MY_VAULT.f,c:MY_VAULT.c,d:vaultDesign},dogs:MY_DOGS.map(d=>({f:d.f,c:d.c}))})}
 function applyBase(B){AI_BASE=B;
   const lists=[TRAPS,CALTROPS,SHROOMS,LIGHTS,BANANAS,TREES,NESTS,ICES,NETS,TATAMI,BALLOONS,ALARMS,WINDUPS,HAUNTERS,LANTERNS,DRUMS,LASERS,PHANTOMS,JARS,RAILS];for(const L of lists)L.length=0;THRALLS.length=0;laserFx.length=0;
-  for(let i=DOGS.length-1;i>=0;i--)if(DOGS[i].robot)DOGS.splice(i,1);
+  for(let i=DOGS.length-1;i>=0;i--)if(DOGS[i].robot||DOGS[i].star)DOGS.splice(i,1);
   B.traps.forEach((o,i)=>{const f=o.f,c=o.c,ph=i*1.3;({
     cans:()=>TRAPS.push({f,c,t:9,hits:0,seed:i}),caltrops:()=>CALTROPS.push({f,c,spikes:spikeSet(i)}),shroom:()=>SHROOMS.push({f,c,t:9,ph}),
     light:()=>LIGHTS.push({f,c,state:'idle',t:0,flashT:0,last:'y'}),banana:()=>BANANAS.push({f,c,t:9,rot:0}),jar:()=>JARS.push({f,c,t:9,ph,broken:false,shards:[],cat:null}),apple:()=>TREES.push({f,c,apples:1,target:1,next:2,grow:0,shakeT:9,regrow:0,ph}),
     hornet:()=>NESTS.push({f,c,state:'hang',t:0,ph,bugs:[]}),ice:()=>ICES.push({f,c,uses:0,broken:false,t:9,shards:[]}),net:()=>NETS.push({f,c,state:'set',t:0,cat:null,wob:0,dx:0,armed:true}),
     tatami:()=>TATAMI.push({f,c,t:9,dir:1}),alarm:()=>ALARMS.push({f,c,t:9,ph}),windup:()=>WINDUPS.push({f,c,state:'idle',t:0,cat:null,dir:1,tc:c,ph}),drum:()=>DRUMS.push({f,c,t:9,ph}),rail:()=>RAILS.push({f,c,t:9,ph,shots:[]}),laser:()=>LASERS.push({f,c,on:false,hold:0,t:9,rk:[],offT:null,zapT:null}),lantern:()=>LANTERNS.push({f,c,t:9,ph,flash:9}),phantom:()=>PHANTOMS.push({f,c,t:9,ph,cat:null,hit:true,slam:true}),haunter:()=>HAUNTERS.push({f,c,state:'home',t:0,cat:null,x:0,y:0,ph,left:false}),balloon:()=>BALLOONS.push({f,c,s:.35,state:'idle',t:0,ph,seen:false,p:0,rp:1,pops:0}),
+    sirius:()=>{const [lo,hi]=sirSpan(c),b={...SIRIUS_PAL,f,c,lo,hi,ph};b.cell={f,c};b.state='patrol';b.t=0;b.x=cellX0(c)+ROOM/2;b.dir=hi>c?1:-1;b.face=b.dir;b.walk=0;b.step=null;b.target=null;b.alertT=0;b.pause=b.pause0=.6;b.turns=0;b.howl=false;b._fromFace=b.face;b.trail=[];DOGS.push(b)},
     bomber:()=>{const b={...BOMBERS_ICON,name:'Unit-'+(7+i),f,c,ph};b.cell={f,c};b.state='sleep';b.t=0;b.x=dogHomeX(b);b.face=-1;b.walk=0;b.step=null;b.target=null;b.alertT=0;DOGS.push(b)}
   }[o.type]||(()=>{}))()});
   B.dogs.forEach((d,i)=>{const g=DOGS[i];if(!g)return;g.f=d.f;g.c=d.c;g.cell={f:d.f,c:d.c};g.x=dogHomeX(g);g.state='sleep';g.t=0;g.step=null});
@@ -9144,6 +9554,8 @@ function myCellTaken(f,c){const sd=typeof secDrag!=='undefined'?secDrag:null;if(
 // build drawable objects in the same shape the heist renderer uses
 const spikeSet=(i)=>{let sd=(i+3)*7919;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};return Array.from({length:11},()=>({u:.05+r()*.9,rot:r()*6.28,s:.8+r()*.4}))};
 if(TEST_HEIST)applyTestBase();
+/* editing Sirius's walk: a dotted line of stars runs from its badge along the floor to a round handle near the far wall of the room where it
+   turns. Drag the handle to any room on its floor to change the turn */
 function drawMyBase(c,z){
   const hideV=secDrag&&secDrag.kind==='vault';if(!hideV&&isSec())vaultMarker(c,MY_VAULT.f,MY_VAULT.c);
   if(!isSec()){drawVaultStatic(c,MY_VAULT.f,MY_VAULT.c,vaultDesign);return}
@@ -9153,7 +9565,7 @@ function drawMyBase(c,z){
   // room grid overlay while editing
   const pu=.5+.5*Math.sin(T*5),hov=secDrag&&secDrag.hover;
   for(let f=0;f<FLOORS;f++)for(let cc=1;cc<NC-1;cc++){const x=cellX0(cc)+8,y=floorTop(f)+4,w=ROOM-16,h=FH-8,tk=myCellTaken(f,cc);
-    if(secDrag){const rp=tk==='trap'&&!secDrag.from&&!secDrag.kind,sw=(tk&&secDrag.from)||rp,ok=sw||(!tk&&(secDrag.kind?true:secCanAfford(secDrag.type))),isH=hov&&hov.f===f&&hov.c===cc;
+    if(secDrag&&secDrag.kind!=='route'){const rp=tk==='trap'&&!secDrag.from&&!secDrag.kind,sw=(tk&&secDrag.from)||rp,ok=sw||(!tk&&(secDrag.kind?true:secCanAfford(secDrag.type))),isH=hov&&hov.f===f&&hov.c===cc;
       rr(c,x,y,w,h,10);if(isH){c.fillStyle=sw?'rgba(255,212,90,.25)':ok?'rgba(110,255,150,.22)':'rgba(255,90,90,.22)';c.fill()}
       c.setLineDash(isH?[]:[10,8]);c.lineWidth=isH?4:2.5;c.strokeStyle=sw?`rgba(255,212,90,${isH?1:.3})`:tk?'rgba(255,255,255,.08)':ok?`rgba(140,255,170,${isH?1:.35+.35*pu})`:'rgba(255,120,120,.5)';c.stroke();c.setLineDash([])}
     else if(tk==='vault'){const bx=x+w-18,by=y+18;rr(c,bx-12,by-12,24,24,6);c.fillStyle='rgba(15,10,6,.7)';c.fill();c.lineWidth=2;c.strokeStyle=OUT;c.stroke();
@@ -9200,7 +9612,27 @@ function drawNoisePreview(c){const d=secDrag;if(!d||d.kind||!d.hover)return;cons
   // guards inside the noise wake up as a wave reaches them
   const sleepers=[...MY_DOGS.map(g=>({f:g.f,c:g.c})),...myTraps.filter(o=>o.type==='bomber').map(o=>({f:o.f,c:o.c}))];
   for(const g of sleepers){if(!cells.some(q=>q.f===g.f&&q.c===g.c))continue;const p=cc(g),wv=wave(p);
-    c.beginPath();c.arc(p.x,p.y,54+wv*8,0,7);c.lineWidth=4;c.strokeStyle=`rgba(255,80,60,${.45+.55*wv})`;c.stroke();bubble(c,p.x+36,p.y-44-wv*6+Math.sin(T*10)*1.5,'!','#c8323c')}}
+    c.beginPath();c.arc(p.x,p.y,54+wv*8,0,7);c.lineWidth=4;c.strokeStyle=`rgba(255,80,60,${.45+.55*wv})`;c.stroke();bubble(c,p.x+36,p.y-44-wv*6+Math.sin(T*10)*1.5,'!','#c8323c')}
+  // Sirius hears it in any room it walks: it'd come and have a look, but it won't give chase, so a calm blue ring and a '?'
+  for(const o of myTraps){if(o.type!=='sirius')continue;const [lo,hi]=sirSpan(o.c),hit=cells.filter(q=>q.f===o.f&&q.c>=lo&&q.c<=hi);if(!hit.length)continue;
+    const p=cc(o),wv=Math.max(...hit.map(q=>wave(cc(q))));c.beginPath();c.arc(p.x,p.y,54+wv*8,0,7);c.lineWidth=4;c.strokeStyle=`rgba(120,160,255,${.45+.55*wv})`;c.stroke();
+    bubble(c,p.x+36,p.y-44-wv*6+Math.sin(T*6)*1.5,'?','#3a52c8')}}
+/* the beat preview while holding Sirius over a room: the rooms it will walk glow night-blue, and a glimmer runs along its beat at its
+   real pace - out from its post, a pause at each end, and back - lighting paw prints of stars on the floor */
+function drawSiriusPreview(c){const d=secDrag;if(!d||d.kind||d.type!=='sirius'||!d.hover)return;const f=d.hover.f,oc=d.hover.c,[lo,hi]=sirSpan(oc),X=cc=>cellX0(cc)+ROOM/2,yb=floorBottom(f)-7;
+  const a=hi>oc?hi:lo,b=a===hi?lo:hi,seg=[[oc,a]];for(let n=1;n<=6;n++){seg.push(n%3===2?SIR_HOWL:SIR_TURN);seg.push(n<6?(n%2?[a,b]:[b,a]):[b,oc])}const tot=seg.reduce((s,g)=>s+(Array.isArray(g)?Math.abs(g[1]-g[0])*SIR_WALK:g),0);
+  let t=T%tot,wx=X(oc),face=a>oc?1:-1,up=0,moving=false;
+  for(const g of seg){const isW=Array.isArray(g),dur=isW?Math.abs(g[1]-g[0])*SIR_WALK:g;if(t>dur){t-=dur;if(isW){wx=X(g[1]);face=Math.sign(g[1]-g[0])||face}continue}
+    if(isW){const q=dur?t/dur:1;wx=X(g[0])+(X(g[1])-X(g[0]))*q;face=Math.sign(g[1]-g[0])||face;moving=true}else{const q=t/dur;up=Math.sin(q*Math.PI);if(q>.5)face=-face}break}
+  // the rooms on its beat
+  for(let cc=lo;cc<=hi;cc++){const x=cellX0(cc)+12,y=floorTop(f)+8,w=ROOM-24,h=FH-16,near=Math.max(0,1-Math.abs(X(cc)-wx)/(ROOM*.8));
+    rr(c,x,y,w,h,10);c.fillStyle=`rgba(52,78,220,${.3+.22*near})`;c.fill();c.lineWidth=4+2.5*near;c.strokeStyle=`rgba(176,204,255,${.6+.4*near})`;c.setLineDash([4,10]);c.lineDashOffset=-T*12;c.stroke();c.setLineDash([]);
+    c.save();c.globalCompositeOperation='lighter';for(const [px,py,k] of [[x+16,y+16,0],[x+w-16,y+16,1],[x+16,y+h-16,2],[x+w-16,y+h-16,3]]){const tw=.5+.5*Math.sin(T*2.6+cc*1.9+k*1.7);c.globalAlpha=.4+.6*tw;sirSpark(c,px,py,3+2*tw,'rgba(214,230,255,1)')}c.restore()}
+  c.save();c.globalCompositeOperation='lighter';
+  // paw prints of stars along its path: bright where it has just stepped, fading behind
+  {const L=Math.min(X(lo),X(hi)),Rr=Math.max(X(lo),X(hi)),n=Math.max(2,Math.round((Rr-L)/30));for(let i=0;i<=n;i++){const px=L+(Rr-L)*i/n,py=yb+(i%2?3:-3),lit=Math.exp(-Math.pow((px-wx)/46,2));c.globalAlpha=.3+.7*lit;sirSpark(c,px,py,2.2+2.4*lit,'rgba(196,218,255,1)')}}
+  c.restore();
+}
 /* the markers for placed pieces while editing. Traps sit on a hexagonal plaque of black lacquer (the kikko, tortoiseshell, a classic crest
    shape) with a bevelled gold rim and a faint wave pattern; guards on a round indigo crest with a silver rim. The room gets gold (or blue)
    corner brackets instead of a flat tint. Plaques are painted once and reused */
@@ -9335,7 +9767,12 @@ function trapIcon(cv2,id){const m=cv2.getContext('2d');m.setTransform(1,0,0,1,0,
     m.beginPath();m.moveTo(17,65);m.quadraticCurveTo(30,72,50,71);m.lineWidth=3.4;m.strokeStyle=OUT;m.stroke();m.lineWidth=1.7;m.strokeStyle='#d6ccff';m.stroke();
     m.save();m.translate(17,88);m.scale(.5,.5);drawCenser(m,0,0,.45,.3);m.restore();
     drawBalloonDog2(m,50,38,{k:1,eye:1,glow:.8,scale:.78,tt:.4,look:-.3});m.restore()}
-  else if(id==='bomber'){m.save();m.setTransform(1,0,0,1,0,0);m.drawImage(dogFaceCv(BOMBERS_ICON,cv2.width),0,0);m.restore()}   /* a face shot, like the other dogs */
+  else if(id==='bomber'){m.save();m.setTransform(1,0,0,1,0,0);m.drawImage(dogFaceCv(BOMBERS_ICON,cv2.width),0,0);m.restore()}
+  else if(id==='sirius'){m.save();m.setTransform(1,0,0,1,0,0);const W=cv2.width,k=W/90,fc=mk(W,W),g=fc.getContext('2d');g.setTransform(k,0,0,k,0,0);g.lineJoin='round';g.lineCap='round';
+    const fake={...SIRIUS_PAL,state:'chase',face:1,walk:0,step:null,t:9,crouch:0,ph:.3,x:0,cell:{f:0,c:0}};try{drawWolf(g,-5,118,118,.6*k,fake,true)}catch(e){}
+    g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-in';const fm=g.createRadialGradient(W*.5,W*.47,W*.34,W*.5,W*.47,W*.5);fm.addColorStop(0,'#000');fm.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=fm;g.fillRect(0,0,W,W);g.globalCompositeOperation='source-over';
+    m.drawImage(fc,0,0);const kp=fake._wp&&fake._wp.chest||[37,71],sx=kp[0]*k,sy=kp[1]*k;m.globalCompositeOperation='lighter';const gl=m.createRadialGradient(sx,sy,0,sx,sy,W*.15);gl.addColorStop(0,'rgba(225,238,255,.95)');gl.addColorStop(.3,'rgba(140,180,255,.4)');gl.addColorStop(1,'rgba(100,140,255,0)');m.fillStyle=gl;m.beginPath();m.arc(sx,sy,W*.15,0,7);m.fill();
+    m.strokeStyle='rgba(240,247,255,.9)';m.lineWidth=W*.012;m.beginPath();m.moveTo(sx-W*.1,sy);m.lineTo(sx+W*.1,sy);m.moveTo(sx,sy-W*.1);m.lineTo(sx,sy+W*.1);m.stroke();m.fillStyle='#fff';m.beginPath();m.arc(sx,sy,W*.024,0,7);m.fill();m.restore()}   /* the wolf's face, and the Dog Star at its rope knot */
   else if(id==='hornet'){m.save();m.translate(45,48);m.scale(1.1,1.1);drawNestShape(m,0,0,1,false);drawHornet(m,26,-14,1.4,.6);drawHornet(m,-28,6,1.3,.2);drawHornet(m,22,22,1.2,.9);m.restore()}
   else if(id==='ice'){m.save();m.lineJoin='round';m.lineCap='round';
     // a polished tile of ice in three-quarter view, cel-shaded: a glossy top with two clean reflection bands and a little frost, a deeper
@@ -9438,27 +9875,28 @@ function secCellAt(sx,sy){const p=toWorld(sx,sy);for(let f=0;f<FLOORS;f++){if(p.
 addEventListener('pointermove',e=>{if(!secDrag)return;secDrag.x=e.clientX;secDrag.y=e.clientY;const h0=secDrag.hover;secDrag.hover=e.clientY<SHh-secTray.offsetHeight-8?secCellAt(e.clientX,e.clientY):null;const h1=secDrag.hover;if(!h0!==!h1||h0&&h1&&(h0.f!==h1.f||h0.c!==h1.c))secGhost()});
 addEventListener('pointerup',e=>{if(!secDrag)return;const d=secDrag,h=d.hover;
   // dropping a part on another part swaps them (only for parts picked up from the manor)
-  const putPiece=(kind,idx,type,cell)=>{if(kind==='vault'){MY_VAULT.f=cell.f;MY_VAULT.c=cell.c}else if(kind==='dog'){const g=MY_DOGS[idx];g.f=cell.f;g.c=cell.c;g.x=dogHomeX(g)}else myTraps.push({type,f:cell.f,c:cell.c})};
+  const putPiece=(kind,idx,type,cell,eo)=>{if(kind==='vault'){MY_VAULT.f=cell.f;MY_VAULT.c=cell.c}else if(kind==='dog'){const g=MY_DOGS[idx];g.f=cell.f;g.c=cell.c;g.x=dogHomeX(g)}else myTraps.push(type==='sirius'?{type,f:cell.f,c:cell.c,e:sirEndFrom(cell.c,eo)}:{type,f:cell.f,c:cell.c})};   /* Sirius keeps the same length of walk wherever it goes */
   if(h&&d.from&&myCellTaken(h.f,h.c)&&!(h.f===d.from.f&&h.c===d.from.c)){const occ=occupantAt(h.f,h.c);secDrag=null;secTray.classList.remove('dragging');
-    if(occ.kind==='trap'){const o=myTraps.splice(occ.idx,1)[0];putPiece('trap',0,o.type,d.from)}else putPiece(occ.kind,occ.idx,null,d.from);
-    putPiece(d.kind||'trap',d.idx,d.type,h);sfx('place');puff(cellX0(h.c)+ROOM/2,floorBottom(h.f)-24,0,-20,10,.4);puff(cellX0(d.from.c)+ROOM/2,floorBottom(d.from.f)-24,0,-20,10,.4);saveBase();refreshSec();return}
+    if(occ.kind==='trap'){const o=myTraps.splice(occ.idx,1)[0];putPiece('trap',0,o.type,d.from,o.type==='sirius'?sirEnd(o.c,o.e)-o.c:0)}else putPiece(occ.kind,occ.idx,null,d.from);
+    putPiece(d.kind||'trap',d.idx,d.type,h,d.eo);sfx('place');puff(cellX0(h.c)+ROOM/2,floorBottom(h.f)-24,0,-20,10,.4);puff(cellX0(d.from.c)+ROOM/2,floorBottom(d.from.f)-24,0,-20,10,.4);saveBase();refreshSec();return}
   if(d.kind){const free=h&&!myCellTaken(h.f,h.c),dest=free?h:d.from;secDrag=null;
     if(d.kind==='vault'){MY_VAULT.f=dest.f;MY_VAULT.c=dest.c}else{const g=MY_DOGS[d.idx];g.f=dest.f;g.c=dest.c;g.x=dogHomeX(g)}
     sfx('place');puff(cellX0(dest.c)+ROOM/2,floorBottom(dest.f)-24,0,-20,10,.4);saveBase();secGhost();return}
   secDrag=null;secTray.classList.remove('dragging');
   // dropping a new trap from the tray onto a placed trap replaces it (if the points allow)
   if(h&&myCellTaken(h.f,h.c)==='trap'){const i=myTraps.findIndex(o=>o.f===h.f&&o.c===h.c),old=myTraps[i];
-    if(old.type!==d.type&&secUsed()-trapCost(old.type)+trapCost(d.type)<=SEC_LIMIT){old.type=d.type;sfx('place');for(let k=0;k<2;k++)puff(cellX0(h.c)+ROOM/2,floorBottom(h.f)-24,(k?1:-1)*30,-20,10,.4)}else if(old.type!==d.type)sfx('nope');   // the same trap dropped on itself changes nothing: no error
+    if(old.type!==d.type&&secUsed()-trapCost(old.type)+trapCost(d.type)<=SEC_LIMIT){old.type=d.type;if(d.type==='sirius')old.e=sirEnd(old.c);else delete old.e;sfx('place');for(let k=0;k<2;k++)puff(cellX0(h.c)+ROOM/2,floorBottom(h.f)-24,(k?1:-1)*30,-20,10,.4)}else if(old.type!==d.type)sfx('nope');   // the same trap dropped on itself changes nothing: no error
     saveBase();refreshSec();return}
-  if(h&&!myCellTaken(h.f,h.c)){const used=secUsed()+trapCost(d.type);if(used<=SEC_LIMIT){myTraps.push({type:d.type,f:h.f,c:h.c});sfx('place');puff(cellX0(h.c)+ROOM/2,floorBottom(h.f)-24,0,-20,10,.4)}else sfx('nope')}   // not enough points left
+  if(h&&!myCellTaken(h.f,h.c)){const used=secUsed()+trapCost(d.type);if(used<=SEC_LIMIT){myTraps.push(d.type==='sirius'?{type:d.type,f:h.f,c:h.c,e:sirEndFrom(h.c,d.eo)}:{type:d.type,f:h.f,c:h.c});sfx('place');puff(cellX0(h.c)+ROOM/2,floorBottom(h.f)-24,0,-20,10,.4)}else sfx('nope')}   // not enough points left
   saveBase();refreshSec()});
 // pick up a placed trap from the manor: drag it to another room, or drop it on the tray to remove it
 function secDown(e){const h=secCellAt(e.clientX,e.clientY);const tk=h&&myCellTaken(h.f,h.c);
+  
   if(tk==='vault'){secDrag={kind:'vault',type:'vault',x:e.clientX,y:e.clientY,hover:h,from:{...h}};return true}
   if(tk==='dog'){const i=MY_DOGS.findIndex(d=>d.f===h.f&&d.c===h.c);secDrag={kind:'dog',idx:i,type:'dog',x:e.clientX,y:e.clientY,hover:h,from:{...h}};return true}
   if(tk==='trap'){const i=myTraps.findIndex(o=>o.f===h.f&&o.c===h.c),o=myTraps.splice(i,1)[0];
-    secDrag={type:o.type,x:e.clientX,y:e.clientY,hover:h,picked:true,from:{...h}};secTray.classList.add('dragging');refreshSec();return true}return false}
-function drawSecDrag(c){if(!secDrag)return;c.save();c.setTransform(dpr,0,0,dpr,0,0);const s=Math.min(130,Math.max(104,SW*.28));c.fillStyle="rgba(0,0,0,.3)";c.beginPath();c.ellipse(secDrag.x,secDrag.y+s*.22,s*.34,s*.08,0,0,7);c.fill();c.globalAlpha=.92;
+    secDrag={type:o.type,x:e.clientX,y:e.clientY,hover:h,picked:true,from:{...h},eo:o.type==='sirius'?sirEnd(o.c,o.e)-o.c:0};secTray.classList.add('dragging');refreshSec();return true}return false}
+function drawSecDrag(c){if(!secDrag||secDrag.kind==='route')return;c.save();c.setTransform(dpr,0,0,dpr,0,0);const s=Math.min(130,Math.max(104,SW*.28));c.fillStyle="rgba(0,0,0,.3)";c.beginPath();c.ellipse(secDrag.x,secDrag.y+s*.22,s*.34,s*.08,0,0,7);c.fill();c.globalAlpha=.92;
   if(!secDrag.cv){secDrag.cv=mk(180,180);if(secDrag.kind==='vault'){secDrag.cv=vaultIconCv()}else if(secDrag.kind==='dog'){secDrag.cv=guardIconCv(MY_DOGS[secDrag.idx])}else trapIcon(secDrag.cv,secDrag.type)}c.drawImage(secDrag.cv,secDrag.x-s/2,secDrag.y-s*.8,s,s);c.restore()}
 document.getElementById('secBtn').addEventListener('click',enterSecurity);
 document.getElementById('secDone').addEventListener('click',exitSecurity);
@@ -9466,7 +9904,7 @@ document.getElementById('secTest').addEventListener('click',()=>{if(trans&&trans
 // ---- 3 saved layouts: switch in Security; the one showing is the one raiders get. A new slot starts as a copy of the current layout ----
 var baseSlot=Math.max(0,Math.min(2,prog.get('baseSlot',0)|0));
 try{pubLayout()}catch(e){}   // first run on this version: what's on the server now is the current layout
-function curLayout(){return{traps:myTraps.map(o=>({type:o.type,f:o.f,c:o.c})),vault:{f:MY_VAULT.f,c:MY_VAULT.c},dogs:MY_DOGS.map(d=>({f:d.f,c:d.c}))}}
+function curLayout(){return{traps:myTraps.map(trapOut),vault:{f:MY_VAULT.f,c:MY_VAULT.c},dogs:MY_DOGS.map(d=>({f:d.f,c:d.c}))}}
 function baseSlots(){let S=prog.get('baseSlots',null);if(!Array.isArray(S)||S.length!==3)S=[null,null,null];
   if(S.some(x=>!x)){const cur=curLayout();for(let i=0;i<3;i++)if(!S[i])S[i]=i===baseSlot?cur:genLayout(i,cur);prog.set('baseSlots',S)}return S}
 // a different starting arrangement of the same traps for each empty slot: the vault and dogs move, and the traps cluster on the routes to the vault
@@ -9598,7 +10036,7 @@ let mkNew=new Set(),trayNew=new Set();
 /* everything on your shelves you haven't looked at yet (affordable or not), from your first win on */
 function marketFresh(){if(!hasWon())return[];const seen=prog.get('seenGoods',[]),out=[],ok=()=>true;
   for(const k of COATS){const lg=CAT_LEAGUE[k.name]||1;if(CAT_PRICE[k.name]&&!owns(k.name)&&LEAGUE.n>=lg&&ok(CAT_PRICE[k.name],lg)&&!seen.includes('c:'+k.name))out.push('c:'+k.name)}
-  for(const d of TRAP_DEFS){const lg=d.league||1;if(d.price&&!d.unlocked&&LEAGUE.n>=lg&&ok(d.price,lg)&&!seen.includes('t:'+d.id))out.push('t:'+d.id)}return out}
+  for(const d of TRAP_DEFS){const lg=d.league||1;if(d.price&&trapLive(d.id)&&!d.unlocked&&LEAGUE.n>=lg&&ok(d.price,lg)&&!seen.includes('t:'+d.id))out.push('t:'+d.id)}return out}
 function newsUI(){const m=document.getElementById('marketBtn'),sb=document.getElementById('secBtn');if(m)m.classList.toggle('nudge',marketFresh().length>0);if(sb)sb.classList.toggle('nudge',prog.get('newTraps',[]).length>0)}
 /* buying: a few coins hop from the market balance into what you bought, and the balance counts down */
 function spendFly(r,amt,before){const bal=mkEl.querySelector('.balPin.on')||mkEl.querySelector('.mk-head .bal');if(!bal||!r)return;const br=bal.getBoundingClientRect(),sx=br.left+15,sy=br.top+br.height/2,tx=r.left+r.width/2,ty=r.top+r.height/2,N=Math.min(8,3+Math.round(amt/300));
@@ -9621,7 +10059,27 @@ function restockAnim(n){const L=LEAGUES[n-1];if(!L)return;const sec=[...mkEl.que
 function openMarket(){mkNew=new Set(marketFresh());if(mkNew.size){prog.set('seenGoods',[...prog.get('seenGoods',[]),...mkNew]);saveProg()}newsUI();modalOpen=true;renderMarket();mkEl.style.display='flex';{const rs=prog.get('shelfSeen',1)|0;if(hasWon()&&LEAGUE.n>rs){prog.set('shelfSeen',LEAGUE.n);const sh=[...mkEl.querySelectorAll('.shelf')].find(x=>{const b=x.querySelector('.sh-head b');return b&&LEAGUES[LEAGUE.n-1]&&b.textContent===LEAGUES[LEAGUE.n-1].name});if(sh&&sh.querySelector('.good.new'))restockAnim(LEAGUE.n)}}   /* only when that shelf really has stock you haven't been shown before */{}const card=mkEl.querySelector('.shop');card.style.animation='none';void card.offsetWidth;card.style.animation=''}
 function closeMarket(){mkEl.style.display='none';modalOpen=false}
 mkEl.addEventListener('pointerdown',e=>{mkEl._bd=e.target===mkEl;e.stopPropagation()});mkEl.addEventListener('click',e=>{if(e.target.closest('.x')||(e.target===mkEl&&mkEl._bd))closeMarket()});
-function renderMarket(){mkEl.querySelectorAll('.bal').forEach(b=>b.innerHTML=`<i class="coin"></i>${COINS}`);const box=mkEl.querySelector('.shelves');clearEl(box);
+/* ---- the teaser for a trap that's on its way: its icon as a silhouette against the night sky, a few constellation stars picked out on it,
+   a soft rim of moonlight round it. A poster at the top of the shop for everyone, and a ??? card on its own shelf. Tapping it, it murmurs */
+const SOON_TEASE={sirius:{title:'The Night Watch',line:'One room left and one room right,<br>the brightest watch that keeps the night.',snd:'starHeed'}};
+function soonSilhouette(id,S,bg){const t=document.createElement('canvas');t.width=t.height=S;trapIcon(t,id);const sh=document.createElement('canvas');sh.width=sh.height=S;const k=sh.getContext('2d');k.drawImage(t,0,0);
+  k.globalCompositeOperation='source-in';const g=k.createLinearGradient(0,0,0,S);g.addColorStop(0,'#3d52a0');g.addColorStop(1,'#151d4a');k.fillStyle=g;k.fillRect(0,0,S,S);
+  const cv=document.createElement('canvas');cv.width=cv.height=S;const m=cv.getContext('2d');
+  if(bg){const g2=m.createRadialGradient(S/2,S*.45,S*.05,S/2,S/2,S*.75);g2.addColorStop(0,'#1a2352');g2.addColorStop(1,'#050817');m.fillStyle=g2;m.fillRect(0,0,S,S);for(let i=0;i<14;i++){m.fillStyle=`rgba(220,230,255,${.3+.5*phHash(i,81)})`;m.beginPath();m.arc(phHash(i,82)*S,phHash(i,83)*S,S*(.004+.006*phHash(i,84)),0,7);m.fill()}}   // its own patch of night sky
+  m.save();m.shadowColor='rgba(150,190,255,.95)';m.shadowBlur=S*.07;m.drawImage(sh,0,0);m.restore();   // the silhouette, with a rim of moonlight round it
+  try{const d=k.getImageData(0,0,S,S).data,op=(x,y)=>d[(y*S+x)*4+3]>140;let top=null,right=null,bot=null;   // the stars sit on the ear tip, the eye, the nose and the chest, found from its outline
+    for(let y=0;y<S&&!top;y++)for(let x=0;x<S;x++)if(op(x,y)){top=[x,y];break}
+    for(let x=S-1;x>=0&&!right;x--)for(let y=0;y<S;y++)if(op(x,y)){right=[x,y];break}
+    for(let y=S-1;y>=0&&!bot;y--)for(let x=0;x<S;x++)if(op(x,y)){bot=[x,y];break}
+    if(top&&right&&bot){const P=[[top[0],top[1]+S*.05],[top[0]*.4+right[0]*.6,top[1]*.3+right[1]*.7-S*.03],[right[0]-S*.05,right[1]+S*.01],[bot[0]+S*.08,bot[1]-S*.1]];
+      m.strokeStyle='rgba(170,200,255,.55)';m.lineWidth=Math.max(1,S/150);m.beginPath();m.moveTo(...P[0]);m.lineTo(...P[1]);m.lineTo(...P[2]);m.moveTo(...P[1]);m.lineTo(...P[3]);m.stroke();
+      m.globalCompositeOperation='lighter';for(const [x,y] of P){const r=S*.016;const gr=m.createRadialGradient(x,y,0,x,y,r*4.5);gr.addColorStop(0,'rgba(190,215,255,.9)');gr.addColorStop(1,'rgba(120,160,255,0)');m.fillStyle=gr;m.beginPath();m.arc(x,y,r*4.5,0,7);m.fill();sirSpark(m,x,y,r,'#fff')}}}catch(e){}
+  return cv}
+function soonTap(el,id){const T0=SOON_TEASE[id];if(T0&&T0.snd)sfx(T0.snd);el.classList.remove('twk');void el.offsetWidth;el.classList.add('twk');clearTimeout(el._tw);el._tw=setTimeout(()=>el.classList.remove('twk'),700)}
+function soonBanner(){const d=TRAP_DEFS.find(q=>SOON_TRAPS.has(q.id));if(!d)return null;const T0=SOON_TEASE[d.id]||{title:'Something new',line:''},el=document.createElement('div');el.className='soonBan';el.appendChild(soonSilhouette(d.id,200));
+  el.insertAdjacentHTML('beforeend',`<div class="tx"><span class="tg">Coming soon</span><b>${T0.title}</b>${T0.line?`<span class="ln">${T0.line}</span>`:''}<span class="lg">A new ${LEAGUES[d.league-1].name} trap</span></div>`);el.onclick=()=>soonTap(el,d.id);return el}
+function soonGood(d){const g=document.createElement('div');g.className='good soonT';g.appendChild(soonSilhouette(d.id,160,true));g.insertAdjacentHTML('beforeend','<span class="gn">???</span><span class="gs">Coming soon</span>');g.onclick=()=>soonTap(g,d.id);return g}
+function renderMarket(){mkEl.querySelectorAll('.bal').forEach(b=>b.innerHTML=`<i class="coin"></i>${COINS}`);const box=mkEl.querySelector('.shelves');clearEl(box);{const sb=SOON_TRAPS.size?soonBanner():null;if(sb)box.appendChild(sb)}   /* the teaser poster for what's coming, for everyone */
   for(const L of LEAGUES){const unlocked=LEAGUE.n>=L.n;if(!unlocked){if(L.n===LEAGUE.n+1){const nt=document.createElement('div');nt.className='nextNote';nt.textContent=`Reach ${L.min} rank to unlock the ${L.name} shelf`;box.appendChild(nt)}continue}const sec=document.createElement('div');sec.className='shelf lg'+L.n+(unlocked?'':' locked');
     sec.innerHTML=`<div class="sh-head">${leagueBadge(L,26)}<b>${L.name}</b>${unlocked?'':`<span class="req">Reach ${L.min} rank</span>`}</div><div class="goods"></div>`;
     const goods=sec.querySelector('.goods');
@@ -9636,7 +10094,7 @@ function renderMarket(){mkEl.querySelectorAll('.bal').forEach(b=>b.innerHTML=`<i
         hubAddCat(k,i);sfx('buy');refreshLeagueUI();renderMarket();spendFly(r0,price,b0);toast(`${k.name} joined your crew!`)}}
       g.appendChild(btn);g.onclick=e=>{if(btn.contains(e.target))return;   /* any tap on the Buy button (its coin icon too) only buys */
         sfx('itemPick');openInfo({k,slot:i})};goods.appendChild(g)}
-    const lt=TRAP_DEFS.filter(d=>d.league===L.n);
+    const lt=TRAP_DEFS.filter(d=>d.league===L.n&&trapLive(d.id)),lsoon=TRAP_DEFS.filter(d=>d.league===L.n&&!trapLive(d.id));
     if(lt.length){for(const d of lt){const g=document.createElement('div');g.className='good trap';if(!d.unlocked&&mkNew.has('t:'+d.id)){g.classList.add('new');g.insertAdjacentHTML('beforeend','<span class="newTag">NEW</span>')}const cv2=document.createElement('canvas');cv2.width=120;cv2.height=120;g.appendChild(cv2);trapIcon(cv2,d.id);
       g.insertAdjacentHTML('beforeend',`<span class="gn">${d.name}</span><span class="gs">Trap · ${d.cost} pts</span>`);const btn=document.createElement('button');btn.className='buy';
       if(d.unlocked){btn.textContent=d.price?'Owned':'Starter';btn.disabled=true;btn.classList.add('own')}
@@ -9646,6 +10104,7 @@ function renderMarket(){mkEl.querySelectorAll('.bal').forEach(b=>b.innerHTML=`<i
         sfx('itemPick');openTrapInfo(d)};goods.appendChild(g)}}
     else{const soon=document.createElement('div');soon.className='good soon';soon.innerHTML=`<span class="q">?</span><span class="gn">New traps</span><span class="gs">Coming soon</span>`;goods.appendChild(soon);
       if(!cats.length){const s2=soon.cloneNode(true);s2.querySelector('.gn').textContent='New cat';goods.prepend(s2)}}
+    for(const d of lsoon)goods.appendChild(soonGood(d));   // a trap on its way: a ??? card in its place
     box.appendChild(sec)}}
 // click-and-drag scrolling for mouse users (touch already scrolls natively); a drag doesn't count as a tap
 function dragScroll(el){let d=null;
@@ -9731,7 +10190,7 @@ let climbQueued=false;setInterval(()=>{if(!climbQueued&&climbTipDue()){climbQueu
    can't set something off just before it pops up. Not while a window or the start-up hold is up (those can take longer) */
 setInterval(()=>{try{document.documentElement.classList.toggle('nqSoon',NQ.length>0&&!nqBusy&&MODE==='hub'&&!notifyHold&&!modalOpen)}catch(e){}},100);
 function showClimbTip(done){if(!climbTipDue()){climbQueued=false;done();return}store.set('climbTipDone',true);
-  const L=LEAGUE,N=nextLeague(L),p=leagueProgress(RANK),left=N.min-RANK,ncats=COATS.filter(k=>CAT_LEAGUE[k.name]===N.n),ntr=TRAP_DEFS.filter(d=>d.league===N.n);
+  const L=LEAGUE,N=nextLeague(L),p=leagueProgress(RANK),left=N.min-RANK,ncats=COATS.filter(k=>CAT_LEAGUE[k.name]===N.n),ntr=TRAP_DEFS.filter(d=>d.league===N.n&&trapLive(d.id));
   const el=document.createElement('div');el.id='climbTip';modalOpen=true;
   el.innerHTML=`<div class="cc"><h3>${p>=.5?'Halfway':'On your way'} to the ${N.name}!</h3><div class="s">${left} more rank and you're promoted.</div>
     <div class="trk">${leagueBadge(L,30)}<div class="tb"><i></i><em>${RANK}</em></div><span class="nx">${leagueBadge(N,34)}</span></div>
@@ -9779,10 +10238,31 @@ async function checkDaily(){if(dailyStarted)return;dailyStarted=true;window.__da
 /* ---- the update chest: a one-off gift for everyone who has already played, shown right after the daily chest (or on its own at start-up).
    UPDATE_CHEST stays 0 until it's time to send one; raising it (1, then 2 for a later update...) sends every existing player one chest */
 const UPDATE_CHEST=1;
+/* ---- the holiday chest: a gift for everyone who logs in on Christmas Day, one per player per year. The date comes from the server's clock
+   (the game host's own Date header), not the device's: it has to be the 25th of December where the player is, and the server's time has
+   to fall inside Christmas Day somewhere on Earth, so setting the phone's clock forward doesn't open it */
+const HOLIDAY_GOLD_X=5;let holState=0,holYear=0;   /* 0: not checked yet, 1: asking the server, 2: nothing due, 3: due, 5: waiting / on screen, 4: collected */
+function holidayDue(now){if(now==null||!isFinite(now))return false;const d=new Date(now),y=d.getFullYear();
+  return d.getMonth()===11&&d.getDate()===25&&now>=Date.UTC(y,11,24,10)&&now<Date.UTC(y,11,26,12)&&(prog.get('holChest',0)|0)<y}   // (10:00 UTC on the 24th is midnight in UTC+14; 12:00 UTC on the 26th is midnight in UTC-12)
+function showHolidayChest(){const gold=(DAILY_GOLD[LEAGUE.n-1]||40)*HOLIDAY_GOLD_X;prog.set('holChest',holYear);setEbal(COINS);COINS+=gold;SS.setItem('goldPend',String(goldPend()+gold));saveProg();
+  result={win:true,daily:true,holiday:true,gold,t:0,opened:false};document.querySelector('#endScreen .card').dataset.k='daily';modalOpen=true;const ov=document.getElementById('endScreen');ov.classList.remove('lose');ov.querySelector('.card').classList.add('win');ov.style.display='flex';requestAnimationFrame(()=>ov.classList.add('show'));
+  ov.querySelectorAll('.streak').forEach(e=>e.remove());ov.querySelector('h2').textContent='Happy Holidays!';setTimeout(()=>endTitle(ov),0);ov.querySelector('p.sub2').textContent='Thanks for playing this year! A little something from the manor. Tap the chest!';
+  ov.querySelector('.reveal').innerHTML='';ov.querySelector('.row').innerHTML='';ov.querySelector('.chestBox').style.display='';ov.querySelector('.tapHint').style.display='';sfx('heistGo')}
+/* dressed for the holidays: snow drifting down behind the chest, and a red ribbon tied round it with a bow on the lid (until it's opened) */
+function holidaySnow(m,W,H,t){m.save();for(let i=0;i<22;i++){const sp=16+phHash(i,91)*18,x=((phHash(i,92)*W+Math.sin(t*.8+i*1.7)*10)%W+W)%W,y=((phHash(i,93)*(H+60)+t*sp)%(H+60))-40,r=1.2+phHash(i,94)*1.8;m.globalAlpha=.4+.4*phHash(i,95);m.fillStyle='#fff';m.beginPath();m.arc(x,y,r,0,7);m.fill()}m.restore()}
+function chestRibbon(m){const R='#d8333a',D='#9e1f28';m.save();m.lineJoin='round';m.lineWidth=1.3;m.strokeStyle=OUT;
+  m.fillStyle=R;m.fillRect(-22,-14,44,4.5);m.strokeRect(-22,-14,44,4.5);m.fillRect(-3,-36,6,36);m.strokeRect(-3,-36,6,36);m.fillStyle='rgba(255,255,255,.35)';m.fillRect(-2,-35,1.3,34);m.fillRect(-21,-13,42,1.1);
+  for(const s of [-1,1]){m.beginPath();m.moveTo(0,-36);m.lineTo(s*5.5,-28.5);m.lineTo(s*3.2,-27.6);m.lineTo(s*1.6,-31);m.closePath();m.fillStyle=D;m.fill();m.stroke()}   // the tails
+  for(const s of [-1,1]){m.beginPath();m.moveTo(0,-37);m.bezierCurveTo(s*4,-46.5,s*13.5,-44.5,s*10.5,-38.2);m.bezierCurveTo(s*8.5,-35,s*3,-36,0,-37);m.closePath();m.fillStyle=R;m.fill();m.stroke();m.fillStyle='rgba(255,255,255,.3)';m.beginPath();m.ellipse(s*6.5,-41.5,2.2,1,s*.5,0,7);m.fill()}   // the loops
+  m.beginPath();m.ellipse(0,-37,2.7,2.3,0,0,7);m.fillStyle=D;m.fill();m.stroke();m.restore()}
+
 const chestCalm=()=>MODE==='hub'&&!nqBusy&&!modalOpen&&!trans&&!finding&&!goldAnimOn&&getComputedStyle(document.getElementById('endScreen')).display==='none';
 const updChestDue=()=>UPDATE_CHEST>0&&MODE==='hub'&&prog.get('firstRunDone',false)&&(prog.get('updChest',0)|0)<UPDATE_CHEST;
 let updState=0;   /* 0: not shown, 1: waiting or on screen, 2: collected */
-function chestOrRelease(){if(updState===1)return;if(updState!==2&&updChestDue()){updState=1;notifyHold=true;const go=()=>{if(MODE!=='hub'){updState=0;releaseNotify();return}if(!chestCalm())return setTimeout(go,150);showUpdateChest()};setTimeout(go,250);return}releaseNotify()}
+function chestOrRelease(){if(updState===1||holState===1||holState===5)return;
+  if(holState===0&&MODE==='hub'&&prog.get('firstRunDone',false)){holState=1;Promise.resolve().then(serverNow).catch(()=>null).then(now=>{holState=holidayDue(now)?3:2;if(holState===3)holYear=new Date(now).getFullYear();chestOrRelease()});return}   /* Christmas? (asks the server) */
+  if(holState===3){holState=5;notifyHold=true;const go=()=>{if(MODE!=='hub'){holState=3;releaseNotify();return}if(!chestCalm())return setTimeout(go,150);showHolidayChest()};setTimeout(go,250);return}
+if(updState!==2&&updChestDue()){updState=1;notifyHold=true;const go=()=>{if(MODE!=='hub'){updState=0;releaseNotify();return}if(!chestCalm())return setTimeout(go,150);showUpdateChest()};setTimeout(go,250);return}releaseNotify()}
 function showUpdateChest(){const gold=(DAILY_GOLD[LEAGUE.n-1]||40)*5;prog.set('updChest',UPDATE_CHEST);setEbal(COINS);COINS+=gold;SS.setItem('goldPend',String(goldPend()+gold));saveProg();
   result={win:true,daily:true,upd:true,gold,t:0,opened:false};document.querySelector('#endScreen .card').dataset.k='daily';modalOpen=true;const ov=document.getElementById('endScreen');ov.classList.remove('lose');ov.querySelector('.card').classList.add('win');ov.style.display='flex';requestAnimationFrame(()=>ov.classList.add('show'));
   ov.querySelectorAll('.streak').forEach(e=>e.remove());ov.querySelector('h2').textContent='Update gift!';setTimeout(()=>endTitle(ov),0);ov.querySelector('p.sub2').textContent='Thanks for playing! A little something for the new update. Tap the chest!';
@@ -9793,10 +10273,10 @@ function showDaily(day){const last=prog.get('dailyDay',-1)|0,st=last===day-1?((p
     let h='<div class="streak">';for(let i=1;i<=7;i++)h+=`<div class="d ${i<st?'done':i===st?'today':'later'}${i===7?' big':''}">${ch(i===7)}<span>${i===7?'DAY 7':i}</span></div>`;ov.querySelector('p.sub2').insertAdjacentHTML('afterend',h+'</div>')}
   ov.querySelector('h2').textContent=st>1?`Daily reward · Day ${st}`:'Daily reward';setTimeout(()=>endTitle(ov),0);ov.querySelector('p.sub2').textContent=`A gift for ${leagueTitle(RANK)} thieves. Tap the chest!`;ov.querySelector('.reveal').innerHTML='';ov.querySelector('.row').innerHTML='';
   ov.querySelector('.chestBox').style.display='';ov.querySelector('.tapHint').style.display='';sfx('heistGo')}
-function dailyDone(){const ov=document.getElementById('endScreen'),upd=!!(result&&result.upd);ov.querySelector('.reveal').insertAdjacentHTML('beforeend',`<div class="testNote">${upd?'Enjoy the update!':(prog.get('dailyStreak',1)|0)>=7?'7-day streak! A new streak starts tomorrow.':`Day ${prog.get('dailyStreak',1)|0} streak! Come back tomorrow for day ${(prog.get('dailyStreak',1)|0)+1}.`}</div>`);
+function dailyDone(){const ov=document.getElementById('endScreen'),upd=!!(result&&result.upd),hol=!!(result&&result.holiday);ov.querySelector('.reveal').insertAdjacentHTML('beforeend',`<div class="testNote dailyNote">${hol?'Happy holidays, and see you in the new year!':upd?'Enjoy the update!':(prog.get('dailyStreak',1)|0)>=7?'7-day streak! A new streak starts tomorrow.':`Day ${prog.get('dailyStreak',1)|0} streak! Come back tomorrow for day ${(prog.get('dailyStreak',1)|0)+1}.`}</div>`);
   const row=ov.querySelector('.row');row.innerHTML='';const b=document.createElement('button');b.textContent='Collect';
   /* Collect: the button squashes, and the gold bursts straight out of it and streams into the counter while the card fades away */
-  b.onclick=()=>{if(b.disabled)return;b.disabled=true;const br=b.getBoundingClientRect(),from={x:br.left+br.width/2,y:br.top+br.height/2};sfx('coin');if(upd)updState=2;
+  b.onclick=()=>{if(b.disabled)return;b.disabled=true;const br=b.getBoundingClientRect(),from={x:br.left+br.width/2,y:br.top+br.height/2};sfx('coin');if(upd)updState=2;if(hol)holState=4;
     b.animate([{transform:'scale(1)'},{transform:'scale(.88,.82)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:260,easing:'ease-out'});
     document.documentElement.classList.add('uiInfo');try{refreshLeagueUI()}catch(e){}goldFrom=from;const go=()=>{if(goldAnimOn)return setTimeout(go,150);try{runGoldCollect(from)}catch(e){}};setTimeout(go,90);ov.classList.remove('show');   /* if the gold from a win is still flying in, the chest's gold follows it, still bursting from this button */setTimeout(()=>{ov.style.display='none';ov.querySelectorAll('.streak').forEach(e=>e.remove())},350);result=null;modalOpen=false;chestOrRelease()};row.appendChild(b)}   /* after the daily chest, an update chest (if one's due) follows; then everything else */
 function goldPend(){return Math.max(0,+SS.getItem('goldPend')||0)}
@@ -10065,7 +10545,7 @@ const frGet=async p=>{try{const s=await ONLINE.doc(p).get();if(!s||s.exists===fa
    same layout (dogs' exact spots, list order, extra fields) never counts as a 'new defense' */
 const strHash=t=>{let h=7;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return String(h)};
 function frBaseHash(b){if(!b)return'';const c=cleanBase(b);if(!c)return frBaseHashOld(b);const k=o=>o.f*100+o.c;
-  return'v2:'+strHash(JSON.stringify([c.traps.slice().sort((a,b)=>k(a)-k(b)||(a.type<b.type?-1:1)).map(t=>[t.type,t.f,t.c]),[c.vault.f,c.vault.c,c.vault.d],c.dogs.map(d=>[d.f,d.c]).sort((a,b)=>a[0]*100+a[1]-b[0]*100-b[1])]))}
+  return'v2:'+strHash(JSON.stringify([c.traps.slice().sort((a,b)=>k(a)-k(b)||(a.type<b.type?-1:1)).map(t=>t.e!=null?[t.type,t.f,t.c,t.e]:[t.type,t.f,t.c]),[c.vault.f,c.vault.c,c.vault.d],c.dogs.map(d=>[d.f,d.c]).sort((a,b)=>a[0]*100+a[1]-b[0]*100-b[1])]))}
 function frBaseHashOld(b){if(!b)return'';return strHash(JSON.stringify([b.traps||[],b.vault||{},b.dogs||[]]))}
 function frLinkBase(){try{const h=location.hostname;if(/github\.io$/.test(h))return location.origin+location.pathname.replace(/[^/]*$/,'')}catch(e){}return'https://catclawgames.github.io/NekoHeist/'}
 const frLink=()=>frLinkBase()+'?f='+FR.code;
@@ -10883,9 +11363,10 @@ function chestFrame(dt){const cv2=chestCv,m=chestCtx;
     const glowA=result.opened?(t<SH?.6*(t/SH):1):0;
     if(glowA>0){const fan=chestRayFan();if(fan){m.save();m.translate(W2/2,H2*.58);m.rotate(t*.6);m.globalAlpha=.45*glowA;m.drawImage(fan,-180,-180);m.restore()}
       m.save();m.globalCompositeOperation='lighter';m.globalAlpha=.8*glowA;m.drawImage(glowW,W2/2-140,H2*.58-150,280,280);m.restore()}
+    if(result.holiday)holidaySnow(m,W2,H2,t);
     m.save();m.translate(W2/2,H2*.84+bob);m.rotate(rot);m.scale(2.7*sx,2.7*sy);
     if(result.opened&&t<SH){m.save();m.globalCompositeOperation='lighter';m.fillStyle=`rgba(255,220,120,${t/SH})`;m.fillRect(-20,-25,40,3);m.restore()} // light leaking from the seam
-    chestDraw(m,Math.max(0,o),CH);m.restore();
+    chestDraw(m,Math.max(0,o),CH);if(result.holiday&&!result.opened)chestRibbon(m);m.restore();
     for(const c of chestCoins){c.vy+=900*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.r+=c.vr*dt;c.l-=dt;m.save();m.translate(c.x,c.y);m.scale(Math.abs(Math.cos(c.r))*.9+.1,1);m.globalAlpha=Math.max(0,Math.min(1,c.l*2,(H2+PAD-6-c.y)/45));   // fade out before the canvas's bottom edge instead of being cut off
       m.beginPath();m.arc(0,0,8,0,7);m.fillStyle='#ffd45a';m.fill();m.lineWidth=2;m.strokeStyle='#8a5a10';m.stroke();m.fillStyle='rgba(255,255,255,.6)';m.fillRect(-2,-5,2,4);m.restore()}
     for(let i=chestCoins.length-1;i>=0;i--)if(chestCoins[i].l<=0)chestCoins.splice(i,1);
@@ -11035,8 +11516,20 @@ const AIBOT={on:false,lanWait:0,P:JSON.parse(JSON.stringify(AI_DEF)),blk:new Map
     this._catchAt=g=>cats.some(k=>k.cell&&!isOut(k)&&!k.escape&&k.cell.f===g.f&&k.cell.c===g.c);
     for(const d of this.dogs())if(this.awake(d)){const seg=this.dogRun(d,0,d.state,d.step?0:d.t,d.target,d.order,d.trail,d.step,d.cell);out.push({d,seg,end:seg.length?seg[seg.length-1].t1:0})}
     this._catchAt=null;this._prS=SIMSTEP;this._pr=out;this._wk=new Map();this._oc=new Map();this._wkf=new Map();this._pf=null;return out},
+  /* Sirius's walk played forward: the rest of its current step or pause, then room after room to each end and back */
+  starRun(d,tw){const seg=[];let t=tw;const push=(dt,f,c)=>{if(dt>0){seg.push({t0:t,t1:t+dt,f,c});t+=dt}};const f=d.cell.f,lo=d.lo,hi=d.hi;let c=d.cell.c,dir=d.dir,n=d.turns||0;
+    const S0=d.eager&&d.state==='patrol'?SIR_WALK/SIR_EAGER:1;let sk=1/S0;const s0=d.state==='patrol'&&d.spd?d.spd:1;const rt=P=>{if(P<=0)return 0;const dS=S0-s0;if(Math.abs(dS)<1e-6)return P/S0;const ta=Math.abs(dS)/SIR_RAMP,pa=(s0+S0)/2*ta;if(pa>=P){const a=Math.sign(dS)*SIR_RAMP/2;return(-s0+Math.sqrt(Math.max(0,s0*s0+4*a*P)))/(2*a)}return ta+(P-pa)/S0};
+    const st=d.step;if(st&&!st.v){const r=rt(Math.max(0,st.dur-st.t));if(!st.moved&&st.c1!==c){const h=rt(Math.max(0,st.dur*.5-st.t));push(h,f,c);c=st.c1;push(r-h,f,c)}else push(r,f,c)}
+    else if(d.state==='catch')push(Math.max(.05,1.8-d.t)+.6,f,c);else if(d.pause>0)push(d.pause,f,c);
+    let px=st&&!st.v?null:d.x;const step1=(per,nc)=>{const du=px==null?per:per*Math.max(.2,Math.min(1,Math.abs(cellX0(nc)+ROOM/2-px)/ROOM));px=null;return du};
+    if(d.state==='shock'){push(Math.max(0,SHOCK_DUR-d.t),f,c);const nd=c>=hi?-1:c<=lo?1:d.face;if(nd!==d.face)push(SIR_TURN,f,c);dir=nd}
+    if(d.state==='flee'){push(d.fleePh==='startle'?Math.max(0,FLEE_STARTLE-d.t):0,f,c);while(c!==d.fleeC){const s2=Math.sign(d.fleeC-c),du=step1(SIR_FLEE,c+s2);push(du/2,f,c);c+=s2;push(du/2,f,c)}dir=c>=hi?-1:c<=lo?1:-dir;push(SIR_TURN,f,c)}   // the first stretch is timed from where it actually stands
+    if(d.state==='heed'){push(d.heedWait?HEED_NOTICE:d.heedPh==='notice'?Math.max(0,HEED_NOTICE-d.t):0,f,c);let fc=d.heedWait||d.heedPh==='notice'?d.heedFace:d.face;
+      while(c!==d.heedC){fc=Math.sign(d.heedC-c);const nc=c+fc,du=step1(SIR_WALK,nc);push(du/2,f,c);c=nc;push(du/2,f,c)}push(d.heedPh==='look'&&!d.heedWait?Math.max(0,HEED_LOOK-d.t):HEED_LOOK,f,c);dir=c>=hi?-1:c<=lo?1:fc;if(dir!==fc)push(SIR_TURN,f,c)}
+    for(let k=0;k<40&&t<tw+30;k++){const goal=dir>0?hi:lo;if(c===goal){n++;push(n%3===2?SIR_HOWL:SIR_TURN,f,c);dir=-dir;sk=1;continue}const nc=c+Math.sign(goal-c),du=step1(SIR_WALK,nc)*sk;push(du/2,f,c);c=nc;push(du/2,f,c)}
+    return seg},
   /* plays one guard forward from a state, starting tw seconds from now */
-  dogRun(d,tw,state,el,target,order,trail,st,from){const R=d.robot,run=DOG_RUN*(R?.55:1),walk=(d.spooked?DOG_RUN*.8:DOG_WALK)*(R?.6:1),vd=DV_DUR*(R?.7:1)+DV_LOOK;
+  dogRun(d,tw,state,el,target,order,trail,st,from){if(d.star)return this.starRun(d,tw);const R=d.robot,run=DOG_RUN*(R?.55:1),walk=(d.spooked?DOG_RUN*.8:DOG_WALK)*(R?.6:1),vd=DV_DUR*(R?.7:1)+DV_LOOK;
     const seg=[];let t=tw,cell={f:from.f,c:from.c};const push=(dt,f,c)=>{if(dt>0){seg.push({t0:t,t1:t+dt,f,c});t+=dt}};const path=[];
     const go=(g,od,hd,log)=>{let n=0;while((cell.f!==g.f||cell.c!==g.c)&&n++<40){const hz=cell.c!==g.c,vt=cell.f!==g.f;let nc={...cell},dur;
       if(hz&&(!vt||od==='h')){nc.c+=Math.sign(g.c-cell.c);dur=hd}else{nc.f+=Math.sign(g.f-cell.f);dur=vd}if(log)path.push({...cell});push(dur/2,cell.f,cell.c);cell=nc;push(dur/2,cell.f,cell.c)}};
@@ -11081,7 +11574,7 @@ const AIBOT={on:false,lanWait:0,P:JSON.parse(JSON.stringify(AI_DEF)),blk:new Map
   plan0(ct,goal,timed){if(timed){const q=this.plan(ct,goal,false);   /* time only matters with a guard awake, or a route that passes a sleeping one (it could wake it) */
       if(q&&!this.predict().length&&!q.path.some(st=>this.dogs().some(d=>d.cell.f===st.f&&Math.abs(d.cell.c-st.c)<=1)))return q}
     const S=ct.cell,sk=psv(ct),u0=sk&&!(sk==='thrall'&&ct.thrallUsed)&&!(sk==='pick'&&ct.pickBroken)?1:0,DT=.5,TB=timed?36:0,P=this.P;this._timed=!!timed;
-    const HPB=20,key=(f,c,u,b,wk,hb)=>((((f*64+c)*2+u)*64+b)*32+(hb||0))*268435456+(wk||0),hp0=ct.hp==null?1:ct.hp,DM=dmgMul(ct),dist=new Map(),prev=new Map(),H=[];
+    const HPB=20,key=(f,c,u,b,wk,hb)=>((((f*64+c)*2+u)*64+b)*32+(hb||0))*268435456+(wk||0),hp0=(ct.hp==null?1:ct.hp)-(ct.sick>0?ct.sick*SICK_DPS*dmgMul(ct):0),DM=dmgMul(ct),dist=new Map(),prev=new Map(),H=[];
     const hpush=x=>{H.push(x);let i=H.length-1;while(i>0){const p=(i-1)>>1;if(H[p][0]<=H[i][0])break;[H[p],H[i]]=[H[i],H[p]];i=p}};
     const hpop=()=>{const top=H[0],last=H.pop();if(H.length){H[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<H.length&&H[l][0]<H[m][0])m=l;if(r<H.length&&H[r][0]<H[m][0])m=r;if(m===i)break;[H[m],H[i]]=[H[i],H[m]];i=m}}return top};
     const hd=H_DUR/catSpeed(ct),vd=J_WIND+J_LEAP+J_LAND,dwell=goal.dwell||0,bOf=t=>Math.min(TB,Math.round(t/DT));
@@ -11102,8 +11595,8 @@ const AIBOT={on:false,lanWait:0,P:JSON.parse(JSON.stringify(AI_DEF)),blk:new Map
       /* a dog balloon swells while the cat stays and only bursts when it walks out: its noise belongs to leaving the room, heard as the cat
          arrives next door (stepping out into a sleeping guard's room right as it bursts wakes him with the cat on top of him) */
       if(!(this._held&&this._held.has(f*64+c))&&this.liveTraps().some(o=>o.f===f&&o.c===c&&o.type==='balloon')){const bz=noiseFootprint('balloon',f,c);tz=(tz||[]).concat(bz);nz.push(...bz)}
-      if(nf===f&&((c<=1&&nc<=1)||(c>=NC-2&&nc>=NC-2))){const sh=shutterAt(f,c<=1?0:1);if(sh&&sh.target===0){w+=P.pick;wq+=P.pick}}
-      const dur0=df?vd:hd;let dur=dur0;if(!free&&this.hasTrap('banana',nf,nc))dur+=SLIP_DUR;
+      let hpk=0;if(nf===f&&((c<=1&&nc<=1)||(c>=NC-2&&nc>=NC-2))){const sh=shutterAt(f,c<=1?0:1);if(sh&&sh.target===0){w+=P.pick;wq+=P.pick;if(sh.side===1){nu=0;hpk=HPICK_DUR;w+=P.waitC*HPICK_DUR;wq+=P.waitC*HPICK_DUR}}}   /* picking an iron door snaps the last pick, and takes a while */
+      const dur0=df?vd:hd;let dur=dur0+hpk;if(!free&&this.hasTrap('banana',nf,nc))dur+=SLIP_DUR;
       if(this.hasTrap('haunter',f,c)&&!(ct.cursedBy&&!(ct.cursedBy.f===f&&ct.cursedBy.c===c)))dur+=STUN;   /* the ghost strikes once the cat has left its room: stuck there for a moment */   /* a slip pins the cat down for a moment (in the new room) */
       /* traffic light: walking into or out of its room needs it green. Stepping next to it turns it red for LIGHT_R, so expect to wait that out where the cat stands */
       let lw=0;if(!df){for(const [lf,lc] of [[nf,nc],[f,c]]){if(!this.hasTrap('light',lf,lc)||(free&&lf===nf&&lc===nc))continue;const L=LIGHTS.find(l=>l.f===lf&&l.c===lc);if(!L)continue;
@@ -11128,13 +11621,18 @@ const AIBOT={on:false,lanWait:0,P:JSON.parse(JSON.stringify(AI_DEF)),blk:new Map
         for(const [dc,df] of DIRS){const e=E(f,c,u,dc,df);if(!e)continue;const v=e.w+hh[(e.nf*64+e.nc)*2+e.nu];if(v<b)b=v}if(b<hh[hi]-1e-9){hh[hi]=b;ch=true}}}}
     const hOf=(f,c,u)=>hh?hh[(f*64+c)*2+u]:0;
     /* health it will need to get back out from the vault: least spike damage from there to a balcony */
-    let exitDmg=0;if(goal.vault){const D=new Map(),Q=[[0,VF,VC]];D.set(VF*64+VC,0);exitDmg=1e9;
+    const exitOf=pk=>{const D=new Map(),Q=[[0,VF,VC]];D.set(VF*64+VC,0);let exitDmg=1e9;
       while(Q.length){Q.sort((a,b)=>a[0]-b[0]);const [d0,f,c]=Q.shift();if(d0>D.get(f*64+c))continue;if(isExitCol(c)){exitDmg=d0;break}
-        for(const [dc,df] of DIRS){const nf=f+df,nc=c+dc;if(!this.edgeOk(f,c,nf,nc,ct,false))continue;const nd=d0+(this.hasTrap('caltrops',nf,nc)?CAL_DPS*DM*hd:0)+this.trapDmg(f,c,nf,nc,df,DM,true);if(nd<(D.has(nf*64+nc)?D.get(nf*64+nc):1e9)){D.set(nf*64+nc,nd);Q.push([nd,nf,nc])}}}
-      if(exitDmg>=1e9)exitDmg=0}
+        for(const [dc,df] of DIRS){const nf=f+df,nc=c+dc;if(!this.edgeOk(f,c,nf,nc,ct,pk))continue;const nd=d0+(this.hasTrap('caltrops',nf,nc)?CAL_DPS*DM*hd:0)+this.trapDmg(f,c,nf,nc,df,DM,true);if(nd<(D.has(nf*64+nc)?D.get(nf*64+nc):1e9)){D.set(nf*64+nc,nd);Q.push([nd,nf,nc])}}}
+      return exitDmg>=1e9?0:exitDmg};
+    const exitNo=goal.vault?exitOf(false):0,exitPk=goal.vault&&sk==='pick'?exitOf(true):exitNo;   /* with her pick whole, Kagi can take the iron door right by the vault */
+    if(!this._gamble&&!(sk==='thrall'&&u0)){const D2=new Map(),Q2=[[0,S.f,S.c]];D2.set(S.f*64+S.c,0);let md=1e9;   /* quick check first: the least health any route to the goal could cost. If even that can't be afforded, the full search would only grind to its cap and fail (a long stall), so stop here */
+      while(Q2.length){Q2.sort((a,b)=>a[0]-b[0]);const [d0,f,c]=Q2.shift();if(d0>D2.get(f*64+c))continue;if(goal(f,c)){md=d0;break}
+        for(const [dc,df] of DIRS){const nf=f+df,nc=c+dc;if(!this.edgeOk(f,c,nf,nc,ct,sk==='pick'&&!!u0))continue;const nd=d0+(this.hasTrap('caltrops',nf,nc)?CAL_DPS*DM*hd*.5:0)+this.trapDmg(f,c,nf,nc,df,DM,false);if(nd<(D2.has(nf*64+nc)?D2.get(nf*64+nc):1e9)){D2.set(nf*64+nc,nd);Q2.push([nd,nf,nc])}}}
+      if(md>=1e9||(goal.vault?md+Math.min(exitNo,exitPk)>=hp0-.04:md>=hp0-.03)){this._timed=false;return null}}
     const wk0=timed?this.pendWake(ct):0,k0=key(S.f,S.c,u0,0,0,0,wk0);dist.set(k0,0);hpush([hOf(S.f,S.c,u0),S.f,S.c,u0,0,k0,wk0,0]);let n=0;
     while(H.length&&n++<(timed?(this.P.cap||20000):60000)){const [,f,c,u,t,kk,wk,hs]=hpop();const d=dist.get(kk);if(H._done&&H._done.has(kk))continue;(H._done||(H._done=new Set())).add(kk);
-      if(goal(f,c)&&(!goal.vault||this._gamble||hp0-hs-exitDmg>.04)&&(!timed||!dwell||this.occ(f,c,t,t+dwell,wk)<P.dogHit)){   /* no point reaching the vault without the health to get back out */const path=[];let k=kk;while(prev.has(k)){const pr=prev.get(k);path.unshift(pr.st);k=pr.k}this._timed=false;return{cost:d,path}}
+      if(goal(f,c)&&(!goal.vault||this._gamble||hp0-hs-(u&&sk==='pick'?exitPk:exitNo)>.04)&&(!timed||!dwell||this.occ(f,c,t,t+dwell,wk)<P.dogHit)){   /* no point reaching the vault without the health to get back out */const path=[];let k=kk;while(prev.has(k)){const pr=prev.get(k);path.unshift(pr.st);k=pr.k}this._timed=false;return{cost:d,path}}
       for(let m=0;m<(timed?5:4);m++){let w,nu=u,dur,nwk=wk,nf=f,nc=c,dmg=0;const wait=m===4;
         if(wait){if(t>=TB*DT)continue;dur=DT;w=P.waitC*(1+P.waitEarly*(1-t/(TB*DT)))+this.occ(f,c,t,t+DT,wk);dmg=this.hasTrap('caltrops',f,c)?CAL_DPS*DM*DT:0}   /* waiting is the cheapest way to pass time (cheaper than pacing about), and early waits cost a touch more so it doesn't put things off */   /* wait here a moment (e.g. for a guard to walk by) */
         else{const e=E(f,c,u,DIRS[m][0],DIRS[m][1]);if(!e)continue;nf=e.nf;nc=e.nc;nu=e.nu;w=timed?e.wq+e.dur*P.waitC*2.6:e.w;dur=e.dur;dmg=e.dmg;   /* time spent walking costs at least what standing still would: passing time by pacing back and forth was cheaper than waiting, and looked robotic */
@@ -11207,6 +11705,7 @@ const AIBOT={on:false,lanWait:0,P:JSON.parse(JSON.stringify(AI_DEF)),blk:new Map
     if(a.mv||a.cell.c===0){const bud=cats.find(k=>k!==a&&k.cell&&!isOut(k)&&k.cell.f===rl.f&&k.cell.c===0);if(bud){this.parked.delete(bud);rl.b=bud;rl.phase='wait';if(selCat!==bud)selectCat(bud)}else rl.phase='send';return false}moveCat(a,-1,0,'k');return true},
   maybePark(ct){if(ct.loot||!this.P.parkC)return false;const ready=cats.filter(k=>!k.cell&&!isOut(k)&&!k.ret&&!k.dragging);if(!ready.length)return false;
     const hold=this.holdsFor(ct);if(!hold.length||this.hasTrap('caltrops',ct.cell.f,ct.cell.c))return false;
+    {const others=[...(this.parked||[])].filter(k=>k!==ct&&k.cell&&!isOut(k)).flatMap(k=>this.holdsFor(k));if(others.length&&hold.every(x=>others.includes(x)))return false}   /* a second cat waits inside only to hold something the first one isn't already holding */
     const pk=ct.cell.f+','+ct.cell.c+'|'+hold.join(',');if(this._parkChk===ct&&this._parkPos===pk)return false;this._parkChk=ct;this._parkPos=pk;   /* weigh it once per spot */
     const own=this.plan(ct,this.goalFor(ct),true);const ownC=own?own.cost:1e9;   /* its own way on, with guard timing (e.g. a ghost's stun right beside a guard it just woke) */
     const park=this.parked||(this.parked=new Set());park.add(ct);let best=1e9;for(const k of ready){const e=this.entry(k);if(e&&e[0]<best)best=e[0]}park.delete(ct);
@@ -11229,8 +11728,8 @@ const AIBOT={on:false,lanWait:0,P:JSON.parse(JSON.stringify(AI_DEF)),blk:new Map
     const st=this.scT||(this.scT=new Map()),old=st.get(ct);if(old&&!(old.f===ct.cell.f&&old.c===ct.cell.c)&&gain(old.f,old.c)>=Math.max(2,old.g-2))return old;
     const D=new Map(),Q=[[0,ct.cell.f,ct.cell.c]];D.set(ct.cell.f*64+ct.cell.c,0);
     while(Q.length){Q.sort((a,b)=>a[0]-b[0]);const [d,f,c]=Q.shift();if(d>(D.get(f*64+c)??1e9))continue;
-      for(const [dc,df] of [[1,0],[-1,0],[0,1],[0,-1]]){const nf=f+df,nc=c+dc;if(nc<1||nc>NC-2||nf<0||nf>=FLOORS||!this.edgeOk(f,c,nf,nc,ct))continue;const nd=d+this.cellCost(nf,nc,ct)+(df?this.P.vert:0),k=nf*64+nc;if(nd<(D.get(k)??1e9)){D.set(k,nd);Q.push([nd,nf,nc])}}}
-    let best=null,bs=0;for(const [k,d] of D){const f=k>>6,c=k&63;if(f===ct.cell.f&&c===ct.cell.c)continue;const g=gain(f,c);if(g<2)continue;const sc=g/(3+d);if(sc>bs){bs=sc;best={f,c,g}}}
+      for(const [dc,df] of [[1,0],[-1,0],[0,1],[0,-1]]){const nf=f+df,nc=c+dc;if(nc<0||nc>NC-1||nf<0||nf>=FLOORS||!this.edgeOk(f,c,nf,nc,ct))continue;const nd=d+this.cellCost(nf,nc,ct)+(df?this.P.vert:0)+this.trapCost(nf,nc,true)+((this.hasTrap('caltrops',nf,nc)?CAL_DPS*H_DUR:0)+this.trapDmg(f,c,nf,nc,df,1,false))*dmgMul(ct)*this.P.hpW,k=nf*64+nc;   /* scouting goes by the balcony too, and a room's traps and the health they cost count as distance: a better view isn't worth a dose of poison */if(nd<(D.get(k)??1e9)){D.set(k,nd);Q.push([nd,nf,nc])}}}
+    let best=null,bs=0;for(const [k,d] of D){const f=k>>6,c=k&63;if(f===ct.cell.f&&c===ct.cell.c)continue;if(isBal(c))continue;const g=gain(f,c);if(g<2)continue;const sc=g/(3+d);if(sc>bs){bs=sc;best={f,c,g}}}
     if(best)st.set(ct,best);else st.delete(ct);return best},
   ready(ct){return ct.cell&&!isOut(ct)&&!ct.escape&&!ct.mv&&!(ct.land&&ct.land.t<.33)&&!ct.stun&&!(ct.act&&ct.act.type!=='slip'&&ct.act.type!=='free')&&!(ct.act&&(ct.act.type==='slip'&&ct.act.t<SLIP_CTRL||ct.act.type==='free'&&ct.act.t<FREE_CTRL))},
   /* a way out that is a trap of its own: into a guard's room while it's up, or a jump down/up onto a sleeping one (the landing wakes it right there) */
@@ -11245,19 +11744,23 @@ const AIBOT={on:false,lanWait:0,P:JSON.parse(JSON.stringify(AI_DEF)),blk:new Map
   trapDmg(f,c,nf,nc,df,DM,again){const held=(ff,cc)=>this._held&&this._held.has(ff*64+cc);let d=0;
     if(!held(nf,nc)){const t=treeAt(nf,nc);if(t&&!t.held){const n=Math.max(1,Math.min(3,Math.max(Math.floor(t.apples),t.target)+(again?1:0)));d+=APPLE_DMG[n]}
       const dr=drumAt(nf,nc);if(dr&&!dr.held&&(again||(dr.state||'idle')==='idle'))d+=SPIRIT_DMG;
-      if(!df&&tatamiAt(nf,nc))d+=TAT_DMG}
+      if(!df&&tatamiAt(nf,nc))d+=TAT_DMG;
+      {const sh=shroomAt(nf,nc);if(sh&&!sh.held)d+=SICK_DPS*SICK_DUR*.9}}   /* a poison mushroom's sickness */
+    if(!held(nf,nc)&&this.liveTraps().some(o=>o.type==='hornet'&&o.f===nf&&o.c===nc))d+=1;   /* a hornet nest knocks a cat right out (Hana pulls through on half her health) */
     return d*DM},
   fleeBad(ct,nf,nc,df){return this.dogs().some(d=>d.cell.f===nf&&d.cell.c===nc&&(this.awake(d)||df&&psv(ct)!=='silent'))},
   flee(ct){let bestN=null,bd=this.danger(ct.cell.f,ct.cell.c);for(const [dc,df] of [[1,0],[-1,0],[0,1],[0,-1]]){const nf=ct.cell.f+df,nc=ct.cell.c+dc;if(!this.edgeOk(ct.cell.f,ct.cell.c,nf,nc,ct)||this.fleeBad(ct,nf,nc,df))continue;const dn=this.danger(nf,nc)+(df?.5:0)+(this.hasTrap('alarm',nf,nc)&&this.dogs().some(d=>!this.awake(d))?.6:0);if(dn<bd){bd=dn;bestN={f:nf,c:nc}}}if(bestN)moveCat(ct,bestN.c-ct.cell.c,bestN.f-ct.cell.f,'k')},   /* running into an alarm while guards still sleep wakes the rest of them: a tiebreaker, since sometimes it's still the way out */
   danger(f,c){let k=0;for(const d of this.dogs())if(this.awake(d)&&d.cell.f===f)k=Math.max(k,3-Math.abs(d.cell.c-c));return k},
-  tick(){if(!this.on||MODE!=='heist'||gameOver||REPLAY||trans&&trans.phase==='close')return;   /* the game runs under the opening card too, so the bot plays from the very first step, exactly as in its rehearsal */
+  send(k,f,after){const H=this.P.human;if(!H||(selCat===k&&!k.cell)){deployCat(k,f);if(after)after();return}if(!this.dq){this.dq={k,f,after,tPick:T+rrange(H.offBalc)+.25};for(const c of cats)if(c.cell&&!isOut(c))c.queued=null}},   /* already tapped (the human layer picks ahead): straight in; otherwise think, tap, then send */
+  tick(){if(!this.on||MODE!=='heist'||gameOver||REPLAY||trans&&trans.phase==='close')return;
+    if(this.dq){const q=this.dq;if(isOut(q.k)||q.k.cell||q.k.ret||q.k.dragging)this.dq=null;else{if(!q.picked&&T>=q.tPick){selectCat(q.k);q.picked=true;q.tGo=T+.45+Math.random()*.5}if(q.picked){if(T>=q.tGo){this.dq=null;deployCat(q.k,q.f);if(q.after)q.after()}return}return}}   /* a person sending in a cat isn't steering the others meanwhile */   /* while the card is in hand, the cat in the manor waits */   /* the game runs under the opening card too, so the bot plays from the very first step, exactly as in its rehearsal */
     if(this.relayBack())return;
     const park=this.parked||(this.parked=new Set()),live=k=>k.cell&&!isOut(k)&&!k.escape;for(const k of [...park])if(!live(k))park.delete(k);
     {const dk=this.decoy;if(dk){const A=dk.fol;if(!live(A)){this.decoy=null}else if(this.dogs().some(d=>this.awake(d)&&d.cell.f===dk.f)||T>dk.t0+60||!cats.some(k=>k!==A&&(live(k)||!k.cell&&!isOut(k)&&!k.ret))){park.delete(A);this.decoy=null;this.cur=null;if(selCat!==A)selectCat(A);this.holdT=0}}}   /* the guard is up (or the decoy can't happen): the waiting cat goes on, following the guard's known moves */
     let ct=selCat&&live(selCat)&&!park.has(selCat)?selCat:cats.find(k=>live(k)&&!park.has(k));
     if(!ct){if(cats.some(k=>k.escape))return;
-      const rl=this.relay;if(rl&&rl.phase==='send'){const nx=cats.find(k=>!k.cell&&!isOut(k)&&!k.ret&&!k.dragging);if(nx){deployCat(nx,rl.f);rl.b=nx;rl.phase='wait';this.cur=null;return}this.relay=null}
-      const pk=this.pickNext();if(pk){deployCat(pk.k,pk.f);this.waitT=0;this.cur=null;return}
+      const rl=this.relay;if(rl&&rl.phase==='send'){const nx=cats.find(k=>!k.cell&&!isOut(k)&&!k.ret&&!k.dragging);if(nx){this.send(nx,rl.f,()=>{rl.b=nx;rl.phase='wait';this.cur=null});return}this.relay=null}
+      const pk=this.pickNext();if(pk){this.send(pk.k,pk.f,()=>{this.waitT=0;this.cur=null});return}
       ct=[...park][0];if(!ct)return;park.delete(ct);this.cur=null}   /* nobody left to send: the parked cat carries on */
     if(ct!==selCat)selectCat(ct);if(this.vcat!==ct){this.vcat=ct;this.visits=new Map()}
     if(ct.netted){netTap(ct);return}
@@ -11289,7 +11792,7 @@ const AIBOT={on:false,lanWait:0,P:JSON.parse(JSON.stringify(AI_DEF)),blk:new Map
     let step=r&&r.path[0];
     if(this.P.noBack&&step&&!step.wait&&step.f===ct.cell.f&&!this.trig(step.f,step.c)&&r.path[1]&&!r.path[1].wait&&r.path[1].f===ct.cell.f&&r.path[1].c===ct.cell.c&&!(this.hasTrap('caltrops',ct.cell.f,ct.cell.c))&&this.occ(ct.cell.f,ct.cell.c,0,3.2)<this.P.dogHit)step={f:ct.cell.f,c:ct.cell.c,wait:true};   /* a quiet walk out and straight back is only marking time: stand still instead (a jump or a trap there could be a lure, so those stay) */
     if(step&&!step.wait&&ct.cell.c===0&&step.c===1&&step.f===ct.cell.f&&this.hasTrap('caltrops',step.f,1)&&!cats.some(k=>k!==ct&&k.cell&&!isOut(k)&&k.cell.f===ct.cell.f&&k.cell.c===0)){
-      const nx=cats.find(k=>!k.cell&&!isOut(k)&&!k.ret&&!k.dragging);if(nx){deployCat(nx,ct.cell.f);(this.parked||(this.parked=new Set())).add(nx);if(selCat!==ct)selectCat(ct);this.cur=null;return}}   /* a buddy on the balcony keeps the shutter open, so a cat can step back out of the spikes if it must */
+      const nx=cats.find(k=>!k.cell&&!isOut(k)&&!k.ret&&!k.dragging);if(nx){const f0=ct.cell.f;this.send(nx,f0,()=>{(this.parked||(this.parked=new Set())).add(nx);if(selCat!==ct&&ct.cell)selectCat(ct);this.cur=null});return}}   /* a buddy on the balcony keeps the shutter open, so a cat can step back out of the spikes if it must */
     if(step&&step.wait){const H=this.P.human;if(H&&H.slop&&r.path[1]&&!r.path[1].wait&&Math.random()<H.slop)step=r.path[1];else{this.holdT=T+.5;this.cur=pend;return}}   /* a bot playing like a person sometimes goes a beat too early */   /* the plan says wait here (a guard is about to pass, or has to leave a room first) */
     if(!step&&here>=2){let bestN=null,bd=here;for(const [dc,df] of [[1,0],[-1,0],[0,1],[0,-1]]){const nf=ct.cell.f+df,nc=ct.cell.c+dc;if(!this.edgeOk(ct.cell.f,ct.cell.c,nf,nc,ct)||this.fleeBad(ct,nf,nc,df))continue;const dn=this.danger(nf,nc);if(dn<bd){bd=dn;bestN={f:nf,c:nc}}}if(bestN)step=bestN}   // flee
     if(step&&!step.wait&&step.f===ct.cell.f&&(this.dogs().some(d=>this.awake(d)&&d.cell.f===step.f&&d.cell.c===step.c)||this.occ(step.f,step.c,0,.35)>=this.P.dogHit)){this.cur=null;if(here>=2){this.flee(ct);return}this.holdT=T+.1;this.holdCat=ct;return}   /* an awake guard is still in the next room: don't walk in on it. With a guard close, get moving the other way now; otherwise look again in a moment */
@@ -11310,7 +11813,7 @@ const AIBOT={on:false,lanWait:0,P:JSON.parse(JSON.stringify(AI_DEF)),blk:new Map
    now and then hesitates, sometimes goes a beat too early, and misjudges rooms more in the lower leagues */
 const rrange=a=>a[0]+Math.random()*(a[1]-a[0]);
 {const t0=AIBOT.tick;AIBOT.tick=function(){const H=this.P&&this.P.human;if(!H||!this.on||MODE!=='heist'||gameOver||REPLAY)return t0.call(this);
-  const S=this.hs||(this.hs={until:T+rrange(H.first),idle:false,started:false,pre:true});
+  const S=this.hs||(this.hs={until:T+T_OPEN+IN_CAM+IN_POP+IN_STG*Math.max(0,cats.length-1)+rrange(H.first)*.75,idle:false,started:false,pre:true});
   if(T<S.until){   /* during a look-before-sending pause, pick the cat a moment before it goes in (like tapping its card), so it's chosen first and then sent at the same moment as before */
     if(S.pre&&!S.picked&&T>=S.until-(S.lead2||(S.lead2=.45+Math.random()*.45))){S.picked=true;const sv=this.scout,pk=this.pickNext&&this.pickNext();this.scout=sv;if(pk&&pk.k&&!pk.k.cell&&selCat!==pk.k)selectCat(pk.k)}
     return}
@@ -11318,7 +11821,7 @@ const rrange=a=>a[0]+Math.random()*(a[1]-a[0]);
   {const sc=selCat,m=sc&&sc.mv,cu=this.cur;   /* a player presses the next direction while the cat is still walking, so it flows straight on: do the same when the next room is plainly safe (no guard, nothing awake near, no live trap) - otherwise stop and look as before */
     if(H.lead!==false&&m&&(m.type==='walk'||m.type==='jump')&&!sc.queued&&m.fromCell&&(cu&&cu.ct===sc&&cu.path.length&&!cu.path[0].wait||m.t>=(m.type==='walk'?H_DUR:J_WIND+J_LEAP+J_LAND)-.25)){const dur=m.type==='walk'?H_DUR:J_WIND+J_LEAP+J_LAND,left=dur-m.t;
       if(left>0&&left<(S.lead||(S.lead=.05+Math.random()*.17))){let pth=cu&&cu.ct===sc&&cu.path.length&&!cu.path[0].wait?cu.path:null;   /* nothing planned past this room (often while scouting): work out the next one now, while still walking - the cat's cell is already the room it's walking into */
-        if(!pth){const r=this.plan(sc,this.goalFor(sc),true);pth=r&&r.path.length&&!r.path[0].wait?r.path:null}
+        if(!pth){if(S.lpM!==m){S.lpM=m;const cp=this.P.cap;this.P.cap=2500;let r=null;try{r=this.plan(sc,this.goalFor(sc),true)}finally{this.P.cap=cp}S.lpP=r&&r.path.length&&!r.path[0].wait?r.path:null}pth=S.lpP}   /* worked out once per move, on a short budget: it only presses on into a plainly safe room, and replanning every frame of the move was a lot of work (stutter) for the same answer */
         if(pth){const st=pth[0],df0=m.df||0,dc0=m.dc||0,dest={f:m.fromCell.f+df0,c:m.fromCell.c+dc0},dc=st.c-dest.c,df=st.f-dest.f;
         if(Math.abs(dc)+Math.abs(df)===1&&!DOGS.some(d=>d.cell&&!d.gone&&!d.dead&&d.cell.f===st.f&&d.cell.c===st.c)&&this.danger(st.f,st.c)<1&&!this.liveTraps().some(o=>o.f===st.f&&o.c===st.c&&(AI_NOISY[o.type]||o.type==='lantern'||o.type==='laser'))){
           if(!this.pingPong(sc,st.f,st.c)){moveCat(sc,dc,df,'k');this.cur=null;S.lead=0;S.until=T+rrange(H.react);return}}}}}
@@ -11327,9 +11830,10 @@ const rrange=a=>a[0]+Math.random()*(a[1]-a[0]);
   const live=cats.some(k=>k.cell&&!isOut(k)&&!k.escape),waiting=cats.some(k=>!k.cell&&!isOut(k)&&!k.escape&&!k.ret);
   if(S.started&&!live&&waiting&&!S.idle){S.idle=true;S.until=T+rrange(H.deploy);S.pre=true;return}   /* the last cat is done: look the manor over again before sending the next */
   S.started=true;const n0=REC?REC.ev.length:0,d0=cats.filter(k=>k.cell).length;
-  const sc=selCat;if(H.blunder&&sc&&sc.cell&&!isOut(sc)&&!sc.escape&&!sc.mv&&!sc.act&&!sc.netted&&!sc.loot&&sc.cell.c>0&&Math.random()<H.blunder){   /* a careless move: a person sometimes just steps the wrong way - a small slip, never with the treasure in hand, never into a guard's room or next to an awake one */
+  const sc=selCat;if(H.blunder&&sc&&sc.cell&&!isOut(sc)&&!sc.escape&&!sc.mv&&!sc.act&&!sc.netted&&!sc.loot&&sc.cell.c>0&&T>=(S.bT||0)&&(S.bT=T+1.4+Math.random(),Math.random()<H.blunder)){   /* rolled about once per move, not on every frame spent waiting (at a red light that made a slip almost certain) */   /* a careless move: a person sometimes just steps the wrong way - a small slip, never with the treasure in hand, never into a guard's room or next to an awake one */
     const guardIn=(f,c)=>DOGS.some(d=>d.cell&&!d.gone&&!d.dead&&d.cell.f===f&&d.cell.c===c);
-    const opts=[[1,0],[-1,0],[0,1],[0,-1]].filter(([dc,df])=>{const nf=sc.cell.f+df,nc=sc.cell.c+dc;return nc>0&&this.edgeOk(sc.cell.f,sc.cell.c,nf,nc,sc)&&!guardIn(nf,nc)&&this.danger(nf,nc)<2});
+    const busyV=isVault(sc.cell.f,sc.cell.c)&&(vault.cracking||vault.opening||(vault.fly!=null&&vault.fly>=0))||(sc.hp!=null&&sc.hp<.6)||sc.sick>0||!!this.dq||!!(this.parked&&this.parked.has(sc))||HAUNTERS.some(h=>h.cat===sc);   /* nor for a cat waiting on purpose: one holding a haunter or a spot for a teammate, or while the next cat is being sent in */   /* never while the treasure is coming out, or with health to spare for nothing */
+    const opts=busyV?[]:[[1,0],[-1,0]].filter(([dc,df])=>{const nf=sc.cell.f+df,nc=sc.cell.c+dc;return nc>0&&this.edgeOk(sc.cell.f,sc.cell.c,nf,nc,sc)&&!guardIn(nf,nc)&&this.danger(nf,nc)<2&&!this.liveTraps().some(o=>o.f===nf&&o.c===nc)&&!(df&&this.dogs().some(d=>d.cell.f===nf&&d.cell.c===nc))});   /* a slip is a wasted step, never a step onto a trap or a sleeping guard */
     if(opts.length){const [dc,df]=opts[Math.floor(Math.random()*opts.length)];moveCat(sc,dc,df,'k');this.cur=null;S.until=T+rrange(H.react);return}}
   t0.call(this);const n1=REC?REC.ev.length:0;
   if(n1>n0){const dep=cats.filter(k=>k.cell).length>d0;if(dep)S.idle=false;let d=rrange(dep?H.offBalc:H.react);if(Math.random()<H.hes)d+=rrange(H.hesT);S.until=T+d}}}   /* every input needs a reaction time; now and then a longer think */
@@ -11470,7 +11974,7 @@ function heistWatch(){if(MODE!=='heist')return;const say=(pri,txt)=>{if(REPLAY)t
     else if(st==='chase'&&ps==='wake')say(2,hwPick([`${d.name} gives chase!`,`${d.name} is on the hunt!`]));HST.dp.set(d,st)}
   if(vault.cracking&&!HST.cr){const c=cats.find(k=>k.act&&k.act.type==='crack');say(2,`${c?c.k.name:'A cat'} starts cracking the vault…`)}HST.cr=!!vault.cracking;
   if(gameOver&&!HST.go){HST.go=true;say(4,gameOver.win?'They got away with it!':'Your manor held!')}}
-function heistStats(){return{t:SIMSTEP*SIM_DT,woke:DOGS.filter(d=>HST.woke.has(d)||d.state&&d.state!=='sleep').length,dogs:DOGS.length,traps:HST.traps+HEV.filter(e=>e.k==='trap').length,hits:HST.hits}}
+function heistStats(){const G=DOGS.filter(d=>!d.star);return{t:SIMSTEP*SIM_DT,woke:G.filter(d=>HST.woke.has(d)||d.state&&d.state!=='sleep').length,dogs:G.length,traps:HST.traps+HEV.filter(e=>e.k==='trap').length,hits:HST.hits}}
 const TALK={q:[],cur:null,t:0,el:null,on:true};
 function talkPush(pri,txt){TALK.q.push({pri,txt});if(TALK.q.length>4){let mi=0;for(let i=1;i<TALK.q.length;i++)if(TALK.q[i].pri<TALK.q[mi].pri)mi=i;TALK.q.splice(mi,1)}}
 /* the commentary comes out of the mic button on the left: it slides out of the mic for each line and tucks back in when the line is done.
@@ -11784,7 +12288,7 @@ function draw(){
   {const tw=treeImg.width/RES,pad=(tw-200)/2,T2=(x,y,w,h)=>{const k=w/200;c.drawImage(treeImg,x-pad*k,y,tw*k,h)};T2(-330,-215,200,230);c.save();c.translate(W+330,0);c.scale(-1,1);T2(0,-200,180,207);c.restore();T2(-520,-170,150,172)}
   glassWarp(c,vx0,vx1);drawManorTiles(c,vx0,vx1);
   const HUB=isHub();
-  if(HUB){drawMyBase(c,z);if(isSec())drawNoisePreview(c);else drawHubBeds(c,z)}   /* at home: each guard's bed, bowl and name plate, where Security put them */
+  if(HUB){drawMyBase(c,z);if(isSec()){drawNoisePreview(c);drawSiriusPreview(c)}else drawHubBeds(c,z)}   /* at home: each guard's bed, bowl and name plate, where Security put them */
   if(!HUB){drawVault(c);
     const allTraps=c=>{drawTraps(c);drawCaltrops(c);drawShrooms(c);drawIce(c);drawLights(c);drawBananas(c);drawTrees(c);drawNests(c);drawTatami(c);drawBalloons(c);drawAlarms(c);drawLanterns(c);drawDrums(c);drawRails(c);drawJars(c);drawLasers(c);drawPhantoms(c);drawNets(c);drawNets(c,NETS,false,true)};
     {const L=[TRAPS,CALTROPS,SHROOMS,ICES,LIGHTS,BANANAS,TREES,NESTS,TATAMI,BALLOONS,ALARMS,LANTERNS,DRUMS,RAILS,JARS,LASERS,PHANTOMS,NETS];   /* a trap under Nyakula's spell is drawn faded: everything else first, then the spellbound ones at reduced opacity */
@@ -11863,7 +12367,20 @@ function draw(){
   if(trans){const w=Math.round(SW*dpr),h=Math.round(SHh*dpr);if(tcv.width!==w||tcv.height!==h){tcv.width=w;tcv.height=h}tctx.setTransform(1,0,0,1,0,0);tctx.clearRect(0,0,w,h);tcDirty=true;drawTrans(tctx)}
   else if(tcDirty){tcv.width=1;tcv.height=1;tcDirty=false}
 }
-function drawCard(c,ct){const GA=c.globalAlpha;   /* drawn at whatever opacity it's given (the heist intro fades portraits in) */
+/* tapping a caught or fainted cat's card: it reacts. Caught: it rattles the bars (the card jolts side to side, the bars flash and sparks jump
+   off them). Fainted: a soft squash, then it sways woozily on its base with a few dizzy stars spinning over it */
+function drawCard(c,ct){const tp=T-(ct.cardTap??-9);if(!(tp>=0&&tp<1)||!isOut(ct)){drawCard0(c,ct);return}
+  const r=cardRect(ct.slot),P=r.w,x=r.x,y=r.y+(ct===selCat?-4:0),cx=x+P/2;c.save();
+  if(ct.arrested){const k=Math.max(0,1-tp/.55);c.translate(Math.sin(tp*60)*5*k*k,0);drawCard0(c,ct);const ix=x+6,iy=y+6,iw=P-12;
+    if(tp<.4){c.save();rr(c,ix,iy,iw,iw,9);c.clip();c.globalAlpha*=.6*(1-tp/.4);c.fillStyle='#fff';for(let i=1;i<5;i++)c.fillRect(ix+i*iw/5-1.4,iy,2.8,iw);c.restore()}   // the bars flash
+    if(tp<.45){const q=tp/.45,e=1-(1-q)*(1-q);c.save();c.globalAlpha*=1-q;c.lineCap='round';for(const sd of [-1,1])for(let j=0;j<3;j++){const an=-Math.PI/2+sd*(.45+j*.5),x0=cx+sd*iw*.3,y0=iy+iw*.18,r0=5+e*11,r1=r0+6*(1-q*.5);
+      c.beginPath();c.moveTo(x0+Math.cos(an)*r0,y0+Math.sin(an)*r0);c.lineTo(x0+Math.cos(an)*r1,y0+Math.sin(an)*r1);c.lineWidth=3.6;c.strokeStyle=OUT;c.stroke();c.lineWidth=1.7;c.strokeStyle='#fff6c8';c.stroke()}c.restore()}}   // sparks off the bars
+  else{const k=Math.max(0,1-tp),sq=Math.sin(Math.min(1,tp/.2)*Math.PI),ang=Math.sin(tp*10)*.12*k*Math.min(1,tp/.15);
+    c.translate(cx,y+P);c.rotate(ang);c.scale(1+.06*sq,1-.08*sq);c.translate(-cx,-(y+P));drawCard0(c,ct);
+    const al=Math.min(1,tp/.1)*Math.min(1,(1-tp)/.3),hx=cx,hy=y+P*.2,sc=P/64;c.globalAlpha*=al;
+    for(let i=0;i<3;i++){const an=tp*7+i*2.09;c.save();c.translate(hx+Math.cos(an)*P*.27,hy+Math.sin(an)*P*.07);c.scale(sc,sc);c.beginPath();for(let j=0;j<10;j++){const rr2=j%2?2.2:5.4,a2=j*Math.PI/5-Math.PI/2;c.lineTo(Math.cos(a2)*rr2,Math.sin(a2)*rr2)}c.closePath();c.fillStyle='#ffe28a';c.fill();c.lineWidth=1.5;c.strokeStyle=OUT;c.stroke();c.restore()}}   // dizzy stars
+  c.restore()}
+function drawCard0(c,ct){const GA=c.globalAlpha;   /* drawn at whatever opacity it's given (the heist intro fades portraits in) */
   const r=cardRect(ct.slot),k=ct.k,active=!!ct.cell&&!isOut(ct),sel=ct===selCat,P=r.w,ghost=ct.dragging||!!ct.ret;
   const x=r.x,y=r.y+(sel?-4:0);
   rr(c,x+3,y+6,P,P,14);c.fillStyle='rgba(0,0,0,.45)';c.fill();
@@ -12066,7 +12583,7 @@ function drawMinimap(c){
      (noise flashes, a trap that's going off, pulsing) is drawn over it live. Redrawing all 55 rooms with their gradients and icons every
      frame was one of the heist's bigger costs on phones */
   const cellTrap=(f,cc)=>{const tp=trapAt(f,cc),cl=calAt(f,cc),sm=shroomAt(f,cc),td=tdoorAt(f,cc),lt=lightAt(f,cc),bn=bananaAt(f,cc),tr=treeAt(f,cc),ns=nestAt(f,cc),ic=iceAt(f,cc),nt=netAt(f,cc),nsOk=ns&&ns.state!=='gone',tm=tatamiAt(f,cc),bl=balloonAt(f,cc),al=alarmAt(f,cc),wu=windupAt(f,cc),hn=haunterAt(f,cc),ln=lanternAt(f,cc),dr=drumAt(f,cc),rl2=railAt(f,cc),lz=laserAt(f,cc),pt=phantomAt(f,cc),jr=jarAt(f,cc);
-    if(!(tp||cl||sm||td||lt||bn||tr||nsOk||ic||nt||tm||bl||al||wu||hn||ln||dr||rl2||lz||pt||jr))return 0;
+    if(!(tp||cl||sm||td||lt||bn||tr||nsOk||ic||nt||tm||bl||al||wu||hn||ln||dr||rl2||lz||pt||(jr&&!(jr.broken&&jr.t>=1))))return 0;   /* a broken firefly jar leaves the map once its pulse is done */
     return((tp&&tp.t<1.5)||(sm&&sm.t<1.5)||(td&&td.open>.5)||(bn&&bn.t<1.2)||(tr&&tr.shakeT<1)||(ns&&ns.state!=='hang')||(ic&&ic.t<.8)||(nt&&nt.state!=='set')||(tm&&tm.t<.9)||(bl&&bl.state!=='idle')||(al&&al.t<ALARM_RING)||(wu&&wu.state!=='idle')||(hn&&hn.state!=='home')||(ln&&lanternOn(ln))||(rl2&&rl2.shots.length>0)||(dr&&(dr.state||'idle')!=='idle')||(pt&&pt.t<PH_DONE)||(jr&&jr.t<1))?2:1};   /* 0 none, 1 an icon, 2 an icon that's going off (pulses) */
   const cells=[];let sig=SW+'|'+H+'|'+dpr+'|'+ox+'|'+oy+'|'+cw+'|'+chh+'|'+(vault.looted?1:0)+'|';
   for(let f=0;f<FLOORS;f++)for(let cc=0;cc<NC;cc++){const o=fogAt(f,cc),tk=o.disc?cellTrap(f,cc):0,lt=o.disc?lightAt(f,cc):null,ls=lt?lightState(lt):'-';cells.push({f,cc,o,tk,lt,ls});sig+=(o.disc?1:0)+(o.vis?2:0)+(tk===1?'i':tk===2?'h':'')+ls+',';}
