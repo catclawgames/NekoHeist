@@ -3572,7 +3572,7 @@ function drawCat(c,x,y,sz,ppu,cat,face,mov){
   if(k.acc==='beanie'){   /* Kagi's beanie: a slouchy knit cap in midnight indigo, slumped back over her head with a fluffy plum pom-pom, plum and amber stripes,
        a ribbed turned-up cuff with a little keyhole badge, and her ears poking out through knitted holes */
     c.save();const dome=()=>{c.beginPath();c.moveTo(-.29,-.1);c.quadraticCurveTo(0,-.19,.3,-.09);c.bezierCurveTo(.33,-.27,.17,-.4,-.03,-.4);c.bezierCurveTo(-.2,-.4,-.33,-.37,-.38,-.29);c.bezierCurveTo(-.41,-.2,-.33,-.14,-.29,-.1);c.closePath()};
-    const pom=(fill)=>{for(let i=0;i<9;i++){const a=i/9*6.283,x=-.37+Math.cos(a)*.046,y=-.3+Math.sin(a)*.044;c.beginPath();c.arc(x,y,.034,0,7);if(fill){c.fillStyle='#9a4468';c.fill()}else{c.lineWidth=lw*2;c.strokeStyle=OUT;c.stroke()}}c.beginPath();c.arc(-.37,-.3,.05,0,7);if(fill){c.fillStyle='#9a4468';c.fill()}else{c.lineWidth=lw*2;c.strokeStyle=OUT;c.stroke()}};
+    const pom=(fill)=>{for(let i=0;i<9;i++){const a=i/9*6.283,x=-.37+Math.cos(a)*.046,y=-.3+Math.sin(a)*.044;c.beginPath();c.arc(x,y,.034,0,7);if(fill){c.fillStyle='#9a4468';c.fill()}else{c.lineWidth=Math.min(lw,.03)*2;c.strokeStyle=OUT;c.stroke()}}c.beginPath();c.arc(-.37,-.3,.05,0,7);if(fill){c.fillStyle='#9a4468';c.fill()}else{c.lineWidth=Math.min(lw,.03)*2;c.strokeStyle=OUT;c.stroke()}};   /* (the pom-pom's outline is capped too, or it swells into a dark ball) */
     pom(false);dome();let g=c.createLinearGradient(.2,-.44,-.25,-.1);g.addColorStop(0,'#4d3f7c');g.addColorStop(.55,'#2d2550');g.addColorStop(1,'#1c1733');c.fillStyle=g;c.fill();c.lineWidth=lw;c.strokeStyle=OUT;c.stroke();
     c.save();dome();c.clip();
     const band=(o,w,col)=>{c.beginPath();c.moveTo(-.4,-.2-o);c.quadraticCurveTo(0,-.29-o,.36,-.19-o);c.lineWidth=w;c.strokeStyle=col;c.stroke()};
@@ -3589,7 +3589,7 @@ function drawCat(c,x,y,sz,ppu,cat,face,mov){
       c.beginPath();c.ellipse(0,-.045,.088,.026,0,0,7);c.fillStyle='#16112a';c.fill();
       c.save();c.beginPath();c.rect(-.2,-.4,.4,.355);c.clip();c.beginPath();c.moveTo(-.09,.03);c.quadraticCurveTo(-.05,-.16,0,-.2);c.quadraticCurveTo(.06,-.15,.09,.03);c.closePath();c.fillStyle=k.base;c.fill();c.lineWidth=lw;c.strokeStyle=OUT;c.stroke();
       c.beginPath();c.moveTo(-.045,.0);c.quadraticCurveTo(-.02,-.11,0,-.14);c.quadraticCurveTo(.03,-.1,.045,0);c.closePath();c.fillStyle='#f19aa4';c.fill();c.restore();
-      c.beginPath();c.ellipse(0,-.045,.088,.026,0,-.15,Math.PI+.15);c.lineCap='round';c.lineWidth=.026+lw*2;c.strokeStyle=OUT;c.stroke();c.lineWidth=.026;c.strokeStyle='#3f3468';c.stroke();c.setLineDash([.004,.014]);c.lineWidth=.02;c.strokeStyle='rgba(0,0,0,.3)';c.stroke();c.setLineDash([]);c.restore()}
+      c.beginPath();c.ellipse(0,-.045,.088,.026,0,-.15,Math.PI+.15);c.lineCap='round';c.lineWidth=.026+Math.min(lw,.016)*2;c.strokeStyle=OUT;c.stroke();   /* (its outline stays thin however small the cat is drawn) */c.lineWidth=.026;c.strokeStyle='#3f3468';c.stroke();c.setLineDash([.004,.014]);c.lineWidth=.02;c.strokeStyle='rgba(0,0,0,.3)';c.stroke();c.setLineDash([]);c.restore()}
     c.restore()}
   if(k.acc==='goggles'){c.save();c.beginPath();c.moveTo(-.27,-.17);c.quadraticCurveTo(.03,-.27,.27,-.17);c.lineWidth=.04+lw*2;c.strokeStyle=OUT;c.stroke();c.lineWidth=.04;c.strokeStyle='#5a3a24';c.stroke();
     for(const gx of [-.01,.17]){c.beginPath();c.arc(gx,-.205,.068,0,7);c.fillStyle='#b9894a';c.fill();c.lineWidth=lw;c.strokeStyle=OUT;c.stroke();c.beginPath();c.arc(gx,-.205,.046,0,7);const g=c.createRadialGradient(gx-.015,-.22,.005,gx,-.205,.05);g.addColorStop(0,'#e8fbff');g.addColorStop(1,'#5aa8d8');c.fillStyle=g;c.fill();c.lineWidth=lw*.6;c.stroke()}c.restore()}
@@ -9505,7 +9505,12 @@ async function loadRaids0(){if(!ONLINE||!MYID)return;try{flushRaids()}catch(e){}
   {let hist=prog.get('raidHist',[]);if(!Array.isArray(hist))hist=[];for(const r of extra)if(!hist.some(h=>h.id===r.id))hist.push({id:r.id,attacker:r.attacker,attackerName:r.attackerName,win:!!r.win,at:r.at,arank:r.arank,drank:r.drank});
     hist=hist.filter(h=>h&&h.at>=cut&&!RAIDS.some(r=>r.id===h.id)).sort((a,b)=>b.at-a.at).slice(0,Math.max(0,RAID_KEEP_MAX-RAIDS.length));prog.set('raidHist',hist)}
   for(const r of [...expired,...extra].slice(0,60)){try{Promise.resolve(ONLINE.doc('raids/'+r.id).delete()).catch(()=>{})}catch(e){}}
-  updateRaidDot()}catch(e){}}
+  updateRaidDot();refreshRaidLogCache()}catch(e){}}
+/* whenever raids load (a break-in coming in, or any check), the defense log's own copy is brought up to date in the background, so opening
+   it shows the newest break-ins straight away instead of loading them then (it still double-checks with the server behind the scenes) */
+async function refreshRaidLogCache(){try{if(!MYID)return;const LIST=raidList(),ids=[...new Set(LIST.map(r=>r.attacker))];let ps={};try{ps=await USERS.profiles(ids)}catch(e){}
+  if(panel.style.display==='flex'&&panel.querySelector('h2').textContent==='Defense log')return;   // open right now: it redraws itself
+  const sig=JSON.stringify([LIST.map(r=>[r.attacker,r.at,r.win,r.gv,r.attackerName,timeAgo(r.at)]),ps,GAME_V]);if(RLC&&RLC.sig===sig)return;RLC={list:LIST,ps,sig,me:MYID}}catch(e){}}
 function updateRaidDot(){const un=(prog.get('unreadRaids',0)|0)>0,d=document.querySelector('#raidBtn .dot');if(d)d.style.display=un?'':'none';const b=document.getElementById('raidBtn');if(b)b.classList.toggle('hl',un&&!store.get('logsSeen',false))}   // the first break-in also rings the button, until the log has been opened once
 function timeAgo(t){const s=(Date.now()-t)/1000;return s<60?'just now':s<3600?Math.floor(s/60)+'m ago':s<86400?Math.floor(s/3600)+'h ago':Math.floor(s/86400)+'d ago'}
 async function openRaidLog(){if(RLC&&RLC.me&&MYID&&RLC.me!==MYID)RLC=null;store.set('logsSeen',true);prog.set('unreadRaids',0);updateRaidDot();
