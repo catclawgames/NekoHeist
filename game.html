@@ -353,7 +353,35 @@ window.NEKO_FIREBASE = null;
   #endScreen .testNote{margin:10px auto 2px;font:800 12px NekoBaloo,system-ui;color:#d9c08a;background:rgba(0,0,0,.3);border:2px solid #17120e;border-radius:10px;padding:6px 10px;display:inline-block}
   .pillBtn{position:fixed;right:10px;top:10px;z-index:6;display:none;align-items:center;gap:6px;font:900 13px NekoBaloo,system-ui;color:#f3e2b8;background:linear-gradient(var(--wA2,#5a3e20),var(--wC,#3a2715));border:3px solid #17120e;border-radius:12px;padding:7px 11px;box-shadow:0 3px 0 #17120e;cursor:pointer}
   #testEdit,#replayBar{transition:transform .38s cubic-bezier(.2,.9,.3,1.15),opacity .25s}#testEdit.off,#replayBar.off{transform:translateX(calc(100% + 40px));opacity:0;pointer-events:none}
-  #replayBar button.on{background:#9fe0a8}
+  /* ==== the replay bar's buttons, dressed up without growing. SPEED is a gold-leaf chip with a fast-forward chevron pressed faintly into it;
+     at 2x it turns jade lacquer and a stream of chevrons runs through it (and the recording light blinks quicker). EXIT is red lacquer with
+     a gold inlay and gold lettering, like the vault picker's tabs. Both have a bevel, a slow glint, and press down onto their shadow ==== */
+  #replayBar button{position:relative;isolation:isolate;overflow:hidden;margin-left:6px;height:26px;box-sizing:border-box;font:900 12px/1 NekoBaloo,system-ui;border:2px solid #17120e;border-radius:8px;
+    box-shadow:0 2px 0 #17120e;-webkit-tap-highlight-color:transparent;cursor:pointer;transition:transform .08s,box-shadow .08s}
+  #replayBar button:active{transform:translateY(2px);box-shadow:0 0 0 #17120e}
+  #replayBar button::after{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:6px;
+    background:linear-gradient(105deg,transparent 38%,rgba(255,248,220,.55) 50%,transparent 62%) -160% 0/260% 100% no-repeat;animation:rpGlint 7s ease-in-out 2s infinite}
+  #replayExit::after{animation-delay:2.6s!important}
+  @keyframes rpGlint{0%,80%{background-position:-160% 0}94%,100%{background-position:160% 0}}
+  #rpSpeed{width:33px;padding:0;color:#3a2410;-webkit-text-stroke:0;text-shadow:0 1px 0 rgba(255,250,225,.7);
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'%3E%3Cpath d='M2.2 1.6 7.4 6 2.2 10.4' fill='none' stroke='%23a0600c' stroke-opacity='.3' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 50% 50%/15px 19px no-repeat,radial-gradient(ellipse 80% 55% at 50% 0,rgba(255,252,225,.75),transparent 70%),linear-gradient(#ffe68e,#f6c445 55%,#dc9424);
+    box-shadow:inset 0 0 0 1.5px rgba(255,248,214,.65),inset 0 -3px 0 rgba(150,80,10,.35),0 2px 0 #17120e}
+  #rpSpeed:active{box-shadow:inset 0 0 0 1.5px rgba(255,248,214,.65),inset 0 -1px 0 rgba(150,80,10,.35),0 0 0 #17120e}
+  #rpSpeed::before{content:'';position:absolute;inset:0;z-index:-1;opacity:.4;pointer-events:none}
+  #rpSpeed.on{color:#fff6dc;-webkit-text-stroke:3px #17120e;paint-order:stroke fill;text-shadow:none;
+    background:radial-gradient(ellipse 80% 55% at 50% 0,rgba(220,255,230,.55),transparent 70%),linear-gradient(#5fd890,#23a466 58%,#137a48);
+    box-shadow:inset 0 0 0 1.5px rgba(200,255,215,.5),inset 0 -3px 0 rgba(0,60,30,.35),0 2px 0 #17120e}
+  #rpSpeed.on:active{box-shadow:inset 0 0 0 1.5px rgba(200,255,215,.5),inset 0 -1px 0 rgba(0,60,30,.35),0 0 0 #17120e}
+  #rpSpeed.on::before{opacity:1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'%3E%3Cpath d='M2.2 1.6 7.4 6 2.2 10.4' fill='none' stroke='%23c9ffd9' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 0 50%/9px 11px repeat-x;animation:rpRun .42s linear infinite;
+    -webkit-mask:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent);mask:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent);filter:drop-shadow(0 0 1.5px rgba(150,255,190,.9));opacity:.95}
+  @keyframes rpRun{to{background-position:9px 50%}}
+  #replayExit{padding:0 8px;color:#ffd76a;-webkit-text-stroke:2.5px #17120e;paint-order:stroke fill;
+    background:radial-gradient(ellipse 85% 60% at 30% 0,rgba(255,200,170,.5),transparent 65%),linear-gradient(90deg,#7e1d12,#b8321f 45%,#8a2014);
+    box-shadow:inset 0 0 0 1.5px #f0c35a,inset 0 0 0 3px rgba(23,18,14,.4),inset 0 -3px 0 rgba(40,0,0,.3),0 2px 0 #17120e}
+  #replayExit:active{box-shadow:inset 0 0 0 1.5px #e3b452,inset 0 0 0 3px rgba(23,18,14,.35),inset 0 -1px 0 rgba(40,0,0,.3),0 0 0 #17120e}
+  #replayBar{color:#f6e3b4;-webkit-text-stroke:3px #17120e;paint-order:stroke fill;box-shadow:inset 0 0 0 1.5px rgba(230,189,92,.4),inset 0 0 0 3px rgba(23,18,14,.3),0 3px 0 #17120e}   /* the wood pill gets the same faint gold inlay */
+  #replayBar.fast .rpDot{animation-duration:1s}
+  @media (prefers-reduced-motion:reduce){#replayBar button::after,#rpSpeed.on::before{animation:none}}
   #replayBar .rpDot{animation:rpRec 2.2s ease-in-out infinite}   /* the 'recording' light: a gentle glow that breathes in and out */
   @keyframes rpRec{0%,100%{opacity:1;filter:drop-shadow(0 0 3px rgba(255,90,60,.85))}50%{opacity:.72;filter:drop-shadow(0 0 0 rgba(255,90,60,0))}}
   @media (prefers-reduced-motion:reduce){#replayBar .rpDot{animation:none}}
@@ -363,7 +391,6 @@ window.NEKO_FIREBASE = null;
   #rpFollow::after{content:'';position:absolute;inset:-3px;border-radius:999px;border:2.5px solid #2f8be8;animation:rpfP 1.8s ease-out infinite;pointer-events:none}
   @keyframes rpfP{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(1.3)}}
   html.booting #rpFollow{display:none!important}
-  #replayBar button{margin-left:6px;font:900 12px NekoBaloo,system-ui;border:2px solid #17120e;border-radius:8px;background:#ffd45a;color:#2a1c10;padding:3px 8px}
   .row.raid .rk{font-weight:900;margin:0 8px}.row.raid.lost .rk{color:#ff7a6a}.row.raid.held .rk{color:#7ae08a}.row.raid .btn{padding:6px 10px}.muted{opacity:.75;text-align:center}
   #secTest{top:calc(var(--st,0px) + 72px)}
   #secSlots{left:10px;right:auto;top:calc(var(--st,0px) + 76px);gap:5px;cursor:default;padding:5px 7px 5px 10px;font-size:11px;letter-spacing:.5px}
@@ -1242,7 +1269,9 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
   function loadSiren(){if(sirenBuf||sirenTry||!ac)return;sirenTry=true;try{const bin=atob(SIREN_MP3),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
     const ok=b=>{sirenBuf=b},pr=ac.decodeAudioData(u.buffer,ok,()=>{sirenTry=false});if(pr&&pr.then)pr.then(ok).catch(()=>{})}catch(e){sirenTry=false}}
   function init(){if(ac)return;smpTry=false;setTimeout(()=>{folGrow('fall');folGrow('land')},1800);const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ac=new AC();
-    master=ac.createGain();master.gain.value=.8;master.connect(ac.destination);
+    master=ac.createGain();master.gain.value=.8;{const pre=ac.createGain(),sh=ac.createWaveShaper(),post=ac.createGain(),N=4096,cv=new Float32Array(N);pre.gain.value=.5;post.gain.value=2;
+      for(let i=0;i<N;i++){const u=(i/(N-1)*2-1)*2,a=Math.abs(u),o=a<=.6?a:.6+.35*Math.tanh((a-.6)/.35);cv[i]=Math.sign(u)*o/2}sh.curve=cv;sh.oversample='2x';
+      master.connect(pre);pre.connect(sh);sh.connect(post);post.connect(ac.destination)}   /* a safety limiter on everything: exactly transparent below about -4 dBFS, it only rounds off the rare peak above that (several big hits landing at once) instead of letting it clip */
     sfxG=ac.createGain();sfxG.connect(master);musG=ac.createGain();musG.gain.value=0;musG.connect(master);
     // simple echo for a soft, roomy feel
     const dl=ac.createDelay(1);dl.delayTime.value=.23;const fb=ac.createGain();fb.gain.value=.28;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2200;
@@ -1476,7 +1505,7 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
       noise(.26,{vol:.1,f:700,f2:1900,q:1.1,at:.02,att:.06})},
     step(){noise(.05,{vol:.05,f:1500,q:2})},
     nope(){tone(196,.09,{vol:.09,type:'triangle',f2:165,att:.004});noise(.05,{vol:.05,f:500,type:'lowpass',att:.003});tone(165,.12,{vol:.07,type:'triangle',at:.09,f2:140,att:.004})},   /* can't go that way: a soft, muffled two-note 'uh-uh' */
-    ttlRun(){VS=2.2;try{P.dogRun()}finally{VS=1}},   /* the title dog's paws: the heist pattering, closer and louder */
+    ttlRun(){const V0=VS;VS*=2.2;try{P.dogRun()}finally{VS=V0}},   /* the title dog's paws: the heist pattering, closer and louder */
     logoWhoosh(){noise(.22,{vol:.12,f:400,f2:5000,q:.9,att:.18,rev:.3});tone(90,.22,{type:'sine',vol:.08,f2:180,att:.15})},   /* the rush of air as the logo flies in */
     logoSlam(){ /* the logo lands like a massive temple bell being struck: a soft, heavy strike, then a deep, smooth bell tone
        (the real overtones of a big bell - hum, strike note, minor-third tierce, fifth, nominal and the bright ones above - each a
@@ -1610,14 +1639,14 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
       noise(.75,{vol:.13,f:380,f2:210,q:14,at:.1,att:.06});noise(.5,{vol:.06,f:540,f2:300,q:12,at:.18,att:.05});
       noise(.6,{vol:.12,f:170,type:'lowpass',at:.38,att:.02,rev:.65});
       tone(392,.55,{type:'sine',vol:.06,f2:380,at:.55,att:.03,rev:.5});tone(311,.9,{type:'sine',vol:.06,f2:294,at:.85,att:.04,rev:.6});tone(155.5,1,{type:'sine',vol:.05,at:.85,att:.05,rev:.4})},
-    vaultOpen(){VS=3.2;try{P.vaultOpen0()}finally{VS=1}},
+    vaultOpen(){const V0=VS;VS*=3.2;try{P.vaultOpen0()}finally{VS=V0}},
     vaultOpen0(){ /* a real vault giving way: the last tumblers drop (clack, clack), the bolts slide back with a steel scrape and a deep clunk,
        the heavy door swings out with a low groan and a rush of air, and a soft shimmer of gold catches the light inside */
       for(const [at,v] of [[0,.35],[.09,.3]]){noise(.02,{vol:v,f:3000,q:4,at,att:.001});tone(1450,.07,{type:'sine',vol:v*.18,at,att:.001})}
       noise(.24,{vol:.13,f:2600,f2:1500,q:3,at:.18,att:.01});tone(95,.28,{type:'sine',vol:.25,f2:48,at:.42,att:.002});noise(.12,{vol:.15,f:480,type:'lowpass',at:.42,att:.001});tone(620,.35,{type:'triangle',vol:.05,at:.42,att:.001,rev:.3});
       noise(.7,{vol:.12,f:260,f2:160,q:9,at:.5,att:.08});noise(.6,{vol:.1,f:300,f2:1400,q:.8,at:.55,att:.12,rev:.4});
       for(let i=0;i<7;i++){const at=.75+i*.07+sr()*.03,f=3200+sr()*2400;tone(f,.25,{type:'sine',vol:.018,at,att:.003,rev:.5});tone(f*1.5,.12,{type:'sine',vol:.008,at,att:.002})}},
-    treasure(){VS=2;try{P.treasure0()}finally{VS=1}},
+    treasure(){const V0=VS;VS*=2;try{P.treasure0()}finally{VS=V0}},
     treasure0(){ /* the cat catching the treasure chest and stowing it: the heavy wooden thunk of the chest landing in its paws, the iron
        latch rattling, a hoard of coins shifting inside the box (muffled by the wood), a few coins ringing out bright on top, and the bag
        thumping shut around it */
@@ -2049,8 +2078,11 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
     taiko(){tone(75,.8,{type:'sine',vol:.6,f2:45,rev:.5});noise(.25,{vol:.25,f:300,q:.6});tone(150,.3,{type:'triangle',vol:.15,f2:90})},
     hush(){noise(.35,{vol:.05,f:3000,f2:1500,q:.8,att:.05})},
     buy(){[784,1047,1319].forEach((f,i)=>tone(f,.25,{vol:.12,at:i*.07,rev:.4}));P.coinAt(.2)}};
-  function play(n,...a){if(!ok()||!P[n])return;if(!sirenTry)loadSiren();if(!smpTry)loadSmp();try{P[n](...a)}catch(e){}}
-  function playV(k,n,...a){if(!ok()||!P[n])return;const V0=VS,W0=VV;VS*=k;VV*=k;try{P[n](...a)}catch(e){}finally{VS=V0;VV=W0}}   /* the same sound, quieter (k<1) */
+  /* the mix: a level trim (in dB) for sounds measured well outside their group. The big cinematic hits (title slam, thunder, booms,
+     the phantom door...) came out 5-11 dB louder than the loudest gameplay thuds, and a few small ones were close to silent */
+  const MIX_DB={logoSlam:-7,thunder:-6,phantomOpen:-4,taiko:-3,possess:-3,boom:-2,botBoom:-2,fireworkBoom:-2.5,boo:-2,vaultOpen:-1.5,railFire:-1.5,catSel:6,step:6,introHop:4};
+  function play(n,...a){if(!ok()||!P[n])return;if(!sirenTry)loadSiren();if(!smpTry)loadSmp();const m=MIX_DB[n],V0=VS,W0=VV;if(m){const k=Math.pow(10,m/20);VS*=k;VV*=k}try{P[n](...a)}catch(e){}finally{VS=V0;VV=W0}}
+  function playV(k,n,...a){if(!ok()||!P[n])return;const V0=VS,W0=VV;k*=MIX_DB[n]?Math.pow(10,MIX_DB[n]/20):1;VS*=k;VV*=k;try{P[n](...a)}catch(e){}finally{VS=V0;VV=W0}}   /* the same sound, quieter (k<1) */
 // ---- music: two synthesized pieces (no audio files) ----
   //  home: "Night Garden" - slow and atmospheric in D major pentatonic: soft pads, a low bell, wind, and guzheng / flute phrases that
   //        are picked afresh every time round, so it never repeats exactly
@@ -3042,13 +3074,21 @@ function freeManor(){if(manorTiles)for(const t of manorTiles){t.cv.width=t.cv.he
 function drawManorTiles(c,vx0,vx1){if(manorTilesOf!==manor){manorTilesOf=manor;manorTiles=[];manorTiles.W=manor.width;const TS=1024;
     const P=4; // each tile carries a few pixels of its neighbours so edges overlap at the exact same scale (no stretched seams)
     for(let y=0;y<manor.height;y+=TS)for(let x=0;x<manor.width;x+=TS){const x0=Math.max(0,x-P),y0=Math.max(0,y-P),x1=Math.min(manor.width,x+TS+P),y1=Math.min(manor.height,y+TS+P),w=x1-x0,h=y1-y0,cv=mk(w,h);cv.getContext('2d').drawImage(manor,x0,y0,w,h,0,0,w,h);manorTiles.push({cv,x:x0,y:y0,w,h})}manor.width=manor.height=1}
-  const k=BW/manorTiles.W,vy0=cam.y-SHh/2/cam.z-10,vy1=cam.y+SHh/2/cam.z+10;
-  const q0=c.imageSmoothingQuality;if(k*cam.z*dpr>1)c.imageSmoothingQuality='low';   // magnifying: 'high' quality filtering costs a lot and adds nothing
-  for(const t of manorTiles){const wx=BX0+t.x*k,wy=BY0+t.y*k,ww=t.w*k,wh=t.h*k;if(wx>vx1||wx+ww<vx0||wy>vy1||wy+wh<vy0)continue;
+  const k=BW/manorTiles.W,vy0=cam.y-SHh/2/cam.z-10,vy1=cam.y+SHh/2/cam.z+10,sc=k*cam.z*dpr;
+  /* the usual views show the manor shrunk to about 0.7x, and smoothing a shrinking image at 'medium' quality every frame is costly on
+     phones. So a copy of the tiles pre-shrunk to 0.75x with 'high' quality is made once (one tile a frame, so it never stutters) and
+     drawn close to 1:1 with cheap smoothing, which looks the same */
+  const small=sc<.9&&manorTilesSmall(),S=small?MT_S:1;
+  const q0=c.imageSmoothingQuality;if(small)c.imageSmoothingQuality=sc/MT_S>=.6?'low':'medium';else if(sc>1)c.imageSmoothingQuality='low';   // magnifying: 'high' quality filtering costs a lot and adds nothing
+  for(let ti=0;ti<manorTiles.length;ti++){const t=manorTiles[ti];const wx=BX0+t.x*k,wy=BY0+t.y*k,ww=t.w*k,wh=t.h*k;if(wx>vx1||wx+ww<vx0||wy>vy1||wy+wh<vy0)continue;
     // only sample the part of the tile that's on screen: zoomed in, a whole tile is far bigger than the view and drawing it all is slow
     const x0=Math.max(wx,vx0),x1=Math.min(wx+ww,vx1),y0=Math.max(wy,vy0),y1=Math.min(wy+wh,vy1),sx=Math.max(0,Math.floor((x0-wx)/k)),sy=Math.max(0,Math.floor((y0-wy)/k)),sw=Math.min(t.w-sx,Math.ceil((x1-wx)/k)-sx+1),sh=Math.min(t.h-sy,Math.ceil((y1-wy)/k)-sy+1);
-    if(sw>0&&sh>0)c.drawImage(t.cv,sx,sy,sw,sh,wx+sx*k,wy+sy*k,sw*k,sh*k)}
+    if(sw>0&&sh>0){if(small){const cv=manorTiles.small[ti],x2=Math.min(cv.width,(sx+sw)*S),y2=Math.min(cv.height,(sy+sh)*S);c.drawImage(cv,sx*S,sy*S,x2-sx*S,y2-sy*S,wx+sx*k,wy+sy*k,(x2/S-sx)*k,(y2/S-sy)*k)}
+      else c.drawImage(t.cv,sx,sy,sw,sh,wx+sx*k,wy+sy*k,sw*k,sh*k)}}
   c.imageSmoothingQuality=q0}
+const MT_S=.75;
+function manorTilesSmall(){const T=manorTiles;if(!T.small)T.small=[];if(T.small.length<T.length){const t=T[T.small.length],w=Math.max(1,Math.round(t.w*MT_S)),h=Math.max(1,Math.round(t.h*MT_S)),cv=mk(w,h),g=cv.getContext('2d');
+  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(t.cv,0,0,w,h);T.small.push(cv)}return T.small.length===T.length}
 // how the rooms look (type + decoration seed per room). Your own manor (hub, Security, test heists, replays of raids on you) uses a random
 // set made the first time you play and kept on this device; anyone else's manor gets a random set each time it is loaded (same for a retry)
 let ROOM_LAYOUT=null,ROOM_AWAY=location.hash==='#heist';
@@ -3827,7 +3867,11 @@ function drawCatFlash(c,ct,p,z){ // draw the cat to a scratch canvas, tint it re
   c.drawImage(flashCv,0,0,px,px,p.x-S*.5,p.y-S*.82,S,S)}
 function hissPose(ct,P){if(!(ct.hissT>0)||isOut(ct))return P;const k=Math.min(1,(.9-ct.hissT)/.12)*Math.min(1,ct.hissT/.2);
   return{...P,puff:1*k,earsBack:1,scared:0,sy:(P.sy||1)*(1+.14*k),sx:(P.sx||1)*(1-.06*k),tailA:-1.6,tailCurl:-.1,crouch:0,headRot:-.15*k+Math.sin(T*40)*.03*k,tilt:-.05*k}}
-function painActive(ct){return ct.onSpikes&&!isOut(ct)&&!ct.escape&&!(ct.mv&&(ct.mv.type==='jump'||ct.mv.type==='fall'))&&!ct.bump&&!ct.act&&!ct.land}
+function painActive(ct){return ct.onSpikes&&!isOut(ct)&&!ct.escape&&!(ct.mv&&(ct.mv.type==='jump'||ct.mv.type==='fall'))&&!ct.bump&&!ct.act&&!ct.land&&!possPinned(ct)}
+/* possessed by the haunter while standing in caltrops: the haunter is cruel, so instead of hoisting the cat up it pins it down onto the
+   spikes, shoving harder with every damage tick (looks only: the damage is the caltrops' own, unchanged) */
+function possPinned(ct){return!!(ct.stun&&!ct.stun.shock&&ct.onSpikes&&!ct.mv&&!isOut(ct))}
+const pinKick=ct=>{const u=Math.max(0,Math.min(1,(.32-(ct.hurtT||0))/.32));return Math.exp(-u*9)};   /* 1 at each damage tick, easing off until the next */
 function painPose(ct,P){if(!painActive(ct))return P;const t=ct.painT||0,s=Math.sin(t*14);
   const Q={sx:1,sy:1,rot:0,piv:0,crouch:.15+.15*Math.max(0,-s),sneak:false,tilt:s*.06,stretch:0,headRot:-.12+Math.sin(t*28)*.07,
     reach:Math.max(0,s)*.55,reach2:Math.max(0,-s)*.55,scared:1,earsBack:1,puff:.45,tailA:-1.9+s*.3,tailCurl:.1};
@@ -6546,12 +6590,17 @@ function updateHaunters(dt){for(const h of HAUNTERS){h.t+=dt;const hm=haunterHom
 function frizzPath(c,rx,ry,fz,sd){const N=26,fr=Math.floor(T*24);for(let i=0;i<=N*2;i++){const a=i/(N*2)*Math.PI*2,tip=i%2,r=tip?1+fz*(.1+.08*phHash(sd*131+fr,i)):1-fz*.02,x=Math.cos(a)*rx*r,y=Math.sin(a)*ry*r;i?c.lineTo(x,y):c.moveTo(x,y)}c.closePath()}
 function shockPose(ct,P){const e=SPIRIT_STUN-ct.stun.t,j=Math.exp(-e*7);   /* zapped: every hair on end, eyes huge, legs locked stiff, tail bristling straight up, trembling all over */
   return{...P,sneak:false,crouch:0,wide:1,scared:0,shock:1,frizz:.6+.6*j,earUp:1,puff:1.4,stretch:.25+.35*j,reach:.15,reach2:.15,headRot:-.12+Math.sin(T*55)*.04,tilt:Math.sin(T*63)*.04,sy:1.12+.1*j,sx:.92+Math.sin(T*71)*.03,tailA:-1.55+Math.sin(T*47)*.06,tailCurl:-.7,pivY:.4,rot:Math.sin(T*58)*.03}}
-function stunPose(ct,P){if(ct.stun.shock){if(shockLate(ct)&&!ct.mv){const tt=US_LAND+(SPIRIT_STUN-SPIRIT_SHOCK_ANIM-ct.stun.t),r=unstunPose0(ct,P,tt),q=1-(tt-US_LAND)/(US_SHAKE-US_LAND);return q>0?{...r,frizz:.6*Math.min(1,q)}:r}return shockPose(ct,P)}if(ct.stun.t<US_LAND&&!ct.mv)return unstunPose(ct,P,US_LAND-ct.stun.t);return possPose(ct,P,STUN-ct.stun.t);const e=STUN-ct.stun.t,jolt=Math.exp(-e*6);return{...P,sneak:false,crouch:0,scared:1,earsBack:1,puff:1,stretch:.5+.4*jolt,reach:.6+.2*Math.sin(T*23),reach2:.6+.2*Math.sin(T*19+1),
+function stunPose(ct,P){if(possPinned(ct)&&ct.stun.t>=US_LAND)return pinPose(ct,P,STUN-ct.stun.t);if(ct.stun.shock){if(shockLate(ct)&&!ct.mv){const tt=US_LAND+(SPIRIT_STUN-SPIRIT_SHOCK_ANIM-ct.stun.t),r=unstunPose0(ct,P,tt),q=1-(tt-US_LAND)/(US_SHAKE-US_LAND);return q>0?{...r,frizz:.6*Math.min(1,q)}:r}return shockPose(ct,P)}if(ct.stun.t<US_LAND&&!ct.mv)return unstunPose(ct,P,US_LAND-ct.stun.t);return possPose(ct,P,STUN-ct.stun.t);const e=STUN-ct.stun.t,jolt=Math.exp(-e*6);return{...P,sneak:false,crouch:0,scared:1,earsBack:1,puff:1,stretch:.5+.4*jolt,reach:.6+.2*Math.sin(T*23),reach2:.6+.2*Math.sin(T*19+1),
   headRot:-.25*jolt+Math.sin(T*9)*.12,tilt:Math.sin(T*31)*.05,sy:1.1+.08*jolt,sx:.92-.04*jolt+Math.sin(T*47)*.02,tailA:-1.3+Math.sin(T*13)*.15,tailCurl:-.5,pivY:.4,rot:Math.sin(T*6)*.08}}
 /* POSSESSED (the haunter's stun, looks only). The ghost hits and the cat snaps rigid, eyes blazing violet; it's hoisted off the floor
    and hangs there limp like a puppet, head lolled back, paws dangling, tail hanging, swaying slowly, with the odd sharp twitch as the
    ghost tugs it. Near the end it fights back: it convulses, curls up, the glow sputters out of its eyes and the spirit is ripped out of
    it (drawCurseFx), then it drops into the existing landing and wet-dog shake */
+/* pinned on the spikes: flattened into a crouch with its front paws splayed out and its head forced down, straining and trembling,
+   eyes still blazing; at each tick it's shoved down harder (a squash, the head driven lower, fur bristling) and eases up a touch after */
+function pinPose(ct,P,e){const k=pinKick(ct),tr=Math.sin(T*43);
+  return{...P,sneak:false,scared:0,possess:possGlow(e),crouch:.6+.32*k,stretch:.4+.15*k,sy:.85-.13*k,sx:1.09+.09*k,reach:.72+.08*k,reach2:.7+.08*k,
+    headRot:.4+.2*k+tr*.02,tilt:tr*.03*(1-.5*k),earsBack:1,puff:.5+.4*k,frizz:.2*k,tailA:-.45+Math.sin(T*23)*.1-.3*k,tailCurl:-.2,pivY:0,piv:0,rot:0}}
 function possLift(e){const up=e<.3?easeOut(e/.3):1;return 4+up*26+Math.sin(T*2.2)*4*up}
 function possGlow(e){const on=Math.min(1,e/.08),fade=e>POSS_OUT-.3?Math.max(0,(POSS_OUT-e)/.3):1,sput=e>POSS_OUT-.3?(.55+.45*Math.sign(Math.sin(e*70))):1;return on*fade*sput}
 function possPose(ct,P,e){const jolt=Math.exp(-e*9),hang=sstep((e-.12)/.3),fight=sstep((e-(POSS_OUT-.42))/.2),sw=Math.sin(T*2.2),sw2=Math.sin(T*1.7+1);
@@ -6562,7 +6611,7 @@ function possPose(ct,P,e){const jolt=Math.exp(-e*9),hang=sstep((e-.12)/.3),fight
     headRot:-.1*jolt+(-.55+.1*sw2)*hang*(1-fight)+.5*tw+.3*conv+.25*fight,tilt:.1*sw*hang+.06*conv,
     sy:1+.12*jolt+.06*hang+.06*fight,sx:1-.06*jolt-.04*hang-.05*fight,
     tailA:-1.5*jolt+(-.35+.12*sw)*hang*(1-fight)+(-1.6)*fight,tailCurl:.1*hang-.5*fight,pivY:.3,rot:.17*sw*hang*(1-fight)+.2*tw+.08*conv}}
-function stunHop(ct){if(ct.unstun||ct.mv||isOut(ct)||!ct.stun||ct.stun.shock)return 0;const r=ct.stun.t,e=STUN-r,f=possLift(e);if(r>=US_LAND)return f;const t=US_LAND-r;if(t>=US_DROP)return 0;
+function stunHop(ct){if(ct.unstun||ct.mv||isOut(ct)||!ct.stun||ct.stun.shock||possPinned(ct))return 0;const r=ct.stun.t,e=STUN-r,f=possLift(e);if(r>=US_LAND)return f;const t=US_LAND-r;if(t>=US_DROP)return 0;
   if(ct.stun.h0==null)ct.stun.h0=f;return ct.stun.h0*(1-(t/US_DROP)**2)}   /* the last moments of the stun: the spirit lets go and the cat drops to its feet, so it's standing by the time it can move */
 const unstunT=ct=>ct.unstun?ct.unstun.t:ct.stun&&ct.stun.shock?(shockLate(ct)&&!ct.mv?US_LAND+(SPIRIT_STUN-SPIRIT_SHOCK_ANIM-ct.stun.t):null):ct.stun&&!ct.mv&&ct.stun.t<US_LAND?US_LAND-ct.stun.t:null;
 /* coming out of a haunting (UNSTUN s, looks only, any move cancels it): the spirit lets go and the cat drops back to the floor,
@@ -6642,6 +6691,17 @@ function drawHaunting(c){for(const ct of cats){const H=ct.hauntBy;if(!H)continue
       for(let j=0;j<10;j++){const an=j*.628+.2,rr=12+easeOut(q)*46;c.fillStyle=j%2?'#efe8ff':'#a98cff';c.beginPath();c.arc(sx+Math.cos(an)*rr,sy+Math.sin(an)*rr*.7,3.2*(1-q*.6),0,7);c.fill()}}
     c.restore()}
   if(e<.6){const k=e/.6;c.save();c.translate(gx+face*(10+k*18),gy-30-k*12);c.globalAlpha=(1-k)*(1-end);c.font='900 18px NekoBaloo,system-ui,-apple-system,sans-serif';c.textAlign='center';c.lineJoin='round';c.lineWidth=5;c.strokeStyle=OUT;c.strokeText('BOO!',0,0);c.fillStyle='#c9b8ff';c.fillText('BOO!',0,0);c.restore()}}}
+/* the haunter's hands, shoving the cat down onto the spikes: two pale violet ghost hands on its back (shoulders and hips), their wispy arms
+   trailing up and fading, pressing down hard with each tick, with a ring of cold light where they grip */
+function drawPinHands(c,ct,p,gl){const k=pinKick(ct),f=ct.face||1,by=p.y-CAT_WORLD*(.6-.06*k);c.save();c.lineJoin='round';c.lineCap='round';
+  for(const [ox,ph,oy] of [[.02,0,0],[-.27,1.7,.05]]){const hx=p.x+ox*f*CAT_WORLD+Math.sin(T*3+ph)*1.5,hy=by+oy*CAT_WORLD+4*k+Math.sin(T*4.4+ph)*1,sp=.82*(1+.12*k);
+    c.save();c.globalAlpha=gl*.55;const ag=c.createLinearGradient(0,hy-46,0,hy-6);ag.addColorStop(0,'rgba(190,160,255,0)');ag.addColorStop(1,'rgba(190,160,255,.9)');c.fillStyle=ag;   /* the arm, fading up into nothing */
+      c.beginPath();c.moveTo(hx-6,hy-8);c.quadraticCurveTo(hx-9+Math.sin(T*2+ph)*4,hy-30,hx-3+Math.sin(T*1.6+ph)*7,hy-50);c.lineTo(hx+3+Math.sin(T*1.6+ph)*7,hy-50);c.quadraticCurveTo(hx+9+Math.sin(T*2+ph)*4,hy-30,hx+6,hy-8);c.closePath();c.fill();c.restore();
+    c.save();c.globalCompositeOperation='lighter';c.globalAlpha=gl*(.35+.4*k);const rg=c.createRadialGradient(hx,hy+2,1,hx,hy+2,16);rg.addColorStop(0,'rgba(200,170,255,.9)');rg.addColorStop(1,'rgba(140,90,255,0)');c.fillStyle=rg;c.beginPath();c.arc(hx,hy+2,16,0,7);c.fill();c.restore();   /* cold light where it grips */
+    c.save();c.globalAlpha=gl*.9;c.translate(hx,hy);c.scale(sp,.82);   /* the hand: a palm with four fingers spread down over the fur */
+      const hand=()=>{c.beginPath();c.moveTo(-6.5,-8);c.quadraticCurveTo(-8,-1,-7.5,2);for(let i=0;i<4;i++){const fx=-6+i*4,fl=i===0||i===3?5:6.5;c.lineTo(fx-1.6,2);c.quadraticCurveTo(fx-1.8,2+fl,fx,2+fl+.6);c.quadraticCurveTo(fx+1.8,2+fl,fx+1.6,2)}c.quadraticCurveTo(8,-1,6.5,-8);c.closePath()};
+      hand();c.fillStyle='rgba(214,196,255,.92)';c.fill();c.save();hand();c.clip();c.fillStyle='rgba(150,115,240,.55)';c.fillRect(0,-10,10,22);c.restore();c.lineWidth=1.6;c.strokeStyle='rgba(60,30,120,.85)';hand();c.stroke();c.restore()}
+  c.restore()}
 function drawCurseFx(c){for(const ct of cats){if(!ct.cell||isOut(ct))continue;const p=catWorldPos(ct);
   if(ct.cursedBy&&ct.cursedBy.state==='follow'){for(let k=0;k<4;k++){const q=((T*.6+k/4)%1),x=p.x+Math.sin(q*6+k*2)*16,y=p.y-10-q*44;c.globalAlpha=Math.sin(q*Math.PI)*.6;c.fillStyle='#b9a4ff';c.beginPath();c.arc(x,y,2.4,0,7);c.fill()}c.globalAlpha=1}
   // the moment a haunter strikes: a spectral shockwave, wisps flung outward and a pale flash on the cat
@@ -6654,6 +6714,7 @@ function drawCurseFx(c){for(const ct of cats){if(!ct.cell||isOut(ct))continue;co
     if(t>US_LAND&&t<US_SHAKE+.15){const q=(t-US_LAND)/(US_SHAKE+.15-US_LAND),cx=p.x,cy=p.y-CAT_WORLD*.45;c.save();c.globalCompositeOperation='lighter';
       for(let k=0;k<8;k++){const a=-Math.PI*.5+(k/7-.5)*2.6+(k%2?.15:-.15),r=CAT_WORLD*.3+easeOut(q)*(40+(k%3)*14),x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r*.8+q*q*16;
         c.globalAlpha=Math.max(0,Math.min(1,q*5))*(1-q)*.85;c.fillStyle=(ct.unstun?ct.unstun.shock:ct.stun&&ct.stun.shock)?(k%2?'#fff4b0':'#9fe0ff'):k%2?'#e6dcff':'#a98cff';c.beginPath();c.arc(x,y,3.6*(1-q*.5),0,7);c.fill()}c.restore()}}
+  if(possPinned(ct)&&ct.stun.t>=US_LAND){const e=STUN-ct.stun.t,gl=Math.min(1,possGlow(e)*1.4);if(gl>.01)drawPinHands(c,ct,p,gl)}
   if(ct.stun&&!ct.stun.shock&&!ct.mv){const e=STUN-ct.stun.t,gl=possGlow(e);if(gl>.01){const lift=stunHop(ct),cx=p.x,cy=p.y-lift-CAT_WORLD*.45;c.save();c.globalCompositeOperation='lighter';   /* possessed: a cold violet aura round the cat, smoke curling up off its fur, and its shadow left on the floor below */
       const g=c.createRadialGradient(cx,cy,CAT_WORLD*.15,cx,cy,CAT_WORLD*.85);g.addColorStop(0,`rgba(170,130,255,${.32*gl*(.85+.15*Math.sin(T*6))})`);g.addColorStop(1,'rgba(120,80,255,0)');c.fillStyle=g;c.beginPath();c.arc(cx,cy,CAT_WORLD*.85,0,7);c.fill();
       for(let k=0;k<7;k++){const q=((T*.7+k/7)%1),x=cx+Math.sin(q*5+k*2.3)*CAT_WORLD*.3*(1-q*.4)+(phHash(k,5)-.5)*CAT_WORLD*.4,y=cy+CAT_WORLD*.25-q*CAT_WORLD*.9,r=3+q*6;c.globalAlpha=Math.sin(q*Math.PI)*.5*gl;const g2=c.createRadialGradient(x,y,0,x,y,r);g2.addColorStop(0,'rgba(215,195,255,.9)');g2.addColorStop(1,'rgba(150,110,255,0)');c.fillStyle=g2;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
@@ -8636,6 +8697,9 @@ const FB_VER='10.12.2';let BACKEND=null;const FB={auth:null,mods:null};
    longer tears the connection down. The next page finds it already signed in and connected, instead of loading the SDK again, waiting for
    the sign-in to come back and opening a new connection to the database every time (a tap on Heist during that wait gave an offline manor) */
 const fbHost=()=>{try{const P=window.parent;return P!==window&&P.NEKO_SHELL?P:null}catch(e){return null}};
+/* data written to Firestore has to be made of the shell page's own objects when Firebase lives there: Firestore only accepts plain objects,
+   and to it an object made in this (game) page is 'a custom Object object' and the write is refused. So every write is copied over first */
+const fbData=v=>{const H=fbHost();if(!H)return v;try{return H.JSON.parse(JSON.stringify(v))}catch(e){return v}};
 function fbImport(u){const P=fbHost();if(P){try{if(!P.__nekoImp)P.__nekoImp=P.Function('u','return import(u)');return P.__nekoImp(u)}catch(e){}}return import(u)}
 /* a small log of how going online went (kept on this device, last 40 entries): type nekoNet() in the browser console to see it */
 function netLog(ev,x){try{const L=JSON.parse(localStorage.getItem('nekoNetLog')||'[]');L.push(Object.assign({t:new Date().toISOString().slice(5,19),ev},x||{}));localStorage.setItem('nekoNetLog',JSON.stringify(L.slice(-40)))}catch(e){}}
@@ -8646,7 +8710,7 @@ async function initFirebase(){const cfg=window.NEKO_FIREBASE;if(!cfg||!cfg.apiKe
   const {app,auth,fs,au,db}=K;FB.auth=au;FB.mods={auth,fs};FB.appMod=app;
   if(!au.currentUser)await new Promise(r=>{const un=auth.onAuthStateChanged(au,u=>{un();r(u)})});netLog('firebase',{ms:Math.round(performance.now()-t0),reused,user:!!au.currentUser});
   if(!au.currentUser&&hasWon())await auth.signInAnonymously(au);setTimeout(   /* the guest account is only made after the first win (linking Google makes one any time) */()=>{try{itchNudge()}catch(e){}},0);   // guest first: everyone gets an account instantly, linking Google/Apple is optional
-  const wrapD=ref=>({set:v=>fs.setDoc(ref,v),get:async()=>{const d=await fs.getDoc(ref);return{exists:d.exists(),data:()=>d.data()}},delete:()=>fs.deleteDoc(ref)});
+  const wrapD=ref=>({set:v=>fs.setDoc(ref,fbData(v)),get:async()=>{const d=await fs.getDoc(ref);return{exists:d.exists(),data:()=>d.data()}},delete:()=>fs.deleteDoc(ref)});
   const wrapQ=(q,coll)=>({where:(f,op,v)=>wrapQ(fs.query(q,fs.where(f,op,v)),coll),limit:n=>wrapQ(fs.query(q,fs.limit(n)),coll),orderBy:(f,dir)=>wrapQ(fs.query(q,fs.orderBy(f,dir)),coll),
     get:async()=>{const r=await fs.getDocs(q);return{docs:r.docs.map(d=>({id:d.id,data:()=>d.data()}))}},doc:id=>wrapD(fs.doc(coll,id))});
   return{db:{doc:p=>wrapD(fs.doc(db,p)),collection:p=>{const c=fs.collection(db,p);return wrapQ(c,c)}},users:{id:async()=>au.currentUser?au.currentUser.uid:null,profiles:async()=>({})}}}
@@ -9717,6 +9781,7 @@ function runGoldCollect(from){const amt=goldPend();if(!amt||goldAnimOn)return;go
   const RUN=from?null:runGet(),rn=RUN&&RUN.n>1&&RUN.g>0?RUN.n:0;   /* back from a run of heists (straight from one manor to the next): the total, and how many heists it took */
   const lab=document.createElement('div');lab.className='goldPop mini'+(rn?' run':'');lab.innerHTML=`<i class="coin big"></i><span>+0</span>${rn?`<em>${rn} manors</em>`:''}`;lab.style.left=cx+'px';lab.style.top=cy+'px';document.body.appendChild(lab);
   lab.animate([{transform:'translate(-50%,-50%) scale(.5)',opacity:0},{transform:'translate(-50%,-50%) scale(1.08)',opacity:1,offset:.16},{transform:'translate(-50%,-50%) scale(1)',opacity:1,offset:.26},{transform:'translate(-50%,-50%) scale(1)',opacity:1,offset:.7},{transform:'translate(-50%,-75%) scale(.92)',opacity:0}],{duration:rn?2400:1900,easing:'ease-out',fill:'both'}).onfinish=()=>lab.remove();
+  {const sp=lab.querySelector('span');sp.textContent='+'+amt;sp.style.minWidth=Math.ceil(sp.offsetWidth+.5)+'px';sp.style.textAlign='right';sp.textContent='+0';const hw=lab.offsetWidth/2;lab.style.left=Math.max(cx,hw+8)+'px'}   /* kept on screen */   /* sized for the final amount, so the chip (and the manors count beside it) doesn't shift as the number counts up */
   {const sp=lab.querySelector('span'),t0=performance.now(),D=650;const tick=()=>{const q=Math.min(1,(performance.now()-t0-120)/D);if(q>0)sp.textContent='+'+Math.round(amt*(1-Math.pow(1-q,3)));if(q<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}
   sfx('goldPop');
   for(let i=0;i<N;i++){const c=document.createElement('i');c.className='flyCoin';c.innerHTML='<b></b>';c.firstChild.style.animationDelay=(-Math.random()*.42)+'s';document.body.appendChild(c);
@@ -9870,8 +9935,20 @@ function testResults(win,ct){sfx(win?'testCracked':'testHeld');result=null;const
   row.appendChild(mkHomeBtn(()=>{SS.setItem('openSecurity','1');goHome()},'Back to Security'))}
 document.getElementById('testEdit').addEventListener('click',e=>{e.stopPropagation();SS.setItem('openSecurity','1');goHome()});
 /* Enter: on the results screen it takes the way home (the last button), and on the main hub it presses HEIST */
-addEventListener('keydown',e=>{if(e.key!==' '||e.repeat)return;const ae=document.activeElement;if(ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'||ae.isContentEditable))return;   /* Space opens a waiting chest (heist reward or daily) */
-  const es=document.getElementById('endScreen'),cb=es&&es.querySelector('.chestBox');if(es&&es.style.display==='flex'&&cb&&cb.style.display!=='none'&&typeof result!=='undefined'&&result&&!result.opened){e.preventDefault();e.stopPropagation();cb.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))}},true);
+/* playing with just the keyboard: Space and Enter both confirm the card that's up (welcome pages, the league card, the 'Heist abandoned' notice).
+   On the results: Space opens the chest, then takes Next manor (or collects a daily/update gift); Enter goes home (below) */
+const keyQuiet=()=>{const ae=document.activeElement;return!!(ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'||ae.isContentEditable))};
+const shown=el=>!!el&&el.style.display!=='none'&&getComputedStyle(el).display!=='none';
+addEventListener('keydown',e=>{if((e.key!==' '&&e.key!=='Enter')||e.repeat||keyQuiet())return;const sp=e.key===' ',stop=()=>{e.preventDefault();e.stopPropagation()};
+  const wel=document.getElementById('welcome');if(shown(wel)){const b=wel.querySelector('.wnext');if(b){stop();b.click()}return}
+  const lc=document.getElementById('leagueUp');if(shown(lc)){const b=lc.querySelector('button');if(b){stop();b.click()}return}
+  if(panel.style.display==='flex'&&panel.querySelector('h2').textContent==='Heist abandoned'){stop();closePanel();return}
+  if(!sp)return;
+  const es=document.getElementById('endScreen');if(!es||es.style.display!=='flex')return;const cb=es.querySelector('.chestBox');
+  if(cb&&cb.style.display!=='none'&&typeof result!=='undefined'&&result&&!result.opened){stop();cb.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));return}   /* Space opens a waiting chest (heist reward or daily) */
+  if(!es.classList.contains('show'))return;const nx=es.querySelector('.row button.nx');
+  if(nx&&nx.offsetParent){stop();if(!nx.disabled&&!nx.classList.contains('finding'))nx.click();return}
+  if(result&&result.daily){const bs=es.querySelectorAll('.row button'),b=bs[bs.length-1];if(b&&b.offsetParent){stop();b.click()}}},true);
 addEventListener('keydown',e=>{if(e.key!=='Enter'||e.repeat)return;const ae=document.activeElement;if(ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'||ae.isContentEditable))return;
   const es=document.getElementById('endScreen');if(es&&es.style.display==='flex'&&es.classList.contains('show')){const bs=es.querySelectorAll('.row button');const b=bs[bs.length-1];if(b){e.preventDefault();b.click()}return}
   if(MODE==='hub'&&!modalOpen&&!trans&&panel.style.display!=='flex'&&!document.getElementById('sgPop')){const hb=document.getElementById('heistBtn');if(hb&&hb.offsetParent){e.preventDefault();hb.click()}}});
@@ -10209,7 +10286,7 @@ function rpFreeOn(){if(rpFree)return;rpFree=true;const b=document.getElementById
 document.getElementById('rpFollow').addEventListener('click',e=>{e.stopPropagation();rpFree=false;rpTarget=null;rpGlide=T||1e-6;const b=e.currentTarget;b.animate([{transform:'scale(1)'},{transform:'scale(.6)',opacity:0}],{duration:160,easing:'ease-in'}).onfinish=()=>{if(!rpFree)b.style.display='none'};sfx('tap')});document.getElementById('rpFollow').addEventListener('pointerdown',e=>e.stopPropagation());
 /* free zoom in replays, kept on whatever is under the cursor or between your fingers (mouse wheel, trackpad pinch or a two-finger pinch) */
 function rpZoomAt(f,sx,sy){const w=toWorld(sx,sy);cam.z*=f;clampCam();cam.x=w.x-(sx-SW/2)/cam.z;cam.y=w.y-(sy-SHh/2)/cam.z;clampCam();rpFreeOn();rpTarget=null;camTw={from:{...cam},to:{...cam},t:1,dur:1,vel:null}}
-document.getElementById('rpSpeed').addEventListener('click',e=>{e.stopPropagation();rpSpeed=rpSpeed===1?2:1;e.currentTarget.textContent=rpSpeed+'×';e.currentTarget.classList.toggle('on',rpSpeed===2);sfx('tap')});document.getElementById('replayBar').addEventListener('pointerdown',e=>e.stopPropagation());
+document.getElementById('rpSpeed').addEventListener('click',e=>{e.stopPropagation();rpSpeed=rpSpeed===1?2:1;const sb=e.currentTarget;sb.textContent=rpSpeed+'×';sb.classList.toggle('on',rpSpeed===2);document.getElementById('replayBar').classList.toggle('fast',rpSpeed===2);try{sb.animate([{scale:'1'},{scale:'1.16',rotate:rpSpeed===2?'-4deg':'4deg'},{scale:'.97'},{scale:'1'}],{duration:320,easing:'ease-out'})}catch(_){}sfx('tap')});document.getElementById('replayBar').addEventListener('pointerdown',e=>e.stopPropagation());
 // ---- first-time welcome ----
 function wlogoDraw(){const cv=document.querySelector('#welcome .wlc');if(!cv)return;const W=230,H=92,k=Math.max(2,dpr||1);cv.width=W*k;cv.height=H*k;cv.style.width=W+'px';cv.style.height=H+'px';
   const c=cv.getContext('2d');c.setTransform(k,0,0,k,0,0);c.clearRect(0,0,W,H);c.textAlign='left';c.textBaseline='alphabetic';c.lineJoin='round';
@@ -11217,13 +11294,13 @@ async function botFB(i){const B=BOTS[i];if(B.fb)return B.fb;const am=FB.appMod,{
   await new Promise(r=>{const un=auth.onAuthStateChanged(au,()=>{un();r()})});if(!au.currentUser)await auth.signInAnonymously(au);
   return B.fb={uid:au.currentUser.uid,db:fs.getFirestore(a),fs}}
 async function botPublish(i){const B=BOTS[i],f=await botFB(i),b=botBase(i);
-  await f.fs.setDoc(f.fs.doc(f.db,'bases/'+f.uid),{traps:b.traps,vault:b.vault,dogs:b.dogs,rank:B.rank,league:B.league,name:B.name,updated:Date.now(),v:1});return f.uid}   /* also marks the bot as recently active */
+  await f.fs.setDoc(f.fs.doc(f.db,'bases/'+f.uid),fbData({traps:b.traps,vault:b.vault,dogs:b.dogs,rank:B.rank,league:B.league,name:B.name,updated:Date.now(),v:1}));return f.uid}   /* also marks the bot as recently active */
 async function botRaid(i,target){const B=BOTS[i],f=await botFB(i),base=cleanBase(target.data);if(!base)throw new Error('That manor could not be read');
   const seed=(Math.random()*2**31)|0,r0=await botSimRun(base,seed,B.team,botP(i));if(!r0||!r0.rec)throw new Error('The bot could not finish the heist');
   const r=JSON.parse(JSON.stringify(r0));   /* the result was made inside the hidden page: copy it into this page's own objects, or Firestore refuses its arrays */
   const id=f.uid+'_'+Date.now().toString(36),doc={attacker:f.uid,attackerName:B.name,defender:target.id,win:!!r.win,at:Date.now(),arank:B.rank,drank:typeof target.data.rank==='number'?target.data.rank:B.rank,
     league:B.league,dormant:false,seed:r.rec.seed,dt:r.rec.dt,ev:JSON.stringify(r.rec.ev),team:r.rec.team,base,v:1,gv:GAME_V};
-  await f.fs.setDoc(f.fs.doc(f.db,'raids/'+id),doc);try{await botPublish(i)}catch(e){}
+  await f.fs.setDoc(f.fs.doc(f.db,'raids/'+id),fbData(doc));try{await botPublish(i)}catch(e){}
   const rec=prog.get('botRec',{}),k=B.name;rec[k]=rec[k]||{w:0,l:0};rec[k][doc.win?'w':'l']++;prog.set('botRec',rec);return doc}   /* each bot's running record, to judge its difficulty by */
 function botWatch(doc){SS.removeItem('replayFrom');try{SS.setItem('replay',JSON.stringify({dt:doc.dt||1/60,seed:doc.seed,ev:raidEvents(doc),team:doc.team||[],base:cleanBase(doc.base),name:doc.attackerName,win:doc.win,drank:doc.drank}))}catch(e){}
   panelHold();sfx('whoosh');trans={t:0,phase:'close',retry:true,replay:true,keepPanel:true}}
@@ -11650,7 +11727,8 @@ function draw(){
     }
   // fog of war over rooms
   c.font='700 46px NekoBaloo,system-ui,-apple-system,sans-serif';c.textAlign='center';c.textBaseline='middle';
-  if(!HUB)for(let f=0;f<FLOORS;f++)for(let cc=1;cc<NC-1;cc++){const o=fogAt(f,cc);if(o.a<.01)continue;const x0=cellX0(cc)+8,y0=floorTop(f);
+  const fvy0=cam.y-SHh/2/z-10,fvy1=cam.y+SHh/2/z+10;   /* rooms off screen are skipped */
+  if(!HUB)for(let f=0;f<FLOORS;f++)for(let cc=1;cc<NC-1;cc++){const o=fogAt(f,cc);if(o.a<.01)continue;const x0=cellX0(cc)+8,y0=floorTop(f);if(x0>vx1||x0+ROOM-16<vx0||y0>fvy1||y0+FH<fvy0)continue;
     if(o.disc){c.fillStyle=`rgba(6,8,22,${o.a})`;c.fillRect(x0,y0,ROOM-16,FH);continue}
     c.globalAlpha=o.a;c.drawImage(fogRoomImg(),x0,y0,ROOM-16,FH);drawFogMark(c,x0+(ROOM-16)/2,y0+FH*.5,f*7+cc);c.globalAlpha=1}
   c.textBaseline='alphabetic';
@@ -11725,8 +11803,8 @@ function drawCard(c,ct){const GA=c.globalAlpha;   /* drawn at whatever opacity i
   c.save();rr(c,ix,iy,iw,iw,9);c.clip();
   c.globalAlpha=.12*GA;c.fillStyle='#fff';for(let a=0;a<8;a++){c.beginPath();c.moveTo(ix+iw/2,iy+iw*.55);c.arc(ix+iw/2,iy+iw*.55,iw,a*.785+T*.1,a*.785+.3+T*.1);c.closePath();c.fill()}c.globalAlpha=GA;
   const sz=iw*1.4,PP=ct.pose||{},hcx=ix+iw/2,hcy=iy+iw*.6;c.globalAlpha=(ghost&&!active?.22:1)*GA;
-  {const ppx=Math.ceil(iw*dpr),key=k.name+'|'+(ct.phantom?1:0)+'|'+(ct.fainted?1:0)+'|'+(ct.arrested?1:0)+'|'+ppx+'|'+Math.floor(T*20);let pc=ct._cardPC;   /* the portrait, redrawn every frame into its own canvas so it animates smoothly */
-    if(!pc||pc.key!==key){if(!pc)pc=ct._cardPC={cv:document.createElement('canvas'),key:''};if(pc.cv.width!==ppx){pc.cv.width=pc.cv.height=ppx}const g=pc.cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,ppx,ppx);g.setTransform(dpr,0,0,dpr,-ix*dpr,-iy*dpr);
+  {const pd=Math.min(dpr,2),ppx=Math.ceil(iw*pd),key=k.name+'|'+(ct.phantom?1:0)+'|'+(ct.fainted?1:0)+'|'+(ct.arrested?1:0)+'|'+ppx+'|'+Math.floor(T*12);let pc=ct._cardPC;   /* the portrait, redrawn 12 times a second into its own canvas (its idle tail sway and blinks), at no more than 2x pixel density: copying a freshly drawn canvas onto the screen makes the browser rasterise it on the spot, which was the heist's single biggest cost on phones */
+    if(!pc||pc.key!==key){if(!pc)pc=ct._cardPC={cv:document.createElement('canvas'),key:''};if(pc.cv.width!==ppx){pc.cv.width=pc.cv.height=ppx}const g=pc.cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,ppx,ppx);g.setTransform(pd,0,0,pd,-ix*pd,-iy*pd);
       ct.pose=ct.arrested?{sad:1,earsBack:1,headRot:.1}:ct.fainted?{earsBack:1,headRot:.1}:{};   /* caught or knocked out: the head hangs down */drawCat(g,hcx-.19*sz,hcy+.62*sz,sz,1,ct,1,false);ct.pose=PP;pc.key=key}
     c.drawImage(pc.cv,ix,iy,iw,iw)}c.globalAlpha=GA;
 
@@ -11878,7 +11956,7 @@ function mmCatIcon(c,k,x,y,r){const K=k.k,lw=Math.max(1.3,r*.16);c.save();c.tran
   c.beginPath();c.moveTo(-r*.13,r*.28);c.lineTo(r*.13,r*.28);c.lineTo(0,r*.42);c.closePath();c.fillStyle='#e86a86';c.fill();
   head();c.lineWidth=lw;c.strokeStyle=OUT;c.stroke();c.restore()}
 let miruV=0,miruT=0;
-let mmFrame=null;
+let mmFrame=null,mmCells=null;
 function drawMinimap(c){
   const H=mmH(),e=1-Math.pow(1-mmE,3),y0=-(1-e)*(H+8);
   c.save();c.translate(0,y0);
@@ -11912,22 +11990,34 @@ function drawMinimap(c){
     c.beginPath();for(const x of [ox,ox+tw]){c.moveTo(x-2.5,dy+2.5);c.lineTo(x+2.5,dy-2.5)}c.strokeStyle='rgba(170,215,255,.55)';c.stroke();c.restore()}
   c.font='800 9px NekoBaloo,system-ui,sans-serif';c.textAlign='right';
   
-  for(let f=0;f<FLOORS;f++)for(let cc=0;cc<NC;cc++){const x=ox+cc*cw+gap/2,y=oy+(FLOORS-1-f)*chh+gap/2,w=cw-gap,h=chh-gap,o=fogAt(f,cc);
-    rr(c,x,y,w,h,cr);
-    if(isBal(cc)){g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#7a838e');g.addColorStop(1,'#59616b');c.fillStyle=g}
-    else if(!o.disc)c.fillStyle='#1b2340';
-    else{g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,o.vis?'#b88a50':'#8a6a3e');g.addColorStop(1,o.vis?'#93693a':'#6c5230');c.fillStyle=g}
-    c.fill();
-    if(!isBal(cc)&&!o.disc){c.save();rr(c,x+1.5,y+1.5,w-3,h-3,Math.max(1,cr-1));c.setLineDash([2.5,2.5]);c.lineWidth=1;c.strokeStyle='rgba(150,200,255,.28)';c.stroke();c.restore();   /* unexplored: a dashed drafting outline */
-      c.fillStyle='rgba(150,165,210,.22)';c.font=`800 ${Math.round(h*.42)}px NekoBaloo,system-ui,sans-serif`;c.textAlign='center';c.fillText('?',x+w/2,y+h*.66)}
-    else{c.fillStyle='rgba(255,255,255,.12)';c.fillRect(x+cr*.6,y+1,w-cr*1.2,1.5)}
+  /* the rooms: drawn into their own picture and only redrawn when something on them changes (fog, a trap, a light, the vault). What moves
+     (noise flashes, a trap that's going off, pulsing) is drawn over it live. Redrawing all 55 rooms with their gradients and icons every
+     frame was one of the heist's bigger costs on phones */
+  const cellTrap=(f,cc)=>{const tp=trapAt(f,cc),cl=calAt(f,cc),sm=shroomAt(f,cc),td=tdoorAt(f,cc),lt=lightAt(f,cc),bn=bananaAt(f,cc),tr=treeAt(f,cc),ns=nestAt(f,cc),ic=iceAt(f,cc),nt=netAt(f,cc),nsOk=ns&&ns.state!=='gone',tm=tatamiAt(f,cc),bl=balloonAt(f,cc),al=alarmAt(f,cc),wu=windupAt(f,cc),hn=haunterAt(f,cc),ln=lanternAt(f,cc),dr=drumAt(f,cc),rl2=railAt(f,cc),lz=laserAt(f,cc),pt=phantomAt(f,cc),jr=jarAt(f,cc);
+    if(!(tp||cl||sm||td||lt||bn||tr||nsOk||ic||nt||tm||bl||al||wu||hn||ln||dr||rl2||lz||pt||jr))return 0;
+    return((tp&&tp.t<1.5)||(sm&&sm.t<1.5)||(td&&td.open>.5)||(bn&&bn.t<1.2)||(tr&&tr.shakeT<1)||(ns&&ns.state!=='hang')||(ic&&ic.t<.8)||(nt&&nt.state!=='set')||(tm&&tm.t<.9)||(bl&&bl.state!=='idle')||(al&&al.t<ALARM_RING)||(wu&&wu.state!=='idle')||(hn&&hn.state!=='home')||(ln&&lanternOn(ln))||(rl2&&rl2.shots.length>0)||(dr&&(dr.state||'idle')!=='idle')||(pt&&pt.t<PH_DONE)||(jr&&jr.t<1))?2:1};   /* 0 none, 1 an icon, 2 an icon that's going off (pulses) */
+  const cells=[];let sig=SW+'|'+H+'|'+dpr+'|'+ox+'|'+oy+'|'+cw+'|'+chh+'|'+(vault.looted?1:0)+'|';
+  for(let f=0;f<FLOORS;f++)for(let cc=0;cc<NC;cc++){const o=fogAt(f,cc),tk=o.disc?cellTrap(f,cc):0,lt=o.disc?lightAt(f,cc):null,ls=lt?lightState(lt):'-';cells.push({f,cc,o,tk,lt,ls});sig+=(o.disc?1:0)+(o.vis?2:0)+(tk===1?'i':tk===2?'h':'')+ls+',';}
+  if(!mmCells||mmCells.k!==sig){const pw=Math.ceil(SW*dpr),ph=Math.ceil(H*dpr),cv=mmCells&&mmCells.cv.width===pw&&mmCells.cv.height===ph?mmCells.cv:mk(pw,ph),m=cv.getContext('2d');m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,pw,ph);m.setTransform(dpr,0,0,dpr,0,0);
+    for(const {f,cc,o,tk,lt,ls} of cells){const x=ox+cc*cw+gap/2,y=oy+(FLOORS-1-f)*chh+gap/2,w=cw-gap,h=chh-gap;let g;
+      rr(m,x,y,w,h,cr);
+      if(isBal(cc)){g=m.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#7a838e');g.addColorStop(1,'#59616b');m.fillStyle=g}
+      else if(!o.disc)m.fillStyle='#1b2340';
+      else{g=m.createLinearGradient(0,y,0,y+h);g.addColorStop(0,o.vis?'#b88a50':'#8a6a3e');g.addColorStop(1,o.vis?'#93693a':'#6c5230');m.fillStyle=g}
+      m.fill();
+      if(!isBal(cc)&&!o.disc){m.save();rr(m,x+1.5,y+1.5,w-3,h-3,Math.max(1,cr-1));m.setLineDash([2.5,2.5]);m.lineWidth=1;m.strokeStyle='rgba(150,200,255,.28)';m.stroke();m.restore();   /* unexplored: a dashed drafting outline */
+        m.fillStyle='rgba(150,165,210,.22)';m.font=`800 ${Math.round(h*.42)}px NekoBaloo,system-ui,sans-serif`;m.textAlign='center';m.fillText('?',x+w/2,y+h*.66)}
+      else{m.fillStyle='rgba(255,255,255,.12)';m.fillRect(x+cr*.6,y+1,w-cr*1.2,1.5)}
+      rr(m,x,y,w,h,cr);m.lineWidth=1;m.strokeStyle='rgba(0,0,0,.55)';m.stroke();
+      if(!o.disc)continue;
+      const mx=x+w/2,my=y+h*.54;if(tk===1)mmTrapIcon(m,mx,my,S*.62,false);
+      if(lt){m.beginPath();m.arc(x+w-S*.22,y+S*.22,Math.max(2.5,S*.14),0,7);m.fillStyle=ls==='r'?'#ff4a4a':ls==='y'?'#ffcf3a':'#3dff8a';m.fill();m.lineWidth=1.2;m.strokeStyle=OUT;m.stroke()}
+      if(isVault(f,cc))mmVaultIcon(m,mx,my,S*.66)}
+    mmCells={k:sig,cv}}
+  c.drawImage(mmCells.cv,0,0,SW,H);
+  for(const {f,cc,o,tk} of cells){const x=ox+cc*cw+gap/2,y=oy+(FLOORS-1-f)*chh+gap/2,w=cw-gap,h=chh-gap;   /* live: noise flashing over the rooms that heard it, and a trap icon that's going off */
     for(const n of noises){if(n.kind==='fw')continue;if(n.kind==='storm'){if(!(cc===n.c||(f===n.f&&cc>=n.c0&&cc<=n.c1)))continue}else{const sp=noiseSpan(n);if(f<sp.f0||f>sp.f1||cc<sp.c0||cc>sp.c1)continue}rr(c,x,y,w,h,cr);c.fillStyle=n.kind==='all'?`rgba(255,60,50,${.5*(1-n.t/n.life)*(.5+.5*Math.sin(n.t*14))})`:`rgba(255,190,110,${.55*(1-n.t/1.2)})`;c.fill()}
-    rr(c,x,y,w,h,cr);c.lineWidth=1;c.strokeStyle='rgba(0,0,0,.55)';c.stroke();
-    if(!o.disc)continue;
-    const mx=x+w/2,my=y+h*.54,tp=trapAt(f,cc),cl=calAt(f,cc);
-    const sm=shroomAt(f,cc),td=tdoorAt(f,cc),lt=lightAt(f,cc),bn=bananaAt(f,cc),tr=treeAt(f,cc),ns=nestAt(f,cc),ic=iceAt(f,cc),nt=netAt(f,cc),nsOk=ns&&ns.state!=='gone',tm=tatamiAt(f,cc),bl=balloonAt(f,cc),al=alarmAt(f,cc),wu=windupAt(f,cc),hn=haunterAt(f,cc),ln=lanternAt(f,cc),dr=drumAt(f,cc),rl2=railAt(f,cc),lz=laserAt(f,cc),pt=phantomAt(f,cc),jr=jarAt(f,cc);if(tp||cl||sm||td||lt||bn||tr||nsOk||ic||nt||tm||bl||al||wu||hn||ln||dr||rl2||lz||pt||jr)mmTrapIcon(c,mx,my,S*.62,(tp&&tp.t<1.5)||(sm&&sm.t<1.5)||(td&&td.open>.5)||(bn&&bn.t<1.2)||(tr&&tr.shakeT<1)||(ns&&ns.state!=='hang')||(ic&&ic.t<.8)||(nt&&nt.state!=='set')||(tm&&tm.t<.9)||(bl&&bl.state!=='idle')||(al&&al.t<ALARM_RING)||(wu&&wu.state!=='idle')||(hn&&hn.state!=='home')||(ln&&lanternOn(ln))||(rl2&&rl2.shots.length>0)||(dr&&(dr.state||'idle')!=='idle')||(pt&&pt.t<PH_DONE)||(jr&&jr.t<1));
-    if(lt){const st=lightState(lt);c.beginPath();c.arc(x+w-S*.22,y+S*.22,Math.max(2.5,S*.14),0,7);c.fillStyle=st==='r'?'#ff4a4a':st==='y'?'#ffcf3a':'#3dff8a';c.fill();c.lineWidth=1.2;c.strokeStyle=OUT;c.stroke()}
-    if(isVault(f,cc))mmVaultIcon(c,mx,my,S*.66)}
+    if(tk===2)mmTrapIcon(c,x+w/2,y+h*.54,S*.62,true)}
   // escape routes light up while someone carries the treasure
   if(cats.some(k=>k.loot&&k.cell&&!isOut(k))){const pu=.55+.45*Math.sin(T*5);
     for(let f=0;f<FLOORS;f++)for(const sd of [0,1]){const x=ox+(sd?NC-1:0)*cw+gap/2,y=oy+(FLOORS-1-f)*chh+gap/2,w=cw-gap,h=chh-gap,open=shutterAt(f,sd).target===1;if(!open)continue; // only open exits are marked
