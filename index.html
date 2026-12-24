@@ -56,7 +56,7 @@ window.__nekoGo = function (hash) {
   // which is removed a moment later once the new page has drawn
   n.style.visibility = 'hidden';
   var fin = function () { if (done) return; done = true; g = n; n.id = 'g'; n.style.visibility = ''; pushInsets(); try { n.focus(); n.contentWindow.focus(); } catch (e) {}
-    setTimeout(function () { if (old.parentNode) old.parentNode.removeChild(old); }, 150); };
+    setTimeout(function () { if (old.parentNode) old.parentNode.removeChild(old); try { n.contentWindow.focus(); } catch (e) {} }, 150); };
   // shown once the new page has loaded AND painted its first frames (it calls __nekoDrawn), so there's never an empty frame on top
   // shown as soon as the new page has drawn (its own script is running); waiting for the full 'load' as well could hang on a
   // network with no service, while slow outside scripts time out
