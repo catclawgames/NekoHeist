@@ -1,0 +1,84 @@
+rules_version = '2';
+// Neko Heist database rules.
+//  bases/{uid}            each player's manor layout. Everyone signed in can read (to raid it); only the owner writes.
+//  raids/{attackerUid_x}  one record per heist on a real player's base. Only the attacker creates it; attacker or defender may delete.
+//  data/users/{uid}/...   private cloud save. Only that player can read or write.
+//  friends/{uid}          a player's friend list (max 5), friend code and small public profile. Everyone signed in reads; only the owner writes.
+//  codes/{code}           friend code -> uid. Made once by its owner, never changed.
+//  freq/{from_to}         a friend request / instant add / removal from one player to another. Only the two of them can see it.
+//  fraids/{att_def}       the last friendly (no-rank) heist by one friend on another's manor, with the replay. Only the two of them can see it.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+
+    match /bases/{uid} {
+      allow read: if signedIn();
+      allow create, update: if isMe(uid)
+        && request.resource.data.keys().hasOnly(['traps', 'vault', 'dogs', 'rank', 'league', 'name', 'updated', 'v', 'av'])
+        && request.resource.data.traps is list && request.resource.data.traps.size() <= 60
+        && request.resource.data.dogs is list && request.resource.data.dogs.size() <= 6
+        && (!('name' in request.resource.data) || (request.resource.data.name is string && request.resource.data.name.size() <= 16))
+        && (!('av' in request.resource.data) || (request.resource.data.av is string && request.resource.data.av.size() <= 24));
+      allow delete: if isMe(uid);
+    }
+
+    match /raids/{raidId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && raidId.matches(request.auth.uid + '_.*')
+        && request.resource.data.attacker == request.auth.uid
+        && request.resource.data.defender is string
+        && request.resource.data.defender != request.auth.uid
+        && request.resource.data.win is bool;
+      allow update: if false;
+      allow delete: if signedIn() && (resource.data.defender == request.auth.uid || resource.data.attacker == request.auth.uid);
+    }
+
+    match /friends/{uid} {
+      allow read: if signedIn();
+      allow create, update: if isMe(uid)
+        && request.resource.data.keys().hasOnly(['code', 'list', 'pub', 'at'])
+        && request.resource.data.list is list && request.resource.data.list.size() <= 5
+        && request.resource.data.code is string && request.resource.data.code.size() <= 12
+        && (!('pub' in request.resource.data) || request.resource.data.pub is map);
+      allow delete: if isMe(uid);
+    }
+
+    match /codes/{code} {
+      allow read: if signedIn();
+      allow create: if signedIn() && code.size() == 8 && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid;
+      allow update: if false;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    match /freq/{reqId} {
+      allow read: if signedIn() && (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to is string && request.resource.data.to != request.auth.uid
+        && reqId == request.auth.uid + '_' + request.resource.data.to
+        && request.resource.data.kind in ['req', 'add', 'remove']
+        && request.resource.data.keys().hasOnly(['from', 'to', 'fromName', 'kind', 'status', 'at']);
+      // the receiver accepts a request: only its status may change
+      allow update: if signedIn() && resource.data.to == request.auth.uid && resource.data.kind == 'req'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status == 'accepted';
+      allow delete: if signedIn() && (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid);
+    }
+
+    match /fraids/{pairId} {
+      allow read: if signedIn() && (resource.data.defender == request.auth.uid || resource.data.attacker == request.auth.uid);
+      allow create, update: if signedIn()
+        && request.resource.data.attacker == request.auth.uid
+        && request.resource.data.defender is string && request.resource.data.defender != request.auth.uid
+        && pairId == request.auth.uid + '_' + request.resource.data.defender
+        && request.resource.data.win is bool;
+      allow delete: if signedIn() && (resource.data.defender == request.auth.uid || resource.data.attacker == request.auth.uid);
+    }
+
+    match /data/users/{uid}/{rest=**} {
+      allow read, write: if isMe(uid);
+    }
+  }
+}

@@ -38,24 +38,3 @@ self.addEventListener('fetch', e => {
     return Promise.race([fromNet, timeout]);
   }));
 });
-
-// Notifications from the server ("[Name] broke in to your manor", "[Name] sent you a friend request"). Only shown while the game isn't open
-// in front of you: when it is, the game shows the news itself. Tapping one brings the game up.
-self.addEventListener('push', e => {
-  let p = {};
-  try { p = e.data ? e.data.json() : {}; } catch (x) {}
-  const n = p.notification || {}, d = p.data || {};
-  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
-    if (cs.some(c => c.visibilityState === 'visible')) return;
-    return self.registration.showNotification(n.title || d.title || 'Neko Heist', {
-      body: n.body || d.body || '', icon: 'icon-192.png', badge: 'icon-192.png', tag: d.tag || 'neko-heist', data: { url: './' }
-    });
-  }));
-});
-self.addEventListener('notificationclick', e => {
-  e.notification.close();
-  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
-    for (const c of cs) if ('focus' in c) return c.focus();
-    return self.clients.openWindow('./');
-  }));
-});
