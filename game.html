@@ -1495,6 +1495,8 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
     /* putting a cat on the balcony, realistically (f: the floor). deploy: it drops through the air; land: it touches down on the boards */
     deploy(){folPlay('fall',.1,{rev:.03})},
     land(){folPlay('land',.33,{rev:.06})},
+    dogLand(){ /* a guard landing after a jump between floors: the original soft thump with a little tap on top (the cats' balcony landing got its own recording) */
+      tone(138,.18,{type:'sine',vol:.34,f2:60,att:.002});noise(.12,{vol:.18,f:500,q:.8,att:.001});noise(.025,{vol:.08,f:2700,q:1.8,att:.0006})},
     bigLand(){ /* landing a jump, in the spirit of the original: a round, weighty thump on the floor, the back feet following a hair later,
        with a small crisp tap on the front of it and a soft brush of dust */
       tone(108,.26,{type:'sine',vol:.48,f2:46,att:.002});noise(.18,{vol:.26,f:380,q:.6,att:.001});
@@ -4834,7 +4836,7 @@ function updateDogs(dt){
       if(st.v){if(q>=DV_WIND/st.dur&&!st.sfx){st.sfx=true;if(dogInView(d))sfx(d.robot?'botJump':'jump')}}
       else if(st.t>0){d.x=st.x0+(st.x1-st.x0)*Math.max(0,q);d.walk+=dt*(st.dur<1?20:13)}   /* st.t<0: still coming out of a landing (see stepTo) */
       if(q>=.5&&!st.moved){st.moved=true;const prev={...d.cell};d.cell=st.v?{f:st.f1,c:d.cell.c}:{f:d.cell.f,c:st.c1};if(st.log&&d.trail&&(prev.f!==d.cell.f||prev.c!==d.cell.c)){const k=d.lureEver?d.trail.findIndex(q=>q.f===d.cell.f&&q.c===d.cell.c):-1;if(k>=0)d.trail.length=k;else d.trail.push(prev)}}   // a guard that followed the glow back and forth forgets the loops, so the way home is direct
-      if(q>=1){d.step=null;if(st.v){d.landT=0;d.justLanded=true;if(dogInView(d))sfx(d.robot?'botLand':'land');landFx(d.x,floorBottom(d.cell.f)-7);continue}d._carry=Math.max(0,st.t-st.dur)}else continue}   /* a walk or run that just reached a room goes straight on in the same tick, carrying the leftover time, so it never stands still for a frame between rooms */
+      if(q>=1){d.step=null;if(st.v){d.landT=0;d.justLanded=true;if(dogInView(d))sfx(d.robot?'botLand':'dogLand');landFx(d.x,floorBottom(d.cell.f)-7);continue}d._carry=Math.max(0,st.t-st.dur)}else continue}   /* a walk or run that just reached a room goes straight on in the same tick, carrying the leftover time, so it never stands still for a frame between rooms */
     const jl=d.justLanded;d.justLanded=false;   /* landed from a hop last frame: walking straight off starts with a short landing (not when it stops there or heads to its bed) */
     const stepTo=(c,dur,log)=>{const c1=d.cell.c+Math.sign(c-d.cell.c);d.face=c1>d.cell.c?1:-1;const x1=dogCellX(c1,d);d.step={x0:d.x,x1,c1,t:jl?-DOG_LANDP:d._carry,dur:dur*Math.max(.2,Math.min(1,Math.abs(x1-d.x)/ROOM)),log,land:jl};if(d.step.t>0){d.x=d.step.x0+(x1-d.step.x0)*Math.min(1,d.step.t/d.step.dur)}d._carry=0};   /* a short hop across part of a room takes less time, so its legs don't pedal in place */
     const climb=(f,log)=>{const f1=d.cell.f+Math.sign(f-d.cell.f),x=d.x;  // hop straight up/down from where it stands (no sideways snap)
@@ -7811,7 +7813,7 @@ function updateHubDogs(dt){if(MODE!=='hub')return;if(!hubDogs)hubDogsInit();cons
     if(a.f===b.f&&Math.abs(a.x-b.x)<70&&ok(a)&&ok(b)){for(const [p,q] of [[a,b],[b,a]]){p.prev=p.act;p.act='pal';p.pal=q;p.tm=0;p.dur=2.2+Math.random()*.6;p.plan=[];p.face=Math.sign(q.x-p.x)||1;p.cool=40+Math.random()*30}hdSfx(a,'hdSniff')}}
   for(const d of hubDogs){const g=d.g;if(d.hf!==g.f||d.hc!==g.c){d.hf=g.f;d.hc=g.c;hdHomeMoved(d)}
     d.blinkT-=dt;if(d.blinkT<0){d.blink=.14;d.blinkT=2.2+Math.random()*4}if(d.blink>0)d.blink-=dt;d.wagPh+=dt*d.wagR;d.cool=Math.max(0,d.cool-dt);
-    if(d.carry||d.drop||d===infoDog)d.tagT=Math.max(d.tagT,TAG_T-.2+1/60);else if(d.tagT>0)d.tagT-=dt;
+    if(d.carry||d.drop||d===infoDog)d.tagT=Math.max(d.tagT,TAG_T-.2+1/60);if(d.tagT>0)d.tagT-=Math.min(.05,dt);   /* held or its bio open: the tag pops in and stays up (as for the cats); it was pinned at the very start of its pop-in, where it's invisible */
     d.gait=Math.max(0,(d.gait||0)-dt*7);d.lift=0;d.hop=0;d.rot=0;d.sx=1;d.sy=1;d.air=null;d.lp=null;d.fl=0;d.zz=0;d.onBed=false;d.m='stand';d.state='hub';d.sniff=false;d.pursuing=false;
     if(d.carry){const C=d.carry;C.lift=Math.min(1,C.lift+dt/.22);hubDangleSwing(C,dt);
       const z=hubZ()*hubZf,E=56,sp=520*dt/z;if(C.x<E)hubX-=sp*(1-C.x/E);else if(C.x>SW-E)hubX+=sp*(1-(SW-C.x)/E);
@@ -9224,7 +9226,7 @@ function vaultMarker(c,f,cc){const cx=cellX0(cc)+ROOM/2,cy=floorTop(f)+FH*.5,H=5
   rr(c,cx-H,cy-H,H*2,H*2,10);const g=c.createLinearGradient(cx,cy-H,cx,cy+H);g.addColorStop(0,'#c0392b');g.addColorStop(1,'#6e1a14');c.fillStyle=g;c.fill();c.lineWidth=3;c.strokeStyle=OUT;c.stroke();
   rr(c,cx-H+5,cy-H+5,H*2-10,H*2-10,7);c.lineWidth=2;c.strokeStyle='rgba(255,220,150,.6)';c.stroke();
   c.drawImage(vaultIconCv(),cx-H*.9,cy-H*.92,H*1.8,H*1.8);
-  c.font='900 11px NekoBaloo,system-ui,sans-serif';c.textAlign='center';const tw=c.measureText('VAULT').width+14;rr(c,cx-tw/2,cy+H+8-10,tw,18,9);c.fillStyle='#17120e';c.fill();c.fillStyle='#ffd45a';c.fillText('VAULT',cx,cy+H+8+3.5)}
+  }
 function occupantAt(f,c){const sd=secDrag;if(f===MY_VAULT.f&&c===MY_VAULT.c&&!(sd&&sd.kind==='vault'))return{kind:'vault'};const di=MY_DOGS.findIndex((d,i)=>d.f===f&&d.c===c&&!(sd&&sd.kind==='dog'&&sd.idx===i));if(di>=0)return{kind:'dog',idx:di};const ti=myTraps.findIndex(o=>o.f===f&&o.c===c);return ti>=0?{kind:'trap',idx:ti}:null}
 function secCanAfford(type,from){const extra=from!=null?trapCost(myTraps[from]?myTraps[from].type:'')||0:0;return secUsed()-(secDrag&&secDrag.from!=null?trapCost(secDrag.type):0)+trapCost(type)<=SEC_LIMIT}
 // ---- UI ----
@@ -11055,18 +11057,29 @@ const AIBOT={on:false,lanWait:0,P:JSON.parse(JSON.stringify(AI_DEF)),blk:new Map
       if(!df&&this.hasTrap('windup',f,c))for(let k=-1;k<=1;k++)nz.push({f,c:c+2*dc+k});   /* leaving a wind-up mouse's room sideways sends it squeaking two rooms on; jumping out doesn't */
       if(df&&!(sk==='silent'&&u)){nz.push({f:nf,c:nc-1},{f:nf,c:nc},{f:nf,c:nc+1});if(this.dogs().some(d=>!this.awake(d)&&d.cell.f===nf&&d.cell.c===nc)){w+=P.landOn;wq+=P.landOn}}   /* a jump lands with a thud heard in that room and the ones beside it: landing on a sleeping guard means getting caught */
       w+=this.noiseHit(nz)-(P.fogLand?0:this.noiseFog(nz));   /* quick search: noise costs by who is asleep now (a trap's own noise is already in tc) */
-      let tz=null;if(!free){const tn=this.liveTraps().find(o=>o.f===nf&&o.c===nc&&(AI_NOISY[o.type]&&o.type!=='lantern'||o.type==='lantern'&&(L=>L&&lanternOn(L))(LANTERNS.find(l=>l.f===nf&&l.c===nc))));if(tn){tz=noiseFootprint(tn.type,nf,nc);nz.push(...tz)}}
+      let tz=null;if(!free){const tn=this.liveTraps().find(o=>o.f===nf&&o.c===nc&&o.type!=='balloon'&&(AI_NOISY[o.type]&&o.type!=='lantern'||o.type==='lantern'&&(L=>L&&lanternOn(L))(LANTERNS.find(l=>l.f===nf&&l.c===nc))));if(tn){tz=noiseFootprint(tn.type,nf,nc);nz.push(...tz)}}
+      /* a dog balloon swells while the cat stays and only bursts when it walks out: its noise belongs to leaving the room, heard as the cat
+         arrives next door (stepping out into a sleeping guard's room right as it bursts wakes him with the cat on top of him) */
+      if(!(this._held&&this._held.has(f*64+c))&&this.liveTraps().some(o=>o.f===f&&o.c===c&&o.type==='balloon')){const bz=noiseFootprint('balloon',f,c);tz=(tz||[]).concat(bz);nz.push(...bz)}
       if(nf===f&&((c<=1&&nc<=1)||(c>=NC-2&&nc>=NC-2))){const sh=shutterAt(f,c<=1?0:1);if(sh&&sh.target===0){w+=P.pick;wq+=P.pick}}
       const dur0=df?vd:hd;let dur=dur0;if(!free&&this.hasTrap('banana',nf,nc))dur+=SLIP_DUR;
       if(this.hasTrap('haunter',f,c)&&!(ct.cursedBy&&!(ct.cursedBy.f===f&&ct.cursedBy.c===c)))dur+=STUN;   /* the ghost strikes once the cat has left its room: stuck there for a moment */   /* a slip pins the cat down for a moment (in the new room) */
       /* traffic light: walking into or out of its room needs it green. Stepping next to it turns it red for LIGHT_R, so expect to wait that out where the cat stands */
       let lw=0;if(!df){for(const [lf,lc] of [[nf,nc],[f,c]]){if(!this.hasTrap('light',lf,lc)||(free&&lf===nf&&lc===nc))continue;const L=LIGHTS.find(l=>l.f===lf&&l.c===lc);if(!L)continue;
         const st=lightState(L),here=Math.abs(S.c-lc)<=1&&S.f===lf;lw=Math.max(lw,st==='g'&&here?0:st==='r'&&here&&f===S.f&&c===S.c?Math.max(0,LIGHT_R-L.t):Math.max(0,LIGHT_R-hd*.5))}}
-      const spike=(ff,cc)=>this.hasTrap('caltrops',ff,cc)?CAL_DPS*DM:0,dmg=spike(f,c)*(dur0*.5+lw)+(free?0:spike(nf,nc))*(dur-dur0*.5);   /* health lost on spikes: the rest of this room (and any wait in it), then the first part of the next */
+      const spike=(ff,cc)=>this.hasTrap('caltrops',ff,cc)?CAL_DPS*DM:0,dmg=spike(f,c)*(dur0*.5+lw)+(free?0:spike(nf,nc))*(dur-dur0*.5)+(free?0:this.trapDmg(f,c,nf,nc,df,DM,false));   /* health lost on spikes: the rest of this room (and any wait in it), then the first part of the next */
       if(lw){w+=lw*P.waitC;wq+=lw*P.waitC}dur+=lw;
       return{nf,nc,nu,w,wq,dur,dur0,lw,dmg,noise:nz.length?nz:null,tz}};
     const J=P.jit||0,js=P.jseed||0,jh=(a,b)=>{let x=Math.sin(a*12.9898+b*78.233+js*37.719)*43758.5453;return x-Math.floor(x)};   /* rehearsal variety: each try sees its own fixed wobble on room costs */
-    const EM=new Map(),E=(f,c,u,dc,df)=>{const k=((f*64+c)*2+u)*8+(dc+1)*3+(df+1);if(EM.has(k))return EM.get(k);const v=edge(f,c,u,dc,df);if(v&&J){const m=Math.max(.15,1+J*(jh(f*64+c,v.nf*64+v.nc)-.5)*2);v.w*=m;v.wq*=m}EM.set(k,v);return v};
+    /* icy floor: walking in from the side slides the cat straight on into the next room (and on again over more ice); if the way on is shut
+       it slams into the wall instead and gets hurt. Jumping onto ice doesn't slide */
+    const slideEdge=(f,c,u,dc,df,dep)=>{const e=edge(f,c,u,dc,df);if(!e||df||!dc||(dep|0)>4)return e;const ice=iceAt(e.nf,e.nc);
+      if(!ice||ice.held||(this._held&&this._held.has(e.nf*64+e.nc))||(sk==='thrall'&&u&&this.trig(e.nf,e.nc)))return e;
+      if(!canEnter(e.nf,e.nc,e.nc+dc)){const bd=BONK_DUR;return Object.assign({},e,{dur:e.dur+bd,dmg:e.dmg+ICE_DMG*DM,w:e.w+P.waitC*bd+ICE_DMG*DM*P.hpW*.5,wq:e.wq+P.waitC*bd+ICE_DMG*DM*P.hpW*.5})}
+      const e2=slideEdge(e.nf,e.nc,e.nu,dc,0,(dep|0)+1);if(!e2)return null;   /* it would slide on into a room this plan can't go to */
+      const nz=[...(e.noise||[]),...(e2.noise||[])],tz=[...(e.tz||[]),...(e2.tz||[])];
+      return{nf:e2.nf,nc:e2.nc,nu:e2.nu,w:e.w+e2.w,wq:e.wq+e2.wq,dur:e.dur+SLIDE_DUR+(e2.dur-e2.dur0),dur0:e.dur0,lw:e.lw+e2.lw,dmg:e.dmg+e2.dmg,noise:nz.length?nz:null,tz:tz.length?tz:null}};
+    const EM=new Map(),E=(f,c,u,dc,df)=>{const k=((f*64+c)*2+u)*8+(dc+1)*3+(df+1);if(EM.has(k))return EM.get(k);const v=slideEdge(f,c,u,dc,df);if(v&&J){const m=Math.max(.15,1+J*(jh(f*64+c,v.nf*64+v.nc)-.5)*2);v.w*=m;v.wq*=m}EM.set(k,v);return v};
     const DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
     /* timed search: A*, steered by the cheapest cost-to-go when timing is ignored (never more than the real cost, so the search stays exact) */
     let hh=null;if(timed){hh=new Float64Array(FLOORS*64*2).fill(1e9);for(let f=0;f<FLOORS;f++)for(let c=0;c<NC;c++)if(goal(f,c)){hh[(f*64+c)*2]=0;hh[(f*64+c)*2+1]=0}
@@ -11076,14 +11089,14 @@ const AIBOT={on:false,lanWait:0,P:JSON.parse(JSON.stringify(AI_DEF)),blk:new Map
     /* health it will need to get back out from the vault: least spike damage from there to a balcony */
     let exitDmg=0;if(goal.vault){const D=new Map(),Q=[[0,VF,VC]];D.set(VF*64+VC,0);exitDmg=1e9;
       while(Q.length){Q.sort((a,b)=>a[0]-b[0]);const [d0,f,c]=Q.shift();if(d0>D.get(f*64+c))continue;if(isExitCol(c)){exitDmg=d0;break}
-        for(const [dc,df] of DIRS){const nf=f+df,nc=c+dc;if(!this.edgeOk(f,c,nf,nc,ct,false))continue;const nd=d0+(this.hasTrap('caltrops',nf,nc)?CAL_DPS*DM*hd:0);if(nd<(D.has(nf*64+nc)?D.get(nf*64+nc):1e9)){D.set(nf*64+nc,nd);Q.push([nd,nf,nc])}}}
+        for(const [dc,df] of DIRS){const nf=f+df,nc=c+dc;if(!this.edgeOk(f,c,nf,nc,ct,false))continue;const nd=d0+(this.hasTrap('caltrops',nf,nc)?CAL_DPS*DM*hd:0)+this.trapDmg(f,c,nf,nc,df,DM,true);if(nd<(D.has(nf*64+nc)?D.get(nf*64+nc):1e9)){D.set(nf*64+nc,nd);Q.push([nd,nf,nc])}}}
       if(exitDmg>=1e9)exitDmg=0}
     const wk0=timed?this.pendWake(ct):0,k0=key(S.f,S.c,u0,0,0,0,wk0);dist.set(k0,0);hpush([hOf(S.f,S.c,u0),S.f,S.c,u0,0,k0,wk0,0]);let n=0;
     while(H.length&&n++<(timed?(this.P.cap||20000):60000)){const [,f,c,u,t,kk,wk,hs]=hpop();const d=dist.get(kk);if(H._done&&H._done.has(kk))continue;(H._done||(H._done=new Set())).add(kk);
       if(goal(f,c)&&(!goal.vault||this._gamble||hp0-hs-exitDmg>.04)&&(!timed||!dwell||this.occ(f,c,t,t+dwell,wk)<P.dogHit)){   /* no point reaching the vault without the health to get back out */const path=[];let k=kk;while(prev.has(k)){const pr=prev.get(k);path.unshift(pr.st);k=pr.k}this._timed=false;return{cost:d,path}}
       for(let m=0;m<(timed?5:4);m++){let w,nu=u,dur,nwk=wk,nf=f,nc=c,dmg=0;const wait=m===4;
         if(wait){if(t>=TB*DT)continue;dur=DT;w=P.waitC*(1+P.waitEarly*(1-t/(TB*DT)))+this.occ(f,c,t,t+DT,wk);dmg=this.hasTrap('caltrops',f,c)?CAL_DPS*DM*DT:0}   /* waiting is the cheapest way to pass time (cheaper than pacing about), and early waits cost a touch more so it doesn't put things off */   /* wait here a moment (e.g. for a guard to walk by) */
-        else{const e=E(f,c,u,DIRS[m][0],DIRS[m][1]);if(!e)continue;nf=e.nf;nc=e.nc;nu=e.nu;w=timed?e.wq:e.w;dur=e.dur;dmg=e.dmg;
+        else{const e=E(f,c,u,DIRS[m][0],DIRS[m][1]);if(!e)continue;nf=e.nf;nc=e.nc;nu=e.nu;w=timed?e.wq+e.dur*P.waitC*2.6:e.w;dur=e.dur;dmg=e.dmg;   /* time spent walking costs at least what standing still would: passing time by pacing back and forth was cheaper than waiting, and looked robotic */
           if(timed){const tn=t+(DIRS[m][1]?J_WIND+J_LEAP:e.dur0*.5),D=this.dogs(),a=wk%16384,b=Math.floor(wk/16384),wid=[a,b].filter(x=>x),wokeIdx=new Set(wid.map(x=>((x-1)/64/49)|0)),PR=this.predict();
             /* is guard i awake at time tn: an awake guard until its prediction ends; a sleeping one only once this route has woken it */
             const quietAt=sg=>{const L=sg.length?sg[sg.length-1]:null;return L?(L.lie?L.t0:L.t1):0};   /* once a guard is back at its post and lying down, a noise wakes it like a sleeping one */
@@ -11179,7 +11192,22 @@ const AIBOT={on:false,lanWait:0,P:JSON.parse(JSON.stringify(AI_DEF)),blk:new Map
     let best=null,bs=0;for(const [k,d] of D){const f=k>>6,c=k&63;if(f===ct.cell.f&&c===ct.cell.c)continue;const g=gain(f,c);if(g<2)continue;const sc=g/(3+d);if(sc>bs){bs=sc;best={f,c,g}}}
     if(best)st.set(ct,best);else st.delete(ct);return best},
   ready(ct){return ct.cell&&!isOut(ct)&&!ct.escape&&!ct.mv&&!(ct.land&&ct.land.t<.33)&&!ct.stun&&!(ct.act&&ct.act.type!=='slip'&&ct.act.type!=='free')&&!(ct.act&&(ct.act.type==='slip'&&ct.act.t<SLIP_CTRL||ct.act.type==='free'&&ct.act.t<FREE_CTRL))},
-  flee(ct){let bestN=null,bd=this.danger(ct.cell.f,ct.cell.c);for(const [dc,df] of [[1,0],[-1,0],[0,1],[0,-1]]){const nf=ct.cell.f+df,nc=ct.cell.c+dc;if(!this.edgeOk(ct.cell.f,ct.cell.c,nf,nc,ct))continue;const dn=this.danger(nf,nc)+(df?.5:0);if(dn<bd){bd=dn;bestN={f:nf,c:nc}}}if(bestN)moveCat(ct,bestN.c-ct.cell.c,bestN.f-ct.cell.f,'k')},
+  /* a way out that is a trap of its own: into a guard's room while it's up, or a jump down/up onto a sleeping one (the landing wakes it right there) */
+  /* pacing: a cat that has gone A,B,A,B and is about to step to B again is stuck between two plans that each look better from the other
+     room (a bot paced two rooms for three minutes). Shut that doorway to it for a few seconds so it settles on something else */
+  pingPong(ct,nf,nc){if(!ct.cell)return false;const H=this.phist||(this.phist=new Map());let L=(H.get(ct)||[]).filter(e=>T-e.t<15);H.set(ct,L);
+    const X=ct.cell.f*64+ct.cell.c,Y=nf*64+nc,n=L.length;
+    if(n>=4&&L[n-1].k===X&&L[n-2].k===Y&&L[n-3].k===X&&L[n-4].k===Y){this.blk.set(ct.cell.f+','+ct.cell.c+'>'+nf+','+nc,T+6);H.set(ct,[]);this.cur=null;return true}
+    if(!n||L[n-1].k!==X)L.push({k:X,t:T});L.push({k:Y,t:T});if(L.length>8)L.splice(0,L.length-8);return false},
+  /* health a move costs beyond the spikes: falling apples (1, 2, then 3 per visit), the lightning spirit's strike, a tatami fling (a rail cannon's
+     shot can be dodged, so it stays a cost rather than certain damage). Routes and the 'enough health to get back out' check both count it now */
+  trapDmg(f,c,nf,nc,df,DM,again){const held=(ff,cc)=>this._held&&this._held.has(ff*64+cc);let d=0;
+    if(!held(nf,nc)){const t=treeAt(nf,nc);if(t&&!t.held){const n=Math.max(1,Math.min(3,Math.max(Math.floor(t.apples),t.target)+(again?1:0)));d+=APPLE_DMG[n]}
+      const dr=drumAt(nf,nc);if(dr&&!dr.held&&(again||(dr.state||'idle')==='idle'))d+=SPIRIT_DMG;
+      if(!df&&tatamiAt(nf,nc))d+=TAT_DMG}
+    return d*DM},
+  fleeBad(ct,nf,nc,df){return this.dogs().some(d=>d.cell.f===nf&&d.cell.c===nc&&(this.awake(d)||df&&psv(ct)!=='silent'))},
+  flee(ct){let bestN=null,bd=this.danger(ct.cell.f,ct.cell.c);for(const [dc,df] of [[1,0],[-1,0],[0,1],[0,-1]]){const nf=ct.cell.f+df,nc=ct.cell.c+dc;if(!this.edgeOk(ct.cell.f,ct.cell.c,nf,nc,ct)||this.fleeBad(ct,nf,nc,df))continue;const dn=this.danger(nf,nc)+(df?.5:0);if(dn<bd){bd=dn;bestN={f:nf,c:nc}}}if(bestN)moveCat(ct,bestN.c-ct.cell.c,bestN.f-ct.cell.f,'k')},
   danger(f,c){let k=0;for(const d of this.dogs())if(this.awake(d)&&d.cell.f===f)k=Math.max(k,3-Math.abs(d.cell.c-c));return k},
   tick(){if(!this.on||MODE!=='heist'||gameOver||REPLAY||trans&&trans.phase==='close')return;   /* the game runs under the opening card too, so the bot plays from the very first step, exactly as in its rehearsal */
     if(this.relayBack())return;
@@ -11218,11 +11246,11 @@ const AIBOT={on:false,lanWait:0,P:JSON.parse(JSON.stringify(AI_DEF)),blk:new Map
     if(step&&!step.wait&&ct.cell.c===0&&step.c===1&&step.f===ct.cell.f&&this.hasTrap('caltrops',step.f,1)&&!cats.some(k=>k!==ct&&k.cell&&!isOut(k)&&k.cell.f===ct.cell.f&&k.cell.c===0)){
       const nx=cats.find(k=>!k.cell&&!isOut(k)&&!k.ret&&!k.dragging);if(nx){deployCat(nx,ct.cell.f);(this.parked||(this.parked=new Set())).add(nx);if(selCat!==ct)selectCat(ct);this.cur=null;return}}   /* a buddy on the balcony keeps the shutter open, so a cat can step back out of the spikes if it must */
     if(step&&step.wait){const H=this.P.human;if(H&&H.slop&&r.path[1]&&!r.path[1].wait&&Math.random()<H.slop)step=r.path[1];else{this.holdT=T+.5;this.cur=pend;return}}   /* a bot playing like a person sometimes goes a beat too early */   /* the plan says wait here (a guard is about to pass, or has to leave a room first) */
-    if(!step&&here>=2){let bestN=null,bd=here;for(const [dc,df] of [[1,0],[-1,0],[0,1],[0,-1]]){const nf=ct.cell.f+df,nc=ct.cell.c+dc;if(!this.edgeOk(ct.cell.f,ct.cell.c,nf,nc,ct))continue;const dn=this.danger(nf,nc);if(dn<bd){bd=dn;bestN={f:nf,c:nc}}}if(bestN)step=bestN}   // flee
-    if(!step)return;const dc=step.c-ct.cell.c,df=step.f-ct.cell.f;
-    if(!df&&(redAt(ct.cell.f,ct.cell.c)||redAt(step.f,step.c))){this.waitT+=SIM_DT;return}
+    if(!step&&here>=2){let bestN=null,bd=here;for(const [dc,df] of [[1,0],[-1,0],[0,1],[0,-1]]){const nf=ct.cell.f+df,nc=ct.cell.c+dc;if(!this.edgeOk(ct.cell.f,ct.cell.c,nf,nc,ct)||this.fleeBad(ct,nf,nc,df))continue;const dn=this.danger(nf,nc);if(dn<bd){bd=dn;bestN={f:nf,c:nc}}}if(bestN)step=bestN}   // flee
+    if(!step)return;const dc=Math.sign(step.c-ct.cell.c),df=Math.sign(step.f-ct.cell.f);   /* a step over ice lands two rooms on: the move is still one doorway */
+    if(!df&&(redAt(ct.cell.f,ct.cell.c)||redAt(step.f,step.c))){if(here>=1||this.occ(ct.cell.f,ct.cell.c,0,2.5)>=this.P.dogHit){this.blk.set(ct.cell.f+','+ct.cell.c+'>'+step.f+','+step.c,T+LIGHT_R);this.cur=null;this.flee(ct);return}this.waitT+=SIM_DT;return}   /* never stand waiting for green while an awake guard is on the way: that doorway is shut for now and it gets out another way */
     {const L=LANTERNS.find(l=>l.f===step.f&&l.c===step.c);if(L&&(lanternOn(L)||LAN_P-((T+L.ph)%LAN_P)<this.P.lanSafe)&&this.lanWait<this.P.lanWait){this.lanWait+=SIM_DT;return}this.lanWait=0}   /* a lantern next door that is lit, or about to light: wait at the doorway until it has just gone dark */   // a red traffic light: wait for it rather than go around
-    {const k=step.f*64+step.c;this.visits.set(k,(this.visits.get(k)||0)+1)}this.last={ct,k:ct.cell.f+','+ct.cell.c+'>'+step.f+','+step.c};{const nzT=this.liveTraps().find(o=>o.f===step.f&&o.c===step.c&&AI_NOISY[o.type]);if(nzT||step.f!==ct.cell.f){(this.noisyAt||(this.noisyAt={}))[step.f]=T;if(nzT&&nzT.type==='banana')this.noisyAt[Math.max(0,step.f-1)]=T}}if(r&&r.path[0]===step)this.cur=pend;else this.cur=null;moveCat(ct,dc,df,'k')},
+    {const k=step.f*64+step.c;this.visits.set(k,(this.visits.get(k)||0)+1)}this.last={ct,k:ct.cell.f+','+ct.cell.c+'>'+step.f+','+step.c};{const nzT=this.liveTraps().find(o=>o.f===step.f&&o.c===step.c&&AI_NOISY[o.type]);if(nzT||step.f!==ct.cell.f){(this.noisyAt||(this.noisyAt={}))[step.f]=T;if(nzT&&nzT.type==='banana')this.noisyAt[Math.max(0,step.f-1)]=T}}if(this.pingPong(ct,step.f,step.c))return;if(r&&r.path[0]===step)this.cur=pend;else this.cur=null;moveCat(ct,dc,df,'k')},
   /* headless: play the whole heist right now, without drawing */
   runNow(maxSteps){this.on=true;let n=0;while(!gameOver&&n<(maxSteps||36000)){this.tick();runSimStep();n++}
     return{win:!!(gameOver&&gameOver.win),over:!!gameOver,steps:SIMSTEP,looted:!!vault.looted,out:cats.filter(k=>isOut(k)).length,hp:cats.reduce((s,k)=>s+(isOut(k)?0:(k.hp==null?1:k.hp)),0),ev:REC?REC.ev.length:0}}};
@@ -11242,12 +11270,12 @@ const rrange=a=>a[0]+Math.random()*(a[1]-a[0]);
     return}
   S.pre=false;S.picked=false;S.lead2=0;
   {const sc=selCat,m=sc&&sc.mv,cu=this.cur;   /* a player presses the next direction while the cat is still walking, so it flows straight on: do the same when the next room is plainly safe (no guard, nothing awake near, no live trap) - otherwise stop and look as before */
-    if(H.lead!==false&&m&&(m.type==='walk'||m.type==='jump')&&!sc.queued&&!sc.loot&&m.fromCell&&(cu&&cu.ct===sc&&cu.path.length&&!cu.path[0].wait||m.t>=(m.type==='walk'?H_DUR:J_WIND+J_LEAP+J_LAND)-.25)){const dur=m.type==='walk'?H_DUR:J_WIND+J_LEAP+J_LAND,left=dur-m.t;
+    if(H.lead!==false&&m&&(m.type==='walk'||m.type==='jump')&&!sc.queued&&m.fromCell&&(cu&&cu.ct===sc&&cu.path.length&&!cu.path[0].wait||m.t>=(m.type==='walk'?H_DUR:J_WIND+J_LEAP+J_LAND)-.25)){const dur=m.type==='walk'?H_DUR:J_WIND+J_LEAP+J_LAND,left=dur-m.t;
       if(left>0&&left<(S.lead||(S.lead=.05+Math.random()*.17))){let pth=cu&&cu.ct===sc&&cu.path.length&&!cu.path[0].wait?cu.path:null;   /* nothing planned past this room (often while scouting): work out the next one now, while still walking - the cat's cell is already the room it's walking into */
         if(!pth){const r=this.plan(sc,this.goalFor(sc),true);pth=r&&r.path.length&&!r.path[0].wait?r.path:null}
         if(pth){const st=pth[0],df0=m.df||0,dc0=m.dc||0,dest={f:m.fromCell.f+df0,c:m.fromCell.c+dc0},dc=st.c-dest.c,df=st.f-dest.f;
         if(Math.abs(dc)+Math.abs(df)===1&&!DOGS.some(d=>d.cell&&!d.gone&&!d.dead&&d.cell.f===st.f&&d.cell.c===st.c)&&this.danger(st.f,st.c)<1&&!this.liveTraps().some(o=>o.f===st.f&&o.c===st.c&&(AI_NOISY[o.type]||o.type==='lantern'||o.type==='laser'))){
-          moveCat(sc,dc,df,'k');this.cur=null;S.lead=0;S.until=T+rrange(H.react);return}}}}
+          if(!this.pingPong(sc,st.f,st.c)){moveCat(sc,dc,df,'k');this.cur=null;S.lead=0;S.until=T+rrange(H.react);return}}}}}
     /* it didn't press ahead: the cat stops, so make it a real look around (never a one-frame stop) before the next move */
     if(sc&&sc.cell&&!isOut(sc)){if(sc.mv)S.mvCat=sc;else if(S.mvCat===sc&&!sc.queued){S.mvCat=null;S.until=T+rrange([H.react[0]*.6,H.react[1]*.8]);return}}}
   const live=cats.some(k=>k.cell&&!isOut(k)&&!k.escape),waiting=cats.some(k=>!k.cell&&!isOut(k)&&!k.escape&&!k.ret);
