@@ -8885,8 +8885,15 @@ let pubT=null;
    (nekoNet() in the console) instead of vanishing; publishNow() writes straight away and says whether it worked */
 let PUB_ERR=null,PUB_OK=0;
 const pubBlocked=()=>LEAVING?'leaving':!ONLINE?'offline':!MYID?'not signed in':TEST_HEIST?'test heist':!CLOUD_READY?'save not loaded yet':freshGuest()?'guest before first win':window.__OUTDATED?'outdated copy of the game':'';
-function pubWrite(){const L=pubLayout();return ONLINE.doc('bases/'+MYID).set({traps:L.traps,vault:{f:L.vault.f,c:L.vault.c,d:vaultDesign},
-  dogs:L.dogs,rank:RANK,league:LEAGUE.n,name:PNAME,av:myAvatarCat(),updated:Date.now(),v:1}).then(()=>{PUB_ERR=null;PUB_OK=Date.now()},e=>{PUB_ERR=String(e&&e.message||e);netLog('pubFail',{err:PUB_ERR.slice(0,160)});throw e})}
+/* the database's rules only let a manor through with the fields they know: the profile picture ('av', added later) made every manor save
+   bounce with 'insufficient permissions' until the rules list it. So a refused save is tried once more without it (and later saves this
+   session skip it), so your manor always reaches the server; once the rules allow 'av', pictures come back by themselves */
+const fbDenied=e=>!!e&&(e.code==='permission-denied'||/insufficient permissions/i.test(String(e.message||e)));
+let PUB_NOAV=false;
+function pubWrite(){const L=pubLayout(),mk=av=>{const d={traps:L.traps,vault:{f:L.vault.f,c:L.vault.c,d:vaultDesign},dogs:L.dogs,rank:RANK,league:LEAGUE.n,name:PNAME,updated:Date.now(),v:1};if(av)d.av=myAvatarCat();return d},
+    ref=ONLINE.doc('bases/'+MYID),ok=()=>{PUB_ERR=null;PUB_OK=Date.now()},bad=e=>{PUB_ERR=String(e&&e.message||e);netLog('pubFail',{err:PUB_ERR.slice(0,160),noav:PUB_NOAV});throw e};
+  if(PUB_NOAV)return ref.set(mk(false)).then(ok,bad);
+  return ref.set(mk(true)).then(ok,e=>{if(!fbDenied(e))return bad(e);PUB_NOAV=true;netLog('pubNoAv');return ref.set(mk(false)).then(ok,bad)})}
 function publishBase(){if(pubBlocked())return;clearTimeout(pubT);pubT=setTimeout(()=>{try{pubWrite().catch(()=>{})}catch(e){PUB_ERR=String(e&&e.message||e)}},800)}
 async function publishNow(){const why=pubBlocked();if(why)throw new Error(why);clearTimeout(pubT);await pubWrite()}
 const CPU_NAMES=['Lord Tanuki','Lady Kitsune','Old Man Kappa','Baron Fugu','Madam Koi','Sir Hachi','Auntie Tsuru','Count Mogura','Duchess Usagi','Master Kame'];
@@ -10037,7 +10044,8 @@ function frBaseHashOld(b){if(!b)return'';return strHash(JSON.stringify([b.traps|
 function frLinkBase(){try{const h=location.hostname;if(/github\.io$/.test(h))return location.origin+location.pathname.replace(/[^/]*$/,'')}catch(e){}return'https://catclawgames.github.io/NekoHeist/'}
 const frLink=()=>frLinkBase()+'?f='+FR.code;
 function frPub(){return{name:PNAME||'Player',rank:RANK|0,best:BEST|0,wins:store.get('heistWins',0)|0,held:store.get('defHeld',0)|0,days:Math.max(1,prog.get('loginDays',1)|0),av:myAvatarCat()}}
-async function frSaveDoc(){if(!ONLINE||!MYID)return;const d={code:FR.code,list:FR.list.slice(0,FR_MAX),pub:frPub(),at:Date.now()};FR.doc=d;try{await ONLINE.doc('friends/'+MYID).set(d)}catch(e){}}
+async function frSaveDoc(){if(!ONLINE||!MYID)return;const d={code:FR.code,list:FR.list.slice(0,FR_MAX),pub:frPub(),at:Date.now()};FR.doc=d;const ref=ONLINE.doc('friends/'+MYID);
+  try{await ref.set(d)}catch(e){if(fbDenied(e)&&d.pub&&'av' in d.pub){const d2=Object.assign({},d,{pub:Object.assign({},d.pub)});delete d2.pub.av;try{await ref.set(d2);netLog('frNoAv')}catch(e2){netLog('frFail',{err:String(e2&&e2.message||e2).slice(0,160)})}}else netLog('frFail',{err:String(e&&e.message||e).slice(0,160)})}}   /* same fallback as the manor: without the picture if the rules refuse it */
 // a message to another player (see freq above). An old one of ours to them is cleared first, since records can't be overwritten
 async function frSend(to,kind,status){const id=MYID+'_'+to;try{await ONLINE.doc('freq/'+id).delete()}catch(e){}
   return ONLINE.doc('freq/'+id).set({from:MYID,to,fromName:(PNAME||'Player').slice(0,16),kind,status,at:Date.now()})}
