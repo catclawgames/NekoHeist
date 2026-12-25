@@ -6711,7 +6711,7 @@ function updateDogs(dt){
   for(const d of DOGS){if(d.gone)continue;d.pursuing=false;if(d.yelpT>0)d.yelpT-=dt;if(d.state==='sleep'||d.state==='lie'||d.state==='catch'||d.spooked)continue;
     if(d.step&&d.step.v){const q=d.step.t/d.step.dur;if(q>DV_WIND/d.step.dur&&Math.abs(dogVisY(d)-(floorBottom(d.step.f1)-22))>34)continue}   /* mid-hop it only counts as in a room once it's visibly there (within ~a third of the way from its floor): the same grace cats get dropping in on a dog */   // only airborne mid-hop; a guard crouching to jump or landing can still grab you
     for(const ct of cats){if(!ct.cell||isOut(ct)||ct.dragging||ct.escape||ct.netted)continue;const vc=vcellOf(ct);if(vc.f!==d.cell.f)continue;const p=catWorldPos(ct);
-      const vj=ct.mv&&ct.mv.type==='jump',air=vj&&ct.mv.t>=J_WIND&&!ct.mv.crossed,reach=d.step&&d.step.v?CATCH_R*1.5:CATCH_R;   /* a cat dropping in is grabbed at the normal reach, so a guard visibly off to one side of the room doesn't snatch it out of the air; a guard hopping down still lunges further */ // vertical hops: only safe while rising out of the room you're leaving; arriving in a guard's room you can be grabbed, and guards lunge further
+      const vj=ct.mv&&ct.mv.type==='jump',air=vj&&ct.mv.t>=J_WIND&&!ct.mv.crossed,reach=CATCH_R;   /* the same reach however the guard came in: side or hop */   /* a cat dropping in is grabbed at the normal reach, so a guard visibly off to one side of the room doesn't snatch it out of the air; a guard hopping down still lunges further */ // vertical hops: only safe while rising out of the room you're leaving; arriving in a guard's room you can be grabbed, and guards lunge further
       if(Math.abs(p.x-d.x)<reach&&!air){if(d.robot)explodeBomber(d,ct);else if(psv(ct)==='hiss'&&!ct.hissUsed)hissAway(d,ct);else catchCat(d,ct);break}}}   /* no creeping after a cat across the room: a guard that has reached where it was going sniffs there (or goes to bed); it only grabs a cat that comes within reach */
   for(const ct of cats)if(ct.arrested){const a=ct.arrested,pt=a.t;a.t+=dt;
     const iv=heard(a.x,a.y-30,20);
@@ -12657,7 +12657,7 @@ function flushRaids(){if(!ONLINE||!MYID||raidFlushing)return;const q=(prog.get('
   Promise.all(q.map(r=>Promise.resolve().then(()=>ONLINE.doc('raids/'+r.id).set(r.doc)).then(()=>drop(r.id)).catch(e=>{if(e&&e.code==='permission-denied')drop(r.id)})))   // denied = it's already on the server (records can't be overwritten) or was refused: stop retrying
     .finally(()=>{raidFlushing=false})}
 addEventListener('online',()=>{try{flushRaids()}catch(e){}});
-const GAME_V=62; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
+const GAME_V=63; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
 const RAID_KEEP_DAYS=30,RAID_KEEP_MAX=40,REPLAY_KEEP=10;   // the log lists up to 40 break-ins from the last 30 days; only the newest 10 keep a replay (and a copy on the server)
 function raidList(){const h=(prog.get('raidHist',[])||[]).filter(x=>x&&!RAIDS.some(r=>r.id===x.id));return[...RAIDS,...h].sort((a,b)=>b.at-a.at).slice(0,RAID_KEEP_MAX)}
 const DEF_WIN=12,DEF_LOSS=10; // your rank when someone raids you, at equal ranks: + for a base that held, - for a robbery
@@ -13542,9 +13542,10 @@ function chestFly(ch){const ov=document.getElementById('endScreen'),card=ov.quer
     if(q>=1&&landT==null){landT=now;sfx('chestLand');shake=Math.max(shake,.05);
       /* the card pops in around the landed chest. Its own chest stays hidden until the card is full size, then the two swap in one frame at
          the same size and spot (its bob restarted from rest), so there's never a second chest growing in underneath */
-      cvE.style.visibility='hidden';ov.classList.remove('fly');
-      const swap=()=>{if(swapped)return;swapped=true;try{if(result&&!result.opened)result.t=0}catch(er){}requestAnimationFrame(()=>{cvE.style.visibility='';flyCv.style.display='none';try{if(result){result.ready=true;if(result.queued){result.queued=false;setTimeout(chestOpen,140)}}}catch(er){}})};
-      const onEnd=ev=>{if(ev.target===card&&ev.propertyName==='transform'){card.removeEventListener('transitionend',onEnd);swap()}};card.addEventListener('transitionend',onEnd);setTimeout(swap,650)}};
+      let swT=0;const swap=()=>{if(swapped)return;swapped=true;clearTimeout(swT);try{if(result){result.hurry=null;if(!result.opened)result.t=0}}catch(er){}requestAnimationFrame(()=>{cvE.style.visibility='';flyCv.style.display='none';card.style.transition=tr;try{if(result){result.ready=true;if(result.queued){result.queued=false;setTimeout(chestOpen,30)}}}catch(er){}})};
+      const hurry=()=>{if(swapped)return;card.style.transition='transform .15s cubic-bezier(.2,.9,.3,1),opacity .12s';clearTimeout(swT);swT=setTimeout(swap,190)};   /* finish the pop-in in a blink */
+      const onEnd=ev=>{if(ev.target===card&&ev.propertyName==='transform'){card.removeEventListener('transitionend',onEnd);swap()}};card.addEventListener('transitionend',onEnd);swT=setTimeout(swap,650);
+      cvE.style.visibility='hidden';if(result&&result.queued)hurry();ov.classList.remove('fly');try{if(result&&!swapped)result.hurry=hurry}catch(er){}}};
   fr(t0);sfx('whoosh')}   /* its first frame is drawn right now: the chest leaves the manor's canvas this frame, so waiting for the next one left a frame with no chest at all (a flicker) */
 /* result titles: each letter is its own piece (a thick outline copy behind it) so they can pop in one after another */
 function endTitle(ov){const h=ov.querySelector('h2');if(!h)return;const t=h.textContent;h.innerHTML='';h.setAttribute('aria-label',t);let i=0;
@@ -13564,7 +13565,8 @@ function endTitle(ov){const h=ov.querySelector('h2');if(!h)return;const t=h.text
   new MutationObserver(()=>{h=es.classList.contains('show')?card.offsetHeight:0}).observe(es,{attributes:true,attributeFilter:['class']})}
 /* a tap while the chest is still flying in from the street is held and acted on the moment it lands in the card (opening it mid-flight made
    the landing restart the opening, so the lid shut and popped again) */
-document.querySelector('#endScreen .chestBox').addEventListener('pointerdown',()=>{if(result&&result.ready===false&&!result.opened){result.queued=true;return}chestOpen()});
+document.getElementById('endScreen').addEventListener('pointerdown',e=>{const cb=document.querySelector('#endScreen .chestBox');if(!result||result.opened||!cb||cb.style.display==='none'||e.target.closest('button,a,.row'))return;
+  if(result.ready===false){result.queued=true;const th=document.querySelector('#endScreen .tapHint');if(th)th.style.display='none';if(result.hurry)result.hurry();return}chestOpen()});   /* (already tapped: no 'Tap to open' as the card comes in) */
 function chestOpen(){if(!result||result.opened)return;result.opened=true;result.t=0;sfx('chestShake');document.querySelector('#endScreen .tapHint').style.display='none';
   setTimeout(()=>{const rv=document.querySelector('#endScreen .reveal');rv.innerHTML=`<div class="gold"><i class="coin big"></i><b>+<span id="goldN">0</span></b></div>`;const bn=result.bonus|0,base=result.gold-bn;countTo('goldN',base,700);countTo('ebalN',COINS-bn,700,COINS-result.gold);
     if(bn>0)setTimeout(()=>{if(!result)return;rv.insertAdjacentHTML('beforeend',`<div class="perfect"><svg viewBox="0 0 24 24"><g fill="#fff3c4" stroke="#17120e" stroke-width="1.6"><ellipse cx="12" cy="15.5" rx="5" ry="4.2"/><circle cx="6.3" cy="9.6" r="2.1"/><circle cx="10" cy="6.6" r="2.1"/><circle cx="14" cy="6.6" r="2.1"/><circle cx="17.7" cy="9.6" r="2.1"/></g></svg>No cats lost! <b>+${bn}</b></div>`);sfx('treasure');countTo('goldN',result.gold,600,base);countTo('ebalN',COINS,600,COINS-bn)},850);
