@@ -1731,6 +1731,7 @@ window.NEKO_FIREBASE = null;
   #handbook .hb-myst .tx{flex:1;min-width:0}
   #handbook .hb-myst .tx b{display:block;font:800 14px/1.2 NekoBaloo,system-ui;color:#4a3218}
   #handbook .hb-myst .tx small{display:block;margin-top:2px;font:600 12px/1.3 NekoBaloo,system-ui;color:#7a5c3a}
+  #handbook .hb-sc.tm{overflow:visible;bottom:auto;min-height:100%;box-sizing:border-box;touch-action:none;will-change:transform}   /* on a phone the page slides as one layer inside its sheet */
 </style>
 </head>
 <body>
@@ -11390,7 +11391,7 @@ function hbScreen(){const f=hbE('figure','hb-fig');const ph=hbE('div','hb-phone'
 
 /* ---- building pages ---- */
 function hbFigure(cv,F){HB.figs.set(cv,{F,drawn:false});const W=cv.clientWidth;if(W){const H=typeof F.h==='function'?F.h(W):F.h;cv.style.height=H+'px'}if(HB.io)HB.io.observe(cv)}
-function hbDrawFig(cv,o,t){const F=o.F,W=cv.clientWidth;if(!W)return;const H=typeof F.h==='function'?F.h(W):F.h,d=hbDpr(),cw=Math.round(W*d),ch=Math.round(H*d);
+function hbDrawFig(cv,o,t){const F=o.F,W=cv.clientWidth;if(!W)return;const H=typeof F.h==='function'?F.h(W):F.h,d=F.anim?Math.min(2,hbDpr()):hbDpr(),cw=Math.round(W*d),ch=Math.round(H*d);
   if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch;cv.style.height=H+'px'}const m=cv.getContext('2d');m.setTransform(d,0,0,d,0,0);m.clearRect(0,0,W,H);m.save();try{F.draw(m,W,H,t,d)}catch(e){console.warn('handbook figure',e)}m.restore();o.drawn=true}
 function hbBlocks(sc,list){HB.fn=0;for(const b of list){if(typeof b==='string'){sc.appendChild(hbE('p',null,b));continue}
     if(b.p){sc.appendChild(hbE('p',b.cls||null,b.p));continue}
@@ -11427,14 +11428,17 @@ function hbChapter(sc,i){const c=HB_CH[i];
    it gives, stretching less the further it's pulled, and a flick glides on, slowing, and when it runs off an end it sinks a little way
    into the give and springs back (the bar's own critically damped spring, so no wobble). Take hold of a page that's still stretched or
    gliding and it stays right under your finger. A mouse or trackpad scrolls as usual */
-const HB_RB=typeof PointerEvent!=='undefined';
-function hbRubber(sc){if(!HB_RB)return;sc.style.touchAction='none';
-  let raf=0,v=0,os=0,drag=null,kill=0;const Wsp=.019;
-  const mx=()=>Math.max(0,sc.scrollHeight-sc.clientHeight),D=()=>Math.max(1,sc.clientHeight),
+const HB_RB=typeof PointerEvent!=='undefined'&&!!window.matchMedia&&matchMedia('(hover: none) and (pointer: coarse)').matches;   /* phones and tablets; a mouse or trackpad keeps the browser's own scrolling */
+function hbRubber(sc){if(!HB_RB)return;sc.classList.add('tm');
+  /* the page slides as one layer (a transform, which only moves pixels the screen already has) rather than scrolling, which had to repaint it */
+  let raf=0,v=0,os=0,cur=0,drag=null,kill=0,Hc=0,Lc=0;const Wsp=.019,lf=sc.parentElement;
+  const meas=()=>{Hc=sc.offsetHeight;Lc=lf?lf.clientHeight:Hc};
+  try{new ResizeObserver(()=>{meas();if(cur>mx())place(mx(),os)}).observe(sc)}catch(e){}
+  const mx=()=>{if(!Lc)meas();return Math.max(0,Hc-Lc)},D=()=>Math.max(1,Lc||sc.clientHeight),
     band=(x,d)=>(1-1/(x*.55/d+1))*d,unband=(b,d)=>d/.55*(1/(1-Math.min(.95,b/d))-1),
-    setOs=x=>{os=Math.abs(x)<.05?0:x;sc.style.transform=os?`translate3d(0,${os.toFixed(2)}px,0)`:''},
-    show=p=>{const M=mx(),d=D();if(p<0){sc.scrollTop=0;setOs(band(-p,d))}else if(p>M){sc.scrollTop=M;setOs(-band(p-M,d))}else{sc.scrollTop=p;setOs(0)}},   /* where the page 'is', give included */
-    raw=()=>sc.scrollTop-Math.sign(os)*unband(Math.abs(os),D()),
+    place=(c,o)=>{cur=c;os=Math.abs(o)<.05?0:o;sc.style.transform=`translate3d(0,${(os-cur).toFixed(2)}px,0)`},
+    show=p=>{HB.still=performance.now()+140;const M=mx(),d=D();if(p<0)place(0,band(-p,d));else if(p>M)place(M,-band(p-M,d));else place(p,0)},   /* where the page 'is', give included */
+    raw=()=>cur-Math.sign(os)*unband(Math.abs(os),D()),
     stop=()=>{cancelAnimationFrame(raf);raf=0;v=0},
     fling=v0=>{cancelAnimationFrame(raf);let last=performance.now(),p=raw();v=v0;
       const step=now=>{const dt=Math.min(40,now-last);last=now;const M=mx(),ex=p<0?p:p>M?p-M:0;
@@ -11447,7 +11451,7 @@ function hbRubber(sc){if(!HB_RB)return;sc.style.touchAction='none';
   sc.addEventListener('pointermove',e=>{const d=drag;if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.sx,dy=e.clientY-d.sy,now=performance.now();
     d.hist.push({t:now,y:e.clientY});while(d.hist.length>2&&now-d.hist[0].t>140)d.hist.shift();
     if(!d.on){if(Math.abs(dy)>(d.caught?2:5)&&Math.abs(dy)>=Math.abs(dx))d.on=true;else{if(Math.abs(dx)>10){drag=null;if(os)fling(0)}return}}   /* sideways is a page turn */
-    show(d.st-dy)});
+    d.want=d.st-dy;if(!d.rq)d.rq=requestAnimationFrame(()=>{d.rq=0;if(drag===d)show(d.want)})});   /* one page move per frame, however many finger events came in */
   const end=(e,cancel)=>{const d=drag;if(!d||e.pointerId!==d.id)return;drag=null;
     if(d.on||d.caught)kill=performance.now();   /* a drag, or a touch that stopped a glide, isn't a tap */
     const vv=d.on&&!cancel?flingV(d,e):0;if(Math.abs(vv)>.06||os)fling(Math.abs(vv)>.06?vv*1.1:0)};
@@ -11471,7 +11475,7 @@ function hbGo(ch,dir){if(HB.busy||!HB.open||ch===HB.ch)return;if(ch>=HB_CH.lengt
   let fin=false;const done=()=>{if(fin)return;fin=true;if(HB.leaf===leaf)HB.busy=false;old.remove();sh.remove();cs.remove();leaf.style.zIndex='';try{a.cancel()}catch(e){}leaf.style.transform=''};a.onfinish=done;setTimeout(done,D+200)}   /* each turn finishes only itself (its back-up timer can't end the next one) */
 
 /* ---- opening and closing ---- */
-function hbLoop(){cancelAnimationFrame(HB.raf);const step=now=>{if(!HB.open)return;HB.raf=requestAnimationFrame(step);if(now-HB.lastF<32)return;HB.lastF=now;const t=hbT();for(const cv of HB.live){const o=HB.figs.get(cv);if(o)hbDrawFig(cv,o,t)}};HB.raf=requestAnimationFrame(step)}
+function hbLoop(){cancelAnimationFrame(HB.raf);const step=now=>{if(!HB.open)return;HB.raf=requestAnimationFrame(step);if(now-HB.lastF<32||now<(HB.still||0))return;   /* (paused while the page scrolls) */HB.lastF=now;const t=hbT();for(const cv of HB.live){const o=HB.figs.get(cv);if(o)hbDrawFig(cv,o,t)}};HB.raf=requestAnimationFrame(step)}
 function openHandbook(){if(HB.open)return;hbTex();try{SFX.duck&&SFX.duck(true)}catch(e){}   /* the music dims and the manor's sounds fall away while you read, as in the Wardrobe */clearTimeout(HB.closeT);for(const x of HB.closeAn||[])try{x.cancel()}catch(e){}HB.closeAn=[];HB.open=true;HB.busy=false;HB.sg=null;HB.c3=undefined;HB.tray=null;HB.rel=null;HB.t0=performance.now()/1000;HB.figs.clear();HB.live.clear();
   if(HB.io)HB.io.disconnect();HB.io=new IntersectionObserver(es=>{const t=hbT();for(const e of es){const cv=e.target,o=HB.figs.get(cv);if(!o)continue;if(e.isIntersecting){if(!o.drawn||o.F.anim)hbDrawFig(cv,o,t);if(o.F.anim)HB.live.add(cv)}else HB.live.delete(cv)}},{root:null,rootMargin:'60px 0px'});
   const pages=hbEl.querySelector('.hb-pages'),cover=hbEl.querySelector('.hb-cover'),shade=hbEl.querySelector('.hb-cshade'),sh=cover.querySelector('.sh'),dk=cover.querySelector('.dk');pages.querySelectorAll('.hb-leaf').forEach(e=>e.remove());
