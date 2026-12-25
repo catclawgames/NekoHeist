@@ -1444,7 +1444,7 @@ window.NEKO_FIREBASE = null;
   /* the leaves: each page is its own sheet of washi, so it can turn over the next one */
   #handbook .hb-leaf{position:absolute;inset:0;overflow:hidden;transform-origin:0 50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;
     background:var(--hb-washi) 0 0/256px 256px,radial-gradient(ellipse 90% 70% at 55% 42%,#f4e9cf,#ecdcb8 62%,#dfc89c)}
-  #handbook .hb-sc{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding:24px 18px 24px 26px;scrollbar-width:thin;scrollbar-color:rgba(110,74,36,.38) transparent}
+  #handbook .hb-sc{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;background:var(--hb-washi) 0 0/256px 256px,radial-gradient(ellipse 90% 70% at 55% 42%,#f4e9cf,#ecdcb8 62%,#dfc89c);padding:24px 18px 24px 26px;scrollbar-width:thin;scrollbar-color:rgba(110,74,36,.38) transparent}
   #handbook .hb-sc::-webkit-scrollbar{width:5px}#handbook .hb-sc::-webkit-scrollbar-thumb{background:rgba(110,74,36,.38);border-radius:3px}
   #handbook .hb-shade{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(40,24,8,.05),rgba(40,24,8,.42))}
   #handbook .hb-cast{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(40,24,8,.32),rgba(40,24,8,0) 70%)}
@@ -1731,7 +1731,6 @@ window.NEKO_FIREBASE = null;
   #handbook .hb-myst .tx{flex:1;min-width:0}
   #handbook .hb-myst .tx b{display:block;font:800 14px/1.2 NekoBaloo,system-ui;color:#4a3218}
   #handbook .hb-myst .tx small{display:block;margin-top:2px;font:600 12px/1.3 NekoBaloo,system-ui;color:#7a5c3a}
-  #handbook .hb-sc.tm{overflow:visible;bottom:auto;min-height:100%;box-sizing:border-box;touch-action:none;will-change:transform}   /* on a phone the page slides as one layer inside its sheet */
 </style>
 </head>
 <body>
@@ -11424,39 +11423,9 @@ function hbChapter(sc,i){const c=HB_CH[i];
   const ct=hbE('button','ct','<span>目次</span><small>Contents</small>');ct.setAttribute('aria-label','Contents');ct.onclick=()=>hbGo(-1,-1);
   const nx=hbE('button','nx',i<HB_CH.length-1?`<small>Next ›</small><b>${HB_CH[i+1].t}</b>`:'');if(i<HB_CH.length-1)nx.onclick=()=>hbGo(i+1,1);else nx.style.visibility='hidden';
   nav.append(pv,ct,nx);sc.appendChild(nav);sc.appendChild(hbE('div','hb-folio',`— ${HB_NUM[i]} —`))}
-/* the page's soft ends, the same as the Wardrobe's outfit bar. On a touch screen the page is scrolled by hand: past the top or the bottom
-   it gives, stretching less the further it's pulled, and a flick glides on, slowing, and when it runs off an end it sinks a little way
-   into the give and springs back (the bar's own critically damped spring, so no wobble). Take hold of a page that's still stretched or
-   gliding and it stays right under your finger. A mouse or trackpad scrolls as usual */
-const HB_RB=typeof PointerEvent!=='undefined'&&!!window.matchMedia&&matchMedia('(hover: none) and (pointer: coarse)').matches;   /* phones and tablets; a mouse or trackpad keeps the browser's own scrolling */
-function hbRubber(sc){if(!HB_RB)return;sc.classList.add('tm');
-  /* the page slides as one layer (a transform, which only moves pixels the screen already has) rather than scrolling, which had to repaint it */
-  let raf=0,v=0,os=0,cur=0,drag=null,kill=0,Hc=0,Lc=0;const Wsp=.019,lf=sc.parentElement;
-  const meas=()=>{Hc=sc.offsetHeight;Lc=lf?lf.clientHeight:Hc};
-  try{new ResizeObserver(()=>{meas();if(cur>mx())place(mx(),os)}).observe(sc)}catch(e){}
-  const mx=()=>{if(!Lc)meas();return Math.max(0,Hc-Lc)},D=()=>Math.max(1,Lc||sc.clientHeight),
-    band=(x,d)=>(1-1/(x*.55/d+1))*d,unband=(b,d)=>d/.55*(1/(1-Math.min(.95,b/d))-1),
-    place=(c,o)=>{cur=c;os=Math.abs(o)<.05?0:o;sc.style.transform=`translate3d(0,${(os-cur).toFixed(2)}px,0)`},
-    show=p=>{HB.still=performance.now()+140;const M=mx(),d=D();if(p<0)place(0,band(-p,d));else if(p>M)place(M,-band(p-M,d));else place(p,0)},   /* where the page 'is', give included */
-    raw=()=>cur-Math.sign(os)*unband(Math.abs(os),D()),
-    stop=()=>{cancelAnimationFrame(raf);raf=0;v=0},
-    fling=v0=>{cancelAnimationFrame(raf);let last=performance.now(),p=raw();v=v0;
-      const step=now=>{const dt=Math.min(40,now-last);last=now;const M=mx(),ex=p<0?p:p>M?p-M:0;
-        if(ex){for(let k=0;k<4;k++){const h=dt/4,x=p<0?p:p-M;v+=(-Wsp*Wsp*x-2*Wsp*v)*h;p+=v*h}}else{p+=v*dt;v*=Math.exp(-dt/420)}
-        show(p);const ex2=p<0?p:p>M?p-M:0;
-        if(ex2?(Math.abs(ex2)>.3||Math.abs(v)>.01):Math.abs(v)>.02)raf=requestAnimationFrame(step);else{show(Math.max(0,Math.min(M,p)));raf=0;v=0}};raf=requestAnimationFrame(step)},
-    flingV=(d,e)=>{const H=d.hist,now=performance.now(),last=H[H.length-1];if(now-last.t>110)return 0;const pts=H.filter(q=>now-q.t<=110);if(e&&Math.abs(e.clientY-last.y)<40)pts.push({t:now,y:e.clientY});const a=pts[0],b=pts[pts.length-1];return -(b.y-a.y)/Math.max(b.t-a.t,16)};
-  sc.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||!e.isPrimary)return;const caught=(!!raf&&Math.abs(v)>.08)||!!os;stop();
-    drag={id:e.pointerId,sx:e.clientX,sy:e.clientY,st:raw(),on:false,caught,hist:[{t:performance.now(),y:e.clientY}]};if(os)show(drag.st)});
-  sc.addEventListener('pointermove',e=>{const d=drag;if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.sx,dy=e.clientY-d.sy,now=performance.now();
-    d.hist.push({t:now,y:e.clientY});while(d.hist.length>2&&now-d.hist[0].t>140)d.hist.shift();
-    if(!d.on){if(Math.abs(dy)>(d.caught?2:5)&&Math.abs(dy)>=Math.abs(dx))d.on=true;else{if(Math.abs(dx)>10){drag=null;if(os)fling(0)}return}}   /* sideways is a page turn */
-    d.want=d.st-dy;if(!d.rq)d.rq=requestAnimationFrame(()=>{d.rq=0;if(drag===d)show(d.want)})});   /* one page move per frame, however many finger events came in */
-  const end=(e,cancel)=>{const d=drag;if(!d||e.pointerId!==d.id)return;drag=null;
-    if(d.on||d.caught)kill=performance.now();   /* a drag, or a touch that stopped a glide, isn't a tap */
-    const vv=d.on&&!cancel?flingV(d,e):0;if(Math.abs(vv)>.06||os)fling(Math.abs(vv)>.06?vv*1.1:0)};
-  sc.addEventListener('pointerup',e=>end(e,false));sc.addEventListener('pointercancel',e=>end(e,true));
-  sc.addEventListener('click',e=>{if(performance.now()-kill<350){e.stopPropagation();e.preventDefault()}},true)}
+/* the pages scroll the browser's own way, the same as the Profile and the Market (smooth, with the phone's own bounce at the ends). The animated
+   pictures hold still while a page is moving and pick up again once it stops */
+function hbRubber(sc){sc.addEventListener('scroll',()=>{HB.still=performance.now()+160},{passive:true})}
 function hbBuild(ch){HB.pend=[];const leaf=hbE('div','hb-leaf');const sc=hbE('div','hb-sc');leaf.appendChild(sc);hbRubber(sc);if(ch<0)hbToc(sc);else hbChapter(sc,ch);leaf._sc=sc;return leaf}
 function hbAttach(leaf){const p=HB.pend;HB.pend=[];for(const f of p)try{f()}catch(e){console.warn(e)}}
 
