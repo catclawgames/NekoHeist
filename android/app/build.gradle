@@ -1,0 +1,39 @@
+plugins { id 'com.android.application' }
+
+// The app opens the live game in Chrome, full screen (a Trusted Web Activity). Version numbers come from the build (GitHub Actions).
+def ksFile = System.getenv('KS_FILE')
+android {
+    namespace 'com.nekoheist.game'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.nekoheist.game'
+        minSdk 23
+        targetSdk 36
+        versionCode((System.getenv('VERSION_CODE') ?: '1') as int)
+        versionName(System.getenv('VERSION_NAME') ?: '1.0.0')
+    }
+    signingConfigs {
+        release {
+            if (ksFile) {
+                storeFile file(ksFile)
+                storePassword System.getenv('KS_PASS')
+                keyAlias(System.getenv('KS_ALIAS') ?: 'upload')
+                keyPassword System.getenv('KS_PASS')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (ksFile) signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+}

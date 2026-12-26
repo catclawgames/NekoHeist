@@ -1,0 +1,50 @@
+{
+  "name": "neko-heist",
+  "productName": "Neko Heist",
+  "version": "1.0.0",
+  "description": "Lead a crew of cat burglars through trap-filled Japanese manors.",
+  "author": "Cat Claw Games",
+  "homepage": "https://catclawgames.github.io/nekoheist/",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "^38.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.nekoheist.game",
+    "productName": "Neko Heist",
+    "copyright": "© Cat Claw Games",
+    "directories": { "output": "dist" },
+    "files": ["main.js", "game/**/*", "icon.png"],
+    "artifactName": "Neko-Heist-${version}-${os}-${arch}.${ext}",
+    "win": {
+      "icon": "icon.png",
+      "target": [{ "target": "nsis", "arch": ["x64"] }, { "target": "portable", "arch": ["x64"] }]
+    },
+    "portable": { "artifactName": "Neko-Heist-${version}-windows-portable.${ext}" },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "shortcutName": "Neko Heist",
+      "artifactName": "Neko-Heist-${version}-windows-setup.${ext}"
+    },
+    "mac": {
+      "icon": "icon.png",
+      "category": "public.app-category.games",
+      "identity": "-",
+      "target": [{ "target": "dmg", "arch": ["universal"] }]
+    },
+    "dmg": { "artifactName": "Neko-Heist-${version}-mac.${ext}" },
+    "linux": {
+      "icon": "icon.png",
+      "category": "Game",
+      "target": [{ "target": "AppImage", "arch": ["x64"] }]
+    },
+    "appImage": { "artifactName": "Neko-Heist-${version}-linux.${ext}" }
+  }
+}
