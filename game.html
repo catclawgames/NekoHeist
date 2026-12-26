@@ -12052,7 +12052,7 @@ function openTrapInfo(d){modalOpen=true;const L=LEAGUES[d.league-1];
   infoEl.classList.remove('dogInfo');infoEl.classList.add('trapInfo');infoEl.querySelector('.badge').style.background=`#e8a33a url(${trapBadgeURL()}) center/100% no-repeat`;const cv2=infoEl.querySelector('canvas');cv2.width=cv2.height=250;trapIcon(cv2,d.id);
   infoEl.style.display='flex';const card=infoEl.querySelector('.card');card.style.animation='none';void card.offsetWidth;card.style.animation='';fitInfoCard()}
 /* each cat's catchphrase: their personality in a line, said when they arrive */
-const CAT_QUOTE={Mochi:'Snacks first. Heists second. Actually... snacks during.',Kumo:'Blink and you\'ll miss me. Really. Try it.',Hana:'Go on, hit me. I dare you.',Shadow:'...',Miru:'I see everything. Absolutely everything.',
+const CAT_QUOTE={Mochi:'Snacks first. Heists second. Actually... snacks during.',Kumo:'Blink and you\'ll miss me. Really. Try it.',Hana:'Go on, hit me. I dare you.',Shadow:'...',Miru:'Ah, I\'ve cased this manor before. Twice. From the roof.',
   Nyakula:'I never break a thing, darling. I simply ask it to sleep.',Kagi:'No lock has ever told me no. Well. Once.'};
 /* ---- the new-recruit intro, after buying a cat: a smoke bomb whistles down and goes off, the cat appears in its signature pose against a
    big pale moon and turning rays, and its name stamps in with a red brush stroke; title, skill and catchphrase follow, with petals drifting */
@@ -12552,12 +12552,32 @@ function fbImport(u){const P=fbHost();if(P){try{if(!P.__nekoImp)P.__nekoImp=P.Fu
 /* a small log of how going online went (kept on this device, last 40 entries): type nekoNet() in the browser console to see it */
 function netLog(ev,x){try{const L=JSON.parse(localStorage.getItem('nekoNetLog')||'[]');L.push(Object.assign({t:new Date().toISOString().slice(5,19),ev},x||{}));localStorage.setItem('nekoNetLog',JSON.stringify(L.slice(-40)))}catch(e){}}
 window.nekoNet=()=>{try{const L=JSON.parse(localStorage.getItem('nekoNetLog')||'[]');console.table(L);return L}catch(e){return[]}};
+/* the device's sign-in is backed up next to the save. If Firebase forgets it (a cleared database, or an error while it checks the sign-in
+   with Google's servers, which happens on shaky connections such as from mainland China), it's put back before Firebase starts. Before,
+   a new guest account was made after the next win and the save copied onto it, leaving the old account behind as a duplicate player */
+const AUTH_BAK='__authBak';
+function authRestore(apiKey){let b=null;try{b=JSON.parse(localStorage.getItem(AUTH_BAK)||'null')}catch(e){}if(!b||!b.uid||!b.json||!window.indexedDB)return Promise.resolve(false);
+  return new Promise(res=>{let done=false;const fin=v=>{if(!done){done=true;res(v)}};setTimeout(()=>fin(false),3000);
+    try{const rq=indexedDB.open('firebaseLocalStorageDb',1);
+      rq.onupgradeneeded=()=>{try{rq.result.createObjectStore('firebaseLocalStorage',{keyPath:'fbase_key'})}catch(e){}};
+      rq.onerror=()=>fin(false);
+      rq.onsuccess=()=>{const db=rq.result;try{const key='firebase:authUser:'+apiKey+':[DEFAULT]',tx=db.transaction('firebaseLocalStorage','readwrite'),st=tx.objectStore('firebaseLocalStorage'),g=st.get(key);let put=false;
+        g.onsuccess=()=>{if(!(g.result&&g.result.value)){st.put({fbase_key:key,value:b.json});put=true}};
+        tx.oncomplete=()=>{db.close();if(put)netLog('authRestore',{uid:String(b.uid).slice(0,6)});fin(put)};tx.onerror=tx.onabort=()=>{try{db.close()}catch(e){}fin(false)}}
+      catch(e){try{db.close()}catch(_){}fin(false)}}}catch(e){fin(false)}})}
 async function initFirebase(){const cfg=window.NEKO_FIREBASE;if(!cfg||!cfg.apiKey)return null;const H=fbHost(),t0=performance.now();let K=H&&H.__nekoFB,reused=!!K;
   if(!K){const base='https://www.gstatic.com/firebasejs/'+FB_VER+'/',[app,auth,fs]=await Promise.all(['firebase-app.js','firebase-auth.js','firebase-firestore.js'].map(f=>fbImport(base+f)));
-    const a=app.getApps().length?app.getApp():app.initializeApp(cfg);K=H?new H.Object():{};K.app=app;K.auth=auth;K.fs=fs;K.a=a;K.au=auth.getAuth(a);K.db=fs.getFirestore(a);if(H)H.__nekoFB=K}
+    const a=app.getApps().length?app.getApp():app.initializeApp(cfg);K=H?new H.Object():{};K.app=app;K.auth=auth;K.fs=fs;K.a=a;try{await authRestore(cfg.apiKey)}catch(e){}K.au=auth.getAuth(a);K.db=fs.getFirestore(a);if(H)H.__nekoFB=K}
   const {app,auth,fs,au,db}=K;FB.auth=au;FB.mods={auth,fs};FB.appMod=app;
   if(!au.currentUser)await new Promise(r=>{const un=auth.onAuthStateChanged(au,u=>{un();r(u)})});netLog('firebase',{ms:Math.round(performance.now()-t0),reused,user:!!au.currentUser});
-  if(!au.currentUser&&hasWon())await auth.signInAnonymously(au);setTimeout(   /* the guest account is only made after the first win (linking Google makes one any time) */()=>{try{itchNudge()}catch(e){}},0);   // guest first: everyone gets an account instantly, linking Google/Apple is optional
+  if(!K.bak){K.bak=1;const LS=H?H.localStorage:localStorage;auth.onIdTokenChanged(au,u=>{try{if(u)LS.setItem(AUTH_BAK,JSON.stringify({uid:u.uid,json:u.toJSON(),at:Date.now()}))}catch(e){}})}   /* keep the backup of the sign-in current */
+  if(!au.currentUser&&hasWon()){let b=null,f=null;try{b=JSON.parse(localStorage.getItem(AUTH_BAK)||'null');f=JSON.parse(localStorage.getItem('__authFail')||'null')}catch(e){}f=f||{n:0,t:Date.now()};
+    /* this device had an account that couldn't be restored just now: play on without one rather than making a duplicate. Only when it keeps failing
+       (5 starts over 2 days: the account was really deleted) does the device get a fresh guest account */
+    if(b&&b.uid&&(f.n<5||Date.now()-f.t<2*864e5)){f.n++;try{localStorage.setItem('__authFail',JSON.stringify(f))}catch(e){}netLog('authHold',{n:f.n})}
+    else await auth.signInAnonymously(au)}
+  if(au.currentUser)try{localStorage.removeItem('__authFail')}catch(e){}
+setTimeout(   /* the guest account is only made after the first win (linking Google makes one any time) */()=>{try{itchNudge()}catch(e){}},0);   // guest first: everyone gets an account instantly, linking Google/Apple is optional
   const wrapD=ref=>({set:v=>fs.setDoc(ref,fbData(v)),get:async()=>{const d=await fs.getDoc(ref);return{exists:d.exists(),data:()=>d.data()}},delete:()=>fs.deleteDoc(ref)});
   const wrapQ=(q,coll)=>({where:(f,op,v)=>wrapQ(fs.query(q,fs.where(f,op,v)),coll),limit:n=>wrapQ(fs.query(q,fs.limit(n)),coll),orderBy:(f,dir)=>wrapQ(fs.query(q,fs.orderBy(f,dir)),coll),
     get:async()=>{const r=await fs.getDocs(q);return{docs:r.docs.map(d=>({id:d.id,data:()=>d.data()}))}},doc:id=>wrapD(fs.doc(coll,id))});

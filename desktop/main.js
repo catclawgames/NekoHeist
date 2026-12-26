@@ -5,7 +5,7 @@ const { app, BrowserWindow, Menu, shell, protocol, net } = require('electron');
 const path = require('path');
 const { pathToFileURL } = require('url');
 
-const SITE = 'https://catclawgames.github.io/nekoheist/';
+const SITE = 'https://catclawgames.github.io/NekoHeist/';
 const SITE_ORIGIN = new URL(SITE).origin;
 const LOCAL = 'app://neko/index.html';
 // sign-in pages that must open as a popup inside the app (Firebase's handler talks back to the game window through it)

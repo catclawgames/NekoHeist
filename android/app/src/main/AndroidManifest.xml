@@ -33,7 +33,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="catclawgames.github.io" android:pathPrefix="/nekoheist" />
+                <data android:scheme="https" android:host="catclawgames.github.io" android:pathPrefix="/NekoHeist" />
             </intent-filter>
         </activity>
     </application>

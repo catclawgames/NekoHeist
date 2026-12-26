@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "description": "Lead a crew of cat burglars through trap-filled Japanese manors.",
   "author": "Cat Claw Games",
-  "homepage": "https://catclawgames.github.io/nekoheist/",
+  "homepage": "https://catclawgames.github.io/NekoHeist/",
   "main": "main.js",
   "private": true,
   "scripts": {
