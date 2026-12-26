@@ -652,7 +652,10 @@ html[data-lg="5"] #evBtn.gold{--evw:linear-gradient(#40375c,#201b34);--evl:rgba(
 #panel .supSeg button{flex:1;padding:8px 4px;border:2.5px solid #17120e;border-radius:10px;background:#3a2715;color:#c9ad7a;font:900 12.5px NekoBaloo,system-ui;box-shadow:0 2px 0 #17120e;cursor:pointer}
 #panel .supSeg button.on{background:#f6e9c6;color:#2a1c10}
 #panel .supF small.supH{display:block;margin:5px 2px 0;font:700 11px/1.3 NekoBaloo,system-ui;color:#c9ad7a}
-#panel .supF input[hidden]{display:none}
+#panel .supF input[hidden],#panel .supIn[hidden]{display:none}
+#panel .supIn{display:flex;gap:6px}#panel .supIn input{flex:1;min-width:0}
+#panel .supIn .sgn{flex:none;width:46px;border:2.5px solid #17120e;border-radius:10px;background:#7fd36a;color:#10301a;font:900 22px/1 NekoBaloo,system-ui;box-shadow:0 2px 0 #17120e;cursor:pointer}
+#panel .supIn .sgn.neg{background:#e8604c;color:#fff;text-shadow:0 1px 0 #17120e}
 #endScreen .perfect.rev{background:linear-gradient(#ff8a6a,#d8382a);color:#fff;text-shadow:0 1px 0 #17120e}
   /* hero of the heist: a gold star on that cat's team chip */
   #teamChips .chip{position:relative;display:block}#teamChips .chip .hs{position:absolute;top:-7px;right:-6px;width:18px;height:18px;filter:drop-shadow(0 1px 0 #17120e);animation:heroTw 2.4s ease-in-out infinite}
@@ -12572,9 +12575,9 @@ async function openSupport(){if(!isRS())return;openPanel('Support','<input id="s
   q.addEventListener('input',draw);draw()}
 function supDetail(x,redraw){const d=x.d,nm=String(d.name||'').trim()||'(no name)',rk=d.rank|0;
   const PL=panelLayer(nm,`<div class="supCur">${leagueBadge(leagueOf(rk),36)}<span><b>Rank ${rk}</b><small>${escHtml(leagueTitle(rk))} · active ${supAgo(d.updated)}</small></span></div>
-    <label class="supF"><span>Gold to send <em>a minus amount takes gold away</em></span><input id="supG" type="number" inputmode="numeric" min="-100000" max="100000" step="1" value="0"></label>
+    <div class="supF"><span>Gold <em>tap ± to give or take away</em></span><div class="supIn"><button class="sgn" data-for="supG" aria-label="Give or take">+</button><input id="supG" type="number" inputmode="numeric" step="1" placeholder="0"></div></div>
     <div class="supF"><span>Rank</span><div class="supSeg"><button data-m="keep" class="on">Keep</button><button data-m="add">Change by</button><button data-m="set">Set to</button></div>
-      <input id="supR" type="number" inputmode="numeric" step="1" hidden><small class="supH">Their rank stays as it is (it can move while they're away, from break-ins).</small></div>
+      <div class="supIn" id="supRw" hidden><button class="sgn" data-for="supR" aria-label="Up or down">+</button><input id="supR" type="number" inputmode="numeric" step="1"></div><small class="supH">Their rank stays as it is (it can move while they're away, from break-ins).</small></div>
     <label class="supF"><span>Message <em>optional, shown on their card</em></span><input id="supT" maxlength="140" placeholder="e.g. Sorry about the bug, here's some gold!"></label>
     <div class="supPend"></div><button class="btn supSend">Send</button><p class="supId">${escHtml(x.id)}</p>`);
   const $=s=>PL.querySelector(s),btn=$('.supSend'),pend=$('.supPend');
@@ -12585,13 +12588,15 @@ function supDetail(x,redraw){const d=x.d,nm=String(d.name||'').trim()||'(no name
       r2.querySelector('button').onclick=async()=>{try{await ONLINE.doc('grants/'+g.id).delete();toast('Cancelled (a rank already set on the leaderboard stays)');loadPend()}catch(e){toast('Could not cancel: '+(e&&e.code||e&&e.message||e))}};pend.appendChild(r2)}}catch(e){}};
   loadPend();
   let armed=false,mode='keep';const reset=()=>{armed=false;btn.textContent='Send';btn.classList.remove('hot')};for(const s of ['#supG','#supR','#supT'])$(s).addEventListener('input',reset);
-  const rIn=$('#supR'),hint=$('.supH');
+  const rIn=$('#supR'),rW=$('#supRw'),hint=$('.supH');
+  PL.querySelectorAll('.sgn').forEach(b=>b.onclick=e=>{e.preventDefault();const neg=b.dataset.neg!=='1';b.dataset.neg=neg?'1':'';b.textContent=neg?'−':'+';b.classList.toggle('neg',neg);reset();sfx('tap')});
+  const sv=id=>{const i=$(id),raw=Math.round(+i.value||0),b=PL.querySelector('.sgn[data-for="'+id.slice(1)+'"]');return raw<0?raw:raw*(b&&b.dataset.neg==='1'?-1:1)};   /* typed minus (keyboards that have one) also counts */
   PL.querySelectorAll('.supSeg button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;PL.querySelectorAll('.supSeg button').forEach(o=>o.classList.toggle('on',o===b));reset();sfx('tap');
-    rIn.hidden=mode==='keep';rIn.value=mode==='set'?String(rk):'';rIn.placeholder=mode==='add'?'e.g. 50 or -50':'';
+    rW.hidden=mode==='keep';rIn.value=mode==='set'?String(rk):'';{const sb=PL.querySelector('.sgn[data-for="supR"]');sb.style.display=mode==='add'?'':'none';sb.dataset.neg='';sb.textContent='+';sb.classList.remove('neg')}rIn.placeholder=mode==='add'?'e.g. 50':'';
     hint.textContent=mode==='keep'?"Their rank stays as it is (it can move while they're away, from break-ins).":mode==='add'?'Added to (or taken from) whatever rank they have when they pick it up.':'Replaces their rank, whatever it is by then. The leaderboard shows it straight away.';
-    if(!rIn.hidden)setTimeout(()=>{try{rIn.focus();rIn.select()}catch(e){}},0)});
-  btn.onclick=async()=>{const gold=Math.max(-100000,Math.min(100000,Math.round(+$('#supG').value||0))),msg=$('#supT').value.replace(/[\u0000-\u001f]/g,' ').trim().slice(0,140),v=rIn.value.trim(),num=Math.round(+v);
-    let setR=null,addR=0;if(mode==='set'&&v!==''&&isFinite(num)&&Math.max(0,Math.min(99999,num))!==rk)setR=Math.max(0,Math.min(99999,num));if(mode==='add'&&v!==''&&isFinite(num))addR=Math.max(-99999,Math.min(99999,num));
+    if(!rW.hidden)setTimeout(()=>{try{rIn.focus();rIn.select()}catch(e){}},0)});
+  btn.onclick=async()=>{const gold=Math.max(-100000,Math.min(100000,sv('#supG'))),msg=$('#supT').value.replace(/[\u0000-\u001f]/g,' ').trim().slice(0,140),v=rIn.value.trim(),num=Math.round(+v);
+    let setR=null,addR=0;if(mode==='set'&&v!==''&&isFinite(num)&&Math.max(0,Math.min(99999,num))!==rk)setR=Math.max(0,Math.min(99999,num));if(mode==='add'&&v!==''&&isFinite(num))addR=Math.max(-99999,Math.min(99999,sv('#supR')));
     if(!gold&&setR==null&&!addR&&!msg){toast('Nothing to send');return}
     if(!armed){armed=true;const p=[];if(gold)p.push(gold<0?'−'+(-gold)+' gold':gold+' gold');if(setR!=null)p.push('rank '+rk+' ➜ '+setR);if(addR)p.push('rank '+(addR>0?'+':'')+addR);if(msg&&!p.length)p.push('a message');btn.textContent='Tap again to send '+p.join(' + ');btn.classList.add('hot');return}
     btn.disabled=true;btn.textContent='Sending…';const newRank=setR!=null?setR:addR?Math.max(0,rk+addR):rk;
