@@ -6650,14 +6650,16 @@ function drawVaultFx(c,D,x0,y0){if(!D.fx)return;const fy=y0+FH-22;
 // the dial on the door seam, coloured to match the design
 function vaultDialGrad(c,D){const k=D.dial||D.frame,F=VFRAME[k]||VFRAME.gold,gg=c.createRadialGradient(-3,-3,1,0,0,11);gg.addColorStop(0,F[0]);gg.addColorStop(1,F[2]);return gg}
 // a closed vault, as it stands in your own manor on the hub (and in the upgrade preview)
-function drawVaultStatic(c,f,cc,d,ax,ay,ajar){const D=VAULT_DESIGNS[vdClamp(d)],I=vaultImgs(d),x0=ax!=null?ax:cellX0(cc),y0=ay!=null?ay:floorTop(f),cx=x0+V_CX,dw=V_DW/2,dh=FH-22-V_TOP;
+function drawVaultStatic(c,f,cc,d,ax,ay,ajar,sw){const D=VAULT_DESIGNS[vdClamp(d)],I=vaultImgs(d),x0=ax!=null?ax:cellX0(cc),y0=ay!=null?ay:floorTop(f),cx=x0+V_CX,dw=V_DW/2,dh=FH-22-V_TOP;
   if(ax!=null)c.drawImage(I.bg,x0,y0,ROOM,FH);else vaultBgDraw(c,I.bg,x0,y0,cc);
   if(D.glow){c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.18*D.glow+.05*Math.sin(T*2);c.drawImage(glowW,cx-80,y0+FH-22-120,160,130);c.restore()}
-  const aj=ajar>0?ajar*7:0;   /* left ajar after a break-in: the doors stand a little apart, light from the treasure inside */
-  if(aj){c.save();c.fillStyle='#120a05';c.fillRect(cx-aj-1,y0+V_TOP+2,aj*2+2,dh-4);c.globalCompositeOperation='lighter';c.globalAlpha=Math.min(1,ajar)*(.75+.1*Math.sin(T*2.2));c.drawImage(glowW,cx-50,y0+V_TOP+dh*.15,100,dh*.85);
-    const g=c.createLinearGradient(cx-aj,0,cx+aj,0);g.addColorStop(0,'rgba(255,200,90,0)');g.addColorStop(.5,'rgba(255,214,120,.85)');g.addColorStop(1,'rgba(255,200,90,0)');c.fillStyle=g;c.fillRect(cx-aj,y0+V_TOP+4,aj*2,dh-8);c.restore()}
-  c.drawImage(I.door,cx-dw-aj,y0+V_TOP,dw,dh);c.save();c.translate(cx+dw+aj,y0+V_TOP);c.scale(-1,1);c.drawImage(I.door,0,0,dw,dh);c.restore();
-  const dcy=y0+V_TOP+dh*.66;c.save();c.translate(cx-aj,dcy);c.beginPath();c.arc(0,0,11,0,7);c.fillStyle=vaultDialGrad(c,D);c.fill();c.lineWidth=2.4;c.strokeStyle=OUT;c.stroke();
+  const swv=Math.max(0,sw!=null?sw:ajar>0?ajar*.17:0),ty=y0+V_TOP;let dx=cx,dsx=1;   /* how far the doors stand open: shut, left ajar after a break-in, or flung wide as a thief bursts out. Each turns on its outer hinge, so it's drawn narrower as it swings; the dial belongs to the left door and goes with it */
+  if(swv>0){const L=Math.max(2,dw*(1-.8*swv)),gap=dw-L,th=Math.min(3,gap*.4);dsx=L/dw;dx=cx-gap-8*Math.min(1,swv/.12);
+    c.save();c.fillStyle='#120a05';c.fillRect(cx-gap-1,ty+2,gap*2+2,dh-4);c.globalCompositeOperation='lighter';const gk=Math.min(1,gap/5);c.globalAlpha=gk*(.75+.1*Math.sin(T*2.2));c.drawImage(glowW,cx-50,ty+dh*.15,100,dh*.85);   /* light from inside */
+    const st=Math.max(0,1-(gap-7)/18);if(st>0){const g=c.createLinearGradient(cx-gap,0,cx+gap,0);g.addColorStop(0,'rgba(255,200,90,0)');g.addColorStop(.5,`rgba(255,214,120,${.85*st})`);g.addColorStop(1,'rgba(255,200,90,0)');c.globalAlpha=gk;c.fillStyle=g;c.fillRect(cx-gap,ty+4,gap*2,dh-8)}c.restore();
+    for(const s of [-1,1]){c.save();c.translate(cx+s*dw,ty);c.scale(-s*dsx,1);c.drawImage(I.door,0,0,dw,dh);c.restore();if(th>.3){c.fillStyle=OUT;c.fillRect(s<0?cx-gap:cx+gap-th,ty,th,dh)}}}   /* each door's edge shows as it turns */
+  else{c.drawImage(I.door,cx-dw,ty,dw,dh);c.save();c.translate(cx+dw,ty);c.scale(-1,1);c.drawImage(I.door,0,0,dw,dh);c.restore()}
+  const dcy=ty+dh*.66;c.save();c.translate(dx,dcy);c.beginPath();c.arc(0,0,11,0,7);c.fillStyle=vaultDialGrad(c,D);c.fill();c.lineWidth=2.4;c.strokeStyle=OUT;c.stroke();
   for(let k=0;k<12;k++){c.rotate(Math.PI/6);c.fillStyle=k%3?'rgba(60,40,10,.75)':'#2a1a0e';c.fillRect(-.8,-10,1.6,k%3?2.5:4)}c.beginPath();c.arc(0,0,4,0,7);c.fillStyle='rgba(40,25,8,.85)';c.fill();c.fillStyle='#fff3c4';c.fillRect(-1,-9,2,5);c.restore();
   drawVaultFx(c,D,x0,y0)}
 // moving/landing into the vault room right now: a tap gets buffered and opens the vault once the cat can (touch version of the E-key buffer)
@@ -12046,12 +12048,7 @@ function brkSrc(){const now=Date.now(),sw=new Set(prog.get('brkSwept',[])||[]);l
 function brkAlpha(B){const age=Date.now()-B.at;return age<BRK_FULL?1:Math.max(0,1-(age-BRK_FULL)/(BRK_LIFE-BRK_FULL))}
 /* one break-in's remnants, worked out from its trace: the prints along each cat's route (with how far along it each one is, for the ghosts
    to lay them down in order), the bandanas, the calling card where they came in, and (newest only) how the vault was left */
-function brkMake(r,i){const sw=new Set(prog.get('brkSwept',[])||[]),tr=r.tr&&typeof r.tr==='object'?r.tr:null,B=Object.assign({},r,{i,prints:[],bands:[],card:null,coins:null,vault:null});
-  if(tr&&tr.p&&typeof tr.p==='object')for(const n of Object.keys(tr.p).slice(0,3)){const V=tr.p[n];if(!Array.isArray(V))continue;const k=brkCoat(n),col=brkDk(k?k.dark:'#3a2414',.62);let dist=0,st=0;
-    for(const v of V.slice(0,60)){if(!Array.isArray(v)||v.length<4)continue;const [f,c,xi,xo]=v.map(Number);if(!brkCell(f,c))continue;const y=brkFloorY(f,c)-3,a=brkClX(c,xi),b=brkClX(c,xo),dir=b>=a?1:-1,L=Math.abs(b-a);
-      if(L<8){B.prints.push({x:a,y:y+(st++%2?3:-2),d:dir,n,col,dist});dist+=8;continue}
-      for(let s=0;s<=L&&B.prints.length<320;s+=BRK_SP)B.prints.push({x:a+dir*s,y:y+(st++%2?3:-2),d:dir,n,col,dist:dist+s});dist+=L+30}}
-  if(!tr&&r.win&&i===0){const f=MY_VAULT.f,x0=cellX0(1)+14,x1=cellX0(MY_VAULT.c)+V_CX-18,y=brkFloorY(f,MY_VAULT.c)-3,n=(r.team&&r.team[0])||'';let st=0;for(let x=x0;x<=x1&&B.prints.length<120;x+=BRK_SP)B.prints.push({x,y:y+(st++%2?3:-2),d:1,n,col:'#1f1208',dist:x-x0})}
+function brkMake(r,i){const sw=new Set(prog.get('brkSwept',[])||[]),tr=r.tr&&typeof r.tr==='object'?r.tr:null,B=Object.assign({},r,{i,bands:[],card:null,vault:null});
   if(tr)[...(Array.isArray(tr.a)?tr.a:[]),...(Array.isArray(tr.x)?tr.x:[])].slice(0,6).forEach((v,j)=>{if(!Array.isArray(v))return;const f=+v[0],c=+v[1],n=String((v.length>4?v[4]:v[3])||''),k=brkCoat(n),id=r.id+':b'+j;
     if(!brkCell(f,c)||sw.has(id))return;B.bands.push({id,x:brkClX(c,+v[2]||cellW(c)/2),y:brkFloorY(f,c)-1,col:k?k.mask:'#3b2f5a',n,rot:((j*37)%10-5)*.06})});
   let ent=null;if(tr&&tr.p)for(const n of [...r.team,...Object.keys(tr.p)]){const V=tr.p[n];if(Array.isArray(V)&&V.length&&Array.isArray(V[0])){const f=+V[0][0],c=+V[0][1];if(brkCell(f,c)&&(c===0||c===NC-1)){ent={f,side:c===0?0:1};break}}}
@@ -12059,39 +12056,14 @@ function brkMake(r,i){const sw=new Set(prog.get('brkSwept',[])||[]),tr=r.tr&&typ
   else B.card={x:cellX0(MY_VAULT.c)+V_CX+V_DW/2+24,y:floorTop(MY_VAULT.f)+V_TOP+26,side:1};   /* an older break-in with no trace: the card is left by the vault */
   B.card.x+=i*(B.card.side?-36:36);
   if(i===0){const reached=!!(tr&&tr.p&&Object.values(tr.p).some(V=>Array.isArray(V)&&V.some(v=>Array.isArray(v)&&+v[0]===MY_VAULT.f&&+v[1]===MY_VAULT.c)));
-    B.vault=r.win?'robbed':tr&&tr.v?'opened':reached?'held':null;
-    if(B.vault==='robbed'||B.vault==='opened'){const ld=tr&&Array.isArray(tr.ld)&&brkCell(+tr.ld[0],+tr.ld[1])?tr.ld:null,vx=cellX0(MY_VAULT.c)+V_CX,dir=ent?(ent.side?1:-1):-1;B.coins=[];
-      for(let k=0;k<7;k++){const j=((k*53)%17)/17;let x,y;if(B.vault==='opened'&&ld){const c=+ld[1];x=brkClX(c,+ld[2]+(j-.5)*46);y=brkFloorY(+ld[0],c)}else{x=vx+dir*(30+k*21+j*8);y=brkFloorY(MY_VAULT.f,MY_VAULT.c)}
-        B.coins.push({x,y:y-1-j*2,edge:k%3===1,s:.85+j*.35})}}}
+    B.vault=r.win?'robbed':tr&&tr.v?'opened':reached?'held':null;}
   return B}
-function brkBuild(fromServer){try{if(fromServer)brkLoaded=true;if(MODE!=='hub')return;const keep=new Map(BRK.map(b=>[b.id,b]));BRK=brkSrc().map((r,i)=>{const B=brkMake(r,i),o=keep.get(B.id);if(o){B.pend=o.pend;B.reveal=o.reveal;B.popT=o.popT}return B});brkDogs();brkMaybeEcho()}catch(e){BRK=[]}}
+function brkBuild(fromServer){try{if(fromServer)brkLoaded=true;if(MODE!=='hub')return;const keep=new Map(BRK.map(b=>[b.id,b]));BRK=brkSrc().map((r,i)=>{const B=brkMake(r,i),o=keep.get(B.id);if(o){B.popT=o.popT}return B});brkDogs()}catch(e){BRK=[]}}
 /* a guard that made a catch in a break-in carries the cat's bandana about (for half a day) */
 function brkDogs(){if(!hubDogs)return;for(const d of hubDogs)d.trophy=null;const now=Date.now();
   for(const B of BRK.slice().reverse()){if(now-B.at>BRK_DOG)continue;for(const a of B.ar||[]){const dn=String((Array.isArray(a)?a[0]:a&&a.d)||''),cn=String((Array.isArray(a)?a[1]:a&&a.c)||''),d=hubDogs.find(x=>x.name===dn),k=brkCoat(cn);if(d&&k)d.trophy={cat:cn,col:k.mask,at:B.at}}}}
 function brkAjar(){const B=BRK[0];if(!B||B.pend||B.reveal||!(B.vault==='robbed'||B.vault==='opened'))return 0;let a=brkAlpha(B);if(B.sw!=null)a*=Math.max(0,1-B.sw/.35);return a}
 /* the first time you're home after a break-in: the intruders' ghosts run their route again at speed, after any report card */
-function brkMaybeEcho(){if(brkEcho||MODE!=='hub')return;const seen=new Set(prog.get('brkEcho',[])||[]),B=BRK.find(b=>b.tr&&b.prints.length&&!seen.has(b.id));if(!B)return;
-  prog.set('brkEcho',[...seen,B.id].slice(-40));B.pend=true;notify(()=>queueCard(done=>{try{brkEchoStart(B,done)}catch(e){B.pend=false;done()}}))}
-function brkEchoStart(B,done){if(!BRK.includes(B)){done();return}const tr=B.tr,G=[],SP=560;let maxT=0;
-  for(const n of Object.keys(tr.p).slice(0,3)){const k=brkCoat(n),V=tr.p[n];if(!k||!Array.isArray(V))continue;const segs=[];let t=0,dist=0;
-    for(const v of V.slice(0,60)){if(!Array.isArray(v)||v.length<4)continue;const [f,c,xi,xo]=v.map(Number);if(!brkCell(f,c))continue;const a=brkClX(c,xi),b=brkClX(c,xo),L=Math.abs(b-a),dur=Math.max(.14,L/SP);
-      segs.push({f,c,a,b,t0:t,t1:t+dur,d0:dist,L});t+=dur+.12;dist+=L<8?8:L+30}
-    if(segs.length){G.push({n,k,segs,T:t});maxT=Math.max(maxT,t)}}
-  if(!G.length){B.pend=false;done();return}const sc=maxT>6?maxT/6:1;for(const g of G){for(const s of g.segs){s.t0/=sc;s.t1/=sc}g.T/=sc}
-  B.pend=false;B.reveal={};brkEcho={B,G,t:-.35,T:maxT/sc,done};sfx('spotted')}
-function brkGhostAt(g,t){const S=g.segs;let s=S[0];for(const x of S){if(t>=x.t0)s=x}if(t<S[0].t0)return null;const q=Math.max(0,Math.min(1,(t-s.t0)/Math.max(1e-3,s.t1-s.t0)));
-  const fadeOut=t>s.t1?Math.max(0,1-(t-s.t1)/.12):1,fadeIn=Math.min(1,(t-s.t0)/.1);return{x:s.a+(s.b-s.a)*q,y:brkFloorY(s.f,s.c)-3,face:s.b>=s.a?1:-1,a:Math.min(fadeIn,fadeOut),s,q,last:s===S[S.length-1]}}
-function drawBrkGhosts(c,z){const E=brkEcho;if(!E)return;E.t+=Math.min(.05,_dt||.016);const B=E.B;
-  for(const g of E.G){const P=brkGhostAt(g,E.t);if(!P)continue;const {s,q}=P;B.reveal[g.n]=Math.max(B.reveal[g.n]||0,s.d0+(s.L<8?8:s.L)*q+(E.t>s.t1?30:0));
-    if(E.t>g.T+.1)continue;for(const [dt,al] of [[.1,.12],[.05,.2],[0,.5]]){const Q=brkGhostAt(g,E.t-dt);if(Q&&Q.s===s)brkGhost(c,z,g,Q.x,Q.y-6-Math.sin((E.t-dt)*9)*2,Q.face,al*Q.a,E.t*14)}}
-  if(E.t>E.T+.5){B.reveal=null;B.popT=T;brkEcho=null;E.done()}}
-function brkGhost(c,z,g,x,y,face,a,walk){if(a<=.01)return;const M=c.getTransform(),s=Math.max(.2,Math.hypot(M.a,M.b)),S=Math.min(512,Math.ceil(CAT_WORLD*2.4*s));let cv=brkGhost.cv;if(!cv)cv=brkGhost.cv=document.createElement('canvas');if(cv.width<S){cv.width=cv.height=S}
-  const m=cv.getContext('2d');m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,cv.width,cv.height);m.setTransform(s,0,0,s,S/2,S*.82);
-  try{drawCat(m,0,0,CAT_WORLD,z,{k:g.k,pose:{},walk,tailT:T*3,blink:0,earT:0,hp:1,wear:null},face,true)}catch(e){}
-  m.setTransform(1,0,0,1,0,0);m.globalCompositeOperation='source-atop';m.fillStyle='rgba(176,214,255,.66)';m.fillRect(0,0,S,S);m.globalCompositeOperation='source-over';   /* a cold, pale-blue spirit of the cat */
-  c.save();c.globalAlpha=a;c.drawImage(cv,0,0,S,S,x-S/2/s,y-S*.82/s,S/s,S/s);c.globalCompositeOperation='lighter';const gl=c.createRadialGradient(x,y-34,4,x,y-34,58);gl.addColorStop(0,`rgba(150,200,255,${.3*a})`);gl.addColorStop(1,'rgba(150,200,255,0)');c.fillStyle=gl;c.beginPath();c.arc(x,y-34,58,0,7);c.fill();c.restore()}
-function brkPaw(c,q){const k=1;c.beginPath();c.ellipse(q.x,q.y,3.6*k,2.1*k,0,0,7);c.fill();for(const [tx,ty] of [[4.1,-2.3],[4.9,0],[4.1,2.3]]){c.beginPath();c.ellipse(q.x+q.d*tx*k,q.y+ty*.62*k,1.35*k,1*k,0,0,7);c.fill()}}
-function brkDk(h,f){const m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return h;const n=parseInt(m[1],16),r=(n>>16)&255,g=(n>>8)&255,b=n&255,q=v=>Math.round(v*f).toString(16).padStart(2,'0');return'#'+q(r)+q(g)+q(b)}
 /* a cat's bandana, dropped where a dog caught it: the eye-band with its two holes, the ties trailing */
 function brkBand(c,b,a,pop){c.save();c.globalAlpha=a;c.translate(b.x,b.y);const pe=pop!=null?easeOut(Math.min(1,pop/.35)):1;
   c.save();c.scale(pe,pe);c.fillStyle='rgba(20,12,6,.16)';c.beginPath();c.ellipse(3,3.6,17,4.4,0,0,7);c.fill();c.fillStyle='rgba(20,12,6,.22)';c.beginPath();c.ellipse(2,3.2,12.5,2.8,0,0,7);c.fill();c.restore();   /* lying on the boards: a soft shadow under it */
@@ -12099,15 +12071,15 @@ function brkBand(c,b,a,pop){c.save();c.globalAlpha=a;c.translate(b.x,b.y);const 
   c.beginPath();c.moveTo(9,-1.2);c.quadraticCurveTo(15,-4,19,-1.5);c.moveTo(9,.6);c.quadraticCurveTo(14,3.2,18.5,2.4);c.lineWidth=3.4;c.strokeStyle=OUT;c.stroke();c.lineWidth=1.8;c.strokeStyle=b.col;c.stroke();
   c.beginPath();c.moveTo(-11,-3.4);c.quadraticCurveTo(0,-5.6,11,-3);c.lineTo(11,2.2);c.quadraticCurveTo(0,3.6,-11,2.6);c.closePath();c.fillStyle=b.col;c.fill();c.lineWidth=1.8;c.strokeStyle=OUT;c.stroke();
   c.fillStyle='rgba(0,0,0,.72)';for(const ex of [-5,3.4]){c.beginPath();c.ellipse(ex,-.4,2.4,1.5,0,0,7);c.fill()}c.fillStyle='rgba(255,255,255,.18)';c.fillRect(-9,-3.2,18,1.1);c.restore()}
-function brkCoin(c,o,a){c.save();c.globalAlpha=a;c.translate(o.x,o.y);c.scale(o.s,o.s);c.lineWidth=1.3;c.strokeStyle=OUT;
-  if(o.edge){c.beginPath();c.ellipse(0,-4.5,1.8,4.6,0,0,7);c.fillStyle='#c99428';c.fill();c.stroke()}
-  else{c.beginPath();c.ellipse(0,0,5.2,2.1,0,0,7);c.fillStyle='#e8b842';c.fill();c.stroke();c.fillStyle='#8a5e14';c.fillRect(-1.1,-.6,2.2,1.2);c.fillStyle='rgba(255,250,210,.7)';c.fillRect(-3.4,-1.3,1.6,.7)}c.restore()}
 /* a failed attempt: claw marks raked across the vault doors round the dial */
 function brkScratch(c,a){const cx=cellX0(MY_VAULT.c)+V_CX,dh=FH-22-V_TOP,cy=floorTop(MY_VAULT.f)+V_TOP+dh*.66;c.save();c.globalAlpha=a;c.lineCap='round';
   for(let i=0;i<3;i++){const x1=cx-30+i*6,y1=cy-34+i*1.5,x2=x1+15,y2=y1+26,mx=(x1+x2)/2+3,my=(y1+y2)/2-2;   /* three claws dragged down across the door, deepest in the middle of each stroke */
     c.beginPath();c.moveTo(x1,y1);c.quadraticCurveTo(mx-1.4,my+1.2,x2,y2);c.quadraticCurveTo(mx+1.4,my-1.2,x1,y1);c.closePath();c.fillStyle='rgba(28,16,8,.82)';c.fill();c.lineWidth=1.6;c.strokeStyle='rgba(28,16,8,.82)';c.stroke();
     c.beginPath();c.moveTo(x1+1.8,y1+.6);c.quadraticCurveTo(mx+2.2,my+.4,x2+1.6,y2-.6);c.lineWidth=.9;c.strokeStyle='rgba(255,240,214,.6)';c.stroke()}c.restore()}
 /* the calling card: a little card pinned to the wall with a kunai, a red seal in the corner. It glints until you've read it */
+/* until you've cleared away your first break-in, each note it left glows, with a bobbing arrow over it */
+function brkCardMark(c,o,a){const k=.9/Math.max(.6,cam.z),pu=.5+.5*Math.sin(T*4),bob=Math.sin(T*5)*4*k;c.save();c.globalAlpha=a;c.globalCompositeOperation='lighter';const R=34+6*pu,g=c.createRadialGradient(o.x,o.y,4,o.x,o.y,R);g.addColorStop(0,`rgba(255,214,110,${.34+.16*pu})`);g.addColorStop(1,'rgba(255,190,70,0)');c.fillStyle=g;c.beginPath();c.arc(o.x,o.y,R,0,7);c.fill();c.restore();
+  c.save();c.globalAlpha=a;c.translate(o.x,o.y-30-bob);c.scale(k,k);tutArrow(c,0,-14);c.restore()}
 function brkCard(c,B,a,pop){const o=B.card,fresh=!(prog.get('brkRead',[])||[]).includes(B.id),sw=Math.sin(T*1.5+B.i*2)*.035;c.save();c.globalAlpha=a;c.translate(o.x,o.y);if(pop!=null){const e=1+2.2*Math.pow(Math.min(1,pop/.4)-1,3)+1.2*Math.pow(Math.min(1,pop/.4)-1,2);c.scale(e,e)}
   c.rotate((o.side?.1:-.1)+sw);c.lineJoin='round';
   rr(c,-15,-9,31,22,2.5);c.fillStyle='rgba(10,5,2,.35)';c.fill();
@@ -12121,12 +12093,10 @@ function brkCard(c,B,a,pop){const o=B.card,fresh=!(prog.get('brkRead',[])||[]).i
   if(fresh){const ph=(T*.7+B.i*.3)%2.2;if(ph<.5){const q=ph/.5;c.globalCompositeOperation='lighter';c.globalAlpha=a*(1-q)*.9;c.fillStyle='#fff6d8';c.beginPath();const sx=-10+q*24,sy=-8+q*14;for(let k=0;k<8;k++){const r=k%2?1.3:5.5,an=k*Math.PI/4;c.lineTo(sx+Math.cos(an)*r,sy+Math.sin(an)*r)}c.closePath();c.fill()}}
   c.restore()}
 function drawBrk(c,z){if(!brkInit){brkInit=true;brkBuild(false)}if(isSec()||(!BRK.length&&!brkFx.length))return;const dt=Math.min(.05,_dt||.016);
-  for(const B of BRK){if(B.pend)continue;let a=brkAlpha(B);if(B.sw!=null){B.sw+=dt;a*=Math.max(0,1-B.sw/.35)}if(a<=.01)continue;const rv=B.reveal,pop=B.popT!=null&&T-B.popT<.6?T-B.popT:null;
-    c.save();c.globalAlpha=a*.45;c.fillStyle='#1f1208';for(const q of B.prints){if(rv&&!(q.dist<=(rv[q.n]||0)))continue;brkPaw(c,q)}c.restore();
-    if(rv)continue;
+  for(const B of BRK){if(B.pend)continue;let a=brkAlpha(B);if(B.sw!=null){B.sw+=dt;a*=Math.max(0,1-B.sw/.35)}if(a<=.01)continue;const pop=B.popT!=null&&T-B.popT<.6?T-B.popT:null;
     for(const b of B.bands)brkBand(c,b,a,pop);
     if(B.vault==='held')brkScratch(c,a);
-    if(B.card)brkCard(c,B,a,pop)}
+    if(B.card){brkCard(c,B,a,pop);if(!prog.get('brkTaught',false)&&B.sw==null)brkCardMark(c,B.card,a)}}
   if(brkFx.length&&!puffImgs)mkPuff();
   for(let i=brkFx.length-1;i>=0;i--){const p=brkFx[i];p.t+=dt;if(p.t>p.life){brkFx.splice(i,1);continue}if(p.t<0)continue;const q=p.t/p.life,t=p.t;c.save();
     if(p.k==='p'){const e=1-Math.pow(1-q,2.2),x=p.x+p.vx*(1-Math.exp(-t*3))/3,y=p.y+p.vy*(1-Math.exp(-t*2.4))/2.4-10*e,R=p.r*(1+e*1.5),im=puffImgs[p.v]||puffImg;   /* drifts out and slows, rising and swelling as it thins */
@@ -12143,9 +12113,9 @@ function brkTap(p){if(isSec()||!BRK.length)return false;const tol=Math.max(20,26
   for(const B of BRK)if(!B.pend&&!B.reveal&&B.sw==null)for(const b of B.bands)if(Math.hypot(p.x-b.x,p.y-(b.y-3))<tol*.85){const sw=prog.get('brkSwept',[])||[];prog.set('brkSwept',[...sw,b.id].slice(-120));B.bands=B.bands.filter(x=>x!==b);brkPuff(b.x,b.y,5);sfx('tap');return true}
   return false}
 function brkSweep(B){const sw=prog.get('brkSwept',[])||[];prog.set('brkSwept',[...sw,B.id].slice(-120));B.sw=0;sfx('whoosh');
-  const pts=[...B.bands.map(b=>[b.x,b.y]),...(B.card?[[B.card.x,B.card.y+8]]:[]),...B.prints.filter((_,i)=>i%9===0).map(q=>[q.x,q.y])].slice(0,50);pts.forEach(([x,y],i)=>{brkSwish(x,y,i%2?-1:1,i*.012);brkPuff(x,y,3,.08+i*.012)});
+  const pts=[...B.bands.map(b=>[b.x,b.y]),...(B.card?[[B.card.x,B.card.y+8]]:[])].slice(0,50);pts.forEach(([x,y],i)=>{brkSwish(x,y,i%2?-1:1,i*.012);brkPuff(x,y,3,.08+i*.012)});
   if(B.i===0&&(B.vault==='robbed'||B.vault==='opened')){const vx=cellX0(MY_VAULT.c)+V_CX,vy=brkFloorY(MY_VAULT.f,MY_VAULT.c);for(let k=-2;k<=2;k++)brkPuff(vx+k*10,vy,2,.3)}
-  setTimeout(()=>{BRK=BRK.filter(b=>b!==B);brkDogs()},420)}
+  setTimeout(()=>{BRK=BRK.filter(b=>b!==B);brkDogs();if(!BRK.some(b=>b.card))prog.set('brkTaught',true)},420)}
 /* the card, up close: who broke in and when, the crew they brought, how it went, and what to do about it */
 let brkEl=null;
 function openBrkCard(B){if(!brkEl){brkEl=document.createElement('div');brkEl.id='brkCard';brkEl.innerHTML='<div class="card"><button class="x" aria-label="Close">✕</button><i class="kunai"></i><div class="eb">A calling card</div><h2></h2><div class="was">was here</div><div class="crew"></div><div class="out"></div><div class="when"></div><div class="btns"><button class="go">Watch the break-in</button><button class="sweep">Sweep up</button></div><i class="seal"></i></div>';document.body.appendChild(brkEl);
@@ -16109,7 +16079,7 @@ function traceTick(){if(!traceOn())return;if(!TRACE)TRACE={p:{},t:[],a:[],x:[]};
     if(l&&l[0]===v.f&&l[1]===v.c)l[3]=x;else if(L.length<60)L.push([v.f,v.c,x,x])}}
 function traceNote(k,ct,extra){try{if(!traceOn()||!ct)return;if(!TRACE)TRACE={p:{},t:[],a:[],x:[]};const v=vcellOf(ct),x=Math.round(catWorldPos(ct).x-cellX0(v.c)),L=TRACE[k];if(!L||L.length>=40)return;
   L.push(k==='t'?[v.f,v.c,x,String(extra||'').slice(0,24),ct.k.name]:k==='a'?[v.f,v.c,x,String(extra||'').slice(0,20),ct.k.name]:[v.f,v.c,x,ct.k.name])}catch(e){}}
-function traceOut(){try{if(!TRACE)return'';const o={p:TRACE.p,t:TRACE.t,a:TRACE.a,x:TRACE.x,v:vault.opened?1:0};if(lootDrop)o.ld=[lootDrop.f,lootDrop.c,Math.round(lootDrop.gx-cellX0(lootDrop.c))];return JSON.stringify(o)}catch(e){return''}}
+function traceOut(){try{if(!TRACE)return'';const o={p:TRACE.p,t:TRACE.t,a:TRACE.a,x:TRACE.x,v:vault.opened?1:0};{const es=cats.find(c=>c.escape&&c.loot)||cats.find(c=>c.escape);if(es)o.e=es.k.name}   /* who got away with the treasure */if(lootDrop)o.ld=[lootDrop.f,lootDrop.c,Math.round(lootDrop.gx-cellX0(lootDrop.c))];return JSON.stringify(o)}catch(e){return''}}
 function simStep(dt){if(DAWN){dawnStep(dt);return}
   for(const s of shutters){if(s.rt!=null)s.rt+=dt;
     if(s.pendClose){if(s.target!==1)s.pendClose=false;else if(!cats.some(c=>c.cell&&!isOut(c)&&(()=>{const v=vcellOf(c);return v.f===s.i&&(s.side?v.c===NC-1:v.c===0)})())){s.target=0;s.pendClose=false}}   // a cat still on the balcony keeps its shutter up
@@ -16447,7 +16417,7 @@ function draw(){
         const g=c.createLinearGradient(0,floorBottom(i),0,floorTop(i)+6);g.addColorStop(0,`rgba(255,190,80,${dk*(hov?.22:.07+.05*pulse)})`);g.addColorStop(1,'rgba(255,190,80,0)');c.fillStyle=g;path();c.fill();c.restore();
       path();if(hov){c.fillStyle=`rgba(255,215,110,${.2*dk})`;c.fill()}
       c.setLineDash(hov?[]:[10,8]);c.lineWidth=hov?4:3;c.strokeStyle=`rgba(255,220,120,${(hov?1:.45+.45*pulse)*(hov?.45+.55*dk:dk)})`;c.stroke();c.setLineDash([])}}
-  if(MODE==='hub'){drawBrk(c,z);drawHubCats(c,z);drawBrkGhosts(c,z)}
+  if(MODE==='hub'){drawBrk(c,z);drawHubCats(c,z)}
   // cats in the manor
   if(!HUB)drawKumoClouds(c);
   drawInk(c);for(const ct of cats){if(!ct.cell||ct.dragging||ct.escape||isOut(ct)||ct.dawnGone)continue;drawManorCat(c,ct,z)}
