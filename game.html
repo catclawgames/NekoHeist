@@ -531,7 +531,12 @@ window.NEKO_FIREBASE = null;
   /* ---- event plaque: a lacquered ema tablet hanging on a red cord under the top-right buttons ---- */
 #evBtn{position:absolute;top:calc(100% + 1px);left:50%;width:152px;margin-left:-76px;height:78px;padding:0;border:0;background:none;font-family:NekoBaloo,system-ui,sans-serif;transform-origin:50% 0;animation:evSway 5.5s ease-in-out infinite,evIn .5s cubic-bezier(.2,1.4,.4,1) both;-webkit-tap-highlight-color:transparent;cursor:pointer}
 #evBtn:active .evP{transform:translateY(2px)}
-@keyframes evSway{0%,100%{transform:rotate(-1.4deg)}50%{transform:rotate(1.4deg)}}
+@keyframes evSway{0%,100%{transform:rotate(0)}25%{transform:rotate(1.4deg)}75%{transform:rotate(-1.4deg)}}
+/* made while the hub is still hidden (start-up, back from a heist): no drop of its own - it builds in or fades in with the other buttons */
+#evBtn.quiet{animation:evSway 5.5s ease-in-out infinite}
+html.uiBuild #evBtn.ub{animation:ubIn .55s cubic-bezier(.25,1.55,.45,1) both;animation-delay:var(--d,0s)}
+/* the bots button (main account only) moves down out of the plaque's way while an event hangs there */
+#hubTop .tr.hasEv #botBtn{top:calc(100% + 94px)}
 @keyframes evIn{from{opacity:0;translate:0 -10px}to{opacity:1;translate:0 0}}
 @media (prefers-reduced-motion:reduce){#evBtn{animation:none}#evBtn .evS,.evHero .evS{display:none}}
 #evBtn .evC{position:absolute;left:50%;top:0;width:2px;height:14px;margin-left:-1px;background:linear-gradient(#b3261e,#7d140f);box-shadow:0 0 0 1px #17120e}
@@ -552,6 +557,11 @@ window.NEKO_FIREBASE = null;
 .evClk{display:inline-block;width:9px;height:9px;border-radius:50%;border:1.6px solid currentColor;box-sizing:border-box;position:relative;flex:none}
 .evClk::after{content:"";position:absolute;left:2.4px;top:.6px;width:1.4px;height:3px;background:currentColor;box-shadow:1.2px 1.6px 0 -.1px currentColor}
 #evBtn.gold,.evHero.gold{--evw:linear-gradient(#6b4a1e,#3e2a10);--evh:#ffd45a;--evl:rgba(255,212,90,.35)}
+/* the plaque wears your league's material like the other buttons, a shade warmer so it still reads as its own thing */
+html[data-lg="2"] #evBtn.gold{--evw:linear-gradient(#5f5734,#33301a);--evl:rgba(255,212,90,.3)}
+html[data-lg="3"] #evBtn.gold{--evw:linear-gradient(#5e2a1d,#31140d);--evl:rgba(214,170,80,.5)}
+html[data-lg="4"] #evBtn.gold{--evw:linear-gradient(#55514a,#2f2c27);--evl:rgba(255,220,140,.3)}
+html[data-lg="5"] #evBtn.gold{--evw:linear-gradient(#40375c,#201b34);--evl:rgba(222,180,90,.5)}
 /* ---- the event's sheet ---- */
 .evHero{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:14px;margin:2px 0 10px;padding:16px 14px 14px;border:3px solid #17120e;border-radius:14px;background:var(--evw);box-shadow:inset 0 0 0 1px var(--evl),inset 0 3px 0 rgba(255,230,170,.16),0 4px 0 #17120e}
 .evHero .evHi{position:relative;z-index:1;width:74px;height:74px;flex:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
@@ -12404,8 +12414,8 @@ const EV_HEART='<svg class="evHt2" viewBox="0 0 12 12"><path d="M6 10.6S1.2 7.6 
 function pollMine(poll){const m=store.get('polls',null);return m&&m[poll]||null}
 // the plaque only exists while an event is on: nothing hangs there otherwise
 function renderEvent(){try{const tr=document.querySelector('#hubTop .tr');if(!tr)return;const e=activeEvent();let b=document.getElementById('evBtn');
-  if(!e){if(b)b.remove();return}const T=EV_TYPES[e.type];
-  if(!b||b.dataset.id!==e.id){if(b)b.remove();b=document.createElement('button');b.id='evBtn';b.className=T.cls;b.dataset.id=e.id;b.setAttribute('aria-label',T.title);
+  tr.classList.toggle('hasEv',!!e);if(!e){if(b)b.remove();return}const T=EV_TYPES[e.type];
+  if(!b||b.dataset.id!==e.id){if(b)b.remove();b=document.createElement('button');b.id='evBtn';b.className=T.cls+(document.documentElement.classList.contains('uiPre')?' quiet':'');b.dataset.id=e.id;b.setAttribute('aria-label',T.title);
     b.innerHTML=`<i class="evC"></i><i class="evK"></i><span class="evP"><span class="evB"></span><span class="evI"><i class="evS"></i><span class="evIc">${EV_ICON[e.type]}</span><span class="evT"><b>${T.name}</b><small>${T.sub(e)}</small><small class="evL3"></small></span></span></span><span class="dot" hidden></span>`;
     b.addEventListener('click',()=>{if(trans||finding||modalOpen)return;sfx('tap');openEvent(b.dataset.id)});tr.appendChild(b)}
   const l3=b.querySelector('.evL3'),voted=T.poll?pollMine(T.poll):null;
@@ -12447,7 +12457,7 @@ function openEvent(id){const e=evList().find(x=>x.id===id);if(!e)return;const T=
     root.querySelectorAll('.evVote button').forEach(b=>b.addEventListener('click',async()=>{await pollVote(pid,b.dataset.v);pollPaint(root,pid)}));
     if(!POLL[pid]||Date.now()-POLL[pid].at>60000)ensureOnline().then(ok=>ok?pollFetch(pid):null).then(()=>pollPaint(root,pid)).catch(()=>pollPaint(root,pid))}
   panel.querySelector('.evGo').onclick=()=>{sfx('tap');closePanel();setTimeout(()=>{const h=document.getElementById('heistBtn');if(h&&MODE==='hub')h.click()},260)}}
-setTimeout(renderEvent,600);setInterval(renderEvent,15000);setInterval(()=>{if(typeof MODE!=='undefined'&&MODE==='hub')loadEvents()},12e5);
+renderEvent();setTimeout(renderEvent,600);setInterval(renderEvent,15000);setInterval(()=>{if(typeof MODE!=='undefined'&&MODE==='hub')loadEvents()},12e5);
 const QUIT_MUL=1.5;
 function markHeistStart(){HEIST_T0=Date.now();if(TEST_HEIST||REPLAY||(OPP&&OPP.friendly))return;const d=scaledRankDelta(false);if(!d)return;   // offline practice: nothing to lose, no penalty
   prog.set('heistInProgress',{d,opp:String(OPP&&OPP.name||'').replace(/[<>&"]/g,'').slice(0,16),at:Date.now()})}
@@ -13522,10 +13532,17 @@ setTimeout(()=>{try{const sh=mkEl.querySelector('.shop'),pin=sh&&sh.querySelecto
   const hd=sh.querySelector('.mk-head');sh.addEventListener('scroll',()=>{const on=sh.scrollTop>hd.offsetTop+hd.offsetHeight-24;if(on!==b.classList.contains('on'))b.classList.toggle('on',on)},{passive:true})}catch(e){}},0);
 document.querySelectorAll('.x').forEach(x=>{let t0=null;x.addEventListener('touchstart',e=>{const p=e.touches[0];t0={x:p.clientX,y:p.clientY}},{passive:true});
   x.addEventListener('touchend',e=>{const p=e.changedTouches[0];if(t0&&Math.hypot(p.clientX-t0.x,p.clientY-t0.y)<14&&performance.now()-xPressT>600){e.preventDefault();x.click()}t0=null})});
-/* a tap on a menu that's still gliding from a swipe only stops the scroll (as usual), except on the ✕: that closes it straight away */
-var xPressT=-1e9;{let scrollT=-1e9,xP=null;addEventListener('scroll',()=>{scrollT=performance.now()},{capture:true,passive:true});
-  const press=e=>{const x=e.target.closest&&e.target.closest('.x'),now=performance.now();if(!x||now-scrollT>160||now-xPressT<600)return;xPressT=now;xP=x;x.click()};
+/* a tap on a menu that's still gliding from a swipe only stops the scroll (as usual), except on the ✕: that still closes it. The phone
+   swallows the click of a tap that stopped a glide, so the ✕ is armed when pressed and closes when the finger lifts (on release, like
+   every other button), as long as it didn't slide off; a drag that turns into a scroll cancels it */
+var xPressT=-1e9;{let scrollT=-1e9,xP=null,arm=null;addEventListener('scroll',()=>{scrollT=performance.now()},{capture:true,passive:true});
+  const press=e=>{const x=e.target.closest&&e.target.closest('.x'),now=performance.now();if(!x||now-scrollT>160||now-xPressT<600){if(!x)arm=null;return}
+    const p=e.touches?e.touches[0]:e;if(!arm||arm.x!==x||now-arm.t>300)arm={x,cx:p.clientX,cy:p.clientY,t:now}};
+  const release=e=>{if(!arm)return;const a=arm;arm=null;const p=e.changedTouches?e.changedTouches[0]:e;
+    if(!p||Math.hypot(p.clientX-a.cx,p.clientY-a.cy)>=14||performance.now()-xPressT<600)return;xPressT=performance.now();xP=a.x;a.x.click()};
   addEventListener('touchstart',press,{capture:true,passive:true});addEventListener('pointerdown',press,true);
+  addEventListener('touchend',release,{capture:true,passive:true});addEventListener('pointerup',release,true);
+  addEventListener('touchcancel',()=>{arm=null},true);addEventListener('pointercancel',()=>{arm=null},true);
   addEventListener('click',e=>{if(e.isTrusted&&performance.now()-xPressT<700&&e.target.closest&&e.target.closest('.x')===xP){e.stopPropagation();e.preventDefault()}},true)}
 (function pinCloseBtns(){document.querySelectorAll('.x').forEach(x=>{const box=x.parentElement;if(!box||box.classList.contains('xPin'))return;const cs=getComputedStyle(box);if(!/(auto|scroll)/.test(cs.overflowY))return;
   const pt=parseFloat(cs.paddingTop)||0,pr=parseFloat(cs.paddingRight)||0,pl=parseFloat(cs.paddingLeft)||0,top=parseFloat(getComputedStyle(x).top)||8,w=document.createElement('div');
@@ -14175,7 +14192,7 @@ function showWelcome(){try{wlogoDraw();document.fonts&&document.fonts.load('ital
   el.addEventListener('pointerdown',e=>e.stopPropagation());render();el.style.display='flex'}
 // ---- title screen ----
 // the hub "builds itself" the first time you arrive: each button flies in from its own side, staggered
-function buildHubUI(){const H=document.documentElement,info=H.classList.contains('uiInfo'),list=[['profBtn',-60,0,-6],['leagueBar',-70,0,0],['coinPill',-70,0,0],['lbBtn',0,-50,8],['frBtn',0,-50,0],['raidBtn',0,-50,-8],['setBtn',0,-50,10],
+function buildHubUI(){const H=document.documentElement,info=H.classList.contains('uiInfo'),list=[['profBtn',-60,0,-6],['leagueBar',-70,0,0],['coinPill',-70,0,0],['lbBtn',0,-50,8],['frBtn',0,-50,0],['raidBtn',0,-50,-8],['setBtn',0,-50,10],['evBtn',0,-46,7],['botBtn',24,-36,6],
     ['marketBtn',-70,20,-8],['secBtn',-70,20,6],['teamChips',40,30,0],['teamBtn',0,50,-6],['heistBtn',30,60,4]].filter(([id])=>!(info&&(id==='leagueBar'||id==='coinPill')));
   list.forEach(([id,fx,fy,fr],i)=>{const el=document.getElementById(id);if(!el)return;el.classList.add('ub');el.style.setProperty('--d',(.06*i)+'s');el.style.setProperty('--fx',fx+'px');el.style.setProperty('--fy',fy+'px');el.style.setProperty('--fr',fr+'deg')});
   H.classList.remove('uiPre','uiInfo');H.classList.add('uiBuild');try{sfx('whoosh')}catch(e){}setTimeout(()=>{H.classList.remove('uiBuild');list.forEach(([id])=>{const el=document.getElementById(id);if(el)el.classList.remove('ub')})},1400)}
