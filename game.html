@@ -699,6 +699,29 @@ html[data-lg="5"] #evBtn.gold{--evw:linear-gradient(#40375c,#201b34);--evl:rgba(
 /* the support tool (support account only) */
 #supBtn{position:absolute;right:0;top:calc(100% + 66px)}
 #hubTop .tr.hasEv #supBtn{top:calc(100% + 150px)}
+#actBtn{position:absolute;right:0;top:calc(100% + 122px)}
+#hubTop .tr.hasEv #actBtn{top:calc(100% + 206px)}
+/* ---- the activity monitor (support account) ---- */
+#panel .actSum{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 10px}
+#panel .actSum div{padding:7px 2px 6px;border:2px solid #17120e;border-radius:11px;background:rgba(0,0,0,.25);text-align:center}
+#panel .actSum b{display:block;font:900 19px/1.1 NekoBaloo,system-ui;color:#ffd45a}
+#panel .actSum span{display:block;margin-top:1px;font:800 9px/1.15 NekoBaloo,system-ui;color:#c9ad7a;text-transform:uppercase;letter-spacing:.3px}
+#panel .actSum .live b{color:#8fe07a}
+#panel .actWin{margin:8px 0 4px}
+#panel .actRow{position:relative}
+#panel .actRow>.tx{flex:1}
+#panel .actRow .go{flex:none;font:900 20px/1 NekoBaloo,system-ui;color:#c9ad7a;font-style:normal;opacity:.7}
+#panel .actRow.on::after{content:"";position:absolute;left:30px;top:27px;width:9px;height:9px;border-radius:50%;background:#8fe07a;border:2px solid #17120e}
+#panel .actStats{margin:0 0 12px}
+#panel .actSec{margin:0 0 10px;text-align:left}
+#panel .actSec .h{margin:0 0 5px 2px;font:900 12px NekoBaloo,system-ui;color:#d9c08a}
+#panel .actR{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;box-sizing:border-box;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.22);text-align:left}
+#panel .actR span{display:flex;flex-direction:column;min-width:0}
+#panel .actR b{font:900 14px NekoBaloo,system-ui;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#panel .actR b.good{color:#ffd45a}#panel .actR b.bad{color:#ff8a7a}
+#panel .actR small{font:700 11px NekoBaloo,system-ui;color:#c9ad7a}
+#panel .actR .btn{flex:none}
+
 #panel .supQ,#panel .supF input{width:100%;box-sizing:border-box;padding:9px 11px;border:2.5px solid #17120e;border-radius:10px;background:#f6e9c6;color:#2a1c10;font:800 14px NekoBaloo,system-ui;outline:none}
 #panel .supList{display:flex;flex-direction:column;gap:6px;text-align:left}
 #panel .supRow{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;border-radius:10px;background:rgba(0,0,0,.22);color:#f3e2b8;text-align:left;cursor:pointer;font-family:NekoBaloo,system-ui}
@@ -1940,7 +1963,7 @@ html[data-lg="5"] #evBtn.gold{--evw:linear-gradient(#40375c,#201b34);--evl:rgba(
 <canvas id="tc"></canvas>
 <div id="safe" style="position:fixed;visibility:hidden;pointer-events:none;padding-top:var(--sa-top,env(safe-area-inset-top));padding-bottom:var(--sa-bottom,env(safe-area-inset-bottom))"></div>
 <div id="hubTop"><div class="tl"><button id="profBtn" class="topBtn prof"><span class="pAv" aria-hidden="true"><canvas width="96" height="96"></canvas></span><span class="pn"><b id="pName">Player</b><small></small></span></button><div id="leagueBar"></div><div id="coinPill"></div></div>
-  <div class="tr"><button id="botBtn" class="topBtn sq" aria-label="Raid bots" style="display:none"><svg viewBox="0 0 24 24" fill="#9fd0ff" stroke="#17120e" stroke-width="1.5" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><circle cx="9.5" cy="14" r="1.7" fill="#17120e"/><circle cx="14.5" cy="14" r="1.7" fill="#17120e"/><path d="M12 8V4.5" fill="none" stroke-width="1.8"/><circle cx="12" cy="4" r="1.6" fill="#ffd45a"/></svg></button><button id="supBtn" class="topBtn sq" aria-label="Support" style="display:none"><svg viewBox="0 0 24 24" stroke="#17120e" stroke-width="1.5" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5" fill="#f3e2b8"/><path d="M3.6 7.2L12 13.4l8.4-6.2" fill="#e2cc98"/><circle cx="12" cy="13.2" r="3" fill="#c8362a" stroke-width="1.3"/></svg></button><button id="lbBtn" class="topBtn sq" aria-label="Leaderboard"><svg viewBox="0 0 24 24" fill="#f3e2b8" stroke="#17120e" stroke-width="1.4" stroke-linejoin="round"><path d="M7 3h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3" fill="none" stroke-width="1.6"/><path d="M10 13h4l1 4H9z"/><path d="M7.5 17h9v3.5h-9z"/></svg></button><button id="frBtn" class="topBtn sq" aria-label="Friends"><svg viewBox="0 0 24 24" fill="#f3e2b8" stroke="#17120e" stroke-width="1.4" stroke-linejoin="round"><circle cx="15.5" cy="8" r="3.4"/><path d="M9.5 20c0-4 2.7-6.6 6-6.6s6 2.6 6 6.6z"/><circle cx="8" cy="9.4" r="3"/><path d="M2.5 20c0-3.6 2.4-5.9 5.5-5.9 1.3 0 2.4.4 3.3 1.1-1.2 1.3-1.8 3-1.8 4.8z"/></svg><i class="dot" style="display:none"></i></button><button id="raidBtn" class="topBtn sq" aria-label="Defense log"><svg viewBox="0 0 24 24" fill="#f3e2b8" stroke="#17120e" stroke-width="1.4" stroke-linejoin="round"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2h-1z"/><path d="M7 8h7M7 11h7M7 14h4" stroke-width="1.6"/></svg><i class="dot" style="display:none"></i></button></div></div>
+  <div class="tr"><button id="botBtn" class="topBtn sq" aria-label="Raid bots" style="display:none"><svg viewBox="0 0 24 24" fill="#9fd0ff" stroke="#17120e" stroke-width="1.5" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><circle cx="9.5" cy="14" r="1.7" fill="#17120e"/><circle cx="14.5" cy="14" r="1.7" fill="#17120e"/><path d="M12 8V4.5" fill="none" stroke-width="1.8"/><circle cx="12" cy="4" r="1.6" fill="#ffd45a"/></svg></button><button id="supBtn" class="topBtn sq" aria-label="Support" style="display:none"><svg viewBox="0 0 24 24" stroke="#17120e" stroke-width="1.5" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5" fill="#f3e2b8"/><path d="M3.6 7.2L12 13.4l8.4-6.2" fill="#e2cc98"/><circle cx="12" cy="13.2" r="3" fill="#c8362a" stroke-width="1.3"/></svg></button><button id="actBtn" class="topBtn sq" aria-label="Activity" style="display:none"><svg viewBox="0 0 24 24" stroke="#17120e" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><rect x="2.5" y="3.5" width="19" height="14.5" rx="3" fill="#24402e"/><path d="M5 11.5h2.8l1.7-3.4 2.6 6.6 2.1-4.6 1.2 1.4H19" fill="none" stroke="#8fe07a" stroke-width="1.9"/><path d="M12 18v2.6M8.5 21h7" fill="none" stroke-width="1.9"/></svg></button><button id="lbBtn" class="topBtn sq" aria-label="Leaderboard"><svg viewBox="0 0 24 24" fill="#f3e2b8" stroke="#17120e" stroke-width="1.4" stroke-linejoin="round"><path d="M7 3h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3" fill="none" stroke-width="1.6"/><path d="M10 13h4l1 4H9z"/><path d="M7.5 17h9v3.5h-9z"/></svg></button><button id="frBtn" class="topBtn sq" aria-label="Friends"><svg viewBox="0 0 24 24" fill="#f3e2b8" stroke="#17120e" stroke-width="1.4" stroke-linejoin="round"><circle cx="15.5" cy="8" r="3.4"/><path d="M9.5 20c0-4 2.7-6.6 6-6.6s6 2.6 6 6.6z"/><circle cx="8" cy="9.4" r="3"/><path d="M2.5 20c0-3.6 2.4-5.9 5.5-5.9 1.3 0 2.4.4 3.3 1.1-1.2 1.3-1.8 3-1.8 4.8z"/></svg><i class="dot" style="display:none"></i></button><button id="raidBtn" class="topBtn sq" aria-label="Defense log"><svg viewBox="0 0 24 24" fill="#f3e2b8" stroke="#17120e" stroke-width="1.4" stroke-linejoin="round"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2h-1z"/><path d="M7 8h7M7 11h7M7 14h4" stroke-width="1.6"/></svg><i class="dot" style="display:none"></i></button></div></div>
 <div id="title"><canvas></canvas></div>
 <div id="welcome"><div class="wcard"><div class="wlogo"><canvas class="wlc" width="1" height="1"></canvas></div><div class="wpage"></div><div class="wdots"></div><button class="wnext">Next</button></div></div>
 <div id="panel"><div class="card"><button class="x" aria-label="Close">✕</button><h2></h2><div class="body"></div></div></div>
@@ -5678,6 +5701,7 @@ function shutterAt(f,side){return shutters.find(s=>s.i===f&&s.side===side)}
 const fog=[];for(let f=0;f<FLOORS;f++)for(let c=0;c<NC;c++)fog.push({disc:isBal(c),vis:false,a:isBal(c)?0:.9});
 const fogAt=(f,c)=>fog[f*NC+c];
 function updateFog(dt){
+  if(REPLAY&&REPLAY.look){fog.forEach(o=>{o.vis=true;o.disc=true;o.a=0});return}
   fog.forEach(o=>o.vis=false);
   for(const ct of cats){if(!ct.cell||isOut(ct))continue;const {f,c}=vcellOf(ct),R=ct===selCat&&psv(ct)==='sight'?2:1;
     for(let df=-R;df<=R;df++)for(let dc=-R;dc<=R;dc++){const ff=f+df,cc=c+dc;if(ff<0||ff>=FLOORS||cc<0||cc>=NC)continue;const o=fogAt(ff,cc);if(!o.disc)try{hbSeeCell(ff,cc)}catch(e){}o.vis=true;o.disc=true}}
@@ -6557,7 +6581,7 @@ function updateVault(dt){
   for(let i=sparks.length-1;i>=0;i--)if(sparks[i].life<=0)sparks.splice(i,1);
 }
 /* a friendly heist or a test heist is played for nothing, so its treasure is a hologram (and so it is in a replay of one) */
-function holoLoot(){try{if(MODE!=='heist')return false;if(REPLAY){const f=SS.getItem('replayFrom');return f==='friends'||f==='security'}return !!(TEST_HEIST||(OPP&&OPP.friendly))}catch(e){return false}}
+function holoLoot(){try{if(MODE!=='heist')return false;if(REPLAY){const f=SS.getItem('replayFrom');return f==='friends'||f==='security'||f==='activity'}return !!(TEST_HEIST||(OPP&&OPP.friendly))}catch(e){return false}}
 const HOLO_C='120,228,255';
 function holoGlowAt(c,x,y,r){const g=c.createRadialGradient(x,y,2,x,y,r);g.addColorStop(0,`rgba(${HOLO_C},.5)`);g.addColorStop(.55,`rgba(${HOLO_C},.14)`);g.addColorStop(1,`rgba(${HOLO_C},0)`);c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)}
 /* the hologram chest: the treasure as a projection - see-through cyan light with glowing edges instead of a solid box, scanlines crawling up it,
@@ -12188,7 +12212,7 @@ function sceneReload(){holdAudioFocus();hubCamSave();try{frCacheSave()}catch(e){
     try{document.documentElement.classList.add('hubLoading')}catch(e){}setTimeout(sceneReload,60)};
   document.addEventListener('visibilitychange',back);addEventListener('pagehide',()=>{if(!hidAt)hidAt=Date.now()});addEventListener('pageshow',e=>{if(e.persisted)back()})}
 function holdAudioFocus(){try{if(window.parent!==window)window.parent.__nekoHold=Date.now()+4000}catch(e){}}   // keep the shell's audio from muting while the scene reloads (the home riff plays on through it)
-function goHome(){if(trans)return;if(REPLAY&&SS.getItem('replayFrom')==='friends')SS.setItem('openFriends','1');if(REPLAY&&SS.getItem('replayFrom')==='log')SS.setItem('openRaidLog','1');SS.removeItem('replayFrom');   /* a friend's replay goes back to the Friends window */
+function goHome(){if(trans)return;if(REPLAY&&SS.getItem('replayFrom')==='activity')SS.setItem('openActivity',SS.getItem('actFocus')||'1');if(REPLAY&&SS.getItem('replayFrom')==='friends')SS.setItem('openFriends','1');if(REPLAY&&SS.getItem('replayFrom')==='log')SS.setItem('openRaidLog','1');SS.removeItem('replayFrom');   /* a friend's replay goes back to the Friends window */
   sfx('whoosh');const ov=document.getElementById('endScreen');ov.classList.remove('show');setTimeout(()=>ov.style.display='none',350);trans={t:0,phase:'close',home:true}}const T_CLOSE=.45,T_HOLD=.55,T_OPEN=.6,HOME_HOLD=.6;  // HOME_HOLD: a beat on the closed screen so the home riff can finish before the reload
 // which riff plays on the way home: none from the editor / test heists, a glum one after a loss, the happy one otherwise
 function homeRiffName(){if(isHub())return null;if(TEST_HEIST||REPLAY||!gameOver)return'backRiff';return gameOver.win?'homeRiff':'lossRiff'}   /* leaving a test, a replay or an unfinished heist gets the neutral riff */
@@ -12433,9 +12457,9 @@ function drawTrans(c){if(!trans)return;if(trans.league){drawLeagueWelcome(c);ret
   const kind=trans.home?null:(trans.replay||(REPLAY&&trans.retry))?'replay':(trans.test||(TEST_HEIST&&trans.retry))?'test':'heist';
   const ta=trans.phase==='wait'||trans.phase==='hold'?1:trans.phase==='close'?Math.max(0,(trans.t/T_CLOSE-.6)/.4):Math.max(0,1-trans.t/.25);
   if(kind&&ta>0){c.globalAlpha=ta;const sc=trans.phase==='hold'?1+.08*Math.sin(Math.min(1,trans.t/.3)*Math.PI):1;c.translate(cx,cy);c.scale(sc,sc);
-    const T1=kind==='replay'?'REPLAY':kind==='test'?'TEST HEIST':'HEIST!';if(trans.phase==='hold')txtPop(c,trans.t,kind==='heist'?'#ffd45a':kind==='test'?'#9fe0a8':'#a9c8ff',kind==='heist'?120:150);c.font=`900 ${kind==='heist'?44:38}px NekoBaloo,system-ui,-apple-system,sans-serif`;c.textAlign='center';c.lineJoin='round';c.lineWidth=10;c.strokeStyle=OUT;c.strokeText(T1,0,0);c.fillStyle=kind==='heist'?'#ffd45a':kind==='test'?'#9fe0a8':'#a9c8ff';c.fillText(T1,0,0);
+    const rpo=(()=>{try{return REPLAY||JSON.parse(SS.getItem('replay')||'null')}catch(e){return null}})();const T1=kind==='replay'?(rpo&&rpo.look?'DEFENSE':'REPLAY'):kind==='test'?'TEST HEIST':'HEIST!';if(trans.phase==='hold')txtPop(c,trans.t,kind==='heist'?'#ffd45a':kind==='test'?'#9fe0a8':'#a9c8ff',kind==='heist'?120:150);c.font=`900 ${kind==='heist'?44:38}px NekoBaloo,system-ui,-apple-system,sans-serif`;c.textAlign='center';c.lineJoin='round';c.lineWidth=10;c.strokeStyle=OUT;c.strokeText(T1,0,0);c.fillStyle=kind==='heist'?'#ffd45a':kind==='test'?'#9fe0a8':'#a9c8ff';c.fillText(T1,0,0);
     const rn=()=>{if(REPLAY)return REPLAY.name;try{return(JSON.parse(SS.getItem('replay')||'null')||{}).name}catch(e){return null}};
-    const SUB=kind==='replay'?(rn()?`${rn()} robbing your manor`:'Watch the break-in'):kind==='test'?'Your own manor · no rewards or rank':isPractice()&&OPP?`Practice: ${OPP.name}\'s manor (offline)`:OPP?`Robbing ${OPP.name}\'s manor`:'Steal the treasure. Don\'t get caught.';
+    const SUB=kind==='replay'?(rpo&&rpo.look?`${rpo.name}'s saved defense`:rpo&&rpo.vs?`${rpo.name} robbing ${rpo.vs}'s manor`:rn()?`${rn()} robbing your manor`:'Watch the break-in'):kind==='test'?'Your own manor · no rewards or rank':isPractice()&&OPP?`Practice: ${OPP.name}\'s manor (offline)`:OPP?`Robbing ${OPP.name}\'s manor`:'Steal the treasure. Don\'t get caught.';
     c.font='700 14px NekoBaloo,system-ui,-apple-system,sans-serif';c.lineWidth=5;c.strokeText(SUB,0,30);c.fillStyle='#f3e2b8';c.fillText(SUB,0,30)}
   c.restore()}
 document.getElementById('teamBtn').addEventListener('click',openTeam);
@@ -12666,7 +12690,7 @@ function showSupportCard(done){const P=supState();if(!supHas(P)){prog.set('suppo
       if(rk&&rankShow!=null){const a=+rankShow,b2=RANK,t0=performance.now();const step=()=>{const q=Math.min(1,(performance.now()-t0)/650);rankShow=q<1?Math.round(a+(b2-a)*(1-Math.pow(1-q,3))):null;try{refreshLeagueUI()}catch(e){}if(q<1)requestAnimationFrame(step);else{done();if(lg)playLeagueChange(pl.from,pl.to)}};requestAnimationFrame(step)}
       else{rankShow=null;try{refreshLeagueUI()}catch(e){}done();if(lg)playLeagueChange(pl.from,pl.to)}}}}
 /* ---- the support tool (support account only): find a player, set their rank on the spot and/or send gold they claim next visit ---- */
-function supBtnSync(){const b=document.getElementById('supBtn');if(b)b.style.display=isRS()&&!AISIM?'flex':'none'}
+function supBtnSync(){const b=document.getElementById('supBtn');if(b)b.style.display=isRS()&&!AISIM?'flex':'none';try{actBtnSync()}catch(e){}}
 function supAgo(t){t=+t||0;if(!t)return'never';const m=Math.max(0,Math.round((Date.now()-t)/6e4));return m<60?m+'m ago':m<1440?Math.round(m/60)+'h ago':Math.round(m/1440)+'d ago'}
 async function openSupport(){if(!isRS())return;openPanel('Support','<input id="supQ" class="supQ" placeholder="Search players by name" autocomplete="off" spellcheck="false"><p class="muted" id="supNote" style="margin:7px 0 8px">Loading players…</p><div id="supList" class="supList"></div>');panel.dataset.k='sup';
   const sq=panel._seq,note=t=>{const e=document.getElementById('supNote');if(e)e.textContent=t};let rows=[];
@@ -12714,6 +12738,62 @@ function supDetail(x,redraw){const d=x.d,nm=String(d.name||'').trim()||'(no name
       await ONLINE.doc('grants/'+x.id+'_'+Date.now().toString(36)).set(g);
       d.rank=newRank;toast('Sent to '+nm.slice(0,16));PL._close();try{redraw()}catch(e){}if(x.id===MYID)setTimeout(()=>loadGrants(),400)}
     catch(e){btn.disabled=false;reset();toast('Could not send: '+(e&&e.code||e&&e.message||e))}}}
+/* ---- the activity monitor (support account only): who has been playing and when, the last heist each player ran and the last break-in
+   on their manor (both as replays), and a look round their saved defense with the fog lifted. The raid bots are left out ---- */
+function actBtnSync(){const b=document.getElementById('actBtn');if(b)b.style.display=isRS()&&!AISIM?'flex':'none'}
+async function actBotIds(){let ids=store.get('botUids',[]);if(!Array.isArray(ids))ids=[];try{const got=await Promise.all(BOTS.map((_,i)=>withTimeout(botFB(i),4000).then(f=>f&&f.uid).catch(()=>null)));const all=[...new Set([...ids,...got.filter(Boolean)])];if(all.length!==ids.length)store.set('botUids',all);ids=all}catch(e){}return new Set(ids)}
+const actRows=r=>(r&&r.docs||[]).map(d=>Object.assign({},(typeof d.data==='function'?d.data():d.data)||{},{id:String(d.id)}));
+const actNewest=a=>a.filter(r=>r&&r.at).sort((p,q)=>(+q.at||0)-(+p.at||0))[0]||null;
+async function actLastOut(uid){   /* raids are filed under the attacker's id and the time, so the newest id is their latest heist */
+  try{const a=actRows(await withTimeout(ONLINE.collection('raids').where('__name__','>=',uid+'_').where('__name__','<',uid+'_\uf8ff').orderBy('__name__','desc').limit(1).get(),8000)).filter(r=>r.attacker===uid);if(a.length)return a[0]}catch(e){}
+  try{return actNewest(actRows(await withTimeout(ONLINE.collection('raids').where('attacker','==',uid).limit(300).get(),10000)))}catch(e){return undefined}}
+async function actLastIn(uid){
+  try{const a=actRows(await withTimeout(ONLINE.collection('raids').where('defender','==',uid).orderBy('at','desc').limit(1).get(),8000));if(a.length)return a[0]}catch(e){}
+  try{return actNewest(actRows(await withTimeout(ONLINE.collection('raids').where('defender','==',uid).limit(300).get(),10000)))}catch(e){return undefined}}
+const ACT={names:{}};
+async function openActivity(focus){if(!isRS())return;openPanel('Activity','<div class="actSum"></div><input id="actQ" class="supQ" placeholder="Search players by name" autocomplete="off" spellcheck="false"><div class="supSeg actWin"><button data-w="1">Today</button><button data-w="7" class="on">This week</button><button data-w="0">Everyone</button></div><p class="muted" id="actNote" style="margin:2px 0 8px">Loading players…</p><div id="actList" class="supList"></div>');panel.dataset.k='act';
+  const sq=panel._seq,note=t=>{const e=document.getElementById('actNote');if(e)e.textContent=t};let rows=[];
+  try{const r=await withTimeout(ONLINE.collection('bases').limit(1000).get(),10000);rows=(r.docs||[]).map(d=>({id:String(d.id),d:(typeof d.data==='function'?d.data():d.data)||{}}))}catch(e){note('Could not load players: '+(e&&e.message||e));return}
+  if(panel._seq!==sq)return;const bots=await actBotIds();if(panel._seq!==sq)return;
+  rows=rows.filter(x=>!bots.has(x.id));rows.sort((a,b)=>(+b.d.updated||0)-(+a.d.updated||0));ACT.names={};for(const x of rows)ACT.names[x.id]=(String(x.d.name||'').trim()||'Player').slice(0,16);
+  const now=Date.now(),age=x=>now-(+x.d.updated||0),cnt=ms=>rows.filter(x=>age(x)<ms).length;
+  const sum=panel.querySelector('.actSum');if(sum)sum.innerHTML=[[cnt(15*6e4),'Last 15 min'],[cnt(864e5),'Today'],[cnt(7*864e5),'This week'],[rows.length,'All players']].map(([n,l],i)=>`<div${i?'':' class="live"'}><b>${n}</b><span>${l}</span></div>`).join('');
+  let win=7;const q=document.getElementById('actQ'),list=document.getElementById('actList');
+  const draw=()=>{if(!list.isConnected)return;const s=q.value.trim().toLowerCase();list.innerHTML='';let n=0,shown=0;
+    for(const x of rows){const nm=ACT.names[x.id];if(s){if(!nm.toLowerCase().includes(s)&&!x.id.toLowerCase().startsWith(s))continue}else if(win&&age(x)>=win*864e5)continue;n++;if(shown>=100)continue;shown++;
+      const rk=x.d.rank|0,on=age(x)<15*6e4,b=document.createElement('button');b.className='supRow actRow'+(on?' on':'');b.innerHTML=`${leagueBadge(leagueOf(rk),28)}<span class="tx"><b></b><small>Rank ${rk} · ${on?'just now':'active '+supAgo(x.d.updated)}${x.id===MYID?' · you':''}</small></span><i class="go">›</i>`;b.querySelector('b').textContent=nm;
+      b.onclick=()=>{sfx('tap');actDetail(x)};list.appendChild(b)}
+    note(s?`${n} match${n===1?'':'es'}${n>shown?` (first ${shown} shown)`:''}`:n?`${n} player${n===1?'':'s'}${win===1?' active today':win===7?' active this week':''}, most recent first${n>shown?` (first ${shown} shown)`:''}`:win===1?'Nobody has played today yet':'Nobody has played this week')};
+  panel.querySelectorAll('.actWin button').forEach(b=>b.onclick=()=>{win=+b.dataset.w;panel.querySelectorAll('.actWin button').forEach(o=>o.classList.toggle('on',o===b));sfx('tap');draw()});
+  q.addEventListener('input',draw);draw();
+  if(focus){const x=rows.find(r=>r.id===focus);if(x)actDetail(x)}}
+function actDetail(x){const d=x.d,nm=ACT.names[x.id]||'Player',rk=d.rank|0,nT=Array.isArray(d.traps)?d.traps.length:0,nD=Array.isArray(d.dogs)?d.dogs.length:0;
+  const PL=panelLayer(nm,`<div class="supCur">${leagueBadge(leagueOf(rk),36)}<span><b>Rank ${rk}</b><small>${escHtml(leagueTitle(rk))} · active ${supAgo(d.updated)}</small></span></div>
+    <div class="stats actStats"><div><b data-s="best">–</b><span>Best rank</span></div><div><b data-s="wins">–</b><span>Heists won</span></div><div><b data-s="held">–</b><span>Defended</span></div></div>
+    <div class="actSec"><div class="h">Their last heist</div><div class="actR" data-k="out"><span><small>Looking…</small></span></div></div>
+    <div class="actSec"><div class="h">Last break-in on their manor</div><div class="actR" data-k="in"><span><small>Looking…</small></span></div></div>
+    <div class="actSec"><div class="h">Saved defense</div><div class="actR"><span><b>${nT} trap${nT===1?'':'s'}${nD?` · ${nD} guard dog${nD===1?'':'s'}`:''}</b><small>Look round it with the fog lifted</small></span><button class="btn sm actGo">View</button></div></div>
+    <p class="supId">${escHtml(x.id)}</p>`);
+  const go=PL.querySelector('.actGo');if(!cleanBase(d))go.disabled=true;else go.onclick=()=>{sfx('tap');actLook(x)};
+  ONLINE.doc('friends/'+x.id).get().then(f=>{const p=f&&f.exists&&(f.data()||{}).pub;if(!p||!PL.isConnected)return;for(const k of ['best','wins','held']){const e=PL.querySelector(`[data-s="${k}"]`);if(e)e.textContent=String(p[k]|0)}}).catch(()=>{});
+  const fill=(k,r)=>{const el=PL.querySelector(`.actR[data-k="${k}"]`);if(!el||!PL.isConnected)return;
+    if(r===undefined){el.innerHTML='<span><small>Could not load</small></span>';return}
+    if(!r){el.innerHTML=`<span><small>${k==='out'?'No heists on other players yet':'Nobody has broken in yet'}</small></span>`;return}
+    const other=k==='out'?(ACT.names[r.defender]||'a rival'):String(r.attackerName||ACT.names[r.attacker]||'A thief').slice(0,16);
+    const head=k==='out'?(r.win?`Robbed ${other}`:`Caught at ${other}'s manor`):(r.win?`${other} robbed them`:`Held off ${other}`),team=(Array.isArray(r.team)?r.team:[]).slice(0,3).join(', ');
+    el.innerHTML=`<span><b class="${(k==='out')===!!r.win?'good':'bad'}"></b><small></small></span>`;el.querySelector('b').textContent=head;el.querySelector('small').textContent=supAgo(r.at)+(team?' · '+team:'');
+    const w=document.createElement('button');w.className='btn sm';w.textContent='Watch';
+    if(r.seed==null||!r.base||!cleanBase(r.base))w.disabled=true;else if(r.gv!==GAME_V){w.disabled=true;w.textContent='Old';w.title='Recorded in an older version of the game'}else w.onclick=()=>{sfx('tap');actWatch(x,r,k,other)};el.appendChild(w)};
+  actLastOut(x.id).then(r=>fill('out',r));actLastIn(x.id).then(r=>fill('in',r))}
+function actWatch(x,r,k,other){if(trans||!r||r.seed==null||!r.base)return;const me=ACT.names[x.id]||'Player';
+  SS.setItem('replayFrom','activity');SS.setItem('actFocus',x.id);
+  try{SS.setItem('replay',JSON.stringify({dt:r.dt||1/60,seed:r.seed,ev:raidEvents(r),team:r.team||[],wear:r.wear||null,base:cleanBase(r.base),name:k==='out'?me:other,vs:k==='out'?other:me,win:r.win,drank:typeof r.drank==='number'?r.drank:(x.d.rank|0)}))}catch(e){toast('Could not open that replay');return}
+  panelHold();sfx('whoosh');trans={t:0,phase:'close',retry:true,replay:true,keepPanel:true}}
+function actLook(x){if(trans)return;const b=cleanBase(x.d);if(!b){toast("Couldn't read their manor");return}
+  if(Array.isArray(x.d.traps)&&x.d.traps.some(o=>o&&typeof o.type==='string'&&!TRAP_IDS.has(o.type))){toast('Please refresh to get the latest version');return}
+  SS.setItem('replayFrom','activity');SS.setItem('actFocus',x.id);
+  try{SS.setItem('replay',JSON.stringify({look:true,dt:SIM_DT,seed:(Math.random()*2**31)|0,ev:[],team:[],wear:null,base:b,name:ACT.names[x.id]||'Player',win:false,drank:x.d.rank|0}))}catch(e){return}
+  panelHold();sfx('whoosh');trans={t:0,phase:'close',retry:true,replay:true,keepPanel:true}}
 const QUIT_MUL=1.5;
 function markHeistStart(){HEIST_T0=Date.now();if(TEST_HEIST||REPLAY||(OPP&&OPP.friendly))return;const d=scaledRankDelta(false);if(!d)return;   // offline practice: nothing to lose, no penalty
   prog.set('heistInProgress',{d,opp:String(OPP&&OPP.name||'').replace(/[<>&"]/g,'').slice(0,16),at:Date.now()})}
@@ -13094,7 +13174,7 @@ function rlDraw(LIST,ps,keep){const body=panel.querySelector('.body');if(!body)r
       panelHold();sfx('whoosh');trans={t:0,phase:'close',retry:true,replay:true,keepPanel:true}};if(r.seed==null||!r.base){w=null}else if(!r._cb&&!(r._cb=cleanBase(r.base)?1:-1)||r._cb<0)w.disabled=true;else if(r.gv!==GAME_V){w.disabled=true;w.textContent='Old';w.title='Recorded in an older version of the game'}if(w)row.appendChild(w);else{const sp=document.createElement('span');sp.style.width='64px';row.appendChild(sp)}body.appendChild(row)}if(keep&&card)card.scrollTop=st;applyListFocus('log')}
 function replayEnd(win,ct){sfx(win?'lose':'win');const ov=document.getElementById('endScreen');ov.classList.toggle('lose',!!win);ov.querySelector('.card').classList.toggle('win',!win);delete ov.querySelector('.card').dataset.k;ov.style.display='flex';requestAnimationFrame(()=>ov.classList.add('show'));
   ov.querySelector('h2').textContent=win?'They got away':'Your base held!';setTimeout(()=>endTitle(ov),0);ov.querySelector('p.sub2').textContent=win?`${REPLAY.name} escaped with your treasure.`:`${REPLAY.name}\'s cats were all caught or knocked out.`;
-  ov.querySelector('.chestBox').style.display='none';ov.querySelector('.tapHint').style.display='none';ov.querySelector('.reveal').innerHTML='<div class="testNote">Replay</div>';
+  ov.querySelector('.chestBox').style.display='none';ov.querySelector('.tapHint').style.display='none';ov.querySelector('.reveal').innerHTML='<div class="testNote">Replay</div>';if(REPLAY.vs){ov.querySelector('h2').textContent=win?'Got away!':'Caught!';ov.querySelector('p.sub2').textContent=win?`${REPLAY.name} escaped with ${REPLAY.vs}'s treasure.`:`${REPLAY.name}'s cats were all caught or knocked out.`}
   const row=ov.querySelector('.row');row.innerHTML='';row.appendChild(mkRetryBtn('Watch again',0,()=>{if(trans)return;sfx('whoosh');ov.classList.remove('show');setTimeout(()=>ov.style.display='none',350);trans={t:0,phase:'close',retry:true,replay:true}},'replay'));
   row.appendChild(mkHomeBtn(goHome))}
 function applyTestBase(){applyBase({traps:myTraps,vault:{f:MY_VAULT.f,c:MY_VAULT.c,d:vaultDesign},dogs:MY_DOGS.map(dogOut)})}
@@ -14340,7 +14420,7 @@ async function frScan(mySeq){if(!navigator.mediaDevices||!navigator.mediaDevices
 // a friend link (?f=CODE) opened the game: remember it and add them once we're online and signed in
 try{const m=(location.search||'').match(/[?&]f=([A-Za-z0-9-]+)/);if(m){store.set('frLink',m[1]);const u=location.pathname+location.hash;history.replaceState(null,'',u)}}catch(e){}
 setInterval(()=>{try{if(FR.ready&&!FR.busy&&MODE==='hub'&&!trans&&!finding&&!document.hidden&&!(panel.style.display==='flex'))frSync().catch(()=>{})}catch(e){}},20000);
-document.getElementById('botBtn').addEventListener('click',()=>{try{openBots()}catch(e){}});document.getElementById('supBtn').addEventListener('click',()=>{sfx('tap');try{openSupport()}catch(e){}});
+document.getElementById('botBtn').addEventListener('click',()=>{try{openBots()}catch(e){}});document.getElementById('supBtn').addEventListener('click',()=>{sfx('tap');try{openSupport()}catch(e){}});document.getElementById('actBtn').addEventListener('click',()=>{sfx('tap');try{openActivity()}catch(e){}});
 document.getElementById('frBtn').addEventListener('click',()=>{const d=updateFrDot();openFriends(d.inc&&!d.lst?'add':'list')});
 // ---- leaderboard: the highest-ranked real players' bases ----
 async function openLeaderboard(){
@@ -14393,7 +14473,7 @@ document.getElementById('lbBtn').addEventListener('click',openLeaderboard);updat
 document.getElementById('replayExit').addEventListener('click',e=>{e.stopPropagation();goHome()});
 /* replays get the hub's double-tap zoom: double-tap a spot to ease in on it (this frees the camera, like dragging), double-tap again
    to ease back out to the whole manor. Follow returns to the burglar's view */
-function rpFreeOn(){if(rpFree)return;rpFree=true;const b=document.getElementById('rpFollow');b.style.display='flex';b.animate([{transform:'scale(.6)',opacity:0},{transform:'scale(1.1)',opacity:1},{transform:'scale(1)'}],{duration:260,easing:'ease-out'})}
+function rpFreeOn(){if(rpFree)return;rpFree=true;if(REPLAY&&REPLAY.look)return;const b=document.getElementById('rpFollow');b.style.display='flex';b.animate([{transform:'scale(.6)',opacity:0},{transform:'scale(1.1)',opacity:1},{transform:'scale(1)'}],{duration:260,easing:'ease-out'})}
 document.getElementById('rpFollow').addEventListener('click',e=>{e.stopPropagation();rpFree=false;rpTarget=null;rpGlide=T||1e-6;const b=e.currentTarget;b.animate([{transform:'scale(1)'},{transform:'scale(.6)',opacity:0}],{duration:160,easing:'ease-in'}).onfinish=()=>{if(!rpFree)b.style.display='none'};sfx('tap')});document.getElementById('rpFollow').addEventListener('pointerdown',e=>e.stopPropagation());
 /* free zoom in replays, kept on whatever is under the cursor or between your fingers (mouse wheel, trackpad pinch or a two-finger pinch) */
 function rpZoomAt(f,sx,sy){const w=toWorld(sx,sy);cam.z*=f;clampCam();cam.x=w.x-(sx-SW/2)/cam.z;cam.y=w.y-(sy-SHh/2)/cam.z;clampCam();rpFreeOn();rpTarget=null;camTw={from:{...cam},to:{...cam},t:1,dur:1,vel:null}}
@@ -14448,7 +14528,7 @@ function showWelcome(){try{wlogoDraw();document.fonts&&document.fonts.load('ital
   el.addEventListener('pointerdown',e=>e.stopPropagation());render();el.style.display='flex'}
 // ---- title screen ----
 // the hub "builds itself" the first time you arrive: each button flies in from its own side, staggered
-function buildHubUI(){const H=document.documentElement,info=H.classList.contains('uiInfo'),list=[['profBtn',-60,0,-6],['leagueBar',-70,0,0],['coinPill',-70,0,0],['lbBtn',0,-50,8],['frBtn',0,-50,0],['raidBtn',0,-50,-8],['setBtn',0,-50,10],['evBtn',0,-46,7],['botBtn',24,-36,6],['supBtn',24,-36,-6],
+function buildHubUI(){const H=document.documentElement,info=H.classList.contains('uiInfo'),list=[['profBtn',-60,0,-6],['leagueBar',-70,0,0],['coinPill',-70,0,0],['lbBtn',0,-50,8],['frBtn',0,-50,0],['raidBtn',0,-50,-8],['setBtn',0,-50,10],['evBtn',0,-46,7],['botBtn',24,-36,6],['supBtn',24,-36,-6],['actBtn',24,-36,5],
     ['marketBtn',-70,20,-8],['secBtn',-70,20,6],['teamChips',40,30,0],['teamBtn',0,50,-6],['heistBtn',30,60,4]].filter(([id])=>!(info&&(id==='leagueBar'||id==='coinPill')));
   list.forEach(([id,fx,fy,fr],i)=>{const el=document.getElementById(id);if(!el)return;el.classList.add('ub');el.style.setProperty('--d',(.06*i)+'s');el.style.setProperty('--fx',fx+'px');el.style.setProperty('--fy',fy+'px');el.style.setProperty('--fr',fr+'deg')});
   H.classList.remove('uiPre','uiInfo');H.classList.add('uiBuild');try{sfx('whoosh')}catch(e){}setTimeout(()=>{H.classList.remove('uiBuild');list.forEach(([id])=>{const el=document.getElementById(id);if(el)el.classList.remove('ub')})},1400)}
@@ -14993,7 +15073,7 @@ function updateEscape(dt){
     else if(e.phase==='land'){if(e.cs&&!gameOver&&e.pt>.1)endGame(true,ct);e.x+=e.vx*.35*dt;if(e.pt>=(e.sw?.13:.2)){e.phase='dash';e.pt=0;e.vx=D*(e.sw?220:120)}}
     else if(e.phase==='dash'){e.vx=D*Math.min(e.sw?560:360,Math.abs(e.vx)+(e.sw?1100:700)*dt);e.x+=e.vx*dt;ct.walk+=dt*(14+Math.abs(e.vx)*.04);ct.moving=true;
       if(!gameOver&&e.pt>.35)endGame(true,ct)}}
-  if(!gameOver&&cats.every(c=>(c.arrested&&c.arrested.t>2.2)||(c.fainted&&c.fainted.t>FAINT_DZ+2)))endGame(false)}
+  if(!gameOver&&cats.length&&cats.every(c=>(c.arrested&&c.arrested.t>2.2)||(c.fainted&&c.fainted.t>FAINT_DZ+2)))endGame(false)}
 function escPose(ct){const e=ct.escape,P={sx:1,sy:1,rot:0,piv:0,crouch:0};
   if(e.phase==='run'){P.sneak=true;P.crouch=.55;P.tailA=-2.95;P.tailCurl=.3}   /* exactly the walk between rooms, so stepping out onto the balcony is seamless */
   else if(e.phase==='air'){const up=e.vy<0;P.stretch=1.6;P.tuck=.5;P.sy=1.06;P.sx=.95;P.tailA=-1.8;P.tailCurl=.1;P.earUp=up?0:1;
@@ -15553,8 +15633,8 @@ let drawnN=0;
 const HEV=[];function heistEv(k,ct,name){if(HEV.length<300)HEV.push({k,c:ct&&ct.k?ct.k.name:'',n:name||''})}
 const HST={traps:0,disarms:0,hits:0,woke:new Set(),cp:new Map(),dp:new Map(),cr:false,go:false,first:true,intro:false};
 let hwN=0;const hwPick=a=>a[((++hwN)*2654435761>>>0)%a.length],hwLow=t=>t.charAt(0).toLowerCase()+t.slice(1);
-function heistWatch(){if(MODE!=='heist')return;const say=(pri,txt)=>{if(REPLAY)talkPush(pri,txt)},A=REPLAY&&REPLAY.name||'The thief';
-  if(!HST.intro){HST.intro=true;say(1,`${A} is sizing up your manor…`)}
+function heistWatch(){if(MODE!=='heist'||REPLAY&&REPLAY.look)return;const OWN=REPLAY&&REPLAY.vs?REPLAY.vs+"'s manor":'your manor';const say=(pri,txt)=>{if(REPLAY)talkPush(pri,txt)},A=REPLAY&&REPLAY.name||'The thief';
+  if(!HST.intro){HST.intro=true;say(1,`${A} is sizing up ${OWN}…`)}
   for(const e of HEV.splice(0)){if(e.k==='trap'){HST.traps++;say(2,hwPick([`${e.c} sets off the ${hwLow(e.n)}!`,`Ooh, ${e.c} walks right into the ${hwLow(e.n)}!`,`The ${hwLow(e.n)} gets ${e.c}!`]))}
     else if(e.k==='rail')say(3,hwPick([`The Rail Cannon fires! ${e.c} takes a direct hit.`,`${e.c} jumped right into the cannon's line of fire!`,`BOOM. The Rail Cannon finds ${e.c}.`]));
     else if(e.k==='zap')say(3,hwPick([`Lightning strikes ${e.c}!`,`Zap! ${e.c} gets a jolt from the storm spirit.`,`${e.c} is struck by lightning!`]));
@@ -15574,7 +15654,7 @@ function heistWatch(){if(MODE!=='heist')return;const say=(pri,txt)=>{if(REPLAY)t
     else if(st==='chase'&&ps&&ps!=='chase'&&ps!=='sleep'&&ps!=='wake')say(2,hwPick([`${d.name} is back on the chase!`,`${d.name} picks up the scent!`]));
     else if(st==='chase'&&ps==='wake')say(2,hwPick([`${d.name} gives chase!`,`${d.name} is on the hunt!`]));HST.dp.set(d,st)}
   if(vault.cracking&&!HST.cr){const c=cats.find(k=>k.act&&k.act.type==='crack');say(2,`${c?c.k.name:'A cat'} starts cracking the vault…`)}HST.cr=!!vault.cracking;
-  if(gameOver&&!HST.go){HST.go=true;say(4,gameOver.win?'They got away with it!':'Your manor held!')}}
+  if(gameOver&&!HST.go){HST.go=true;say(4,gameOver.win?'They got away with it!':OWN==='your manor'?'Your manor held!':OWN[0].toUpperCase()+OWN.slice(1)+' held!')}}
 function heistStats(){const G=DOGS.filter(d=>!d.star);return{t:SIMSTEP*SIM_DT,woke:G.filter(d=>HST.woke.has(d)||d.state&&d.state!=='sleep').length,dogs:G.length,traps:HST.traps+HEV.filter(e=>e.k==='trap').length,hits:HST.hits}}
 const TALK={q:[],cur:null,t:0,el:null,on:true};
 function talkPush(pri,txt){TALK.q.push({pri,txt});if(TALK.q.length>4){let mi=0;for(let i=1;i<TALK.q.length;i++)if(TALK.q[i].pri<TALK.q[mi].pri)mi=i;TALK.q.splice(mi,1)}}
@@ -15634,7 +15714,7 @@ function frameRest(dt){
   /* the floating buttons: styles are only written when they change, so the page never has to redo its layout every frame */
   if(MODE==='security'){const b=$id('secTest'),t=Math.round(secBar.getBoundingClientRect().bottom+8)+'px';setSt(b,'top',t);const sl=$id('secSlots');if(sl)setSt(sl,'top',t)}   /* the layout picker sits the same distance under the Security bar as Test heist */
   if(TEST_HEIST){const b=$id('testEdit');setSt(b,'display','flex');b.classList.toggle('off',!!(gameOver||trans||introOn()));setSt(b,'top',Math.round(Math.max(safeTop+10,mmH()*mmE+8))+'px')}
-  if(REPLAY){const b=$id('replayBar');setSt(b,'display','flex');b.classList.toggle('off',!!trans||introOn()||document.documentElement.classList.contains('booting'));const bt=Math.round(Math.max(safeTop+10,mmH()*mmE+8));setSt(b,'top',bt+'px');const fb=$id('rpFollow');if(b._bh==null||b._bt!==bt){b._bt=bt;b._bh=b.offsetHeight}setSt(fb,'top',(bt+b._bh+10)+'px');if(trans||gameOver)fb.style.display='none';else if(rpFree&&fb.style.display==='none')fb.style.display='flex'}else{const fb=$id('rpFollow');if(fb.style.display!=='none')fb.style.display='none'}
+  if(REPLAY){const b=$id('replayBar');setSt(b,'display','flex');b.classList.toggle('off',!!trans||introOn()||document.documentElement.classList.contains('booting'));const bt=Math.round(Math.max(safeTop+10,mmH()*mmE+8));setSt(b,'top',bt+'px');const fb=$id('rpFollow');if(b._bh==null||b._bt!==bt){b._bt=bt;b._bh=b.offsetHeight}setSt(fb,'top',(bt+b._bh+10)+'px');if(trans||gameOver)fb.style.display='none';else if(rpFree&&!REPLAY.look&&fb.style.display==='none')fb.style.display='flex'}else{const fb=$id('rpFollow');if(fb.style.display!=='none')fb.style.display='none'}
 }
 function drawSkillGlyph(c,bx,by,ps){
     c.fillStyle='#fff';c.strokeStyle='#fff';c.lineWidth=1.6;c.lineCap='round';
@@ -16075,7 +16155,7 @@ function drawOppBanner(c){const now=performance.now(),dt=Math.min(.05,(now-(oppB
   if(on!==oppBOn){if(!on)oppBE=Math.sqrt(Math.max(0,Math.min(1,oppBX)));else{let lo=0,hi=.62;for(let i=0;i<20;i++){const m=(lo+hi)/2;if(bo(m)<oppBX)lo=m;else hi=m}oppBE=oppBX>=1?.62:lo}oppBOn=on}
   oppBE=Math.max(0,Math.min(1,oppBE+(on?dt/.6:-dt/.28)));if(oppBE<=0||!has){oppBX=0;return}
   const e=on?bo(oppBE):oppBE*oppBE;oppBX=e;
-  let t1,t1b='',t2;if(REPLAY){t1=REPLAY.name||'A thief';t1b=' robbed you';t2='REPLAY'}else if(TEST_HEIST){t1='Your manor';t2='TEST HEIST · NO REWARDS'}
+  let t1,t1b='',t2;if(REPLAY&&REPLAY.look){t1=REPLAY.name||'Player';t1b="'s defense";t2='DEFENSE'}else if(REPLAY&&REPLAY.vs){t1=REPLAY.name||'A thief';t1b=' robbing '+REPLAY.vs;t2='REPLAY'}else if(REPLAY){t1=REPLAY.name||'A thief';t1b=' robbed you';t2='REPLAY'}else if(TEST_HEIST){t1='Your manor';t2='TEST HEIST · NO REWARDS'}
   else{const r=typeof OPP.rank==='number'?OPP.rank:0;t1=OPP.name||'Rival';t1b='’s manor';t2=`${OPP.friendly?'FRIENDLY HEIST · ':isPractice()?'PRACTICE · ':''}RANK ${r} · ${leagueTitle(r).toUpperCase()}`;
     if(OPP.revenge&&OPP.revenge.length){const at=OPP.revengeAt,wn=!at?'RECENTLY':Date.now()-at<864e5*2&&new Date(at).getDate()!==new Date().getDate()?'YESTERDAY':timeAgo(at).toUpperCase();t2=`THEY ROBBED YOU ${wn} · RANK ${r}`}}
   bannerArt(c,e,t1,t1b,t2,safeTop+12);
@@ -16297,7 +16377,9 @@ let refitT=[];function refitSoon(){refitT.forEach(clearTimeout);refitT=[0,250,70
 setTimeout(()=>{try{resize();applyLayoutVars()}catch(e){}},1600);   // settles + records this orientation's safe-area insets
 mkPuff();resize();lastSz=innerWidth+'x'+innerHeight+'@'+(devicePixelRatio||1);initCam();
 hint.style.display='none';applyLayoutVars();drawTeamChips();hubCamApply();Object.assign(cam,hubT);
-if(location.hash==='#replay'&&!REPLAY){location.hash='home';location.reload()}   // the replay's data didn't survive the reload: go home instead of sitting on a blank 'booting' screen
+if(location.hash==='#replay'&&!REPLAY){location.hash='home';location.reload()}
+if(REPLAY&&REPLAY.look){try{const b=document.getElementById('replayBar');for(const n of b.childNodes)if(n.nodeType===3&&n.textContent.trim()==='REPLAY')n.textContent='DEFENSE';const sp=document.getElementById('rpSpeed');if(sp)sp.style.display='none'}catch(e){}}   /* looking round a saved defense: no speed to change, nobody to follow */
+if(location.hash==='#home'&&SS.getItem('openActivity')){const f=SS.getItem('openActivity');SS.removeItem('openActivity');let n=0;const go=()=>{if(ONLINE&&MYID&&isRS()){try{openActivity(f==='1'?null:f)}catch(e){}}else if(++n<40)setTimeout(go,300)};setTimeout(go,400)}   /* back from a replay or a defense: the activity monitor opens again on that player */   // the replay's data didn't survive the reload: go home instead of sitting on a blank 'booting' screen
 else if(REPLAY){team.splice(0,team.length,...REPLAY.team.filter(n=>COATS.some(k=>k.name===n)));startHeist(true);trans={t:0,phase:'hold',retry:true,short:true,hold:.55}}
 else if(location.hash==='#heist'&&!TEST_HEIST&&prog.get('heistInProgress',null)){location.hash='home';location.reload()}   // refreshed mid-heist: back home (the penalty is applied there), not a free restart
 else if(AISIM){try{const tm=JSON.parse(SS.getItem('aiTeam')||'null');if(tm)team.splice(0,team.length,...tm.filter(n=>COATS.some(k=>k.name===n)))}catch(e){}
