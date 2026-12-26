@@ -4320,7 +4320,8 @@ function capeKnot(c,x,y,lw,sw,sc){c.save();c.translate(x,y);c.scale(sc,sc);const
   c.beginPath();c.moveTo(-.022,-.006);c.quadraticCurveTo(0,.014,.024,-.004);c.lineWidth=.006;c.strokeStyle=CAPE.ropeD;c.stroke();c.restore()}
 /* one piece of the cape's cloth: weathered olive wool, the lower half in shadow, soft folds, a sheen along the top, a rust-red patch sewn on with
    big cream cross-stitches, a darned tear, the dark lining where the back corner flips up, the outline, and loose threads off the hem's points */
-function capeCloth(c,path,hem,K){const px=K.sz?K.sz*K.ppu:999,fine=px>=58;path();c.fillStyle=CAPE.base;c.fill();
+function capeCloth(c,path,hem,K){const px=K.sz?K.sz*K.ppu:999,fine=px>=58,OW=K.lw*(px<80?1.75:px<150?1.35:1);
+  path();c.lineWidth=OW*1.45;c.lineJoin='round';c.strokeStyle=OUT;c.stroke();path();c.fillStyle=CAPE.base;c.fill();
   c.save();path();c.clip();
   if(K.lining){c.beginPath();c.moveTo(...K.lining[0]);c.lineTo(...K.lining[1]);c.lineTo(...K.lining[2]);c.closePath();c.fillStyle=CAPE.lining;c.fill()}
   c.fillStyle=K.sz?'rgba(40,30,16,.26)':'rgba(40,30,16,.4)';c.beginPath();c.ellipse(...K.shadeE,0,0,7);c.fill();if(K.sz&&K.box)catShade(c,...K.box,K.sz,K.ppu,.7);
@@ -4330,7 +4331,7 @@ function capeCloth(c,path,hem,K){const px=K.sz?K.sz*K.ppu:999,fine=px>=58;path()
     c.beginPath();c.moveTo(...Q[0]);for(let i=1;i<4;i++)c.lineTo(...Q[i]);c.closePath();c.lineWidth=K.lw*.7;c.strokeStyle=OUT;c.stroke();
     if(fine){c.strokeStyle=CAPE.stitch;c.lineWidth=.0075;for(let i=0;i<4;i++){const a=Q[i],b=Q[(i+1)%4];for(const u of [.3,.7]){const x=a[0]+(b[0]-a[0])*u,y=a[1]+(b[1]-a[1])*u,d=.01;c.beginPath();c.moveTo(x-d,y-d);c.lineTo(x+d,y+d);c.moveTo(x+d,y-d);c.lineTo(x-d,y+d);c.stroke()}}}}
   if(K.darn&&fine){const [x0,y0,x1,y1]=K.darn,L=Math.hypot(x1-x0,y1-y0)||1,nx=-(y1-y0)/L,ny=(x1-x0)/L;c.beginPath();for(let i=0;i<=7;i++){const u=i/7,o=(i%2?1:-1)*.011;c.lineTo(x0+(x1-x0)*u+nx*o,y0+(y1-y0)*u+ny*o)}c.strokeStyle='rgba(234,220,180,.75)';c.lineWidth=.0065;c.stroke()}
-  c.restore();path();c.lineWidth=K.lw*(px<80?1.75:px<150?1.35:1);c.lineJoin='round';c.strokeStyle=OUT;c.stroke();   /* small on screen (a heist, the hub), the cape's outline is drawn heavier so it matches the cat's doubled-up outlines */
+  c.restore();path();c.lineWidth=Math.min(OW*.5,K.lw*.6);c.lineJoin='round';c.strokeStyle=OUT;c.stroke();   /* small on screen (a heist, the hub), the outline is heavier so it matches the cat's doubled-up outlines */
   if(fine){c.lineCap='round';c.strokeStyle=CAPE.deep;c.lineWidth=.0075;for(const i of K.threads){const p=hem[i];if(!p)continue;const w=Math.sin(K.t*2.2+i*1.7)*.008;c.beginPath();c.moveTo(p[0],p[1]);c.quadraticCurveTo(p[0]-.008+w,p[1]+.02,p[0]+.004+w*1.7,p[1]+.046);c.stroke()}}}
 /* the ragged hem: torn into uneven points, rippling as a wave runs along it; at a run the back streams out and lifts */
 function capeHem(H0,Y,w,amp,fo){const n=H0.length;return H0.map(([x,y],i)=>{const back=1-i/(n-1);return[x-fo*back*1.05,Y+y+Math.sin(w-i*.62)*amp*(.4+.6*back)-fo*back*.24]})}
@@ -4851,7 +4852,7 @@ const OUTFIT_ART={
   cape:{
     /* on a cat: over the shoulders and down its back (under the loot bundle and its strap, which stay on top) */
     catBody(c,o){const {mov,ph,tt,lw,sneak}=o,w=mov?ph*2:tt*1.2,amp=mov?.022:.008,fo=mov?(sneak?.035:.075):0;
-      const hem=capeHem([[-.41,.17],[-.355,.105],[-.33,.185],[-.27,.115],[-.235,.175],[-.17,.1],[-.13,.16],[-.07,.095],[-.035,.14],[.03,.085],[.07,.12],[.125,.065]],0,w,amp,fo),n=hem.length;
+      const hem=capeHem([[-.405,.168],[-.37,.142],[-.33,.185],[-.27,.115],[-.235,.175],[-.17,.1],[-.13,.16],[-.07,.095],[-.035,.14],[.03,.085],[.07,.12],[.125,.065]],0,w,amp,fo),n=hem.length;
       const path=()=>{c.beginPath();c.moveTo(.17,-.175);c.quadraticCurveTo(0,-.285,-.28,-.155);c.quadraticCurveTo(-.37-fo*.5,-.02,hem[0][0],hem[0][1]);for(let i=1;i<n;i++)c.lineTo(hem[i][0],hem[i][1]);c.quadraticCurveTo(.2,-.02,.17,-.175);c.closePath()};
       capeCloth(c,path,hem,{lw,t:tt,sz:o.sz,ppu:o.ppu,box:[-.48,-.3,.7,.52],shadeE:[-.13,.2,.42,.13],folds:[[.06,-.22,.04,-.05,.03,.09],[-.09,-.24,-.12,-.05,-.13,.12],[-.22,-.19,-.27,-.02,-.29,.14]],sheen:[.12,-.21,-.03,-.27,-.22,-.18],
         patch:[[-.25,-.075],[-.16,-.09],[-.145,0],[-.235,.015]],darn:[.03,-.105,.085,-.025],lining:fo?[[-.28,-.155],hem[0],hem[2]]:null,threads:[2,6,10]})},
@@ -4860,7 +4861,7 @@ const OUTFIT_ART={
       c.beginPath();c.moveTo(-.16,.19);c.quadraticCurveTo(-.03,.315,.05,.29);c.quadraticCurveTo(.13,.27,.2,.17);ropeStroke(c,lw,.026);capeKnot(c,.05,.292,lw,sw,1)},
     /* on a standing dog: from the collar over its back to the rump, the tail curling out from under it */
     dogStand(c,o){const {bodyY:Y,mov,ph,lw}=o,w=mov?ph*2:T*1.2,amp=mov?.024:.008,fo=mov?.08:0;
-      const hem=capeHem([[-.42,.13],[-.37,.07],[-.33,.15],[-.27,.08],[-.22,.14],[-.15,.075],[-.1,.13],[-.03,.07],[.02,.115],[.09,.06],[.14,.1],[.21,.045]],Y,w,amp,fo),n=hem.length;
+      const hem=capeHem([[-.415,.128],[-.38,.103],[-.33,.15],[-.27,.08],[-.22,.14],[-.15,.075],[-.1,.13],[-.03,.07],[.02,.115],[.09,.06],[.14,.1],[.21,.045]],Y,w,amp,fo),n=hem.length;
       const path=()=>{c.beginPath();c.moveTo(.21,Y-.13);c.quadraticCurveTo(-.02,Y-.255,-.31,Y-.09);c.quadraticCurveTo(-.4-fo*.5,Y,hem[0][0],hem[0][1]);for(let i=1;i<n;i++)c.lineTo(hem[i][0],hem[i][1]);c.quadraticCurveTo(.27,Y-.03,.21,Y-.13);c.closePath()};
       capeCloth(c,path,hem,{lw,t:T,sz:o.sz,ppu:o.ppu,box:[-.5,Y-.27,.8,.45],shadeE:[-.1,Y+.16,.46,.12],folds:[[.1,Y-.18,.08,Y-.04,.07,Y+.08],[-.06,Y-.22,-.09,Y-.04,-.1,Y+.1],[-.22,Y-.17,-.26,Y-.02,-.28,Y+.12]],sheen:[.15,Y-.19,-.02,Y-.25,-.24,Y-.13],
         patch:[[-.24,Y-.08],[-.15,Y-.095],[-.135,Y-.005],[-.225,Y+.01]],darn:[.06,Y-.1,.12,Y-.03],lining:fo?[[-.31,Y-.09],hem[0],hem[2]]:null,threads:[2,6,10]});
