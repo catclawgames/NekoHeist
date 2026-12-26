@@ -15865,7 +15865,7 @@ async function botRaid(i,target){const B=BOTS[i],f=await botFB(i),base=cleanBase
   const seed=(Math.random()*2**31)|0,r0=await botSimRun(base,seed,B.team,botP(i));if(!r0||!r0.rec)throw new Error('The bot could not finish the heist');
   const r=JSON.parse(JSON.stringify(r0));   /* the result was made inside the hidden page: copy it into this page's own objects, or Firestore refuses its arrays */
   const id=f.uid+'_'+Date.now().toString(36),doc={attacker:f.uid,attackerName:B.name,defender:target.id,win:!!r.win,at:Date.now(),arank:B.rank,drank:typeof target.data.rank==='number'?target.data.rank:B.rank,
-    league:B.league,dormant:false,seed:r.rec.seed,dt:r.rec.dt,ev:JSON.stringify(r.rec.ev),team:r.rec.team,base,v:1,gv:GAME_V};
+    league:B.league,dormant:false,seed:r.rec.seed,dt:r.rec.dt,ev:JSON.stringify(r.rec.ev),team:r.rec.team,base,v:1,gv:GAME_V,tr:typeof r.tr==='string'?r.tr:'',ar:Array.isArray(r.ar)?r.ar.slice(0,6):[],caught:r.caught|0};
   await f.fs.setDoc(f.fs.doc(f.db,'raids/'+id),fbData(doc));try{await botPublish(i)}catch(e){}
   const rec=prog.get('botRec',{}),k=B.name;rec[k]=rec[k]||{w:0,l:0};rec[k][doc.win?'w':'l']++;prog.set('botRec',rec);return doc}   /* each bot's running record, to judge its difficulty by */
 function botWatch(doc){SS.removeItem('replayFrom');try{SS.setItem('replay',JSON.stringify({dt:doc.dt||1/60,tl:+doc.tl||0,seed:doc.seed,ev:raidEvents(doc),team:doc.team||[],wear:doc.wear||null,base:cleanBase(doc.base),name:doc.attackerName,win:doc.win,drank:doc.drank}))}catch(e){}
@@ -16103,7 +16103,7 @@ function talkTick(dt){if(!REPLAY)return;if(!TALK.el){TALK.on=store.get('rpTalk',
 /* ---- what a break-in leaves behind: while a heist plays, the attacker's game notes where each cat went (each room, and where in it they came
    in and left), the traps they set off, where dogs caught them or they fainted, and how the vault went. It goes with the break-in as text,
    like the replay, and the defender's manor shows the aftermath ---- */
-let TRACE=null;const traceOn=()=>!REPLAY&&!AISIM&&MODE==='heist';
+let TRACE=null;const traceOn=()=>!REPLAY&&MODE==='heist';   /* the bots' heists (run hidden) keep a route too, so a bot's break-in leaves its remnants */
 function traceTick(){if(!traceOn())return;if(!TRACE)TRACE={p:{},t:[],a:[],x:[]};
   for(const ct of cats){if(!ct.cell||ct.escape||isOut(ct))continue;const v=vcellOf(ct),x=Math.round(catWorldPos(ct).x-cellX0(v.c)),n=ct.k.name,L=TRACE.p[n]||(TRACE.p[n]=[]),l=L[L.length-1];
     if(l&&l[0]===v.f&&l[1]===v.c)l[3]=x;else if(L.length<60)L.push([v.f,v.c,x,x])}}
@@ -16833,7 +16833,7 @@ else if(REPLAY){team.splice(0,team.length,...REPLAY.team.filter(n=>COATS.some(k=
 else if(location.hash==='#heist'&&!TEST_HEIST&&prog.get('heistInProgress',null)){location.hash='home';location.reload()}   // refreshed mid-heist: back home (the penalty is applied there), not a free restart
 else if(AISIM){try{const tm=JSON.parse(SS.getItem('aiTeam')||'null');if(tm)team.splice(0,team.length,...tm.filter(n=>COATS.some(k=>k.name===n)))}catch(e){}
   try{const pp=JSON.parse(SS.getItem('aiP')||'null');NOSK=!!(pp&&pp.noSk);if(pp)AIBOT.P=Object.assign(JSON.parse(JSON.stringify(AI_DEF)),pp)}catch(e){}
-  startHeist(true);trans=null;document.documentElement.className='';const res=AIBOT.runNow();res.rec=REC?{seed:REC.seed,ev:REC.ev,dt:SIM_DT,team:cats.map(c=>c.k.name)}:null;window.__aiResult=res}   /* a raid bot's heist: play it out at once and leave the result for the page that asked */
+  startHeist(true);trans=null;document.documentElement.className='';const res=AIBOT.runNow();res.rec=REC?{seed:REC.seed,ev:REC.ev,dt:SIM_DT,team:cats.map(c=>c.k.name)}:null;res.tr=traceOut();res.ar=cats.filter(c=>c.arrested&&c.arrested.dog).map(c=>({d:String(c.arrested.dog).slice(0,20),c:c.k.name}));res.caught=cats.filter(c=>isOut(c)).length;window.__aiResult=res}   /* a raid bot's heist: play it out at once and leave the result for the page that asked */
 else if(location.hash==='#heist'||TEST_HEIST){startHeist(true);const nxt=!TEST_HEIST&&SS.getItem('nextTx');SS.removeItem('nextTx');trans=nxt?{t:0,phase:'hold',retry:true,next:true,hold:.3,tau:(()=>{const v=parseFloat(SS.getItem('nxTau'));SS.removeItem('nxTau');return isFinite(v)&&v>=0&&v<20?v:null})()}:{t:0,phase:'hold',retry:true,short:true,hold:TEST_HEIST?.55:.8}}   // a real heist lingers on "Robbing X's manor" a moment longer
 if(location.hash==='#home'&&!SS.getItem('openRaidLog')&&!SS.getItem('openFriends'))SS.removeItem('listFocus');
 if(location.hash==='#home'&&SS.getItem('openRaidLog')){SS.removeItem('openRaidLog');setTimeout(()=>{try{openRaidLog()}catch(e){}},400)}
