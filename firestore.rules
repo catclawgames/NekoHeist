@@ -7,6 +7,8 @@ rules_version = '2';
 //  codes/{code}           friend code -> uid. Made once by its owner, never changed.
 //  freq/{from_to}         a friend request / instant add / removal from one player to another. Only the two of them can see it.
 //  fraids/{att_def}       the last friendly (no-rank) heist by one friend on another's manor, with the replay. Only the two of them can see it.
+//  events/{id}            scheduled events (Gold Rush, the public playtest...): {type, start, end, mult}. Everyone signed in reads; only the Firebase console writes.
+//  votes/{uid}            a player's answers to event polls, {p:{poll:'up'|'down'}, at}. Everyone signed in reads (for the totals); only the owner writes.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
@@ -75,6 +77,19 @@ service cloud.firestore {
         && pairId == request.auth.uid + '_' + request.resource.data.defender
         && request.resource.data.win is bool;
       allow delete: if signedIn() && (resource.data.defender == request.auth.uid || resource.data.attacker == request.auth.uid);
+    }
+
+    match /events/{id} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    match /votes/{uid} {
+      allow read: if signedIn();
+      allow create, update: if isMe(uid)
+        && request.resource.data.keys().hasOnly(['p', 'at'])
+        && request.resource.data.p is map && request.resource.data.p.size() <= 20;
+      allow delete: if isMe(uid);
     }
 
     match /data/users/{uid}/{rest=**} {
