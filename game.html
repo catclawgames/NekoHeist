@@ -122,7 +122,14 @@ window.NEKO_FIREBASE = null;
   #welcome .wnext{transition:transform .08s}#welcome .wnext:hover{transform:translateY(-1px)}
   /* a card layered over the panel (a friend's profile over the friends list) */
   #panel .pLayer{position:absolute;inset:0;z-index:20;isolation:isolate;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(8,10,24,.58);animation:plFade .2s ease-out both}
-  #panel .pLayer>.card{animation:plIn .32s cubic-bezier(.2,1.4,.4,1) both;box-shadow:inset 0 3px 0 rgba(255,220,160,.25),0 8px 0 #17120e,0 18px 40px rgba(0,0,0,.55)}
+  /* the ✕ sits outside the scrolling card (in a wrapper that pops in with it): a phone swallows a tap on anything inside a list that's still
+   gliding, so a ✕ inside the scroller missed taps mid-scroll. Outside it, it answers like the handbook's */
+#panel .cw{position:relative;width:384px;max-width:100%;min-width:0;display:flex;flex-direction:column;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+#panel .cw>.card{width:auto;min-width:0;animation:none}
+#panel .cw>.x{top:12px;right:12px}
+#panel .pLayer>.cw{animation:plIn .32s cubic-bezier(.2,1.4,.4,1) both}#panel .pLayer.out>.cw{animation:plOut .2s ease-in both}
+#panel .pLayer>.cw>.card{box-shadow:inset 0 3px 0 rgba(255,220,160,.25),0 8px 0 #17120e,0 18px 40px rgba(0,0,0,.55)}
+#panel .pLayer>.card{animation:plIn .32s cubic-bezier(.2,1.4,.4,1) both;box-shadow:inset 0 3px 0 rgba(255,220,160,.25),0 8px 0 #17120e,0 18px 40px rgba(0,0,0,.55)}
   #panel .pLayer.out{animation:plFade .2s ease-in reverse both}#panel .pLayer.out>.card{animation:plOut .2s ease-in both}
   @keyframes plFade{from{opacity:0}}@keyframes plIn{from{opacity:0;transform:translateY(26px) scale(.94)}}@keyframes plOut{to{opacity:0;transform:translateY(18px) scale(.96)}}
   #panel .card{position:relative;width:min(340px,100%);max-height:74vh;overflow:auto;background:linear-gradient(var(--wA,#4e341b),var(--wB,#2b1d11));border:4px solid #17120e;border-radius:18px;box-shadow:inset 0 3px 0 rgba(255,220,160,.25),0 8px 0 #17120e;
@@ -13409,7 +13416,7 @@ const panel=document.getElementById('panel');
    "Loading…"; when the real rows arrive they rise into place one after another, and the card glides to its new height */
 const SKEL=(n,msg)=>`<div class="skel">${msg?`<p class="muted">${msg}</p>`:''}${'<i></i>'.repeat(n)}</div>`;
 function panelEnter(box){if(!box)return;[...box.children].forEach((e,i)=>e.style.setProperty('--i',Math.min(i,8)));box.classList.remove('enter');void box.offsetWidth;box.classList.add('enter');box._eAt=performance.now();clearTimeout(box._et);box._et=setTimeout(()=>box.classList.remove('enter'),1000)}
-function openPanel(title,html){panel.querySelectorAll('.pLayer').forEach(e=>e.remove());const same=panel.style.display==='flex'&&panel.querySelector('h2').textContent===title;panel.dataset.k={Leaderboard:'lb','Defense log':'log',Friends:'fr',Profile:'prof'}[title]||'';panel._back=null;panel._seq=(panel._seq||0)+1;modalOpen=true;panel.querySelector('h2').textContent=title;panel.querySelector('.body').innerHTML=html;panel.style.display='flex';const card=panel.querySelector('.card');if(!same){card.style.animation='none';void card.offsetWidth;card.style.animation=''}card._h=card.offsetHeight}
+function openPanel(title,html){panel.querySelectorAll('.pLayer').forEach(e=>e.remove());const same=panel.style.display==='flex'&&panel.querySelector('h2').textContent===title;panel.dataset.k={Leaderboard:'lb','Defense log':'log',Friends:'fr',Profile:'prof'}[title]||'';panel._back=null;panel._seq=(panel._seq||0)+1;modalOpen=true;panel.querySelector('h2').textContent=title;panel.querySelector('.body').innerHTML=html;panel.style.display='flex';const card=panel.querySelector('.card');if(!same){const an=card.parentElement.classList.contains('cw')?card.parentElement:card;an.style.animation='none';void an.offsetWidth;an.style.animation=''}card._h=card.offsetHeight}
 /* the size change is done without re-laying-out the card every frame (that was choppy with a tall list): the card takes its new size
    at once, and a clip reveals it from the old size while it slides into place; a copy of the card's bottom edge rides along the
    clipped edge so the card always looks whole. Only transform and clip animate */
@@ -13678,25 +13685,14 @@ function hubCatsReact(kind){if(MODE!=='hub')return;hubDogsReact(kind);hubCats.fo
 setTimeout(()=>{try{const sh=mkEl.querySelector('.shop'),pin=sh&&sh.querySelector('.xPin');if(!pin)return;const b=document.createElement('div');b.className='bal balPin';pin.appendChild(b);
   const hd=sh.querySelector('.mk-head');sh.addEventListener('scroll',()=>{const on=sh.scrollTop>hd.offsetTop+hd.offsetHeight-24;if(on!==b.classList.contains('on'))b.classList.toggle('on',on)},{passive:true})}catch(e){}},0);
 document.querySelectorAll('.x').forEach(x=>{let t0=null;x.addEventListener('touchstart',e=>{const p=e.touches[0];t0={x:p.clientX,y:p.clientY}},{passive:true});
-  x.addEventListener('touchend',e=>{const p=e.changedTouches[0];if(t0&&Math.hypot(p.clientX-t0.x,p.clientY-t0.y)<14&&performance.now()-xPressT>600){e.preventDefault();x.click()}t0=null})});
-/* a tap on a menu that's still gliding from a swipe only stops the scroll (as usual), except on the ✕: that still closes it. The phone
-   swallows the click of a tap that stopped a glide, so the ✕ is armed when pressed and closes when the finger lifts (on release, like
-   every other button), as long as it didn't slide off; a drag that turns into a scroll cancels it */
-var xPressT=-1e9;{let scrollT=-1e9,xP=null,arm=null;addEventListener('scroll',()=>{scrollT=performance.now()},{capture:true,passive:true});
-  const press=e=>{const x=e.target.closest&&e.target.closest('.x'),now=performance.now();if(!x||now-scrollT>160||now-xPressT<600){if(!x)arm=null;return}
-    const p=e.touches?e.touches[0]:e;if(!arm||arm.x!==x||now-arm.t>300)arm={x,cx:p.clientX,cy:p.clientY,t:now}};
-  const release=e=>{if(!arm)return;const a=arm;arm=null;const p=e.changedTouches?e.changedTouches[0]:e;
-    if(!p||Math.hypot(p.clientX-a.cx,p.clientY-a.cy)>=14||performance.now()-xPressT<600)return;xPressT=performance.now();xP=a.x;a.x.click()};
-  addEventListener('touchstart',press,{capture:true,passive:true});addEventListener('pointerdown',press,true);
-  addEventListener('touchend',release,{capture:true,passive:true});addEventListener('pointerup',release,true);
-  /* iPhones can end the tap that stops a glide with a 'cancel' instead of a normal lift. Still the ✕ if the menu then stays still (a
-     finger that went on to drag the list keeps it scrolling, and that isn't a close) */
-  const cancel=()=>{if(!arm)return;const a=arm;arm=null;if(performance.now()-a.t>1500)return;setTimeout(()=>{if(performance.now()-scrollT<70||performance.now()-xPressT<600||!a.x.isConnected||!a.x.offsetParent)return;xPressT=performance.now();xP=a.x;a.x.click()},90)};
-  addEventListener('touchcancel',cancel,true);addEventListener('pointercancel',cancel,true);
-  addEventListener('click',e=>{if(e.isTrusted&&performance.now()-xPressT<700&&e.target.closest&&e.target.closest('.x')===xP){e.stopPropagation();e.preventDefault()}},true)}
+  x.addEventListener('touchend',e=>{const p=e.changedTouches[0];if(t0&&Math.hypot(p.clientX-t0.x,p.clientY-t0.y)<14){e.preventDefault();x.click()}t0=null})});
+/* the ✕ sits outside the scrolling part of its window, so a tap on it counts even while the list is still gliding: no timers needed */
 (function pinCloseBtns(){document.querySelectorAll('.x').forEach(x=>{const box=x.parentElement;if(!box||box.classList.contains('xPin'))return;const cs=getComputedStyle(box);if(!/(auto|scroll)/.test(cs.overflowY))return;
   const pt=parseFloat(cs.paddingTop)||0,pr=parseFloat(cs.paddingRight)||0,pl=parseFloat(cs.paddingLeft)||0,top=parseFloat(getComputedStyle(x).top)||8,w=document.createElement('div');
   w.className='xPin';w.style.top='0px';w.style.marginRight=(-pr)+'px';w.style.marginLeft=(-pl)+'px';box.insertBefore(w,box.firstChild);w.appendChild(x);x.style.top=(top-pt)+'px'})})();
+function liftX(card){try{if(!card||card.parentElement.classList.contains('cw'))return;const x=card.querySelector(':scope>.x,:scope>.xPin>.x');if(!x)return;const pin=x.parentElement.classList.contains('xPin')?x.parentElement:null;
+  const w=document.createElement('div');w.className='cw';card.parentNode.insertBefore(w,card);w.appendChild(card);w.appendChild(x);x.style.top='';if(pin)pin.remove()}catch(e){}}
+liftX(document.querySelector('#panel>.card'));
 function escHtml(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.remove('show');void el.offsetWidth;el.classList.add('show')}
 // ---- Results: chest reward, rank change, promotion / demotion ----
@@ -14202,7 +14198,7 @@ function frCopy(t,msg){const done=()=>{toast(msg);sfx('tick')};try{navigator.cli
 /* a card in its own layer over the open panel: the panel underneath stays as it is (scrolled where it was), dimmed behind, and closing the
    layer just uncovers it. Inside #panel, so it is styled exactly like the panel's own card */
 function panelLayer(title,html){panel.querySelectorAll('.pLayer').forEach(e=>e.remove());const L=document.createElement('div');L.className='pLayer';
-  L.innerHTML=`<div class="card"><button class="x" aria-label="Close">✕</button><h2></h2><div class="body">${html}</div></div>`;L.querySelector('h2').textContent=title;panel.appendChild(L);
+  L.innerHTML=`<div class="card"><button class="x" aria-label="Close">✕</button><h2></h2><div class="body">${html}</div></div>`;L.querySelector('h2').textContent=title;panel.appendChild(L);liftX(L.querySelector('.card'));
   L._close=()=>{if(L._closing)return;L._closing=true;L.classList.add('out');setTimeout(()=>L.remove(),200)};
   L.addEventListener('pointerdown',e=>{L._bd=e.target===L});
   L.addEventListener('click',e=>{if(e.target.closest('.x')||(e.target===L&&L._bd)){e.stopPropagation();L._close()}});return L}
