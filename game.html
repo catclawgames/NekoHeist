@@ -12575,6 +12575,9 @@ function supAgo(t){t=+t||0;if(!t)return'never';const m=Math.max(0,Math.round((Da
 async function openSupport(){if(!isRS())return;openPanel('Support','<input id="supQ" class="supQ" placeholder="Search players by name" autocomplete="off" spellcheck="false"><p class="muted" id="supNote" style="margin:7px 0 8px">Loading players…</p><div id="supList" class="supList"></div>');panel.dataset.k='sup';
   const sq=panel._seq,note=t=>{const e=document.getElementById('supNote');if(e)e.textContent=t};let rows=[];
   try{const r=await withTimeout(ONLINE.collection('bases').limit(1000).get(),10000);rows=(r.docs||[]).map(d=>({id:String(d.id),d:(typeof d.data==='function'?d.data():d.data)||{}}))}catch(e){note('Could not load players: '+(e&&e.message||e));return}
+  if(panel._seq!==sq)return;
+  {let ids=store.get('botUids',[]);if(!Array.isArray(ids))ids=[];try{const got=await Promise.all(BOTS.map((_,i)=>withTimeout(botFB(i),4000).then(f=>f&&f.uid).catch(()=>null)));const all=[...new Set([...ids,...got.filter(Boolean)])];if(all.length!==ids.length)store.set('botUids',all);ids=all}catch(e){}
+    const bs=new Set(ids);rows=rows.filter(x=>!bs.has(x.id))}
   if(panel._seq!==sq)return;rows.sort((a,b)=>(+b.d.updated||0)-(+a.d.updated||0));
   const q=document.getElementById('supQ'),list=document.getElementById('supList');
   const draw=()=>{if(!list.isConnected)return;const s=q.value.trim().toLowerCase();list.innerHTML='';let n=0,shown=0;
@@ -15377,6 +15380,7 @@ const agoTxt=t=>{const m=Math.max(1,Math.round((Date.now()-t)/6e4));return m<60?
 async function openBots(){if(!isRS())return;openPanel('Raid bots','<p class="muted" id="botMsg" style="margin:4px 0 10px">Getting the bots ready…</p><div id="botList"></div>');
   const msg=t=>{const e=document.getElementById('botMsg');if(e)e.textContent=t},list=()=>document.getElementById('botList');
   let ids=[];try{for(let i=0;i<BOTS.length;i++)ids.push(await botPublish(i))}catch(e){msg('Could not sign the bots in: '+(e&&e.message||e));return}
+  try{store.set('botUids',[...new Set([...(store.get('botUids',[])||[]),...ids])])}catch(e){}
   msg('Saving your manor…');let pubWarn='';try{await publishNow()}catch(e){pubWarn='⚠ Your newest defense did not save ('+(e&&e.message||e)+'), so bots will raid the last one that did. '}   /* the bots always meet the defense you just set */
   msg('Loading players active in the last 7 days…');let rows=[];
   try{const r=await ONLINE.collection('bases').where('updated','>',Date.now()-7*864e5).limit(500).get();rows=(r.docs||[]).map(d=>({id:d.id,data:d.data()})).filter(x=>x.data&&!ids.includes(x.id))}catch(e){msg('Could not load players: '+(e&&e.message||e));return}
