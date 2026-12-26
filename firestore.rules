@@ -104,7 +104,7 @@ service cloud.firestore {
       allow create: if isSupport()
         && request.resource.data.keys().hasOnly(['to', 'gold', 'rank', 'drank', 'rank0', 'msg', 'at', 'by'])
         && request.resource.data.to is string
-        && request.resource.data.gold is number && request.resource.data.gold >= 0 && request.resource.data.gold <= 100000
+        && request.resource.data.gold is number && request.resource.data.gold >= -100000 && request.resource.data.gold <= 100000
         && (!('msg' in request.resource.data) || (request.resource.data.msg is string && request.resource.data.msg.size() <= 160));
       allow update: if false;
       allow delete: if signedIn() && (resource.data.to == request.auth.uid || isSupport());
