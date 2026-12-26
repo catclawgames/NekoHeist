@@ -18,15 +18,36 @@
   "build": {
     "appId": "com.nekoheist.game",
     "productName": "Neko Heist",
-    "copyright": "© Cat Claw Games",
-    "directories": { "output": "dist" },
-    "files": ["main.js", "game/**/*", "icon.png"],
+    "copyright": "\u00a9 Cat Claw Games",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "game/**/*",
+      "icon.png"
+    ],
     "artifactName": "Neko-Heist-${version}-${os}-${arch}.${ext}",
     "win": {
       "icon": "icon.png",
-      "target": [{ "target": "nsis", "arch": ["x64"] }, { "target": "portable", "arch": ["x64"] }]
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
     },
-    "portable": { "artifactName": "Neko-Heist-${version}-windows-portable.${ext}" },
+    "portable": {
+      "artifactName": "Neko-Heist-${version}-windows-portable.${ext}"
+    },
     "nsis": {
       "oneClick": true,
       "perMachine": false,
@@ -37,14 +58,37 @@
       "icon": "icon.png",
       "category": "public.app-category.games",
       "identity": "-",
-      "target": [{ "target": "dmg", "arch": ["universal"] }]
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ]
     },
-    "dmg": { "artifactName": "Neko-Heist-${version}-mac.${ext}" },
+    "dmg": {
+      "artifactName": "Neko-Heist-${version}-mac.${ext}"
+    },
     "linux": {
       "icon": "icon.png",
       "category": "Game",
-      "target": [{ "target": "AppImage", "arch": ["x64"] }]
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
     },
-    "appImage": { "artifactName": "Neko-Heist-${version}-linux.${ext}" }
+    "appImage": {
+      "artifactName": "Neko-Heist-${version}-linux.${ext}"
+    },
+    "publish": null
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/catclawgames/nekoheist.git"
   }
 }
