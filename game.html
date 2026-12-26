@@ -152,7 +152,7 @@ window.NEKO_FIREBASE = null;
   #panel h2{margin:4px 0 12px;font:900 22px NekoBaloo,system-ui,-apple-system,sans-serif;color:#ffd45a;text-shadow:0 3px 0 #17120e;text-align:center}
   #panel .row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(0,0,0,.25);border:2px solid #17120e;border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:14px;font-weight:700}
   #panel .row small{display:block;font-weight:600;opacity:.75;font-size:12px}
-  #panel .raid .btn:disabled{opacity:.45;filter:grayscale(.6)}
+  #panel .raid .btn:disabled{opacity:.6;background:linear-gradient(#ddd2b4,#c4b48c 45%,#a8966c)!important;color:#5a4a34!important;animation:none!important}
   #panel .lbRow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.22);border:2px solid #17120e;margin-bottom:6px}
   #panel .lbRow .pos{width:26px;text-align:center;font:900 16px NekoBaloo,system-ui;color:#f3e2b8}#panel .lbRow .pos.g1{color:#ffd45a}#panel .lbRow .pos.g2{color:#d7dde8}#panel .lbRow .pos.g3{color:#e09a5a}
   #panel .lbRow .who{flex:1;min-width:0}#panel .lbRow .who b{display:block;color:#fff;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#panel .lbRow .who small{font-size:11px;opacity:.7;font-weight:700}
@@ -204,7 +204,9 @@ window.NEKO_FIREBASE = null;
   #panel .tag{font:800 10px NekoBaloo,system-ui;padding:2px 7px;border-radius:8px;background:rgba(255,255,255,.12);color:#f3e2b8;border:1.5px solid #17120e}#panel .tag.hot{background:#e3402a;color:#fff}#panel .tag.new{background:#3fbf6a;color:#10240f}#panel .tag.def{background:#ffd45a;color:#2a1c10}
   #panel .frRow .btns{display:flex;flex-direction:column;gap:5px}#panel .btn.sm{padding:5px 10px;font-size:12px;box-shadow:0 2px 0 #17120e}#panel .btn.hot{background:#e3402a;color:#fff}#panel .btn.ghost{background:#3a2715;color:#f3e2b8}
   #panel .btn.glow{animation:frGlow 1.1s ease-in-out infinite alternate}
-  #panel .btn.dimB,.btn.dimB{filter:saturate(.35) brightness(.78)}   /* 'Play again' (already played this layout) steps back next to a fresh 'Try their manor' */@keyframes frGlow{from{box-shadow:0 2px 0 #17120e,0 0 0 0 rgba(255,212,90,.0)}to{box-shadow:0 2px 0 #17120e,0 0 10px 3px rgba(255,212,90,.75)}}
+  /* dimmed by colour, not a CSS filter: on iPhone a filtered button drew its shadow loose, a dark bracket under it, while the list slid in */
+  #panel .btn.dimB,.btn.dimB{background:linear-gradient(#ddd2b4,#c4b48c 45%,#a8966c)!important;color:#4a3b28!important;text-shadow:0 1px 0 rgba(255,255,255,.35)!important;animation:none!important}
+  #panel .btn.watch.dimB:not(.hot),#panel .btn.ghost.dimB:not(.hot){background:repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 2px,transparent 2px 11px),linear-gradient(#54493f,#37302a)!important;color:#b8a789!important;text-shadow:0 1px 0 #17120e!important}   /* 'Play again' (already played this layout) steps back next to a fresh 'Try their manor' */@keyframes frGlow{from{box-shadow:0 2px 0 #17120e,0 0 0 0 rgba(255,212,90,.0)}to{box-shadow:0 2px 0 #17120e,0 0 10px 3px rgba(255,212,90,.75)}}
   #panel .frCode{display:flex;flex-direction:column;align-items:center;gap:6px;background:rgba(0,0,0,.25);border:2px solid #17120e;border-radius:12px;padding:12px;margin-bottom:10px;text-align:center}
   #panel .frCode>b{font:900 26px ui-monospace,Menlo,monospace;letter-spacing:2px;color:#ffd45a;text-shadow:0 2px 0 #17120e}#panel .frQR{width:150px;height:150px;border-radius:10px;border:3px solid #17120e;image-rendering:pixelated}
   #panel .frBtns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}#panel .frBtns.col{flex-direction:column;align-items:stretch;margin-top:6px}
@@ -897,7 +899,8 @@ html[data-lg="5"] #evBtn.gold{--evw:linear-gradient(#40375c,#201b34);--evl:rgba(
   #brkCard{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(8,10,24,.58);z-index:12;padding:20px}
   #brkCard .card{position:relative;width:min(300px,100%);box-sizing:border-box;padding:30px 20px 18px;text-align:center;color:#2a1c10;font-family:NekoBaloo,system-ui,-apple-system,sans-serif;transform:rotate(-1.6deg);
     background:radial-gradient(circle at 30% 40%,rgba(150,110,50,.08) 1px,transparent 1.6px) 0 0/15px 13px,radial-gradient(ellipse at 50% 0%,#fffaf0,transparent 70%),linear-gradient(#f9f1df,#ecdcbb);
-    border:3px solid #17120e;border-radius:6px;box-shadow:inset 0 0 0 5px rgba(249,241,223,.9),inset 0 0 0 6.5px rgba(176,128,44,.6),0 8px 0 #17120e,0 14px 28px rgba(0,0,0,.35);animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+    border:3px solid #17120e;border-radius:6px;box-shadow:inset 0 0 0 5px rgba(249,241,223,.9),inset 0 0 0 6.5px rgba(176,128,44,.6),0 8px 0 #17120e,0 14px 28px rgba(0,0,0,.35);animation:brkPop .35s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes brkPop{from{transform:rotate(-1.6deg) scale(.7);opacity:0}to{transform:rotate(-1.6deg) scale(1);opacity:1}}   /* the shared pop scales from no tilt, so the card used to snap into its slant at the end */
   #brkCard .kunai{position:absolute;left:-26px;top:-12px;width:118px;height:32px;transform:rotate(-24deg);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 32'%3E%3Cpath d='M64 16 L74 6 Q98 9 117 16 Q98 23 74 26 Z' fill='%23a3a9b6' stroke='%2317120e' stroke-width='2.6' stroke-linejoin='round'/%3E%3Cpath d='M76 12 Q96 13 110 16' fill='none' stroke='rgba%28255,255,255,.65%29' stroke-width='1.6' stroke-linecap='round'/%3E%3Crect x='58' y='10' width='8' height='12' rx='2' fill='%235a5f6b' stroke='%2317120e' stroke-width='2.2'/%3E%3Crect x='22' y='11' width='37' height='10' rx='3' fill='%232b2236' stroke='%2317120e' stroke-width='2.4'/%3E%3Cpath d='M27 11 L31 21 M34 11 L38 21 M41 11 L45 21 M48 11 L52 21' stroke='%23c4301f' stroke-width='2.2'/%3E%3Ccircle cx='13' cy='16' r='8.5' fill='none' stroke='%2317120e' stroke-width='5.4'/%3E%3Ccircle cx='13' cy='16' r='8.5' fill='none' stroke='%23b8bdc8' stroke-width='2.6'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 3px 0 rgba(23,18,14,.35));pointer-events:none}
   #brkCard .seal{position:absolute;right:16px;bottom:-14px;width:40px;height:40px;border-radius:50%;border:2.5px solid #17120e;transform:rotate(12deg);pointer-events:none;
     background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='rgba%28255,226,214,.92%29'%3E%3Cellipse cx='12' cy='15.4' rx='4.6' ry='3.8'/%3E%3Cellipse cx='6.6' cy='10.6' rx='1.9' ry='2.4'/%3E%3Cellipse cx='10' cy='7.4' rx='1.9' ry='2.5'/%3E%3Cellipse cx='14' cy='7.4' rx='1.9' ry='2.5'/%3E%3Cellipse cx='17.4' cy='10.6' rx='1.9' ry='2.4'/%3E%3C/svg%3E") center/58% no-repeat,radial-gradient(circle at 36% 30%,#e8604a,#b52b1c 60%,#7c160d);box-shadow:inset 0 0 0 4px rgba(120,20,10,.35),0 3px 0 rgba(23,18,14,.4)}
@@ -914,7 +917,7 @@ html[data-lg="5"] #evBtn.gold{--evw:linear-gradient(#40375c,#201b34);--evl:rgba(
   #brkCard .btns button{font:900 15px NekoBaloo,system-ui;padding:10px 22px;min-width:200px;border:3px solid #17120e;border-radius:12px;color:#2a1c10;cursor:pointer;background:linear-gradient(#fff1b8,#ffd45a 40%,#f0aa33);
     box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -3px 0 rgba(150,80,10,.3),0 4px 0 #17120e}
   #brkCard .btns button:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 1px 0 #17120e}
-  #brkCard .btns button:disabled{filter:saturate(.3) brightness(.9);font-size:12.5px}
+  #brkCard .btns button:disabled{background:linear-gradient(#ddd2b4,#c4b48c 45%,#a8966c)!important;color:#5a4a34;animation:none;font-size:12.5px;cursor:default}
   #brkCard .btns .sweep{background:#3a2715;color:#f3e2b8;box-shadow:0 4px 0 #17120e;min-width:0;padding:8px 18px;font-size:13px}
   #brkCard .btns .sweep:active{box-shadow:0 1px 0 #17120e}
   #catInfo .card{will-change:transform;backface-visibility:hidden}   /* stays on its own layer, so the icon doesn't re-snap a pixel down when the pop-in finishes (seen on phones) */
@@ -12048,6 +12051,7 @@ function brkMake(r,i){const sw=new Set(prog.get('brkSwept',[])||[]),tr=r.tr&&typ
     for(const v of V.slice(0,60)){if(!Array.isArray(v)||v.length<4)continue;const [f,c,xi,xo]=v.map(Number);if(!brkCell(f,c))continue;const y=brkFloorY(f,c)-3,a=brkClX(c,xi),b=brkClX(c,xo),dir=b>=a?1:-1,L=Math.abs(b-a);
       if(L<8){B.prints.push({x:a,y:y+(st++%2?3:-2),d:dir,n,col,dist});dist+=8;continue}
       for(let s=0;s<=L&&B.prints.length<320;s+=BRK_SP)B.prints.push({x:a+dir*s,y:y+(st++%2?3:-2),d:dir,n,col,dist:dist+s});dist+=L+30}}
+  if(!tr&&r.win&&i===0){const f=MY_VAULT.f,x0=cellX0(1)+14,x1=cellX0(MY_VAULT.c)+V_CX-18,y=brkFloorY(f,MY_VAULT.c)-3,n=(r.team&&r.team[0])||'';let st=0;for(let x=x0;x<=x1&&B.prints.length<120;x+=BRK_SP)B.prints.push({x,y:y+(st++%2?3:-2),d:1,n,col:'#1f1208',dist:x-x0})}
   if(tr)[...(Array.isArray(tr.a)?tr.a:[]),...(Array.isArray(tr.x)?tr.x:[])].slice(0,6).forEach((v,j)=>{if(!Array.isArray(v))return;const f=+v[0],c=+v[1],n=String((v.length>4?v[4]:v[3])||''),k=brkCoat(n),id=r.id+':b'+j;
     if(!brkCell(f,c)||sw.has(id))return;B.bands.push({id,x:brkClX(c,+v[2]||cellW(c)/2),y:brkFloorY(f,c)-1,col:k?k.mask:'#3b2f5a',n,rot:((j*37)%10-5)*.06})});
   let ent=null;if(tr&&tr.p)for(const n of [...r.team,...Object.keys(tr.p)]){const V=tr.p[n];if(Array.isArray(V)&&V.length&&Array.isArray(V[0])){const f=+V[0][0],c=+V[0][1];if(brkCell(f,c)&&(c===0||c===NC-1)){ent={f,side:c===0?0:1};break}}}
@@ -12123,14 +12127,24 @@ function drawBrk(c,z){if(!brkInit){brkInit=true;brkBuild(false)}if(isSec()||(!BR
     for(const b of B.bands)brkBand(c,b,a,pop);
     if(B.vault==='held')brkScratch(c,a);
     if(B.card)brkCard(c,B,a,pop)}
-  for(let i=brkFx.length-1;i>=0;i--){const p=brkFx[i];p.t+=dt;if(p.t>p.life){brkFx.splice(i,1);continue}if(p.t<0)continue;const q=p.t/p.life;c.save();c.globalAlpha=(1-q)*.75;c.fillStyle='#efe3c8';c.beginPath();c.arc(p.x+p.vx*p.t,p.y+p.vy*p.t-14*q,p.r*(1+q*1.8),0,7);c.fill();c.restore()}}
-function brkPuff(x,y,n=4){for(let k=0;k<n;k++)brkFx.push({x:x+(Math.random()-.5)*10,y:y-2,vx:(Math.random()-.5)*46,vy:-8-Math.random()*22,r:3.5+Math.random()*4,t:-Math.random()*.18,life:.62})}
+  if(brkFx.length&&!puffImgs)mkPuff();
+  for(let i=brkFx.length-1;i>=0;i--){const p=brkFx[i];p.t+=dt;if(p.t>p.life){brkFx.splice(i,1);continue}if(p.t<0)continue;const q=p.t/p.life,t=p.t;c.save();
+    if(p.k==='p'){const e=1-Math.pow(1-q,2.2),x=p.x+p.vx*(1-Math.exp(-t*3))/3,y=p.y+p.vy*(1-Math.exp(-t*2.4))/2.4-10*e,R=p.r*(1+e*1.5),im=puffImgs[p.v]||puffImg;   /* drifts out and slows, rising and swelling as it thins */
+      c.globalAlpha=Math.min(1,t/.06)*Math.pow(1-q,1.4)*.9;c.translate(x,y);c.rotate(p.rot+p.sp*t);c.drawImage(im,-R,-R,R*2,R*2)}
+    else if(p.k==='s'){c.globalAlpha=(1-q)*.8;c.fillStyle='#7a6248';c.beginPath();c.arc(p.x+p.vx*t,p.y+p.vy*t+260*t*t,p.r,0,7);c.fill()}   /* specks of grit flicked out, falling back */
+    else{const e=1-Math.pow(1-q,3),L=46;c.globalAlpha=Math.sin(q*Math.PI)*.7;c.strokeStyle='#f6ecd6';c.lineCap='round';c.lineWidth=2.6*(1-q)+.8;   /* a broom's swish: three soft arcs sweeping across */
+      for(let j=0;j<3;j++){const a0=-.15+j*.12,x0=p.x-p.dir*L*.6+p.dir*e*L*.9;c.beginPath();c.ellipse(x0,p.y-4-j*5,L*.55,8+j*2,0,p.dir>0?Math.PI+a0:-a0,p.dir>0?Math.PI*1.55+a0:Math.PI*-.55-a0,p.dir<0);c.stroke()}}
+    c.restore()}}
+function brkPuff(x,y,n=4,d=0){for(let k=0;k<n;k++){const s=Math.random()<.5?-1:1;brkFx.push({k:'p',x:x+(Math.random()-.5)*12,y:y-3,vx:s*(14+Math.random()*34),vy:-6-Math.random()*16,r:7+Math.random()*5,rot:Math.random()*6.28,sp:(Math.random()-.5)*1.6,v:Math.floor(Math.random()*4),t:-d-Math.random()*.16,life:.8+Math.random()*.25});
+    for(let j=0;j<2;j++)brkFx.push({k:'s',x:x+(Math.random()-.5)*8,y:y-2,vx:(Math.random()-.5)*90,vy:-40-Math.random()*50,r:.9+Math.random()*.7,t:-d-Math.random()*.12,life:.55+Math.random()*.2})}}
+function brkSwish(x,y,dir,d=0){brkFx.push({k:'w',x,y,dir,t:-d,life:.42})}
 function brkTap(p){if(isSec()||!BRK.length)return false;const tol=Math.max(20,26/Math.max(.15,cam.z));
   for(const B of BRK)if(!B.pend&&!B.reveal&&B.card&&B.sw==null&&Math.hypot(p.x-B.card.x,p.y-B.card.y)<tol){openBrkCard(B);return true}
   for(const B of BRK)if(!B.pend&&!B.reveal&&B.sw==null)for(const b of B.bands)if(Math.hypot(p.x-b.x,p.y-(b.y-3))<tol*.85){const sw=prog.get('brkSwept',[])||[];prog.set('brkSwept',[...sw,b.id].slice(-120));B.bands=B.bands.filter(x=>x!==b);brkPuff(b.x,b.y,5);sfx('tap');return true}
   return false}
 function brkSweep(B){const sw=prog.get('brkSwept',[])||[];prog.set('brkSwept',[...sw,B.id].slice(-120));B.sw=0;sfx('whoosh');
-  for(const [x,y] of [...B.bands.map(b=>[b.x,b.y]),...(B.card?[[B.card.x,B.card.y+8]]:[]),...(B.coins||[]).map(o=>[o.x,o.y]),...B.prints.filter((_,i)=>i%7===0).map(q=>[q.x,q.y])].slice(0,70))brkPuff(x,y,2);
+  const pts=[...B.bands.map(b=>[b.x,b.y]),...(B.card?[[B.card.x,B.card.y+8]]:[]),...B.prints.filter((_,i)=>i%9===0).map(q=>[q.x,q.y])].slice(0,50);pts.forEach(([x,y],i)=>{brkSwish(x,y,i%2?-1:1,i*.012);brkPuff(x,y,3,.08+i*.012)});
+  if(B.i===0&&(B.vault==='robbed'||B.vault==='opened')){const vx=cellX0(MY_VAULT.c)+V_CX,vy=brkFloorY(MY_VAULT.f,MY_VAULT.c);for(let k=-2;k<=2;k++)brkPuff(vx+k*10,vy,2,.3)}
   setTimeout(()=>{BRK=BRK.filter(b=>b!==B);brkDogs()},420)}
 /* the card, up close: who broke in and when, the crew they brought, how it went, and what to do about it */
 let brkEl=null;
