@@ -1581,7 +1581,10 @@ html[data-lg="5"] #evBtn.gold{--evw:linear-gradient(#40375c,#201b34);--evl:rgba(
   #handbook .hb-leaf{position:absolute;inset:0;overflow:hidden;transform-origin:0 50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;
     background:var(--hb-washi) 0 0/256px 256px,radial-gradient(ellipse 90% 70% at 55% 42%,#f4e9cf,#ecdcb8 62%,#dfc89c)}
   #handbook .hb-sc{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;background:var(--hb-washi) 0 0/256px 256px,radial-gradient(ellipse 90% 70% at 55% 42%,#f4e9cf,#ecdcb8 62%,#dfc89c);padding:24px 18px 24px 26px;scrollbar-width:thin;scrollbar-color:rgba(110,74,36,.38) transparent}
-  #handbook .hb-sc::-webkit-scrollbar{width:5px}#handbook .hb-sc::-webkit-scrollbar-thumb{background:rgba(110,74,36,.38);border-radius:3px}
+  /* a list that reaches its end bounces on its own and stops there, instead of passing the pull on to the page behind (which the game
+   snaps straight back, so the bounce looked like it cut back up) */
+#handbook .hb-sc,#panel .card,#market .shop,#wardrobe .wd-goods{overscroll-behavior:contain}
+#handbook .hb-sc::-webkit-scrollbar{width:5px}#handbook .hb-sc::-webkit-scrollbar-thumb{background:rgba(110,74,36,.38);border-radius:3px}
   #handbook .hb-shade{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(40,24,8,.05),rgba(40,24,8,.42))}
   #handbook .hb-cast{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(40,24,8,.32),rgba(40,24,8,0) 70%)}
   #handbook .x{top:-9px;right:-9px;z-index:12}
@@ -11582,7 +11585,7 @@ function hbGo(ch,dir){if(HB.busy||!HB.open||ch===HB.ch)return;if(ch>=HB_CH.lengt
   let fin=false;const done=()=>{if(fin)return;fin=true;if(HB.leaf===leaf)HB.busy=false;old.remove();sh.remove();cs.remove();leaf.style.zIndex='';try{a.cancel()}catch(e){}leaf.style.transform=''};a.onfinish=done;setTimeout(done,D+200)}   /* each turn finishes only itself (its back-up timer can't end the next one) */
 
 /* ---- opening and closing ---- */
-function hbLoop(){cancelAnimationFrame(HB.raf);const step=now=>{if(!HB.open)return;HB.raf=requestAnimationFrame(step);if(now-HB.lastF<32||now<(HB.still||0))return;   /* (paused while the page scrolls) */HB.lastF=now;const t=hbT();for(const cv of HB.live){const o=HB.figs.get(cv);if(o)hbDrawFig(cv,o,t)}};HB.raf=requestAnimationFrame(step)}
+function hbLoop(){cancelAnimationFrame(HB.raf);const step=now=>{if(!HB.open)return;HB.raf=requestAnimationFrame(step);if(now-HB.lastF<32)return;   /* the pictures keep moving while the page scrolls */HB.lastF=now;const t=hbT();for(const cv of HB.live){const o=HB.figs.get(cv);if(o)hbDrawFig(cv,o,t)}};HB.raf=requestAnimationFrame(step)}
 function openHandbook(){if(HB.open)return;hbTex();try{SFX.duck&&SFX.duck(true)}catch(e){}   /* the music dims and the manor's sounds fall away while you read, as in the Wardrobe */clearTimeout(HB.closeT);for(const x of HB.closeAn||[])try{x.cancel()}catch(e){}HB.closeAn=[];HB.open=true;HB.busy=false;HB.sg=null;HB.c3=undefined;HB.tray=null;HB.rel=null;HB.t0=performance.now()/1000;HB.figs.clear();HB.live.clear();
   if(HB.io)HB.io.disconnect();HB.io=new IntersectionObserver(es=>{const t=hbT();for(const e of es){const cv=e.target,o=HB.figs.get(cv);if(!o)continue;if(e.isIntersecting){if(!o.drawn||o.F.anim)hbDrawFig(cv,o,t);if(o.F.anim)HB.live.add(cv)}else HB.live.delete(cv)}},{root:null,rootMargin:'60px 0px'});
   const pages=hbEl.querySelector('.hb-pages'),cover=hbEl.querySelector('.hb-cover'),shade=hbEl.querySelector('.hb-cshade'),sh=cover.querySelector('.sh'),dk=cover.querySelector('.dk');pages.querySelectorAll('.hb-leaf').forEach(e=>e.remove());
