@@ -9,10 +9,13 @@ rules_version = '2';
 //  fraids/{att_def}       the last friendly (no-rank) heist by one friend on another's manor, with the replay. Only the two of them can see it.
 //  events/{id}            scheduled events (Gold Rush, the public playtest...): {type, start, end, mult}. Everyone signed in reads; only the Firebase console writes.
 //  votes/{uid}            a player's answers to event polls, {p:{poll:'up'|'down'}, at}. Everyone signed in reads (for the totals); only the owner writes.
+//  grants/{id}            gold / a new rank from support for one player, {to, gold, rank? or drank?, rank0?, msg?, at, by}. Only the support account creates them;
+//                         the player reads and removes their own when they next play. Support may also set a player's rank on their base.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+    function isSupport() { return signedIn() && request.auth.token.email == 'battlecatgamer21@gmail.com' && request.auth.token.email_verified == true; }
 
     match /bases/{uid} {
       allow read: if signedIn();
@@ -23,6 +26,10 @@ service cloud.firestore {
         && (!('name' in request.resource.data) || (request.resource.data.name is string && request.resource.data.name.size() <= 16))
         && (!('av' in request.resource.data) || (request.resource.data.av is string && request.resource.data.av.size() <= 24));
       allow delete: if isMe(uid);
+      // support can correct a player's rank (and the league that goes with it) on the spot
+      allow update: if isSupport()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rank', 'league'])
+        && request.resource.data.rank is number && request.resource.data.rank >= 0;
     }
 
     match /raids/{raidId} {
@@ -90,6 +97,17 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['p', 'at'])
         && request.resource.data.p is map && request.resource.data.p.size() <= 20;
       allow delete: if isMe(uid);
+    }
+
+    match /grants/{id} {
+      allow read: if signedIn() && (resource.data.to == request.auth.uid || isSupport());
+      allow create: if isSupport()
+        && request.resource.data.keys().hasOnly(['to', 'gold', 'rank', 'drank', 'rank0', 'msg', 'at', 'by'])
+        && request.resource.data.to is string
+        && request.resource.data.gold is number && request.resource.data.gold >= 0 && request.resource.data.gold <= 100000
+        && (!('msg' in request.resource.data) || (request.resource.data.msg is string && request.resource.data.msg.size() <= 160));
+      allow update: if false;
+      allow delete: if signedIn() && (resource.data.to == request.auth.uid || isSupport());
     }
 
     match /data/users/{uid}/{rest=**} {

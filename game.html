@@ -540,7 +540,7 @@ html.uiBuild #evBtn.ub{animation:ubIn .55s cubic-bezier(.25,1.55,.45,1) both;ani
 @keyframes evIn{from{opacity:0;translate:0 -10px}to{opacity:1;translate:0 0}}
 @media (prefers-reduced-motion:reduce){#evBtn{animation:none}#evBtn .evS,.evHero .evS{display:none}}
 #evBtn .evC{position:absolute;left:50%;top:0;width:2px;height:14px;margin-left:-1px;background:linear-gradient(#b3261e,#7d140f);box-shadow:0 0 0 1px #17120e}
-#evBtn .evK{position:absolute;left:50%;top:10px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e65243,#8e1710);border:1.5px solid #17120e;z-index:2}
+#evBtn .evK{position:absolute;left:50%;top:9px;width:12px;height:12px;margin-left:-6px;box-sizing:border-box;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e65243,#8e1710);border:1.5px solid #17120e;z-index:2}
 #evBtn .evP{position:absolute;left:0;right:0;top:12px;bottom:0;filter:drop-shadow(0 4px 0 #17120e)}
 #evBtn .evB{position:absolute;inset:0;background:#17120e;clip-path:polygon(0 15px,50% 0,100% 15px,100% 100%,0 100%);border-radius:0 0 12px 12px}
 #evBtn .evI{position:absolute;inset:3px;clip-path:polygon(0 13.5px,50% 0,100% 13.5px,100% 100%,0 100%);border-radius:0 0 9px 9px;background:var(--evw);box-shadow:inset 0 0 0 1px var(--evl);display:flex;align-items:center;gap:6px;padding:15px 9px 4px 7px;box-sizing:border-box;overflow:hidden}
@@ -607,6 +607,51 @@ html[data-lg="5"] #evBtn.gold{--evw:linear-gradient(#40375c,#201b34);--evl:rgba(
 .evBar.empty .u,.evBar.empty .d{background:#3a2a1a}
 .evCap{margin:6px 0 0;font:700 11.5px NekoBaloo,system-ui;color:#c9ad7a}
 .evNote{margin:-2px 6px 12px;font:700 12.5px/1.35 NekoBaloo,system-ui;color:#f3e2b8;text-align:center;opacity:.92}.evNote b{color:#ffd45a}
+/* ---- the "From support" card: a sealed letter on the card's top edge, then the note, the gold and any rank change ---- */
+#supCard{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:rgba(8,10,24,.55);padding:16px}
+#supCard .cc{position:relative;width:min(320px,100%);box-sizing:border-box;margin-top:34px;padding:42px 16px 16px;text-align:center;background:linear-gradient(var(--wA2,#5a3e20),var(--wC,#3a2715));border:3px solid #17120e;border-radius:18px;box-shadow:inset 0 2px 0 rgba(255,220,160,.2),0 6px 0 #17120e;color:#f3e2b8;font-family:NekoBaloo,system-ui,-apple-system,sans-serif}
+#supCard .env{position:absolute;left:50%;top:-40px;width:92px;height:72px;margin-left:-46px;filter:drop-shadow(0 4px 0 #17120e)}
+#supCard .seal{transform-box:fill-box;transform-origin:50% 50%}
+#supCard .k{font:900 11px NekoBaloo,system-ui;letter-spacing:1.8px;color:#d9c08a}
+#supCard h3{margin:2px 0 12px;font:900 20px/1.15 NekoBaloo,system-ui;color:#ffd45a;text-shadow:0 2px 0 #17120e}
+#supCard .note{margin:0 6px 12px;padding:9px 12px;border:2.5px solid #17120e;border-radius:10px;background:#f6e9c6;color:#3a2715;font:700 13px/1.35 NekoBaloo,system-ui;text-align:left;box-shadow:0 3px 0 #17120e;transform:rotate(-.8deg);overflow-wrap:anywhere}
+#supCard .note+.note{transform:rotate(.6deg)}
+#supCard .gold{display:flex;align-items:center;justify-content:center;gap:9px;margin:0 0 12px;font:900 36px/1 NekoBaloo,system-ui;color:#ffd45a;text-shadow:0 3px 0 #17120e}
+#supCard .gold .coin{width:36px;height:36px}
+#supCard .rkL{margin:0 0 6px;font:800 11.5px NekoBaloo,system-ui;letter-spacing:.5px;color:#d9c08a}
+#supCard .rk{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 15px;padding:9px 12px;border-radius:12px;background:rgba(0,0,0,.25)}
+#supCard .rk div{display:flex;flex-direction:column;align-items:center;gap:3px;font:900 16px/1 NekoBaloo,system-ui;color:#f3e2b8}
+#supCard .rk .new b{color:#ffd45a}
+#supCard .rk small{font:900 9.5px NekoBaloo,system-ui;letter-spacing:.8px;color:#c9ad7a}
+#supCard .rk .ar{font:900 20px NekoBaloo,system-ui;color:#ffd45a}
+#supCard button{min-width:140px;font:900 16px NekoBaloo,system-ui;padding:11px 30px;border:3px solid #17120e;border-radius:12px;color:#2a1c10;cursor:pointer}
+#supCard button:active{transform:translateY(3px);box-shadow:0 1px 0 #17120e}
+/* the support tool (support account only) */
+#supBtn{position:absolute;right:0;top:calc(100% + 66px)}
+#hubTop .tr.hasEv #supBtn{top:calc(100% + 150px)}
+#panel .supQ,#panel .supF input{width:100%;box-sizing:border-box;padding:9px 11px;border:2.5px solid #17120e;border-radius:10px;background:#f6e9c6;color:#2a1c10;font:800 14px NekoBaloo,system-ui;outline:none}
+#panel .supList{display:flex;flex-direction:column;gap:6px;text-align:left}
+#panel .supRow{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;border-radius:10px;background:rgba(0,0,0,.22);color:#f3e2b8;text-align:left;cursor:pointer;font-family:NekoBaloo,system-ui}
+#panel .supRow span{display:flex;flex-direction:column;min-width:0}
+#panel .supRow b{font:900 14px NekoBaloo,system-ui;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#panel .supRow small,#panel .supCur small{font:700 11px NekoBaloo,system-ui;color:#c9ad7a}
+#panel .supCur{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:9px 11px;border-radius:12px;background:rgba(0,0,0,.22);text-align:left}
+#panel .supCur span{display:flex;flex-direction:column}
+#panel .supCur b{font:900 16px NekoBaloo,system-ui;color:#ffd45a}
+#panel .supF{display:block;margin:0 0 10px;text-align:left}
+#panel .supF>span{display:block;margin:0 0 4px 2px;font:900 12px NekoBaloo,system-ui;color:#f3e2b8}
+#panel .supF em{font-style:normal;font-weight:700;color:#c9ad7a;margin-left:4px}
+#panel .supPend .h{margin:4px 0 6px;font:900 12px NekoBaloo,system-ui;color:#d9c08a;text-align:left}
+#panel .supP{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:7px 9px;border-radius:9px;background:rgba(0,0,0,.2);font:800 12.5px NekoBaloo,system-ui;color:#f3e2b8;text-align:left}
+#panel .supP span{display:flex;flex-direction:column}#panel .supP small{font:700 10.5px NekoBaloo,system-ui;color:#c9ad7a}
+#panel .supSend{display:block;width:100%;margin-top:4px;font-size:15px!important;padding:10px 14px!important}
+#panel .supId{margin:8px 0 0;font:700 10px ui-monospace,monospace;color:#8a7454;word-break:break-all}
+#panel .supP .pv{display:flex;align-items:center;gap:4px;font:800 12.5px NekoBaloo,system-ui;color:#f3e2b8}#panel .supP .pv .coin{width:14px;height:14px}
+#panel .supSeg{display:flex;gap:6px;margin:0 0 7px}
+#panel .supSeg button{flex:1;padding:8px 4px;border:2.5px solid #17120e;border-radius:10px;background:#3a2715;color:#c9ad7a;font:900 12.5px NekoBaloo,system-ui;box-shadow:0 2px 0 #17120e;cursor:pointer}
+#panel .supSeg button.on{background:#f6e9c6;color:#2a1c10}
+#panel .supF small.supH{display:block;margin:5px 2px 0;font:700 11px/1.3 NekoBaloo,system-ui;color:#c9ad7a}
+#panel .supF input[hidden]{display:none}
 #endScreen .perfect.rev{background:linear-gradient(#ff8a6a,#d8382a);color:#fff;text-shadow:0 1px 0 #17120e}
   /* hero of the heist: a gold star on that cat's team chip */
   #teamChips .chip{position:relative;display:block}#teamChips .chip .hs{position:absolute;top:-7px;right:-6px;width:18px;height:18px;filter:drop-shadow(0 1px 0 #17120e);animation:heroTw 2.4s ease-in-out infinite}
@@ -627,7 +672,7 @@ html[data-lg="5"] #evBtn.gold{--evw:linear-gradient(#40375c,#201b34);--evl:rgba(
   .newTag{position:absolute;z-index:3;padding:2px 5px 1px;border-radius:7px;background:#e8483c;border:2px solid #17120e;color:#fff;font:900 9px/1 NekoBaloo,system-ui;letter-spacing:.5px;box-shadow:0 2px 0 #17120e;pointer-events:none;animation:pulse 1s infinite alternate}
   #market .good .newTag{top:-8px;left:-6px}#market .good.new{border-color:#e8483c;box-shadow:0 0 0 2px #17120e}
   #secTray .ti .newTag{top:-9px;left:50%;margin-left:-19px}#secTray .ti.new{border-color:#e8483c}
-  html.nqSoon #hubUI,html.nqSoon #hubLeft{pointer-events:none!important}
+  html.nqSoon #hubUI,html.nqSoon #hubLeft,html.nqSoon #hubTop,html.nqSoon #hubTop *{pointer-events:none!important}
   #teamBtn{position:relative}html:not(.uiBuild) #teamBtn.nudge{animation:teamGlow 1s ease-in-out infinite alternate}@keyframes teamGlow{from{filter:drop-shadow(0 0 0 rgba(255,212,90,0))}to{filter:drop-shadow(0 0 7px rgba(255,212,90,.95)) brightness(1.15)}}
   #teamPick .newTag{position:absolute;top:-9px;left:50%;transform:translateX(-50%) rotate(-4deg);font:900 10px NekoBaloo,system-ui;letter-spacing:.8px;color:#fff;background:#e8483c;border:2px solid #17120e;border-radius:7px;padding:1px 6px;box-shadow:0 2px 0 #17120e;z-index:3;animation:newBob .9s ease-in-out infinite alternate;pointer-events:none}@keyframes newBob{from{transform:translateX(-50%) rotate(-4deg) scale(.95)}to{transform:translateX(-50%) rotate(-4deg) scale(1.08)}}#teamBtn.nudge::after{content:'';position:absolute;top:-7px;right:-7px;width:16px;height:16px;border-radius:50%;background:#e8483c;border:3px solid #17120e;animation:pulse 1s infinite alternate}
   #teamChips{display:flex;gap:4px;padding:4px 6px;border-radius:20px;background:rgba(15,10,6,.55);border:2px solid #17120e}
@@ -886,12 +931,12 @@ html[data-lg="5"] #evBtn.gold{--evw:linear-gradient(#40375c,#201b34);--evl:rgba(
   /* ==== charm pass: same layout, richer buttons ====
      gold buttons: lacquered gold with a soft top gloss, a sewn (dashed) inner stitch and a slow glint that sweeps across now and then;
      wood buttons: grained planks with a pale stitch. Text keeps its contrast (dark on gold, cream on wood) */
-  #panel .btn:not(.warn):not(.ok):not(.ghost):not(.hot):not(.watch),#endScreen .row button:not(.retry):not(.rb),#teamPick .done,#secDone,#mkCollect{position:relative;letter-spacing:.3px;
+  #panel .btn:not(.warn):not(.ok):not(.ghost):not(.hot):not(.watch),#endScreen .row button:not(.retry):not(.rb),#teamPick .done,#secDone,#mkCollect,#supCard button{position:relative;letter-spacing:.3px;
     background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.6) 50%,transparent 58%) -150% 0/250% 100% no-repeat,linear-gradient(#fff1b8,#ffd45a 40%,#f0aa33);
     box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -3px 0 rgba(150,80,10,.3),0 3px 0 #17120e;text-shadow:0 1px 0 rgba(255,255,255,.6);animation:glint 5.5s ease-in-out infinite}
-  #endScreen .row button:not(.retry):not(.rb),#teamPick .done{box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -4px 0 rgba(150,80,10,.3),0 4px 0 #17120e}
+  #endScreen .row button:not(.retry):not(.rb),#teamPick .done,#supCard button{box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -4px 0 rgba(150,80,10,.3),0 4px 0 #17120e}
   @keyframes glint{0%,70%{background-position:-150% 0,0 0}88%,100%{background-position:150% 0,0 0}}
-  #panel .btn:not(.warn):not(.ok):not(.ghost):not(.hot):not(.watch)::after,#endScreen .row button:not(.rb)::after,#teamPick .done::after,#secDone::after{content:'';position:absolute;inset:3px;border:1.5px dashed rgba(120,62,6,.42);border-radius:7px;pointer-events:none}
+  #panel .btn:not(.warn):not(.ok):not(.ghost):not(.hot):not(.watch)::after,#endScreen .row button:not(.rb)::after,#teamPick .done::after,#secDone::after,#supCard button::after{content:'';position:absolute;inset:3px;border:1.5px dashed rgba(120,62,6,.42);border-radius:7px;pointer-events:none}
   #endScreen .row button.retry::after,#secBar button.clr::after{border-color:rgba(255,214,150,.33)}
   #panel .btn.sm{letter-spacing:0!important}
   #panel .btn.hot,#panel .btn.warn{position:relative;background:linear-gradient(#f56a52,#d63b2b 55%,#a8271d)!important;color:#fff!important;text-shadow:0 1px 0 rgba(80,10,5,.6);box-shadow:inset 0 2px 0 rgba(255,210,200,.5),inset 0 -3px 0 rgba(80,10,5,.3),0 2px 0 #17120e}
@@ -1819,7 +1864,7 @@ html[data-lg="5"] #evBtn.gold{--evw:linear-gradient(#40375c,#201b34);--evl:rgba(
 <canvas id="tc"></canvas>
 <div id="safe" style="position:fixed;visibility:hidden;pointer-events:none;padding-top:var(--sa-top,env(safe-area-inset-top));padding-bottom:var(--sa-bottom,env(safe-area-inset-bottom))"></div>
 <div id="hubTop"><div class="tl"><button id="profBtn" class="topBtn prof"><span class="pAv" aria-hidden="true"><canvas width="96" height="96"></canvas></span><span class="pn"><b id="pName">Player</b><small></small></span></button><div id="leagueBar"></div><div id="coinPill"></div></div>
-  <div class="tr"><button id="botBtn" class="topBtn sq" aria-label="Raid bots" style="display:none"><svg viewBox="0 0 24 24" fill="#9fd0ff" stroke="#17120e" stroke-width="1.5" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><circle cx="9.5" cy="14" r="1.7" fill="#17120e"/><circle cx="14.5" cy="14" r="1.7" fill="#17120e"/><path d="M12 8V4.5" fill="none" stroke-width="1.8"/><circle cx="12" cy="4" r="1.6" fill="#ffd45a"/></svg></button><button id="lbBtn" class="topBtn sq" aria-label="Leaderboard"><svg viewBox="0 0 24 24" fill="#f3e2b8" stroke="#17120e" stroke-width="1.4" stroke-linejoin="round"><path d="M7 3h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3" fill="none" stroke-width="1.6"/><path d="M10 13h4l1 4H9z"/><path d="M7.5 17h9v3.5h-9z"/></svg></button><button id="frBtn" class="topBtn sq" aria-label="Friends"><svg viewBox="0 0 24 24" fill="#f3e2b8" stroke="#17120e" stroke-width="1.4" stroke-linejoin="round"><circle cx="15.5" cy="8" r="3.4"/><path d="M9.5 20c0-4 2.7-6.6 6-6.6s6 2.6 6 6.6z"/><circle cx="8" cy="9.4" r="3"/><path d="M2.5 20c0-3.6 2.4-5.9 5.5-5.9 1.3 0 2.4.4 3.3 1.1-1.2 1.3-1.8 3-1.8 4.8z"/></svg><i class="dot" style="display:none"></i></button><button id="raidBtn" class="topBtn sq" aria-label="Defense log"><svg viewBox="0 0 24 24" fill="#f3e2b8" stroke="#17120e" stroke-width="1.4" stroke-linejoin="round"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2h-1z"/><path d="M7 8h7M7 11h7M7 14h4" stroke-width="1.6"/></svg><i class="dot" style="display:none"></i></button></div></div>
+  <div class="tr"><button id="botBtn" class="topBtn sq" aria-label="Raid bots" style="display:none"><svg viewBox="0 0 24 24" fill="#9fd0ff" stroke="#17120e" stroke-width="1.5" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><circle cx="9.5" cy="14" r="1.7" fill="#17120e"/><circle cx="14.5" cy="14" r="1.7" fill="#17120e"/><path d="M12 8V4.5" fill="none" stroke-width="1.8"/><circle cx="12" cy="4" r="1.6" fill="#ffd45a"/></svg></button><button id="supBtn" class="topBtn sq" aria-label="Support" style="display:none"><svg viewBox="0 0 24 24" stroke="#17120e" stroke-width="1.5" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5" fill="#f3e2b8"/><path d="M3.6 7.2L12 13.4l8.4-6.2" fill="#e2cc98"/><circle cx="12" cy="13.2" r="3" fill="#c8362a" stroke-width="1.3"/></svg></button><button id="lbBtn" class="topBtn sq" aria-label="Leaderboard"><svg viewBox="0 0 24 24" fill="#f3e2b8" stroke="#17120e" stroke-width="1.4" stroke-linejoin="round"><path d="M7 3h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3" fill="none" stroke-width="1.6"/><path d="M10 13h4l1 4H9z"/><path d="M7.5 17h9v3.5h-9z"/></svg></button><button id="frBtn" class="topBtn sq" aria-label="Friends"><svg viewBox="0 0 24 24" fill="#f3e2b8" stroke="#17120e" stroke-width="1.4" stroke-linejoin="round"><circle cx="15.5" cy="8" r="3.4"/><path d="M9.5 20c0-4 2.7-6.6 6-6.6s6 2.6 6 6.6z"/><circle cx="8" cy="9.4" r="3"/><path d="M2.5 20c0-3.6 2.4-5.9 5.5-5.9 1.3 0 2.4.4 3.3 1.1-1.2 1.3-1.8 3-1.8 4.8z"/></svg><i class="dot" style="display:none"></i></button><button id="raidBtn" class="topBtn sq" aria-label="Defense log"><svg viewBox="0 0 24 24" fill="#f3e2b8" stroke="#17120e" stroke-width="1.4" stroke-linejoin="round"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2h-1z"/><path d="M7 8h7M7 11h7M7 14h4" stroke-width="1.6"/></svg><i class="dot" style="display:none"></i></button></div></div>
 <div id="title"><canvas></canvas></div>
 <div id="welcome"><div class="wcard"><div class="wlogo"><canvas class="wlc" width="1" height="1"></canvas></div><div class="wpage"></div><div class="wdots"></div><button class="wnext">Next</button></div></div>
 <div id="panel"><div class="card"><button class="x" aria-label="Close">✕</button><h2></h2><div class="body"></div></div></div>
@@ -12458,6 +12503,102 @@ function openEvent(id){const e=evList().find(x=>x.id===id);if(!e)return;const T=
     if(!POLL[pid]||Date.now()-POLL[pid].at>60000)ensureOnline().then(ok=>ok?pollFetch(pid):null).then(()=>pollPaint(root,pid)).catch(()=>pollPaint(root,pid))}
   panel.querySelector('.evGo').onclick=()=>{sfx('tap');closePanel();setTimeout(()=>{const h=document.getElementById('heistBtn');if(h&&MODE==='hub')h.click()},260)}}
 renderEvent();setTimeout(renderEvent,600);setInterval(renderEvent,15000);setInterval(()=>{if(typeof MODE!=='undefined'&&MODE==='hub')loadEvents()},12e5);
+/* ==== SUPPORT: gold and rank sent by the game's support account (RS_EMAIL) ====
+   grants/{id} = {to, gold, rank?, rank0?, msg?, at, by}. Support sets a new rank on the leaderboard straight away (bases/{uid}.rank) and
+   leaves a grant. When the player next opens the game (once their save has settled), the grant is read and removed: the rank goes into
+   their save at once, and the gold waits in prog 'support' until they claim it on the "From support" card, which takes its turn in the
+   notification queue like every other card (it comes back on the next visit if it never got to show) */
+let grantBusy=false,supQueued=false;
+function supState(){const P=prog.get('support',null);return P&&typeof P==='object'?{gold:Math.max(0,P.gold|0),r0:P.r0==null?null:P.r0|0,r1:P.r1==null?null:P.r1|0,msg:Array.isArray(P.msg)?P.msg.slice(-3):[]}:{gold:0,r0:null,r1:null,msg:[]}}
+function supHas(P){return P.gold>0||(P.r0!=null&&P.r1!=null&&P.r0!==P.r1)||P.msg.length>0}
+async function loadGrants(){if(!(ONLINE&&MYID)||AISIM||grantBusy)return;grantBusy=true;try{
+  const snap=await withTimeout(ONLINE.collection('grants').where('to','==',MYID).limit(20).get(),8000);
+  const docs=(snap.docs||[]).map(d=>Object.assign({},(typeof d.data==='function'?d.data():d.data)||{},{id:String(d.id)})).filter(g=>g.to===MYID);
+  let seen=prog.get('grantsSeen',[]);if(!Array.isArray(seen))seen=[];const S=new Set(seen);
+  const fresh=docs.filter(g=>!S.has(g.id)).sort((a,b)=>(+a.at||0)-(+b.at||0));
+  if(fresh.length){const P=supState();let rank=null;
+    for(const g of fresh){P.gold+=Math.max(0,Math.min(100000,Math.round(+g.gold||0)));if(typeof g.rank==='number'&&isFinite(g.rank))rank=Math.max(0,Math.min(99999,Math.round(g.rank)));
+      else if(typeof g.drank==='number'&&isFinite(g.drank)&&g.drank)rank=Math.max(0,Math.min(99999,(rank!=null?rank:RANK)+Math.round(g.drank)));   /* change by: on whatever rank they have now (break-ins may have moved it) */
+      const m=String(g.msg||'').replace(/[\u0000-\u001f]/g,' ').trim().slice(0,160);if(m)P.msg.push(m);S.add(g.id)}
+    P.msg=P.msg.slice(-3);
+    if(rank!=null&&rank!==RANK){const from=P.r0!=null?P.r0:RANK,oldN=leagueOf(RANK).n;P.r0=from;RANK=rank;BEST=Math.max(BEST,RANK);P.r1=RANK;
+      const L2=leagueOf(RANK);if(L2.n!==oldN)prog.set('pendingLeague',{from:LEAGUE.n,to:L2.n});   /* kept even if the card never gets to play */
+      if(MODE==='hub'&&rankShow==null)rankShow=from;try{refreshLeagueUI()}catch(e){}}   /* the bar keeps the old rank until the card shows the change */
+    prog.set('support',P);prog.set('grantsSeen',[...S].slice(-60));saveProg()}
+  for(const g of docs)try{ONLINE.doc('grants/'+g.id).delete().catch(()=>{})}catch(e){}   /* applied (now or before): gone from the server */
+  queueSupport()}catch(e){}finally{grantBusy=false}}
+function queueSupport(){if(supQueued||MODE!=='hub'||REPLAY)return;if(!supHas(supState()))return;supQueued=true;notify(()=>queueCard(showSupportCard))}
+const SUP_ENV='<svg class="env" viewBox="0 0 92 72"><rect x="5" y="13" width="82" height="54" rx="7" fill="#f3e2b8" stroke="#17120e" stroke-width="3.2"/><path d="M8 63l29-23M84 63L55 40" fill="none" stroke="#cdb17e" stroke-width="2.4" stroke-linecap="round"/><path d="M6.5 17.5L46 46l39.5-28.5" fill="#e8d3a0" stroke="#17120e" stroke-width="3.2" stroke-linejoin="round"/><path d="M12 15h68" stroke="rgba(255,255,255,.55)" stroke-width="2" stroke-linecap="round"/>'
+  +'<g class="seal"><path d="M46 31.5c4.2 0 5 2.3 8.2 3.6 2.4 1 4.6 2.9 4.6 7.7s-2.6 6.3-4.6 8.2c-2.2 2.1-4 4.8-8.2 4.8s-6.3-2.3-8.5-4.6c-2-2.1-4.3-3.6-4.3-8.4s2.4-6.3 4.4-7.6c3-2 4.2-3.7 8.4-3.7z" fill="#c8362a" stroke="#17120e" stroke-width="2.6" stroke-linejoin="round"/><circle cx="46" cy="43.5" r="8.2" fill="none" stroke="#e46a54" stroke-width="1.6"/>'
+  +'<g fill="#ffcbb8"><ellipse cx="46" cy="46.2" rx="3.6" ry="2.9"/><circle cx="41.6" cy="42.2" r="1.45"/><circle cx="44.6" cy="40.4" r="1.45"/><circle cx="47.4" cy="40.4" r="1.45"/><circle cx="50.4" cy="42.2" r="1.45"/></g></g></svg>';
+function showSupportCard(done){const P=supState();if(!supHas(P)){prog.set('support',null);supQueued=false;done();return}
+  const gold=P.gold,rk=P.r0!=null&&P.r1!=null&&P.r0!==P.r1,L0=rk?leagueOf(P.r0):null,L1=rk?leagueOf(P.r1):null;
+  const title=gold>0?'A gift from the team':rk?'Your rank was updated':'A message from the team';
+  const el=document.createElement('div');el.id='supCard';modalOpen=true;
+  el.innerHTML=`<div class="cc">${SUP_ENV}<div class="k">FROM SUPPORT</div><h3>${title}</h3>
+    ${P.msg.map(m=>`<p class="note">${escHtml(m)}</p>`).join('')}
+    ${gold>0?`<div class="gold"><i class="coin"></i><b>+<span>0</span></b></div>`:''}
+    ${rk?`${gold>0||P.msg.length?'<div class="rkL">Your rank was changed</div>':''}<div class="rk"><div>${leagueBadge(L0,30)}<b>${P.r0}</b><small>${escHtml(L0.name.split(' ')[0].toUpperCase())}</small></div><span class="ar">➜</span><div class="new">${leagueBadge(L1,34)}<b>${P.r1}</b><small>${escHtml(L1.name.split(' ')[0].toUpperCase())}</small></div></div>`:''}
+    <button>${gold>0?'Claim':'OK'}</button></div>`;
+  document.body.appendChild(el);const cc=el.querySelector('.cc');
+  el.animate([{opacity:0},{opacity:1}],{duration:220});cc.animate([{transform:'scale(.8)',opacity:0},{transform:'scale(1.04)',opacity:1,offset:.7},{transform:'scale(1)'}],{duration:420,easing:'ease-out'});sfx('whoosh');
+  const env=el.querySelector('.env'),seal=el.querySelector('.seal');env.animate([{transform:'translateY(-14px) rotate(-8deg)',opacity:0},{transform:'translateY(2px) rotate(2deg)',opacity:1,offset:.7},{transform:'none'}],{duration:520,delay:120,easing:'ease-out',fill:'backwards'});
+  seal.animate([{transform:'scale(1.8)',opacity:0},{transform:'scale(.92)',opacity:1,offset:.6},{transform:'scale(1)'}],{duration:360,delay:520,easing:'ease-out',fill:'backwards'});setTimeout(()=>{if(el.isConnected)sfx('stamp')},560);
+  if(gold>0){const n=el.querySelector('.gold span'),t0=performance.now()+700;const step=()=>{if(!el.isConnected)return;const q=Math.max(0,Math.min(1,(performance.now()-t0)/700));n.textContent=Math.round(gold*(1-Math.pow(1-q,3)));if(q<1)requestAnimationFrame(step)};requestAnimationFrame(step);
+    el.querySelector('.gold').animate([{transform:'scale(.6)',opacity:0},{transform:'scale(1.08)',opacity:1,offset:.7},{transform:'scale(1)'}],{duration:380,delay:650,easing:'ease-out',fill:'backwards'})}
+  if(rk)el.querySelector('.rk').animate([{transform:'translateY(8px)',opacity:0},{transform:'none',opacity:1}],{duration:320,delay:gold>0?900:650,easing:'ease-out',fill:'backwards'});
+  let gone=false;el.querySelector('button').onclick=()=>{if(gone)return;gone=true;sfx(gold>0?'coin':'tap');
+    /* claimed: the gold is yours (it streams into the counter like a win's once the card has gone), the card is cleared for good */
+    if(gold>0){COINS+=gold;SS.setItem('goldPend',String(goldPend()+gold))}prog.set('support',null);supQueued=false;saveProg();
+    el.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'}).onfinish=()=>{el.remove();modalOpen=false;
+      const pl=prog.get('pendingLeague',null),lg=rk&&pl&&pl.from!==pl.to&&leagueOf(RANK).n===pl.to&&LEAGUE.n!==pl.to;
+      /* the league bar slides from the old rank to the new one, then (if it crossed a league) the league scene plays */
+      if(rk&&rankShow!=null){const a=+rankShow,b2=RANK,t0=performance.now();const step=()=>{const q=Math.min(1,(performance.now()-t0)/650);rankShow=q<1?Math.round(a+(b2-a)*(1-Math.pow(1-q,3))):null;try{refreshLeagueUI()}catch(e){}if(q<1)requestAnimationFrame(step);else{done();if(lg)playLeagueChange(pl.from,pl.to)}};requestAnimationFrame(step)}
+      else{rankShow=null;try{refreshLeagueUI()}catch(e){}done();if(lg)playLeagueChange(pl.from,pl.to)}}}}
+/* ---- the support tool (support account only): find a player, set their rank on the spot and/or send gold they claim next visit ---- */
+function supBtnSync(){const b=document.getElementById('supBtn');if(b)b.style.display=isRS()&&!AISIM?'flex':'none'}
+function supAgo(t){t=+t||0;if(!t)return'never';const m=Math.max(0,Math.round((Date.now()-t)/6e4));return m<60?m+'m ago':m<1440?Math.round(m/60)+'h ago':Math.round(m/1440)+'d ago'}
+async function openSupport(){if(!isRS())return;openPanel('Support','<input id="supQ" class="supQ" placeholder="Search players by name" autocomplete="off" spellcheck="false"><p class="muted" id="supNote" style="margin:7px 0 8px">Loading players…</p><div id="supList" class="supList"></div>');panel.dataset.k='sup';
+  const sq=panel._seq,note=t=>{const e=document.getElementById('supNote');if(e)e.textContent=t};let rows=[];
+  try{const r=await withTimeout(ONLINE.collection('bases').limit(1000).get(),10000);rows=(r.docs||[]).map(d=>({id:String(d.id),d:(typeof d.data==='function'?d.data():d.data)||{}}))}catch(e){note('Could not load players: '+(e&&e.message||e));return}
+  if(panel._seq!==sq)return;rows.sort((a,b)=>(+b.d.updated||0)-(+a.d.updated||0));
+  const q=document.getElementById('supQ'),list=document.getElementById('supList');
+  const draw=()=>{if(!list.isConnected)return;const s=q.value.trim().toLowerCase();list.innerHTML='';let n=0,shown=0;
+    for(const x of rows){const nm=String(x.d.name||'').trim()||'(no name)';if(s&&!nm.toLowerCase().includes(s)&&!x.id.toLowerCase().startsWith(s))continue;n++;if(shown>=80)continue;shown++;
+      const rk=x.d.rank|0,b=document.createElement('button');b.className='supRow';b.innerHTML=`${leagueBadge(leagueOf(rk),28)}<span><b></b><small>Rank ${rk} · active ${supAgo(x.d.updated)}${x.id===MYID?' · you':''}</small></span>`;b.querySelector('b').textContent=nm;
+      b.onclick=()=>{sfx('tap');supDetail(x,draw)};list.appendChild(b)}
+    note(s?`${n} match${n===1?'':'es'}${n>shown?` (first ${shown} shown)`:''}`:`${rows.length} players, most recently active first`)};
+  q.addEventListener('input',draw);draw()}
+function supDetail(x,redraw){const d=x.d,nm=String(d.name||'').trim()||'(no name)',rk=d.rank|0;
+  const PL=panelLayer(nm,`<div class="supCur">${leagueBadge(leagueOf(rk),36)}<span><b>Rank ${rk}</b><small>${escHtml(leagueTitle(rk))} · active ${supAgo(d.updated)}</small></span></div>
+    <label class="supF"><span>Gold to send</span><input id="supG" type="number" inputmode="numeric" min="0" max="100000" step="1" value="0"></label>
+    <div class="supF"><span>Rank</span><div class="supSeg"><button data-m="keep" class="on">Keep</button><button data-m="add">Change by</button><button data-m="set">Set to</button></div>
+      <input id="supR" type="number" inputmode="numeric" step="1" hidden><small class="supH">Their rank stays as it is (it can move while they're away, from break-ins).</small></div>
+    <label class="supF"><span>Message <em>optional, shown on their card</em></span><input id="supT" maxlength="140" placeholder="e.g. Sorry about the bug, here's some gold!"></label>
+    <div class="supPend"></div><button class="btn supSend">Send</button><p class="supId">${escHtml(x.id)}</p>`);
+  const $=s=>PL.querySelector(s),btn=$('.supSend'),pend=$('.supPend');
+  const loadPend=async()=>{try{const r=await ONLINE.collection('grants').where('to','==',x.id).limit(20).get();const gs=(r.docs||[]).map(g=>Object.assign({},g.data()||{},{id:String(g.id)})).sort((a,b)=>(+b.at||0)-(+a.at||0));
+    if(!PL.isConnected)return;pend.innerHTML=gs.length?'<div class="h">Waiting to be claimed</div>':'';
+    for(const g of gs){const r2=document.createElement('div');r2.className='supP';const parts=[];if(g.gold>0)parts.push(`<i class="coin"></i> ${g.gold|0}`);if(typeof g.rank==='number')parts.push(`rank ${g.rank0!=null?(g.rank0|0)+' ➜ ':''}${g.rank|0}`);else if(typeof g.drank==='number')parts.push(`rank ${g.drank>0?'+':''}${g.drank|0}`);if(g.msg)parts.push('note');
+      r2.innerHTML=`<span><b class="pv">${parts.join(' · ')||'empty'}</b><small>${supAgo(g.at)}</small></span><button class="btn sm ghost">Cancel</button>`;
+      r2.querySelector('button').onclick=async()=>{try{await ONLINE.doc('grants/'+g.id).delete();toast('Cancelled (a rank already set on the leaderboard stays)');loadPend()}catch(e){toast('Could not cancel: '+(e&&e.code||e&&e.message||e))}};pend.appendChild(r2)}}catch(e){}};
+  loadPend();
+  let armed=false,mode='keep';const reset=()=>{armed=false;btn.textContent='Send';btn.classList.remove('hot')};for(const s of ['#supG','#supR','#supT'])$(s).addEventListener('input',reset);
+  const rIn=$('#supR'),hint=$('.supH');
+  PL.querySelectorAll('.supSeg button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;PL.querySelectorAll('.supSeg button').forEach(o=>o.classList.toggle('on',o===b));reset();sfx('tap');
+    rIn.hidden=mode==='keep';rIn.value=mode==='set'?String(rk):'';rIn.placeholder=mode==='add'?'e.g. 50 or -50':'';
+    hint.textContent=mode==='keep'?"Their rank stays as it is (it can move while they're away, from break-ins).":mode==='add'?'Added to (or taken from) whatever rank they have when they pick it up.':'Replaces their rank, whatever it is by then. The leaderboard shows it straight away.';
+    if(!rIn.hidden)setTimeout(()=>{try{rIn.focus();rIn.select()}catch(e){}},0)});
+  btn.onclick=async()=>{const gold=Math.max(0,Math.min(100000,Math.round(+$('#supG').value||0))),msg=$('#supT').value.replace(/[\u0000-\u001f]/g,' ').trim().slice(0,140),v=rIn.value.trim(),num=Math.round(+v);
+    let setR=null,addR=0;if(mode==='set'&&v!==''&&isFinite(num)&&Math.max(0,Math.min(99999,num))!==rk)setR=Math.max(0,Math.min(99999,num));if(mode==='add'&&v!==''&&isFinite(num))addR=Math.max(-99999,Math.min(99999,num));
+    if(!gold&&setR==null&&!addR&&!msg){toast('Nothing to send');return}
+    if(!armed){armed=true;const p=[];if(gold)p.push(gold+' gold');if(setR!=null)p.push('rank '+rk+' ➜ '+setR);if(addR)p.push('rank '+(addR>0?'+':'')+addR);if(msg&&!p.length)p.push('a message');btn.textContent='Tap again to send '+p.join(' + ');btn.classList.add('hot');return}
+    btn.disabled=true;btn.textContent='Sending…';const newRank=setR!=null?setR:addR?Math.max(0,rk+addR):rk;
+    try{if(newRank!==rk){const ref=ONLINE.doc('bases/'+x.id),cur=await ref.get();if(cur.exists){const cd=cur.data()||{},nr=setR!=null?setR:Math.max(0,(cd.rank|0)+addR);await ref.set(Object.assign({},cd,{rank:nr,league:leagueOf(nr).n}))}}   /* the leaderboard shows it now */
+      const g={to:x.id,gold,at:Date.now(),by:'support'};if(setR!=null){g.rank=setR;g.rank0=rk}else if(addR){g.drank=addR;g.rank0=rk}if(msg)g.msg=msg;
+      await ONLINE.doc('grants/'+x.id+'_'+Date.now().toString(36)).set(g);
+      d.rank=newRank;toast('Sent to '+nm.slice(0,16));PL._close();try{redraw()}catch(e){}if(x.id===MYID)setTimeout(()=>loadGrants(),400)}
+    catch(e){btn.disabled=false;reset();toast('Could not send: '+(e&&e.code||e&&e.message||e))}}}
 const QUIT_MUL=1.5;
 function markHeistStart(){HEIST_T0=Date.now();if(TEST_HEIST||REPLAY||(OPP&&OPP.friendly))return;const d=scaledRankDelta(false);if(!d)return;   // offline practice: nothing to lose, no penalty
   prog.set('heistInProgress',{d,opp:String(OPP&&OPP.name||'').replace(/[<>&"]/g,'').slice(0,16),at:Date.now()})}
@@ -12616,7 +12757,7 @@ async function cloudInit(db){try{csDoc=db.collection('data/users/'+MYID).doc('sa
     if(useCloud){try{localStorage.setItem('_syncUid',MYID);localStorage.setItem('_syncedHash',lh);localStorage.setItem('_saveAt',String(+cloud.at||0))}catch(e){}}
     CLOUD_READY=true;publishBase();if(!cloud||!useCloud)csPush(true);
     applyQuitPenalty();
-    if(MODE==='hub'&&!REPLAY){BOOT.raids=true;Promise.resolve(loadRaids()).finally(()=>{BOOT.raids=false})}   // only now: raid rank changes are applied against this account's own list of already-seen raids
+    if(MODE==='hub'&&!REPLAY){BOOT.raids=true;Promise.resolve(loadRaids()).finally(()=>{BOOT.raids=false});loadGrants()}   // only now: raid rank changes are applied against this account's own list of already-seen raids
     {const m=SS.getItem('acctMsg');SS.removeItem('acctMsg');if(m==='loaded')toast('Signed in · your saved progress is loaded');else if(m==='in')toast(cloud?'Signed in':'Signed in · your progress is now saved to this account');else if(m==='out')toast('Signed out · playing as a guest')}
   }catch(e){applyQuitPenalty()}}
 setInterval(()=>csPush(false),5000);
@@ -13431,7 +13572,7 @@ function shakeEl(el){el.classList.remove('nope');void el.offsetWidth;el.classLis
 /* ---- on-screen notification queue: cards that take the stage one at a time, only on a calm hub (no popup, no gold
    flying in, no daily chest, no scene change). Each card calls done() when it has left; the next one waits a beat ---- */
 var rankShow=null;const NQ=[];let nqBusy=false,nqTimer=0;
-function nqCalm(){try{const H=document.documentElement;return!H.classList.contains('uiPre')&&!H.classList.contains('uiBuild')&&MODE==='hub'&&!notifyHold&&!modalOpen&&!goldAnimOn&&!goldPend()&&performance.now()-goldEndT>700&&!trans&&!finding&&!titleCovers&&!document.getElementById('title')&&getComputedStyle(document.getElementById('endScreen')).display==='none'&&(typeof BOOT==='undefined'||BOOT.done)}catch(e){return false}}
+function nqCalm(){try{const H=document.documentElement;return!window.HB_OPEN&&!WD_OPEN&&!H.classList.contains('uiPre')&&!H.classList.contains('uiBuild')&&MODE==='hub'&&!notifyHold&&!modalOpen&&!goldAnimOn&&!goldPend()&&performance.now()-goldEndT>700&&!trans&&!finding&&!titleCovers&&!document.getElementById('title')&&getComputedStyle(document.getElementById('endScreen')).display==='none'&&(typeof BOOT==='undefined'||BOOT.done)}catch(e){return false}}
 function queueCard(show){NQ.push(show);pumpNQ()}
 function pumpNQ(){clearTimeout(nqTimer);if(nqBusy||!NQ.length)return;if(!nqCalm()){nqTimer=setTimeout(pumpNQ,100);return}
   nqBusy=true;const f=NQ.shift();let over=false;const done=()=>{if(over)return;over=true;nqBusy=false;nqTimer=setTimeout(pumpNQ,450)};try{f(done)}catch(e){done()}}
@@ -13584,7 +13725,7 @@ function chestRibbon(m){const R='#d8333a',D='#9e1f28';m.save();m.lineJoin='round
   for(const s of [-1,1]){m.beginPath();m.moveTo(0,-37);m.bezierCurveTo(s*4,-46.5,s*13.5,-44.5,s*10.5,-38.2);m.bezierCurveTo(s*8.5,-35,s*3,-36,0,-37);m.closePath();m.fillStyle=R;m.fill();m.stroke();m.fillStyle='rgba(255,255,255,.3)';m.beginPath();m.ellipse(s*6.5,-41.5,2.2,1,s*.5,0,7);m.fill()}   // the loops
   m.beginPath();m.ellipse(0,-37,2.7,2.3,0,0,7);m.fillStyle=D;m.fill();m.stroke();m.restore()}
 
-const chestCalm=()=>MODE==='hub'&&!nqBusy&&!modalOpen&&!trans&&!finding&&!goldAnimOn&&getComputedStyle(document.getElementById('endScreen')).display==='none';
+const chestCalm=()=>MODE==='hub'&&!nqBusy&&!modalOpen&&!window.HB_OPEN&&!trans&&!finding&&!goldAnimOn&&getComputedStyle(document.getElementById('endScreen')).display==='none';
 const updChestDue=()=>UPDATE_CHEST>0&&MODE==='hub'&&prog.get('firstRunDone',false)&&(prog.get('updChest',0)|0)<UPDATE_CHEST;
 let updState=0;   /* 0: not shown, 1: waiting or on screen, 2: collected */
 function chestOrRelease(){if(updState===1||holState===1||holState===5)return;
@@ -14084,7 +14225,7 @@ async function frScan(mySeq){if(!navigator.mediaDevices||!navigator.mediaDevices
 // a friend link (?f=CODE) opened the game: remember it and add them once we're online and signed in
 try{const m=(location.search||'').match(/[?&]f=([A-Za-z0-9-]+)/);if(m){store.set('frLink',m[1]);const u=location.pathname+location.hash;history.replaceState(null,'',u)}}catch(e){}
 setInterval(()=>{try{if(FR.ready&&!FR.busy&&MODE==='hub'&&!trans&&!finding&&!document.hidden&&!(panel.style.display==='flex'))frSync().catch(()=>{})}catch(e){}},20000);
-document.getElementById('botBtn').addEventListener('click',()=>{try{openBots()}catch(e){}});
+document.getElementById('botBtn').addEventListener('click',()=>{try{openBots()}catch(e){}});document.getElementById('supBtn').addEventListener('click',()=>{sfx('tap');try{openSupport()}catch(e){}});
 document.getElementById('frBtn').addEventListener('click',()=>{const d=updateFrDot();openFriends(d.inc&&!d.lst?'add':'list')});
 // ---- leaderboard: the highest-ranked real players' bases ----
 async function openLeaderboard(){
@@ -14192,7 +14333,7 @@ function showWelcome(){try{wlogoDraw();document.fonts&&document.fonts.load('ital
   el.addEventListener('pointerdown',e=>e.stopPropagation());render();el.style.display='flex'}
 // ---- title screen ----
 // the hub "builds itself" the first time you arrive: each button flies in from its own side, staggered
-function buildHubUI(){const H=document.documentElement,info=H.classList.contains('uiInfo'),list=[['profBtn',-60,0,-6],['leagueBar',-70,0,0],['coinPill',-70,0,0],['lbBtn',0,-50,8],['frBtn',0,-50,0],['raidBtn',0,-50,-8],['setBtn',0,-50,10],['evBtn',0,-46,7],['botBtn',24,-36,6],
+function buildHubUI(){const H=document.documentElement,info=H.classList.contains('uiInfo'),list=[['profBtn',-60,0,-6],['leagueBar',-70,0,0],['coinPill',-70,0,0],['lbBtn',0,-50,8],['frBtn',0,-50,0],['raidBtn',0,-50,-8],['setBtn',0,-50,10],['evBtn',0,-46,7],['botBtn',24,-36,6],['supBtn',24,-36,-6],
     ['marketBtn',-70,20,-8],['secBtn',-70,20,6],['teamChips',40,30,0],['teamBtn',0,50,-6],['heistBtn',30,60,4]].filter(([id])=>!(info&&(id==='leagueBar'||id==='coinPill')));
   list.forEach(([id,fx,fy,fr],i)=>{const el=document.getElementById(id);if(!el)return;el.classList.add('ub');el.style.setProperty('--d',(.06*i)+'s');el.style.setProperty('--fx',fx+'px');el.style.setProperty('--fy',fy+'px');el.style.setProperty('--fr',fr+'deg')});
   H.classList.remove('uiPre','uiInfo');H.classList.add('uiBuild');try{sfx('whoosh')}catch(e){}setTimeout(()=>{H.classList.remove('uiBuild');list.forEach(([id])=>{const el=document.getElementById(id);if(el)el.classList.remove('ub')})},1400)}
@@ -15206,7 +15347,7 @@ function botSimRun(base,seed,teamNames,P){return new Promise(res=>{let fr=docume
 /* ---- RS's account ---- */
 const RS_EMAIL='battlecatgamer21@gmail.com';
 function isRS(){try{return BACKEND==='firebase'&&!!FB.auth&&!!FB.auth.currentUser&&String(FB.auth.currentUser.email||'').toLowerCase()===RS_EMAIL}catch(e){return false}}
-function botBtnSync(){const b=document.getElementById('botBtn');if(b)b.style.display=isRS()&&!AISIM?'flex':'none'}
+function botBtnSync(){const b=document.getElementById('botBtn');if(b)b.style.display=isRS()&&!AISIM?'flex':'none';try{supBtnSync()}catch(e){}}
 /* each bot signs in as its own guest account, kept in this browser under its own app name, so the same five accounts come back every time */
 async function botFB(i){const B=BOTS[i];if(B.fb)return B.fb;const am=FB.appMod,{auth,fs}=FB.mods,nm='nekobot'+(i+1);
   const a=am.getApps().find(x=>x.name===nm)||am.initializeApp(window.NEKO_FIREBASE,nm),au=auth.getAuth(a);
