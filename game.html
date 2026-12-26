@@ -13689,7 +13689,10 @@ var xPressT=-1e9;{let scrollT=-1e9,xP=null,arm=null;addEventListener('scroll',()
     if(!p||Math.hypot(p.clientX-a.cx,p.clientY-a.cy)>=14||performance.now()-xPressT<600)return;xPressT=performance.now();xP=a.x;a.x.click()};
   addEventListener('touchstart',press,{capture:true,passive:true});addEventListener('pointerdown',press,true);
   addEventListener('touchend',release,{capture:true,passive:true});addEventListener('pointerup',release,true);
-  addEventListener('touchcancel',()=>{arm=null},true);addEventListener('pointercancel',()=>{arm=null},true);
+  /* iPhones can end the tap that stops a glide with a 'cancel' instead of a normal lift. Still the ✕ if the menu then stays still (a
+     finger that went on to drag the list keeps it scrolling, and that isn't a close) */
+  const cancel=()=>{if(!arm)return;const a=arm;arm=null;if(performance.now()-a.t>1500)return;setTimeout(()=>{if(performance.now()-scrollT<70||performance.now()-xPressT<600||!a.x.isConnected||!a.x.offsetParent)return;xPressT=performance.now();xP=a.x;a.x.click()},90)};
+  addEventListener('touchcancel',cancel,true);addEventListener('pointercancel',cancel,true);
   addEventListener('click',e=>{if(e.isTrusted&&performance.now()-xPressT<700&&e.target.closest&&e.target.closest('.x')===xP){e.stopPropagation();e.preventDefault()}},true)}
 (function pinCloseBtns(){document.querySelectorAll('.x').forEach(x=>{const box=x.parentElement;if(!box||box.classList.contains('xPin'))return;const cs=getComputedStyle(box);if(!/(auto|scroll)/.test(cs.overflowY))return;
   const pt=parseFloat(cs.paddingTop)||0,pr=parseFloat(cs.paddingRight)||0,pl=parseFloat(cs.paddingLeft)||0,top=parseFloat(getComputedStyle(x).top)||8,w=document.createElement('div');
