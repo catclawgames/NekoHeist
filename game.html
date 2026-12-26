@@ -302,17 +302,16 @@ window.NEKO_FIREBASE = null;
   #market .shop{position:relative;width:min(420px,100%);max-height:74vh;overflow:auto;border:4px solid #17120e;border-radius:20px;padding:34px 14px 16px;box-sizing:border-box;
     background:radial-gradient(ellipse at 50% 0,rgba(255,190,100,.35),transparent 60%),repeating-linear-gradient(90deg,#6e4a28 0 26px,#634224 26px 28px),#5a3c1e;
     box-shadow:inset 0 0 40px rgba(0,0,0,.45),0 8px 0 #17120e;font-family:NekoBaloo,system-ui,-apple-system,sans-serif;color:#f3e2b8;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
-  #market .awning{position:absolute;left:0;right:0;top:0;height:26px;border-bottom:3px solid #17120e;
-    background:repeating-linear-gradient(90deg,#c8483a 0 24px,#f3e2b8 24px 48px);clip-path:polygon(0 0,100% 0,100% 70%,96% 100%,92% 70%,88% 100%,84% 70%,80% 100%,76% 70%,72% 100%,68% 70%,64% 100%,60% 70%,56% 100%,52% 70%,48% 100%,44% 70%,40% 100%,36% 70%,32% 100%,28% 70%,24% 100%,20% 70%,16% 100%,12% 70%,8% 100%,4% 70%,0 100%)}
-  #market .lanterns{position:absolute;top:22px;left:0;right:0;display:flex;justify-content:space-around;pointer-events:none}
-  #market .lanterns i{width:16px;height:20px;border-radius:8px;background:radial-gradient(#fff3c0,#ff9a3a 60%,#c9472a);border:2px solid #17120e;box-shadow:0 0 18px 6px rgba(255,170,70,.35);animation:sway 3s ease-in-out infinite alternate}
-  #market .lanterns i:nth-child(2){animation-delay:-1s}#market .lanterns i:nth-child(3){animation-delay:-2s}
+  
+  
+  
+  
   @keyframes sway{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
-  #market .x{top:32px}
-  #market .mk-head{display:flex;align-items:center;justify-content:space-between;margin-top:16px}#market h2{margin:0;font:900 24px NekoBaloo,system-ui;color:#ffd45a;text-shadow:0 3px 0 #17120e}
-  #market .bal{margin-right:44px}
+  
+  
+  
   #market .balPin{position:absolute;left:12px;top:2px;background:#21170e;margin:0;opacity:0;transform:translateY(-8px);transition:opacity .18s,transform .18s;pointer-events:none;box-shadow:0 3px 0 #17120e}#market .balPin.on{opacity:1;transform:none}   /* your gold stays in sight (top left) once the header scrolls away */
-  #market .mk-sub{font-size:12px;opacity:.8;margin:2px 0 10px}
+  
   #market .shelf{background:rgba(20,12,6,.45);border:2px solid #17120e;border-radius:14px;padding:8px;margin-bottom:10px;box-shadow:inset 0 -8px 0 #3a2715}
   #market .nextNote{text-align:center;font:800 12px NekoBaloo,system-ui;color:#d9c08a;opacity:.8;padding:8px 0 4px}
   #market .shelf.locked{filter:saturate(.35) brightness(.7)}
@@ -534,7 +533,70 @@ window.NEKO_FIREBASE = null;
   #rpTalk.out .bub{clip-path:inset(-4px -8px -6px 0);transition:clip-path .42s cubic-bezier(.25,1.15,.4,1)}#rpTalk.out .bub span{transform:none;opacity:1;transition:transform .42s cubic-bezier(.25,1.15,.4,1),opacity .25s .05s}
   #rpTalk.hot .bub{color:#ffd45a}
   /* market restock: a fresh league shelf slides in */
-  #market .restock{margin-left:auto;font:900 10px NekoBaloo,system-ui;letter-spacing:.8px;color:#fff;background:#e8483c;border:2px solid #17120e;border-radius:7px;padding:2px 6px;box-shadow:0 2px 0 #17120e}
+  /* ---- the next league's shelf, shuttered: wooden slats in that league's colours, a brass padlock on a hasp, how much is waiting behind
+   it, and how far you are from opening it ---- */
+#market .shelf.shut{position:relative;padding-bottom:10px;cursor:pointer}
+#market .shelf.shut .sh-head .lk{margin-left:auto;margin-right:24px;font:900 10px NekoBaloo,system-ui;letter-spacing:1px;color:#d9c08a;opacity:.85}
+#market .shut .door{position:relative;isolation:isolate;height:112px;border:2px solid #17120e;border-radius:9px;overflow:hidden;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.34) 0 2px,rgba(255,236,190,.07) 2px 3px,rgba(0,0,0,0) 3px 17px),linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,0) 14%,rgba(0,0,0,0) 86%,rgba(0,0,0,.28)),rgba(20,12,6,.35);
+  box-shadow:inset 0 3px 0 rgba(255,230,180,.08),inset 0 -6px 10px rgba(0,0,0,.35)}
+#market .shut .door::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(0,0,0,.45);box-shadow:1px 0 0 rgba(255,236,190,.08)}
+#market .shut .door .pad{position:absolute;z-index:1;display:block;left:50%;top:50%;width:46px;height:62px;margin:-34px 0 0 -23px;transform-origin:50% 30%}
+#market .shut .door .ghost{position:absolute;bottom:8px;display:flex;gap:6px;opacity:.5}
+#market .shut .door .ghost.l{left:10px}#market .shut .door .ghost.r{right:10px}
+#market .shut .door .ghost i{width:22px;height:22px;border-radius:6px;background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 1.5px rgba(255,236,190,.12)}
+#market .shut .wait{margin:8px 2px 6px;text-align:center;font:800 12px NekoBaloo,system-ui;color:#f3e2b8}
+#market .shut .wait b{color:#ffd45a}
+#market .shut .trk{display:flex;align-items:center;gap:8px;margin:0 4px}
+#market .shut .trk .tb{position:relative;flex:1;height:12px;border:2px solid #17120e;border-radius:8px;background:#120c06;overflow:hidden}
+#market .shut .trk .tb i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:linear-gradient(#ffe68a,#e8a520)}
+#market .shut .trk span{font:900 11px NekoBaloo,system-ui;color:#d9c08a;white-space:nowrap}
+#market .shut .trk span b{color:#ffd45a}
+#market .shut.jig .pad{animation:padJig .42s ease-out}
+@keyframes padJig{0%,100%{transform:none}20%{transform:rotate(-12deg)}45%{transform:rotate(9deg)}70%{transform:rotate(-5deg)}}
+/* each open shelf counts what you own of it; a full set gets a red seal */
+#market .sh-head .cnt{margin-left:auto;margin-right:24px;display:inline-flex;align-items:center;gap:4px;padding:2px 7px 1px;border:2px solid #17120e;border-radius:8px;background:rgba(0,0,0,.35);font:900 11px NekoBaloo,system-ui;color:#f3e2b8;box-shadow:0 2px 0 #17120e}
+#market .sh-head .cnt.all{background:linear-gradient(#d8443a,#9e1f17);color:#fff3d6;text-shadow:0 1px 0 #17120e;letter-spacing:.6px}
+#market .sh-head .cnt.all::before{content:"済";font:900 11px/1 system-ui;margin-right:1px}
+#market .sh-head .cnt+.restock{margin-left:0}
+/* ---- the shopfront: a tiled eave on a beam, an indigo noren dyed with the shop's paw crest and 猫屋 ("the cat shop"), two red paper
+   lanterns glowing over it, and under it the shop's lucky cat (in the Neko Heist bandana) waving you in from its cushion ---- */
+#market .shop{padding-top:98px}
+#market .mk-top{position:absolute;left:0;right:0;top:0;height:100px;pointer-events:none}
+#market .mk-top::after{content:"";position:absolute;left:0;right:0;top:34px;height:96px;background:radial-gradient(34% 60% at 33.6% 0%,rgba(255,170,84,.24),rgba(255,170,84,0) 100%),radial-gradient(34% 60% at 66.4% 0%,rgba(255,170,84,.24),rgba(255,170,84,0) 100%)}
+#market .eave{position:absolute;left:0;right:0;top:0;height:34px;z-index:2;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='34' viewBox='0 0 22 34'%3E%3Crect width='22' height='21' fill='%232b211c'/%3E%3Crect x='7.5' width='7' height='21' fill='%233a2c24'/%3E%3Crect x='10' width='1.8' height='21' fill='%234a382d'/%3E%3Crect width='1.2' height='21' fill='%23150f0b'/%3E%3Crect y='20' width='22' height='11' fill='%234b2f18'/%3E%3Crect y='19.5' width='22' height='2.2' fill='%2317120e'/%3E%3Crect y='22.6' width='22' height='1.5' fill='%237a5230'/%3E%3Crect y='27.2' width='22' height='.8' fill='%23331f0f'/%3E%3Crect y='30.5' width='22' height='3.5' fill='%2317120e'/%3E%3Ccircle cx='11' cy='19.5' r='7.4' fill='%236a4e32' stroke='%2317120e' stroke-width='2'/%3E%3Ccircle cx='11' cy='19.5' r='3.4' fill='%234e3822' stroke='%23d9a640' stroke-width='1.3'/%3E%3Cpath d='M6.4 16.6a5.4 5.4 0 0 1 4.2-3' fill='none' stroke='%23f0c878' stroke-width='1.2' stroke-linecap='round' opacity='.75'/%3E%3C/svg%3E") repeat-x 0 0/22px 34px}
+#market .noren{position:absolute;left:8px;right:8px;top:31px;height:52px;display:flex;gap:5px;z-index:1}
+#market .noren .np{flex:1;position:relative;border:2.5px solid #17120e;border-top:0;border-radius:0 0 6px 6px;transform-origin:50% 0;animation:mkNoren 5.2s ease-in-out infinite;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.028) 0 1px,rgba(0,0,0,0) 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 1px,rgba(0,0,0,0) 1px 3px),linear-gradient(#30448a,#22326a 62%,#1b2856);
+  box-shadow:inset 0 -5px 0 rgba(0,0,0,.2),0 3px 0 rgba(0,0,0,.22)}
+#market .noren .np::after{content:"";position:absolute;left:6px;right:6px;bottom:7px;height:0;border-top:1.5px solid rgba(241,230,204,.32)}
+#market .noren .np:nth-child(2){flex:1.2;animation-duration:5.8s;animation-delay:-2s}#market .noren .np:nth-child(3){animation-duration:4.9s;animation-delay:-3.4s}
+#market .noren .np b{position:absolute;left:0;right:0;top:8px;text-align:center;font:700 22px/1 "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Noto Serif CJK JP",serif;color:#f1e6cc;opacity:.9;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+#market .noren .np:nth-child(3) b{padding-right:30px}
+#market .noren .np svg{position:absolute;left:50%;top:4px;width:36px;height:36px;margin-left:-18px;opacity:.94}
+#market .chochin{position:absolute;top:26px;width:40px;height:64px;margin-left:-20px;z-index:3;transform-origin:50% 0;animation:mkLantern 3.8s ease-in-out infinite}
+#market .chochin.a{left:33.6%}#market .chochin.b{left:66.4%;animation-delay:-1.9s;animation-duration:4.2s}
+#market .chochin svg{position:relative;width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 3px 0 rgba(0,0,0,.3))}
+#market .chochin::before{content:"";position:absolute;left:50%;top:32px;width:118px;height:118px;margin:-59px 0 0 -59px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,196,110,.62),rgba(255,160,70,.2) 42%,rgba(255,150,60,0) 72%);mix-blend-mode:screen;animation:mkGlow 3.1s ease-in-out infinite;pointer-events:none}
+#market .chochin.b::before{animation-delay:-1.3s}
+@keyframes mkNoren{0%,100%{transform:rotate(-.7deg)}50%{transform:rotate(.7deg)}}
+@keyframes mkLantern{0%,100%{transform:rotate(-3.2deg)}50%{transform:rotate(3.2deg)}}
+@keyframes mkGlow{0%,100%{opacity:.82}22%{opacity:1}48%{opacity:.74}70%{opacity:.96}}
+#market .x{top:40px}
+#market .mk-head{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+#market .mk-head .mnk{flex:none;width:58px;height:69px;margin:-8px -2px -4px -6px;overflow:visible;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25))}
+#market .mnk .arm{transform-origin:20.4px 46px;animation:mkBeckon 2.8s ease-in-out infinite}
+#market .mnk .tl{transform-origin:44px 60px;animation:mkTail 3.6s ease-in-out infinite}
+@keyframes mkBeckon{0%,58%,100%{transform:rotate(0)}12%{transform:rotate(-20deg)}25%{transform:rotate(3deg)}38%{transform:rotate(-18deg)}50%{transform:rotate(2deg)}}
+@keyframes mkTail{0%,100%{transform:rotate(0)}50%{transform:rotate(-7deg)}}
+#market .mk-tt{flex:1;min-width:0}
+#market h2{margin:0;font:900 26px/1.05 NekoBaloo,system-ui;color:#ffd45a;text-shadow:0 3px 0 #17120e,0 0 18px rgba(255,180,80,.38)}
+#market .mk-sub{margin:3px 0 0;font:700 11.5px/1.3 NekoBaloo,system-ui;color:#f3e2b8;opacity:.85}
+#market .mk-sub span{white-space:nowrap}
+#market .xPin>.balPin{top:-52px}
+#market .bal{flex:none;margin:0 0 0 auto}
+@media (prefers-reduced-motion:reduce){#market .noren .np,#market .chochin,#market .chochin::before,#market .mnk .arm,#market .mnk .tl{animation:none}}
+#market .restock{margin-left:auto;font:900 10px NekoBaloo,system-ui;letter-spacing:.8px;color:#fff;background:#e8483c;border:2px solid #17120e;border-radius:7px;padding:2px 6px;box-shadow:0 2px 0 #17120e}
   /* ---- event plaque: a lacquered ema tablet hanging on a red cord under the top-right buttons ---- */
 #evBtn{position:absolute;top:calc(100% + 1px);left:50%;width:152px;margin-left:-76px;height:78px;padding:0;border:0;background:none;font-family:NekoBaloo,system-ui,sans-serif;transform-origin:50% 0;animation:evSway 5.5s ease-in-out infinite,evIn .5s cubic-bezier(.2,1.4,.4,1) both;-webkit-tap-highlight-color:transparent;cursor:pointer}
 #evBtn:active .evP{transform:translateY(2px)}
@@ -1909,8 +1971,41 @@ html[data-lg="5"] #evBtn.gold{--evw:linear-gradient(#40375c,#201b34);--evl:rgba(
   <div class="wd-shop"><div class="wd-shopIn"><button class="x" aria-label="Close">✕</button><div class="wd-sh-head"><canvas class="spool" width="104" height="104"></canvas><div class="tt"><b>The Tailor<i class="seal">縫</i></b><small>Outfits for your cats and dogs. Each one can be worn by one pet at a time.</small></div></div><div class="wd-tape"></div><div class="wd-goods"></div></div></div>
   <div class="wd-fade"></div><div class="wd-dim"></div><canvas class="wd-door l"></canvas><canvas class="wd-door r"></canvas><canvas class="wd-door gl l"></canvas><canvas class="wd-door gl r"></canvas></div>
 <div id="handbook" aria-hidden="true"><div class="hb-book"><div class="hb-edge" aria-hidden="true"></div><div class="hb-spine" aria-hidden="true"><canvas></canvas></div><div class="hb-pages"><div class="hb-gutter"></div><div class="hb-cshade"></div></div><button class="hb-ribbon" aria-label="Contents"><span>目次</span></button><div class="hb-cover" aria-hidden="true"><canvas class="fr"></canvas><canvas class="bk"></canvas><i class="sh"></i><i class="dk"></i></div><button class="x" aria-label="Close">✕</button></div></div>
-<div id="market"><div class="shop"><div class="awning"></div><button class="x" aria-label="Close">✕</button><div class="lanterns"><i></i><i></i><i></i></div>
-  <div class="mk-head"><h2>Neko Market</h2><div class="bal"></div></div><div class="mk-sub">Fresh cats & cunning traps. New stock each league.</div><div class="shelves"></div></div></div>
+<div id="market"><div class="shop"><div class="mk-top" aria-hidden="true"><div class="eave"></div><div class="noren"><i class="np"><b>猫</b></i><i class="np c"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="17" fill="none" stroke="#f1e6cc" stroke-width="3"/><circle cx="22" cy="22" r="13" fill="none" stroke="#f1e6cc" stroke-width=".9" opacity=".55"/><g fill="#f1e6cc"><ellipse cx="22" cy="25.6" rx="6.4" ry="5.3"/><ellipse cx="14.6" cy="18.8" rx="2.5" ry="3.1" transform="rotate(-22 14.6 18.8)"/><ellipse cx="19.3" cy="14.6" rx="2.5" ry="3.2" transform="rotate(-6 19.3 14.6)"/><ellipse cx="24.7" cy="14.6" rx="2.5" ry="3.2" transform="rotate(6 24.7 14.6)"/><ellipse cx="29.4" cy="18.8" rx="2.5" ry="3.1" transform="rotate(22 29.4 18.8)"/></g></svg></i><i class="np"><b>屋</b></i></div><div class="chochin a"><svg viewBox="0 0 34 54" aria-hidden="true"><defs><radialGradient id="mkLanA" cx=".42" cy=".42" r=".66"><stop offset="0" stop-color="#ffe7a8"/><stop offset=".38" stop-color="#ff8a46"/><stop offset=".78" stop-color="#d0402a"/><stop offset="1" stop-color="#9c2218"/></radialGradient></defs>
+<path d="M17 0v7" stroke="#17120e" stroke-width="1.8"/><rect x="10" y="6" width="14" height="5" rx="1.6" fill="#17120e"/><path d="M11.6 8.5h10.8" stroke="#d9a640" stroke-width="1"/>
+<path d="M8 12.5Q1.5 26 8 39.5L26 39.5Q32.5 26 26 12.5Z" fill="url(#mkLanA)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round"/>
+<g stroke="rgba(110,26,12,.42)" stroke-width="1" fill="none"><path d="M6.2 18.4Q17 20.6 27.8 18.4"/><path d="M4.7 26Q17 28.2 29.3 26"/><path d="M6.2 33.6Q17 35.8 27.8 33.6"/></g>
+<path d="M9.5 16Q6.5 24 8.6 33" stroke="rgba(255,240,200,.5)" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+<circle cx="17" cy="26" r="6.2" fill="#fff1d2" stroke="#17120e" stroke-width="1.2"/><g fill="#17120e"><ellipse cx="17" cy="27.7" rx="2.3" ry="1.9"/><circle cx="14.3" cy="25" r=".95"/><circle cx="16.1" cy="23.7" r=".95"/><circle cx="17.9" cy="23.7" r=".95"/><circle cx="19.7" cy="25" r=".95"/></g>
+<rect x="11" y="39" width="12" height="4.5" rx="1.6" fill="#17120e"/><path d="M17 43.5v6.5" stroke="#c8402f" stroke-width="2.4" stroke-linecap="round"/><circle cx="17" cy="44.6" r="1.5" fill="#ffd45a" stroke="#17120e" stroke-width=".8"/></svg></div><div class="chochin b"><svg viewBox="0 0 34 54" aria-hidden="true"><defs><radialGradient id="mkLanB" cx=".42" cy=".42" r=".66"><stop offset="0" stop-color="#ffe7a8"/><stop offset=".38" stop-color="#ff8a46"/><stop offset=".78" stop-color="#d0402a"/><stop offset="1" stop-color="#9c2218"/></radialGradient></defs>
+<path d="M17 0v7" stroke="#17120e" stroke-width="1.8"/><rect x="10" y="6" width="14" height="5" rx="1.6" fill="#17120e"/><path d="M11.6 8.5h10.8" stroke="#d9a640" stroke-width="1"/>
+<path d="M8 12.5Q1.5 26 8 39.5L26 39.5Q32.5 26 26 12.5Z" fill="url(#mkLanB)" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round"/>
+<g stroke="rgba(110,26,12,.42)" stroke-width="1" fill="none"><path d="M6.2 18.4Q17 20.6 27.8 18.4"/><path d="M4.7 26Q17 28.2 29.3 26"/><path d="M6.2 33.6Q17 35.8 27.8 33.6"/></g>
+<path d="M9.5 16Q6.5 24 8.6 33" stroke="rgba(255,240,200,.5)" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+<circle cx="17" cy="26" r="6.2" fill="#fff1d2" stroke="#17120e" stroke-width="1.2"/><g fill="#17120e"><ellipse cx="17" cy="27.7" rx="2.3" ry="1.9"/><circle cx="14.3" cy="25" r=".95"/><circle cx="16.1" cy="23.7" r=".95"/><circle cx="17.9" cy="23.7" r=".95"/><circle cx="19.7" cy="25" r=".95"/></g>
+<rect x="11" y="39" width="12" height="4.5" rx="1.6" fill="#17120e"/><path d="M17 43.5v6.5" stroke="#c8402f" stroke-width="2.4" stroke-linecap="round"/><circle cx="17" cy="44.6" r="1.5" fill="#ffd45a" stroke="#17120e" stroke-width=".8"/></svg></div></div><button class="x" aria-label="Close">✕</button>
+  <div class="mk-head"><svg class="mnk" viewBox="0 0 64 76" aria-hidden="true"><defs><clipPath id="mnkHd"><ellipse cx="32" cy="30" rx="16.5" ry="14.5"/></clipPath></defs>
+<path d="M5 66Q4 59.5 12 59L52 59Q60 59.5 59 66Q60 73 52 73L12 73Q4 73 5 66Z" fill="#c63a2c" stroke="#17120e" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 62.6Q32 60.4 54 62.6" stroke="#ea6a50" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M14 69.5Q32 71 50 69.5" stroke="#8e2219" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+<g fill="#ffd45a" stroke="#17120e" stroke-width="1.2"><circle cx="7" cy="72" r="2.1"/><circle cx="57" cy="72" r="2.1"/></g>
+<g class="tl"><path d="M44 60Q55 58.5 52.5 47.5" stroke="#17120e" stroke-width="7.4" fill="none" stroke-linecap="round"/><path d="M44 60Q55 58.5 52.5 47.5" stroke="#fbf3e2" stroke-width="3.8" fill="none" stroke-linecap="round"/><path d="M53.4 51Q53.6 49 52.6 47.4" stroke="#e8913a" stroke-width="3.6" fill="none" stroke-linecap="round"/></g>
+<path d="M18 61Q15 50 21 42L43 42Q49 50 46 61Q32 64 18 61Z" fill="#fbf3e2" stroke="#17120e" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M41.6 46Q46.4 49.5 45.6 57.6Q42 55.6 40.4 50.4Z" fill="#e8913a"/>
+<ellipse cx="39.5" cy="53" rx="6" ry="8.2" fill="#f4c64e" stroke="#17120e" stroke-width="2"/><path d="M36 49.6h7M35.6 53h7.8M36 56.4h7" stroke="#b8862a" stroke-width="1.1"/><path d="M37.2 47.4Q38.6 46.4 40.4 46.6" stroke="#fff2c0" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+<ellipse cx="35.4" cy="54.6" rx="4.3" ry="3.7" fill="#fbf3e2" stroke="#17120e" stroke-width="2"/>
+<path d="M18.6 22L20 9.4L28.2 16.6Z" fill="#fbf3e2" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round"/><path d="M20.8 18.6L21.4 12.8L25.6 16.2Z" fill="#f2a0a8"/>
+<path d="M45.4 22L44 9.4L35.8 16.6Z" fill="#3a2a20" stroke="#17120e" stroke-width="2.2" stroke-linejoin="round"/><path d="M43.2 18.6L42.6 12.8L38.4 16.2Z" fill="#c98a8e"/>
+<ellipse cx="32" cy="30" rx="16.5" ry="14.5" fill="#fbf3e2"/>
+<g clip-path="url(#mnkHd)"><path d="M14.5 21.5Q21 13.6 30.4 15.6Q27 23.6 14.5 27.4Z" fill="#e8913a"/><path d="M39.6 15.4Q47.4 17.4 49.6 25Q43.4 24.2 39.6 15.4Z" fill="#3a2a20"/>
+<rect x="14" y="24.4" width="36" height="8.2" fill="#273160"/><rect x="14" y="24.4" width="36" height="1.6" fill="rgba(255,255,255,.14)"/></g>
+<ellipse cx="32" cy="30" rx="16.5" ry="14.5" fill="none" stroke="#17120e" stroke-width="2.4"/>
+<path d="M47.6 26.8L55.4 22.8L53.8 28.6Z" fill="#273160" stroke="#17120e" stroke-width="1.8" stroke-linejoin="round"/><path d="M47.6 29.4L55.8 32.4L50.6 34Z" fill="#273160" stroke="#17120e" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M21.6 28.4Q25 31.6 28.4 28.4M35.6 28.4Q39 31.6 42.4 28.4" stroke="#fff" stroke-width="1.9" fill="none" stroke-linecap="round"/>
+<ellipse cx="22.2" cy="35.4" rx="3" ry="1.8" fill="#f2a0a8" opacity=".65"/><ellipse cx="41.8" cy="35.4" rx="3" ry="1.8" fill="#f2a0a8" opacity=".65"/>
+<path d="M30.6 33.5h2.8L32 35.1Z" fill="#f08a9a" stroke="#17120e" stroke-width=".8" stroke-linejoin="round"/><path d="M29 36.3q1.5 1.7 3 0q1.5 1.7 3 0" stroke="#17120e" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+<path d="M19 41.6Q32 47.2 45 41.6" stroke="#17120e" stroke-width="5.8" fill="none" stroke-linecap="round"/><path d="M19 41.6Q32 47.2 45 41.6" stroke="#d8433a" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+<circle cx="32" cy="46.3" r="3.4" fill="#ffd45a" stroke="#17120e" stroke-width="1.6"/><path d="M29.4 45.9h5.2" stroke="#17120e" stroke-width="1"/><circle cx="32" cy="47.7" r=".8" fill="#17120e"/>
+<g class="arm"><path d="M20.4 46Q15.4 40.4 14.2 32.4" stroke="#17120e" stroke-width="9.6" fill="none" stroke-linecap="round"/><path d="M20.4 46Q15.4 40.4 14.2 32.4" stroke="#fbf3e2" stroke-width="5.6" fill="none" stroke-linecap="round"/>
+<ellipse cx="13.6" cy="29" rx="5.7" ry="5.3" fill="#fbf3e2" stroke="#17120e" stroke-width="2.2"/><path d="M11.1 26.4v2.1M13.6 25.7v2.4M16.1 26.4v2.1" stroke="#17120e" stroke-width="1" stroke-linecap="round"/><ellipse cx="13.6" cy="30.9" rx="2" ry="1.4" fill="#f2a0a8"/></g></svg><div class="mk-tt"><h2>Neko Market</h2><div class="mk-sub">Fresh cats &amp; cunning traps, <span>new stock every league</span></div></div><div class="bal"></div></div><div class="shelves"></div></div></div>
 <div id="hint"></div>
 <div id="tut"><div class="tw"><div class="ic"></div><div class="tx"><b></b><span></span></div></div><div class="dots"><i></i><i></i><i></i></div></div>
 <script>
@@ -13556,7 +13651,7 @@ function soonBanner(){const d=TRAP_DEFS.find(q=>SOON_TRAPS.has(q.id));if(!d)retu
   el.insertAdjacentHTML('beforeend',`<div class="tx"><span class="tg">Coming soon</span><b>${T0.title}</b>${T0.line?`<span class="ln">${T0.line}</span>`:''}<span class="lg">A new ${LEAGUES[d.league-1].name} trap</span></div>`);el.onclick=()=>soonTap(el,d.id);return el}
 function soonGood(d){const g=document.createElement('div');g.className='good soonT';g.appendChild(soonSilhouette(d.id,160,true));g.insertAdjacentHTML('beforeend','<span class="gn">???</span><span class="gs">Coming soon</span>');g.onclick=()=>soonTap(g,d.id);return g}
 function renderMarket(){mkEl.querySelectorAll('.bal').forEach(b=>b.innerHTML=`<i class="coin"></i>${COINS}`);const box=mkEl.querySelector('.shelves');clearEl(box);{const sb=SOON_TRAPS.size?soonBanner():null;if(sb)box.appendChild(sb)}   /* the teaser poster for what's coming, for everyone */
-  for(const L of LEAGUES){const unlocked=LEAGUE.n>=L.n;if(!unlocked){if(L.n===LEAGUE.n+1){const nt=document.createElement('div');nt.className='nextNote';nt.textContent=`Reach ${L.min} rank to unlock the ${L.name} shelf`;box.appendChild(nt)}continue}const sec=document.createElement('div');sec.className='shelf lg'+L.n+(unlocked?'':' locked');
+  for(const L of LEAGUES){const unlocked=LEAGUE.n>=L.n;if(!unlocked){if(L.n===LEAGUE.n+1)box.appendChild(shutShelf(L));continue}const sec=document.createElement('div');sec.className='shelf lg'+L.n+(unlocked?'':' locked');
     sec.innerHTML=`<div class="sh-head">${leagueBadge(L,26)}<b>${L.name}</b>${unlocked?'':`<span class="req">Reach ${L.min} rank</span>`}</div><div class="goods"></div>`;
     const goods=sec.querySelector('.goods');
     const cats=COATS.filter(k=>CAT_LEAGUE[k.name]===L.n);
@@ -13581,7 +13676,15 @@ function renderMarket(){mkEl.querySelectorAll('.bal').forEach(b=>b.innerHTML=`<i
     else{const soon=document.createElement('div');soon.className='good soon';soon.innerHTML=`<span class="q">?</span><span class="gn">New traps</span><span class="gs">Coming soon</span>`;goods.appendChild(soon);
       if(!cats.length){const s2=soon.cloneNode(true);s2.querySelector('.gn').textContent='New cat';goods.prepend(s2)}}
     for(const d of lsoon)goods.appendChild(soonGood(d));   // a trap on its way: a ??? card in its place
+    {const tot=cats.length+lt.length,have=cats.filter(k=>owns(k.name)).length+lt.filter(d=>d.unlocked).length;if(tot){const c=document.createElement('span');c.className='cnt'+(have>=tot?' all':'');c.textContent=have>=tot?'Complete':`${have}/${tot}`;sec.querySelector('.sh-head').appendChild(c)}}
     box.appendChild(sec)}}
+function shutShelf(L){const prev=LEAGUES[L.n-2],p0=prev?prev.min:0,p=Math.max(0,Math.min(1,(RANK-p0)/Math.max(1,L.min-p0))),need=Math.max(0,L.min-RANK);
+  const nc=COATS.filter(k=>CAT_LEAGUE[k.name]===L.n).length,nt=TRAP_DEFS.filter(d=>d.league===L.n&&trapLive(d.id)).length,parts=[];if(nc)parts.push(`${nc} cat${nc>1?'s':''}`);if(nt)parts.push(`${nt} trap${nt>1?'s':''}`);
+  const sec=document.createElement('div');sec.className='shelf shut lg'+L.n;
+  const pad='<svg class="pad" width="46" height="62" viewBox="0 0 46 62"><rect x="5" y="28" width="36" height="30" rx="7" fill="rgba(0,0,0,.45)"/><path d="M13 26V17a10 10 0 0 1 20 0v9" fill="none" stroke="#17120e" stroke-width="8" stroke-linecap="round"/><path d="M13 26V17a10 10 0 0 1 20 0v9" fill="none" stroke="#b9c0c8" stroke-width="4" stroke-linecap="round"/><rect x="5" y="24" width="36" height="30" rx="7" fill="#e0a83a" stroke="#17120e" stroke-width="3"/><rect x="8" y="27" width="30" height="5" rx="2.5" fill="rgba(255,240,190,.55)"/><circle cx="23" cy="38" r="4" fill="#3a2410"/><path d="M21.2 40h3.6l1.2 7h-6z" fill="#3a2410"/></svg>';
+  sec.innerHTML=`<div class="sh-head">${leagueBadge(L,26)}<b>${L.name}</b><span class="lk">LOCKED</span></div><div class="door">${pad}</div>`+
+    `<div class="wait">${parts.length?`<b>${parts.join(' &amp; ')}</b> waiting behind the shutter`:'New stock waiting behind the shutter'}</div><div class="trk"><div class="tb"><i style="width:${Math.round(p*100)}%"></i></div><span><b>${RANK}</b> / ${L.min}</span></div>`;
+  sec.onclick=()=>{sfx('nope');sec.classList.remove('jig');void sec.offsetWidth;sec.classList.add('jig');toast(need?`${need} more rank opens the ${L.name} shelf`:`Opens with your next heist`)};return sec}
 // click-and-drag scrolling for mouse users (touch already scrolls natively); a drag doesn't count as a tap
 function dragScroll(el){let d=null;
   el.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;d={y0:e.clientY,s0:el.scrollTop,moved:false,id:e.pointerId}});
