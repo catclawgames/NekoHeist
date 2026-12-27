@@ -6,7 +6,7 @@ android {
     namespace 'com.nekoheist.game'
     compileSdk 36
     defaultConfig {
-        applicationId 'com.nekoheist.game'
+        applicationId 'com.nekoheist'   // must match the app created in Google Play
         minSdk 24   // Play's automatic protection needs Android 7.0 (API 24) or later
         targetSdk 36
         versionCode((System.getenv('VERSION_CODE') ?: '1') as int)
