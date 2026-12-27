@@ -7321,7 +7321,8 @@ function arDogDx(d){const t=d.t;if(d.state!=='catch')return 0;
   if(t<AR_CLEAR)return -d.face*(AR_PD-4+4*(1-arBite(t-AR_LAND).head));                          // pinning and biting
   const q=Math.min(1,(t-AR_CLEAR)/.32),e=1-(1-q)*(1-q);return -d.face*AR_PD*(1-e)}               // springs back off the cat into the parting swipe
 const arBite=k=>{const u=(k/AR_BITE)%1;return{u,n:Math.floor(k/AR_BITE),head:u<.3?easeOut(u/.3):1-easeIO((u-.3)/.7),mouth:u<.3?1-u/.3:Math.min(1,(u-.3)/.35)}};   // arrest timeline: dog pounces, scuffle cloud, dust clears with the cat caged and the dog's parting swipe
-function catchCat(d,ct){dropLoot(ct);ct.netted=null;ffRelease(ct);if(dogInView(d)){sfx('bark',d.name);if(d.star)sfx('starCatch')}
+function catchCat(d,ct){if(d.state!=='catch'||d.hitX==null)d.hitX=d.x;   /* where it stood when the first cat ran into it: its reach stays there for the whole arrest */
+  dropLoot(ct);ct.netted=null;ffRelease(ct);if(dogInView(d)){sfx('bark',d.name);if(d.star)sfx('starCatch')}
   const vc=vcellOf(ct),p=catWorldPos(ct);ct.cell={...vc};ct.mv=null;ct.bump=null;ct.act=null;ct.queued=null;ct.land=null;
   ct.arrested={t:0,x:p.x,y:floorBottom(vc.f)-(isBal(vc.c)?0:7),dx:(d.x<p.x?1:-1)*18,dog:d.name};traceNote('a',ct,d.name);ct.face=d.x<p.x?-1:1;   // dx: how far the cat flees as the dog pounces (it's pinned and caged there)
   d.state='catch';d.t=0;d.alertT=0;d.face=p.x>d.x?1:-1;d.step=null;d.cell={...vc};d.prey=ct;d.catchX=p.x;d.settled=false;d.hop=0;
@@ -7329,7 +7330,12 @@ function catchCat(d,ct){dropLoot(ct);ct.netted=null;ffRelease(ct);if(dogInView(d
 }
 function updateDogs(dt){
   const CATCH_R=58;
-  for(const d of DOGS){if(d.gone)continue;d.pursuing=false;if(d.yelpT>0)d.yelpT-=dt;if(d.state==='sleep'||d.state==='lie'||d.state==='catch'||d.spooked)continue;
+  for(const d of DOGS){if(d.gone)continue;d.pursuing=false;if(d.yelpT>0)d.yelpT-=dt;
+    /* mid-arrest it can't be slipped past: a second cat coming within reach of where it caught the first makes it slam that cat's cage shut on the spot and go for this one */
+    if(d.state==='catch'&&!d.robot&&d.hitX!=null&&arrestSwap()){for(const ct of cats){if(ct===d.prey||!ct.cell||isOut(ct)||ct.arrested||ct.dragging||ct.escape||ct.netted)continue;const vc=vcellOf(ct);if(vc.f!==d.cell.f)continue;
+        const p=catWorldPos(ct),air=ct.mv&&ct.mv.type==='jump'&&ct.mv.t>=J_WIND&&!ct.mv.crossed;if(Math.abs(p.x-d.hitX)<CATCH_R&&!air){const a=d.prey&&d.prey.arrested;if(a&&a.t<AR_CLEAR)a.t=AR_CLEAR-1e-6;
+          if(psv(ct)==='hiss'&&!ct.hissUsed){d.lunge=0;d.hop=0;d.pin=null;d.prey=null;d.settled=true;hissAway(d,ct)}else catchCat(d,ct);break}}continue}   /* a hisser (Mochi) still cages the first cat, then sends the dog packing instead of being caught */
+    if(d.state==='sleep'||d.state==='lie'||d.state==='catch'||d.spooked)continue;
     if(d.step&&d.step.v){const q=d.step.t/d.step.dur;if(q>DV_WIND/d.step.dur&&Math.abs(dogVisY(d)-(floorBottom(d.step.f1)-22))>34)continue}   /* mid-hop it only counts as in a room once it's visibly there (within ~a third of the way from its floor): the same grace cats get dropping in on a dog */   // only airborne mid-hop; a guard crouching to jump or landing can still grab you
     for(const ct of cats){if(!ct.cell||isOut(ct)||ct.dragging||ct.escape||ct.netted)continue;const vc=vcellOf(ct);if(vc.f!==d.cell.f)continue;const p=catWorldPos(ct);
       const vj=ct.mv&&ct.mv.type==='jump',air=vj&&ct.mv.t>=J_WIND&&!ct.mv.crossed,reach=CATCH_R;   /* the same reach however the guard came in: side or hop */   /* a cat dropping in is grabbed at the normal reach, so a guard visibly off to one side of the room doesn't snatch it out of the air; a guard hopping down still lunges further */ // vertical hops: only safe while rising out of the room you're leaving; arriving in a guard's room you can be grabbed, and guards lunge further
@@ -12367,7 +12373,7 @@ function openBrkCard(B){if(!brkEl){brkEl=document.createElement('div');brkEl.id=
   const setGo=last=>{r=(RAIDS||[]).find(x=>String(x.id)===B.id);ok=!!(r&&r.seed!=null&&r.base&&cleanBase(r.base)&&gvOk(r.gv));go.disabled=!ok;go.textContent=r&&!gvOk(r.gv)?'Recorded in an older version':ok||!last?'Watch the break-in':'Replay not available'};
   setGo(!ONLINE||!MYID);if(!r&&ONLINE&&MYID){go.textContent='Finding the replay…';loadRaids(true).catch(()=>{}).then(()=>{if(el._b===B&&el.style.display!=='none')setGo(true)})}
   go.onclick=()=>{if(!ok||trans)return;sfx('whoosh');el._close();SS.setItem('replayFrom','card');prog.set('newRaids',(prog.get('newRaids',[])||[]).filter(x=>x!==B.id));
-    try{SS.setItem('replay',JSON.stringify({dt:r.dt||1/60,tl:+r.tl||0,seed:r.seed,ev:raidEvents(r),team:r.team||[],wear:r.wear||null,base:cleanBase(r.base),name:B.name,win:r.win,drank:typeof r.drank==='number'?r.drank:RANK}))}catch(e){return}trans={t:0,phase:'close',retry:true,replay:true}};
+    try{SS.setItem('replay',JSON.stringify({dt:r.dt||1/60,tl:+r.tl||0,gv:+r.gv||0,seed:r.seed,ev:raidEvents(r),team:r.team||[],wear:r.wear||null,base:cleanBase(r.base),name:B.name,win:r.win,drank:typeof r.drank==='number'?r.drank:RANK}))}catch(e){return}trans={t:0,phase:'close',retry:true,replay:true}};
   el.querySelector('.sweep').onclick=()=>{el._close();brkSweep(B)};
   modalOpen=true;el.style.display='flex';const card=el.querySelector('.card');card.style.animation='none';void card.offsetWidth;card.style.animation='';sfx('cardOpen')}
 /* a guard's prize, held in its mouth: the caught cat's bandana (drawn in the head's own frame, so it moves with the head) */
@@ -13297,7 +13303,7 @@ function actDetail(x){const d=x.d,nm=ACT.names[x.id]||'Player',rk=d.rank|0,nT=Ar
   actLastOut(x.id).then(r=>fill('out',r));actLastIn(x.id).then(r=>fill('in',r))}
 function actWatch(x,r,k,other){if(trans||!r||r.seed==null||!r.base)return;const me=ACT.names[x.id]||'Player';
   SS.setItem('replayFrom','activity');SS.setItem('actFocus',x.id);
-  try{SS.setItem('replay',JSON.stringify({dt:r.dt||1/60,tl:+r.tl||0,seed:r.seed,ev:raidEvents(r),team:r.team||[],wear:r.wear||null,base:cleanBase(r.base),name:k==='out'?me:other,vs:k==='out'?other:me,win:r.win,drank:typeof r.drank==='number'?r.drank:(x.d.rank|0)}))}catch(e){toast('Could not open that replay');return}
+  try{SS.setItem('replay',JSON.stringify({dt:r.dt||1/60,tl:+r.tl||0,gv:+r.gv||0,seed:r.seed,ev:raidEvents(r),team:r.team||[],wear:r.wear||null,base:cleanBase(r.base),name:k==='out'?me:other,vs:k==='out'?other:me,win:r.win,drank:typeof r.drank==='number'?r.drank:(x.d.rank|0)}))}catch(e){toast('Could not open that replay');return}
   panelHold();sfx('whoosh');trans={t:0,phase:'close',retry:true,replay:true,keepPanel:true}}
 function actLook(x){if(trans)return;const b=cleanBase(x.d);if(!b){toast("Couldn't read their manor");return}
   if(Array.isArray(x.d.traps)&&x.d.traps.some(o=>o&&typeof o.type==='string'&&!TRAP_IDS.has(o.type))){toast('Please refresh to get the latest version');return}
@@ -13637,8 +13643,9 @@ function flushRaids(){if(!ONLINE||!MYID||raidFlushing)return;const q=(prog.get('
   Promise.all(q.map(r=>Promise.resolve().then(()=>ONLINE.doc('raids/'+r.id).set(r.doc)).then(()=>drop(r.id)).catch(e=>{if(e&&e.code==='permission-denied')drop(r.id)})))   // denied = it's already on the server (records can't be overwritten) or was refused: stop retrying
     .finally(()=>{raidFlushing=false})}
 addEventListener('online',()=>{try{flushRaids()}catch(e){}});
-const GAME_V=67; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
-function gvOk(v){return v===GAME_V||v===66||v===65}   /* 67 is Sirius's arrival; 66 and 65 had no Sirius in any manor, so their replays play back exactly the same */
+const GAME_V=68; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
+function gvOk(v){return v===GAME_V||v===67||v===66||v===65}   /* 67 is Sirius's arrival; 66 and 65 had no Sirius in any manor, so their replays play back exactly the same. 68 added the arrest hand-off; older replays play back with the old rule (arrestSwap) */
+const arrestSwap=()=>!REPLAY||!REPLAY.gv||REPLAY.gv>=68;
 const RAID_KEEP_DAYS=30,RAID_KEEP_MAX=40,REPLAY_KEEP=10;   // the log lists up to 40 break-ins from the last 30 days; only the newest 10 keep a replay (and a copy on the server)
 function raidList(){const h=(prog.get('raidHist',[])||[]).filter(x=>x&&!RAIDS.some(r=>r.id===x.id));return[...RAIDS,...h].sort((a,b)=>b.at-a.at).slice(0,RAID_KEEP_MAX)}
 const DEF_CATCH_GOLD=[10,18,28,40,60];   /* gold to the defender for each cat caught or fainted in their manor, by league */
@@ -13690,7 +13697,7 @@ function rlDraw(LIST,ps,keep){const body=panel.querySelector('.body');if(!body)r
     const left=document.createElement('span');const who=document.createElement('b');who.textContent=(typeof r.attackerName==='string'&&r.attackerName.trim()?r.attackerName.slice(0,16):'')||(ps[r.attacker]&&ps[r.attacker].name)||'Someone';left.appendChild(who);if(isNew){const nb=document.createElement('i');nb.className='newTag';nb.textContent='NEW';left.appendChild(nb)}
     const sm=document.createElement('small');sm.textContent=(r.win?'Robbed you':r.why==='dawn'?'Ran out of time':'Got caught')+' · '+timeAgo(r.at);left.appendChild(sm);row.appendChild(left);
     const tag=document.createElement('span');tag.className='rk';{const dd=defDelta(r);tag.textContent=(dd>=0?'+':'')+dd}row.appendChild(tag);
-    let w=document.createElement('button');w.className='btn';w.textContent='Watch';w.onclick=()=>{rlWatching=true;SS.setItem('listFocus','log:'+r.id);prog.set('newRaids',(prog.get('newRaids',[])||[]).filter(x=>x!==r.id));SS.setItem('replayFrom','log');try{SS.setItem('replay',JSON.stringify({dt:r.dt||1/60,tl:+r.tl||0,seed:r.seed,ev:raidEvents(r),team:r.team||[],wear:r.wear||null,base:cleanBase(r.base),name:who.textContent,win:r.win,drank:typeof r.drank==='number'?r.drank:RANK}))}catch(e){}
+    let w=document.createElement('button');w.className='btn';w.textContent='Watch';w.onclick=()=>{rlWatching=true;SS.setItem('listFocus','log:'+r.id);prog.set('newRaids',(prog.get('newRaids',[])||[]).filter(x=>x!==r.id));SS.setItem('replayFrom','log');try{SS.setItem('replay',JSON.stringify({dt:r.dt||1/60,tl:+r.tl||0,gv:+r.gv||0,seed:r.seed,ev:raidEvents(r),team:r.team||[],wear:r.wear||null,base:cleanBase(r.base),name:who.textContent,win:r.win,drank:typeof r.drank==='number'?r.drank:RANK}))}catch(e){}
       panelHold();sfx('whoosh');trans={t:0,phase:'close',retry:true,replay:true,keepPanel:true}};if(r.seed==null||!r.base){w=null}else if(!r._cb&&!(r._cb=cleanBase(r.base)?1:-1)||r._cb<0)w.disabled=true;else if(!gvOk(r.gv)){w.disabled=true;w.textContent='Old';w.title='Recorded in an older version of the game'}if(w)row.appendChild(w);else{const sp=document.createElement('span');sp.style.width='64px';row.appendChild(sp)}body.appendChild(row)}if(keep&&card)card.scrollTop=st;applyListFocus('log')}
 function replayEnd(win,ct){sfx(win?'lose':'win');const ov=document.getElementById('endScreen');ov.classList.toggle('lose',!!win);ov.querySelector('.card').classList.toggle('win',!win);delete ov.querySelector('.card').dataset.k;ov.style.display='flex';requestAnimationFrame(()=>ov.classList.add('show'));
   ov.querySelector('h2').textContent=win?'They got away':'Your base held!';setTimeout(()=>endTitle(ov),0);ov.querySelector('p.sub2').textContent=win?`${REPLAY.name} escaped with your treasure.`:DAWN?`Dawn broke before ${REPLAY.name} could get away.`:`${REPLAY.name}\'s cats were all caught or knocked out.`;
@@ -14805,7 +14812,7 @@ async function frTry(uid){if(trans||finding)return;SS.setItem('listFocus','fr:'+
 let frWatching=false;
 function frClearPlayed(){const s=frSeen();let ch=false;for(const u of frPlayedNew()){s.raid[u]=Math.max(s.raid[u]||0,FR.raidIn[u].at||0);ch=true}if(ch){frSaveSeen(s);updateFrDot()}}
 function frWatch(uid,r){if(!r||r.seed==null||!r.base)return;frWatching=true;SS.setItem('listFocus','fr:'+uid);const s=frSeen();s.raid[uid]=Math.max(s.raid[uid]||0,r.at||0);s.watched[uid]=Math.max(s.watched[uid]||0,r.at||0);frSaveSeen(s);try{const w=JSON.parse(SS.getItem('frWatched')||'{}');w[uid]=Math.max(w[uid]||0,r.at||0);SS.setItem('frWatched',JSON.stringify(w))}catch(e){}
-  SS.setItem('replayFrom','friends');try{SS.setItem('replay',JSON.stringify({dt:r.dt||1/60,tl:+r.tl||0,seed:r.seed,ev:raidEvents(r),team:r.team||[],wear:r.wear||null,base:cleanBase(r.base),name:(FR.pubs[uid]&&FR.pubs[uid].name)||r.attackerName||frName(uid),win:r.win,drank:typeof r.drank==='number'?r.drank:RANK}))}catch(e){}panelHold();sfx('whoosh');trans={t:0,phase:'close',retry:true,replay:true,keepPanel:true}}
+  SS.setItem('replayFrom','friends');try{SS.setItem('replay',JSON.stringify({dt:r.dt||1/60,tl:+r.tl||0,gv:+r.gv||0,seed:r.seed,ev:raidEvents(r),team:r.team||[],wear:r.wear||null,base:cleanBase(r.base),name:(FR.pubs[uid]&&FR.pubs[uid].name)||r.attackerName||frName(uid),win:r.win,drank:typeof r.drank==='number'?r.drank:RANK}))}catch(e){}panelHold();sfx('whoosh');trans={t:0,phase:'close',retry:true,replay:true,keepPanel:true}}
 // end of a friendly heist: their copy of the attempt (replay + running score) replaces our last one on their manor
 /* after a friendly heist you can send your friend one emote; it's saved with that attempt and shows next to it on their friends list */
 const FR_EMOTE_OLD=[['wow','🤯','Wow!'],['wave','👋','Paw wave'],['gg','🤝','GG'],['smug','😼','Smug'],['thanks','🙏','Thanks!']];   /* still shown if a friend sent one before it was swapped out */
