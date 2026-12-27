@@ -4463,7 +4463,7 @@ function buildBG(){
   grain(yardTile,.45,.35);
   grain(wallTile,.5,.3);grain(groundTile,.5,.35);
   // tree sprite (200x230 world, base at bottom center)
-  treeImg=mk(260*RES,230*RES);m=treeImg.getContext('2d');m.scale(RES,RES);m.translate(30,0); // 30px spare on each side so wide canopies aren't clipped
+  treeImg=mk(260*RES,242*RES);m=treeImg.getContext('2d');m.scale(RES,RES);m.translate(30,12); // 30px spare on each side and 12 on top, so wide or tall canopies aren't clipped
  m.lineJoin='round';
   const TT=TH.tree;
   // trunk & limbs: each league's tree has its own silhouette (colours come from the tint below)
@@ -4481,7 +4481,7 @@ function buildBG(){
   else{m.beginPath();m.moveTo(90,230);m.lineTo(93,150);m.quadraticCurveTo(80,130,70,120);m.lineTo(78,116);m.quadraticCurveTo(92,128,98,132);m.lineTo(104,110);m.lineTo(112,112);m.lineTo(108,140);m.quadraticCurveTo(120,125,132,118);m.lineTo(136,124);m.quadraticCurveTo(116,140,110,160);m.lineTo(112,230);m.closePath();
     m.fillStyle='#3e2a19';m.fill();m.lineWidth=3;m.strokeStyle=OUT;m.stroke();
     blobs=[[100,70,46],[60,92,34],[140,92,36],[78,52,30],[124,50,32],[100,30,30],[100,104,34],[44,112,22],[158,112,22]]}
-  const trunkM=m,canopyCv=mk(260*RES,230*RES);m=canopyCv.getContext('2d');m.scale(RES,RES);m.translate(30,0);
+  const trunkM=m,canopyCv=mk(260*RES,242*RES);m=canopyCv.getContext('2d');m.scale(RES,RES);m.translate(30,12);
   m.fillStyle=OUT;blobs.forEach(([x,y,r])=>{m.beginPath();m.arc(x,y,r+3.2,0,7);m.fill()});
   m.fillStyle='#253f26';blobs.forEach(([x,y,r])=>{m.beginPath();m.arc(x,y,r,0,7);m.fill()});
   m.fillStyle='#33553a';blobs.forEach(([x,y,r])=>{m.beginPath();m.arc(x-r*.18,y-r*.22,r*.7,0,7);m.fill()});
@@ -4491,7 +4491,7 @@ function buildBG(){
   for(let k=0;k<220;k++){const [bx,by,br]=blobs[Math.floor(R()*blobs.length)];const a=R()*6.28,d=R()*br*.85,px=bx+Math.cos(a)*d,py=by+Math.sin(a)*d;
     m.fillStyle=py<by-br*.2?'rgba(110,160,110,.22)':'rgba(5,15,8,.3)';m.beginPath();m.ellipse(px,py,2.5+R()*2,1.5+R()*1.2,R()*3,0,7);m.fill()}
   if(TH.tree==='maple')tintTree('#7a2a1e','#a8402a','#d06a3a',canopyCv);else if(TH.tree==='ghost')tintTree('#20283a','#323e56','#4e5c78',canopyCv);else if(TH.tree==='sakura')tintTree('#b0507e','#e286b0','#ffc4dc',canopyCv);else if(TH.tree==='starbloom')tintTree('#34449c','#7a90e6','#dce6ff',canopyCv);   /* Legend: moon-blossom trees, pale blue-white */
-  m=trunkM;m.drawImage(canopyCv,-30,0,260,230);
+  m=trunkM;m.drawImage(canopyCv,-30,-12,260,242);
   grain(treeImg,.5,.3);
   if(TH.tree==='bamboo')buildBamboo();
   // clouds: soft, volumetric, moonlit from above
@@ -16593,7 +16593,7 @@ function draw(){
   const shOn=shake>0&&settings.shake,shx=shOn?(Math.random()-.5)*shake*30:0,shy=shOn?(Math.random()-.5)*shake*30:0;
   c.setTransform(dpr*z,0,0,dpr*z,dpr*(SW/2-cam.x*z+shx),dpr*(SHh/2-cam.y*z+shy));
   const vx0=cam.x-SW/2/z-10,vx1=cam.x+SW/2/z+10;
-  {const tw=treeImg.width/RES,pad=(tw-200)/2,T2=(x,y,w,h)=>{const k=w/200;c.drawImage(treeImg,x-pad*k,y,tw*k,h)};T2(-330,-215,200,230);c.save();c.translate(W+330,0);c.scale(-1,1);T2(0,-200,180,207);c.restore();T2(-520,-170,150,172)}
+  {const tw=treeImg.width/RES,th=treeImg.height/RES,pad=(tw-200)/2,T2=(x,y,w,h)=>{const k=w/200,ky=h/230;c.drawImage(treeImg,x-pad*k,y-(th-230)*ky,tw*k,th*ky)};T2(-330,-215,200,230);c.save();c.translate(W+330,0);c.scale(-1,1);T2(0,-200,180,207);c.restore();T2(-520,-170,150,172)}
   glassWarp(c,vx0,vx1);drawManorTiles(c,vx0,vx1);
   const HUB=isHub();
   if(HUB){drawMyBase(c,z);if(isSec()){drawNoisePreview(c);drawSiriusPreview(c)}else drawHubBeds(c,z)}   /* at home: each guard's bed, bowl and name plate, where Security put them */
