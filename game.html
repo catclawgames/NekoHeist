@@ -818,7 +818,7 @@ html[data-lg="5"] #evBtn.gold{--evw:linear-gradient(#40375c,#201b34);--evl:rgba(
   #recruit .quote{position:relative;margin-top:14px;padding:10px 16px;max-width:320px;border-radius:16px;background:#fbf4e2;color:#2a1c10;font:700 15px/1.35 NekoBaloo,system-ui;border:3px solid #17120e;box-shadow:0 4px 0 #17120e;opacity:0}
   #recruit .quote::before{content:'';position:absolute;top:-11px;left:50%;margin-left:-9px;border:9px solid transparent;border-bottom-color:#17120e;border-top:0}#recruit .quote::after{content:'';position:absolute;top:-6px;left:50%;margin-left:-6px;border:6px solid transparent;border-bottom-color:#fbf4e2;border-top:0}
   #recruit .btns{display:flex;gap:10px;margin-top:18px;opacity:0}#recruit .btns button{font:900 15px NekoBaloo,system-ui;padding:12px 20px;border-radius:14px;border:3px solid #17120e;box-shadow:0 5px 0 #17120e;cursor:pointer;color:#2a1c10;background:linear-gradient(#ffe08a,#e8a520)}#recruit .btns button.alt{background:linear-gradient(#8a6a4a,#5a3f28);color:#ffe3a0}
-  #recruit .btns button:active{transform:translateY(4px);box-shadow:0 1px 0 #17120e}
+  #recruit .btns button::after{border-radius:10px}#recruit .btns button:active{transform:translateY(4px);box-shadow:0 1px 0 #17120e}
   #recruit.play .eyebrow{animation:rcDown .45s .85s ease-out forwards}#recruit.play h1{animation:rcStamp .5s 1s cubic-bezier(.2,1.5,.4,1) forwards}#recruit.play .brush{animation:rcWipe .4s 1.2s ease-out forwards}
   #recruit.play .title{animation:rcUp .4s 1.3s ease-out forwards}#recruit.play .skill{animation:rcPop .45s 1.5s cubic-bezier(.2,1.6,.4,1) forwards}#recruit.play .quote{animation:rcPop .45s 1.8s cubic-bezier(.2,1.6,.4,1) forwards}#recruit.play .btns{animation:rcUp .4s 2.2s ease-out forwards}
   @keyframes rcDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}@keyframes rcUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
@@ -1048,31 +1048,83 @@ html[data-lg="5"] #evBtn.gold{--evw:linear-gradient(#40375c,#201b34);--evl:rgba(
   @keyframes tutKey{0%,8%,100%{transform:none;box-shadow:0 1.5px 0 #17120e;background:#efe2c2}14%,30%{transform:translateY(1.5px);box-shadow:0 0 0 #17120e;background:#ffd45a}}
   .tutSwipe{animation:tutSwipe 1.8s ease-in-out infinite}@keyframes tutSwipe{0%{transform:translateX(-11px);opacity:0}15%{opacity:1}65%{transform:translateX(11px);opacity:1}85%,100%{transform:translateX(11px);opacity:0}}
   .tutTrail{animation:tutTrail 1.8s ease-in-out infinite}@keyframes tutTrail{0%,15%{stroke-dashoffset:24}65%{stroke-dashoffset:0}85%,100%{stroke-dashoffset:0;opacity:0}}
-  #sgPop{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(8,10,24,0);transition:background .3s}#sgPop.show{background:rgba(8,10,24,.6)}
-  #sgPop .sgCard{width:min(330px,100%);text-align:center;background:linear-gradient(var(--wA2,#57391d),var(--wB,#2f2012));border:4px solid #17120e;border-radius:20px;box-shadow:inset 0 3px 0 rgba(255,220,160,.25),0 8px 0 #17120e,0 16px 40px rgba(0,0,0,.45);padding:14px 18px 16px;color:#f3e2b8;font-family:NekoBaloo,system-ui,-apple-system,sans-serif;
-    transform:scale(.8) translateY(14px);opacity:0;transition:transform .38s cubic-bezier(.2,1.5,.4,1),opacity .25s}
+  /* ---- the Security welcome: one card over a darkened screen. A night scene of burglars on your roof, then THIS IS / YOUR MANOR landing like a
+     seal with a vermilion brush stroke under YOUR, two short lines, and one gold button. Eyes blink in the dark round the card ---- */
+  #sgPop{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;transition:opacity .35s;
+    background:radial-gradient(ellipse 85% 75% at 50% 46%,rgba(10,12,30,.74),rgba(3,4,12,.94))}
+  #sgPop.show{opacity:1}#sgPop.out{opacity:0;transition:opacity .3s .05s}
+  #sgPop .sgEyes{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  #sgPop .sgCard{position:relative;width:min(344px,100%);box-sizing:border-box;border:4px solid #17120e;border-radius:18px;padding:9px 9px 16px;text-align:center;color:#f3e2b8;font-family:NekoBaloo,system-ui,-apple-system,sans-serif;
+    background:repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 2px,transparent 2px 13px),linear-gradient(var(--wA2,#57391d),var(--wB,#2f2012));
+    box-shadow:inset 0 3px 0 rgba(255,220,160,.22),0 8px 0 #17120e,0 24px 60px rgba(0,0,0,.65);transform:scale(.86) translateY(18px);opacity:0;transition:transform .5s cubic-bezier(.2,1.35,.4,1),opacity .25s}
   #sgPop.show .sgCard{transform:none;opacity:1}
-  #sgPop .sgTop{font:900 11px NekoBaloo,system-ui;letter-spacing:2px;text-transform:uppercase;color:#d9a848;margin-bottom:8px}
-  #sgPop .sgBody{min-height:186px;display:flex;flex-direction:column;align-items:center}
-  #sgPop .sgIc{width:84px;height:84px;border-radius:18px;background:#1d1510;border:3px solid #17120e;box-shadow:inset 0 2px 0 rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;margin-bottom:10px}#sgPop .sgIc svg{width:68px;height:68px;overflow:visible}
-  #sgPop h3{margin:0 0 6px;font:900 21px NekoBaloo,system-ui;color:#ffd45a;text-shadow:0 2px 0 #17120e}#sgPop p{margin:0;font:600 14px/1.45 NekoBaloo,system-ui;opacity:.92}
-  #sgPop .sgDots{display:flex;gap:6px;justify-content:center;margin:12px 0 12px}#sgPop .sgDots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.22);transition:background .25s,transform .25s}#sgPop .sgDots i.on{background:#ffd45a;transform:scale(1.25)}
-  /* ---- the Security guide: an iron-bound card like the Security button, the paw-crest shield as a badge on its top edge, each step on a
-     washi panel with its picture on a night-blue tile, and paw prints for the page dots ---- */
-  #sgPop .sgCard{position:relative;overflow:visible;margin-top:30px;padding:38px 16px 16px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 2px,transparent 2px 13px),linear-gradient(var(--wA2,#57391d),var(--wB,#2f2012))}
-  
-  #sgPop .sgCrest{position:absolute;left:50%;top:-38px;width:64px;height:69px;margin-left:-32px;filter:drop-shadow(0 3px 0 #17120e) drop-shadow(0 6px 10px rgba(0,0,0,.4));z-index:2}
-  #sgPop .sgCrest .glint{transform-box:view-box;transform-origin:12px 13px;animation:crestGlint 5.5s ease-in-out infinite}
-  #sgPop .sgTop{display:table;margin:0 auto 10px;padding:3px 12px 2px;border-radius:6px;background:linear-gradient(#b8322a,#8e221c);border:2px solid #17120e;color:#fff3c4;font:900 10.5px/1.3 NekoBaloo,system-ui;letter-spacing:2.2px;box-shadow:0 2px 0 #17120e}
-  #sgPop .sgBody{position:relative;min-height:0;padding:14px 14px 13px;border:2.5px solid #17120e;border-radius:10px;color:#3a2410;
-    background:radial-gradient(circle at 30% 40%,rgba(140,100,50,.12) 1px,transparent 1.6px) 0 0/12px 10px,linear-gradient(#f4e6c4,#e2cc9c);box-shadow:inset 0 2px 0 rgba(255,250,235,.6),0 3px 0 rgba(0,0,0,.35)}
-  #sgPop .sgIc{width:88px;height:88px;border-radius:12px;margin-bottom:10px;background:radial-gradient(circle at 50% 38%,#3a4f86,#141a36 80%);border:2.5px solid #17120e;box-shadow:0 0 0 3px #d9a848,0 0 0 5px #17120e,0 6px 10px rgba(60,30,5,.3)}
-  #sgPop h3{color:#9a2a1c;text-shadow:0 1px 0 rgba(255,250,230,.7)}#sgPop p{color:#4a3018;opacity:1}
-  #sgPop .sgDots{gap:7px;margin:14px 0 13px}
-  #sgPop .sgDots i{width:13px;height:13px;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23f3e2b8'%3E%3Cellipse cx='12' cy='15.5' rx='5' ry='4.2'/%3E%3Ccircle cx='6.3' cy='9.6' r='2.1'/%3E%3Ccircle cx='10' cy='6.6' r='2.1'/%3E%3Ccircle cx='14' cy='6.6' r='2.1'/%3E%3Ccircle cx='17.7' cy='9.6' r='2.1'/%3E%3C/g%3E%3C/svg%3E") center/100% no-repeat;opacity:.3;transform:rotate(-12deg)}
-  #sgPop .sgDots i.on{opacity:1;transform:rotate(-12deg) scale(1.35);filter:drop-shadow(0 0 4px rgba(255,212,90,.75));
-    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23ffd45a' stroke='%2317120e' stroke-width='1.4'%3E%3Cellipse cx='12' cy='15.5' rx='5' ry='4.2'/%3E%3Ccircle cx='6.3' cy='9.6' r='2.1'/%3E%3Ccircle cx='10' cy='6.6' r='2.1'/%3E%3Ccircle cx='14' cy='6.6' r='2.1'/%3E%3Ccircle cx='17.7' cy='9.6' r='2.1'/%3E%3C/g%3E%3C/svg%3E") center/100% no-repeat}
-  #sgPop .sgNext{font:900 17px NekoBaloo,system-ui;padding:10px 34px;border:3px solid #17120e;border-radius:14px;background:linear-gradient(#ffe38a,#e8a83a);color:#2a1c10;box-shadow:0 4px 0 #17120e;cursor:pointer}#sgPop .sgNext:active{transform:translateY(3px);box-shadow:0 1px 0 #17120e}
+  #sgPop.out .sgCard{transform:scale(.95) translateY(-10px);opacity:0;transition:transform .3s ease-in,opacity .25s}
+  #sgPop .sgArt{position:relative;aspect-ratio:320/190;border:3px solid #17120e;border-radius:11px;overflow:hidden;background:#151a3c;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+  #sgPop .sgArt::after{content:'';position:absolute;inset:0;border-radius:8px;pointer-events:none;box-shadow:inset 0 0 0 1.5px rgba(255,226,170,.14),inset 0 -18px 24px -14px rgba(10,6,2,.55)}
+  #sgPop .sgArt canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #sgPop .sgTxt{padding:13px 8px 0}
+  #sgPop .sgKick{font:900 11.5px/1 NekoBaloo,system-ui,sans-serif;letter-spacing:4px;text-indent:4px;text-transform:uppercase;color:#d9c08a}
+  #sgPop h3{margin:5px 0 11px;font:900 33px/1.02 NekoBaloo,system-ui,sans-serif;letter-spacing:.6px;color:#ffd45a;
+    text-shadow:0 3.5px 0 #17120e,2px 2px 0 #17120e,-2px 2px 0 #17120e,2px -1.5px 0 #17120e,-2px -1.5px 0 #17120e,0 -2px 0 #17120e}
+  #sgPop .sgYour{position:relative;display:inline-block;color:#fff1b8}
+  #sgPop .sgSwash{position:absolute;left:-5%;width:110%;bottom:-8px;height:13px;overflow:visible;pointer-events:none}
+  #sgPop .sgSwash path{fill:none;stroke:#e4483a;stroke-width:4.6;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;filter:drop-shadow(0 2px 0 #17120e)}
+  #sgPop.show h3{animation:sgStamp .45s cubic-bezier(.3,1.55,.5,1) .3s backwards}
+  #sgPop.show .sgSwash path{animation:sgSwash .42s cubic-bezier(.4,.1,.3,1) .62s forwards}
+  #sgPop.show .sgKick{animation:sgUp .35s ease-out .18s backwards}#sgPop.show p{animation:sgUp .4s ease-out .62s backwards}#sgPop.show .sgGo{animation:sgUp .4s ease-out .74s backwards,glint 5.5s ease-in-out 1.4s infinite}
+  @keyframes sgStamp{from{transform:scale(1.55);opacity:0}55%{opacity:1}}@keyframes sgSwash{to{stroke-dashoffset:0}}@keyframes sgUp{from{opacity:0;transform:translateY(8px)}}
+  #sgPop p{margin:0 auto 15px;max-width:292px;font:600 14px/1.45 NekoBaloo,system-ui,sans-serif;color:#f3e2b8}
+  #sgPop p b{color:#ffd45a;font-weight:900}
+  #sgPop .sgGo{font:900 18px NekoBaloo,system-ui,sans-serif;padding:11px 40px;border:3px solid #17120e;border-radius:14px;color:#2a1c10;cursor:pointer}
+  #sgPop .sgGo::after{border-radius:10px}
+  #sgPop .sgGo:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 1px 0 #17120e!important}
+  #sgPop .sgEye{position:absolute;width:calc(30px*var(--es,1));height:calc(12px*var(--es,1));opacity:0;animation:sgEyeA 3.8s ease-in-out forwards}
+  #sgPop .sgEye svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 3px var(--ec)) drop-shadow(0 0 9px var(--ec))}
+  #sgPop .sgEye path{fill:var(--ec)}#sgPop .sgEye .pu{fill:#0b0a12}
+  #sgPop .sgEye .lid{transform-box:fill-box;transform-origin:center;animation:sgBlink 3.8s linear forwards}
+  #sgPop .sgEye .pu{animation:sgLook 3.8s ease-in-out forwards}
+  @keyframes sgEyeA{0%{opacity:0}14%,78%{opacity:.92}100%{opacity:0}}
+  @keyframes sgBlink{0%,36%,42%,68%,73%,100%{transform:scaleY(1)}39%,70.5%{transform:scaleY(.08)}}
+  @keyframes sgLook{0%,22%{transform:translateX(0)}32%,52%{transform:translateX(1.7px)}62%,100%{transform:translateX(-1.5px)}}
+  @media (orientation:landscape) and (max-height:540px){
+    #sgPop .sgCard{display:flex;align-items:center;gap:12px;width:min(640px,100%);padding:9px 14px 9px 9px}
+    #sgPop .sgArt{flex:1 1 54%;aspect-ratio:auto;align-self:stretch;min-height:190px}
+    #sgPop .sgTxt{flex:1 1 46%;padding:6px 0}
+    #sgPop h3{font-size:29px}#sgPop p{font-size:13.5px;margin-bottom:13px}}
+  /* ---- the Security hints: a cat's paw that demonstrates each drag, the dragged piece riding above it, a ring where it presses and lets go,
+     the room it's heading for outlined in green (as the real drag shows it); then a washi tag under Done with a gold arrow ---- */
+  #sgHint{position:fixed;inset:0;z-index:8;pointer-events:none;font-family:NekoBaloo,system-ui,-apple-system,sans-serif}
+  #sgHint .paw,#sgHint .gh,#sgHint .ring,#sgHint .tgt,#sgHint .note{position:absolute;left:0;top:0;opacity:0}
+  #sgHint .paw{width:62px;height:72px;transform-origin:31px 38px;filter:drop-shadow(0 6px 5px rgba(0,0,0,.42));z-index:4}
+  #sgHint .paw svg{display:block;width:100%;height:100%;overflow:visible}
+  #sgHint .gh{transform-origin:50% 86%;filter:drop-shadow(0 8px 6px rgba(0,0,0,.35));z-index:3}
+  #sgHint .ring{width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid #ffe28a;box-shadow:0 0 10px rgba(255,212,90,.7),inset 0 0 8px rgba(255,212,90,.45);z-index:2}
+  #sgHint .tgt{box-sizing:border-box;border-radius:12px;border:3px dashed rgba(150,255,175,.95);background:rgba(110,255,150,.14);box-shadow:0 0 16px rgba(110,255,150,.35);z-index:1}
+  #sgHint .tgt.hit{border-style:solid;background:rgba(110,255,150,.24)}
+  #sgHint .note{display:flex;flex-direction:column;align-items:flex-start;opacity:0;transition:opacity .3s;z-index:5}
+  #sgHint .note.on{opacity:1}
+  #sgHint .note .arr{width:34px;height:31px;margin-left:calc(var(--ax,40px) - 17px);filter:drop-shadow(0 0 7px rgba(255,200,80,.55))}
+  #sgHint .note .arr svg{display:block;width:100%;height:100%;overflow:visible;animation:sghBob 1.1s ease-in-out infinite}
+  #sgHint .note .tag{position:relative;margin-top:3px;padding:9px 13px 7px;border:2.6px solid #17120e;border-radius:7px;color:#2a1c10;text-align:left;white-space:nowrap;
+    background:radial-gradient(circle at 20% 30%,rgba(150,110,50,.1) 1px,transparent 1.6px) 0 0/11px 9px,linear-gradient(#fdf4de,#efdcb6);box-shadow:0 3px 0 #17120e;transform-origin:var(--ax,40px) -8px;animation:sghSway 3.2s ease-in-out infinite}
+  #sgHint .note .tag::before{content:'';position:absolute;left:0;right:0;top:0;height:4.5px;background:#c4301f;border-radius:4px 4px 0 0}
+  #sgHint .note .tag b{display:block;font:900 15.5px/1.15 NekoBaloo,system-ui,sans-serif;color:#9a2a1c}
+  #sgHint .note .tag span{display:block;font:700 12.5px/1.3 NekoBaloo,system-ui,sans-serif}#sgHint .note .tag em{font-style:normal;font-weight:900;color:#9a2a1c}
+  #sgHint .note.on .tag{animation:sghDrop .6s cubic-bezier(.3,1.5,.5,1) backwards,sghSway 3.2s ease-in-out .6s infinite}#sgHint .note.on .arr{animation:sghUp .45s ease-out .15s backwards}
+  @keyframes sghBob{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-5px) scale(1.04,.96)}}
+  @keyframes sghSway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+  @keyframes sghDrop{from{opacity:0;transform:translateY(-14px) rotate(-6deg)}}@keyframes sghUp{from{opacity:0;transform:translateY(8px)}}
+  #secDone.sghOn::before{content:'';position:absolute;inset:-6px;border-radius:16px;border:3px solid #ffe28a;box-shadow:0 0 14px rgba(255,212,90,.85),inset 0 0 8px rgba(255,212,90,.5);pointer-events:none;animation:sghHalo 1.5s ease-out infinite}
+  @keyframes sghHalo{0%{opacity:.95;transform:scale(1)}100%{opacity:0;transform:scale(1.14,1.34)}}
+  #secTest{transition:margin-top .4s cubic-bezier(.3,1.3,.5,1)}
+  /* Done is the way out of Security, so it's the boldest thing on the board: a bigger gold button standing proud of it, with a jade seal and a check */
+  #secBar #secDone{font:900 15.5px NekoBaloo,system-ui;padding:8px 15px 8px 8px;margin:-7px -3px -7px 2px;gap:6px;border-radius:12px;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.75),inset 0 -4px 0 rgba(150,80,10,.32),0 4px 0 #17120e,0 6px 14px rgba(0,0,0,.35)}
+  #secBar #secDone:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -2px 0 rgba(150,80,10,.3),0 1px 0 #17120e}
+  #secDone::after{border-radius:9px}
+  #secDone .seal{width:24px;height:24px;flex:none;box-sizing:border-box;border-radius:50%;background:radial-gradient(circle at 36% 30%,#b8f0b0,#4cc06e 55%,#23804a);border:2px solid #17120e;box-shadow:inset 0 -2px 0 rgba(0,60,25,.35),0 1.5px 0 #17120e;display:grid;place-items:center}
+  #secDone .seal svg{width:15px;height:15px}
+  @media (max-width:360px){#secBar #secDone{font-size:14px;padding:7px 11px 7px 7px;gap:5px}#secDone .seal{width:21px;height:21px}#secDone .seal svg{width:13px;height:13px}}
   .sgPulse{transform-box:fill-box;transform-origin:center;animation:sgPulse 1.6s ease-in-out infinite}@keyframes sgPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
   .sgFill{animation:sgFill 2.4s ease-in-out infinite}@keyframes sgFill{0%,100%{width:8px}60%{width:30px}}
   .tutUp{animation:tutUp 1.4s cubic-bezier(.4,0,.3,1) infinite}@keyframes tutUp{0%{transform:translateY(9px);opacity:0}20%{opacity:1}70%{transform:translateY(-6px);opacity:1}100%{transform:translateY(-8px);opacity:0}}
@@ -1083,18 +1135,18 @@ html[data-lg="5"] #evBtn.gold{--evw:linear-gradient(#40375c,#201b34);--evl:rgba(
   /* ==== charm pass: same layout, richer buttons ====
      gold buttons: lacquered gold with a soft top gloss, a sewn (dashed) inner stitch and a slow glint that sweeps across now and then;
      wood buttons: grained planks with a pale stitch. Text keeps its contrast (dark on gold, cream on wood) */
-  #panel .btn:not(.warn):not(.ok):not(.ghost):not(.hot):not(.watch),#endScreen .row button:not(.retry):not(.rb),#teamPick .done,#secDone,#mkCollect,#supCard button,#welcome .wnext,#brkCard .btns .go{position:relative;letter-spacing:.3px;
+  #panel .btn:not(.warn):not(.ok):not(.ghost):not(.hot):not(.watch),#endScreen .row button:not(.retry):not(.rb),#teamPick .done,#secDone,#mkCollect,#supCard button,#welcome .wnext,#brkCard .btns .go,#sgPop .sgGo,#recruit .btns button:not(.alt){position:relative;letter-spacing:.3px;
     background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.6) 50%,transparent 58%) -150% 0/250% 100% no-repeat,linear-gradient(#fff1b8,#ffd45a 40%,#f0aa33);
     box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -3px 0 rgba(150,80,10,.3),0 3px 0 #17120e;text-shadow:0 1px 0 rgba(255,255,255,.6);animation:glint 5.5s ease-in-out infinite}
-  #endScreen .row button:not(.retry):not(.rb),#teamPick .done,#supCard button,#welcome .wnext,#brkCard .btns .go{box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -4px 0 rgba(150,80,10,.3),0 4px 0 #17120e}
+  #endScreen .row button:not(.retry):not(.rb),#teamPick .done,#supCard button,#welcome .wnext,#brkCard .btns .go,#sgPop .sgGo,#recruit .btns button:not(.alt){box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -4px 0 rgba(150,80,10,.3),0 4px 0 #17120e}
   @keyframes glint{0%,70%{background-position:-150% 0,0 0}88%,100%{background-position:150% 0,0 0}}
-  #panel .btn:not(.warn):not(.ok):not(.ghost):not(.hot):not(.watch)::after,#endScreen .row button:not(.rb)::after,#teamPick .done::after,#secDone::after,#supCard button::after,#welcome .wnext::after,#brkCard .btns button::after{content:'';position:absolute;inset:3px;border:1.5px dashed rgba(120,62,6,.42);border-radius:7px;pointer-events:none}
-  #endScreen .row button.retry::after,#secBar button.clr::after,#brkCard .btns .sweep::after{border-color:rgba(255,214,150,.33)}
+  #panel .btn:not(.warn):not(.ok):not(.ghost):not(.hot):not(.watch)::after,#endScreen .row button:not(.rb)::after,#teamPick .done::after,#secDone::after,#supCard button::after,#welcome .wnext::after,#brkCard .btns button::after,#sgPop .sgGo::after,#recruit .btns button::after{content:'';position:absolute;inset:3px;border:1.5px dashed rgba(120,62,6,.42);border-radius:7px;pointer-events:none}
+  #endScreen .row button.retry::after,#secBar button.clr::after,#brkCard .btns .sweep::after,#recruit .btns button.alt::after{border-color:rgba(255,214,150,.33)}
   #panel .btn.sm{letter-spacing:0!important}
   #panel .btn.hot,#panel .btn.warn{position:relative;background:linear-gradient(#f56a52,#d63b2b 55%,#a8271d)!important;color:#fff!important;text-shadow:0 1px 0 rgba(80,10,5,.6);box-shadow:inset 0 2px 0 rgba(255,210,200,.5),inset 0 -3px 0 rgba(80,10,5,.3),0 2px 0 #17120e}
   #panel .btn.hot::after,#panel .btn.warn::after{content:'';position:absolute;inset:3px;border:1.5px dashed rgba(255,225,215,.5);border-radius:7px;pointer-events:none}
   #panel .btn.watch:not(.hot)::after,#panel .btn.ghost::after{content:'';position:absolute;inset:3px;border:1.5px dashed rgba(255,214,150,.3);border-radius:7px;pointer-events:none}
-  #endScreen .row button.retry,#secBar button.clr,#panel .btn.ghost,#panel .btn.watch:not(.hot),#brkCard .btns .sweep{position:relative;color:#ffe3a0!important;text-shadow:0 1px 0 #17120e;
+  #endScreen .row button.retry,#secBar button.clr,#panel .btn.ghost,#panel .btn.watch:not(.hot),#brkCard .btns .sweep,#recruit .btns button.alt{position:relative;color:#ffe3a0!important;text-shadow:0 1px 0 #17120e;
     background:repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 2px,transparent 2px 11px),linear-gradient(#94693c,#5e3f20)!important}
   /* the hub's wood buttons (Team too) get the grain; HEIST gets the glint and a pair of little shuriken either side of the word */
   .topBtn,.sideBtn,.pillBtn,#teamBtn{background:repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 2px,transparent 2px 12px),linear-gradient(#80593a,#4e341b)}
@@ -1275,7 +1327,9 @@ html[data-lg="5"] #evBtn.gold{--evw:linear-gradient(#40375c,#201b34);--evl:rgba(
   #panel[data-k=lb] .skel i{background-color:rgba(247,235,205,.2);box-shadow:0 2px 0 rgba(23,18,14,.5)}
   #panel[data-k=log] .skel i{height:36px;border:0;border-radius:4px;background-color:rgba(110,70,30,.1)}
   #panel[data-k=fr] .skel i{height:128px;border-radius:16px}
-  #panel .enter>*{animation:rowIn .42s cubic-bezier(.2,.9,.3,1.2) both!important;animation-delay:calc(var(--i,0)*55ms)!important}
+  /* rows slide in by moving their top edge, not with a transform: on iPhone a transformed row left its buttons' drop shadows behind, a loose dark bracket under each one until the slide finished */
+  #panel .enter>*:not(.xPin){position:relative;animation:rowInP .42s cubic-bezier(.2,.9,.3,1.2) both!important;animation-delay:calc(var(--i,0)*55ms)!important}
+  @keyframes rowInP{from{opacity:0;top:12px}to{opacity:1;top:0}}
   @keyframes rowIn{from{opacity:0;transform:translateY(12px) scale(.98)}}
 
   /* Leaderboard ribbon: a red banner whose two folded tails tuck in behind it, a little lower down */
@@ -1403,6 +1457,9 @@ html[data-lg="5"] #evBtn.gold{--evw:linear-gradient(#40375c,#201b34);--evl:rgba(
   #endScreen .row button.nx{flex:1 0 100%;height:78px;padding:0 0 0 16px;border:3px solid #17120e;border-radius:16px;text-align:left;overflow:hidden;color:#ffd45a;
     background:radial-gradient(ellipse 60% 120% at 88% 10%,rgba(120,140,230,.35),transparent 60%),linear-gradient(#2b357a,#1d245a 60%,#151b45);
     box-shadow:0 5px 0 #17120e,0 9px 18px rgba(0,0,0,.35);animation:nxIn .45s cubic-bezier(.2,1.35,.4,1) backwards}
+  /* until it's been used once: a warm gold glow breathes round it */
+  #endScreen .row button.nx.hl{animation:nxIn .45s cubic-bezier(.2,1.35,.4,1) backwards,nxHl 1.6s ease-in-out .5s infinite}
+  @keyframes nxHl{0%,100%{box-shadow:0 5px 0 #17120e,0 9px 18px rgba(0,0,0,.35),0 0 0 0 rgba(255,214,100,0)}50%{box-shadow:0 5px 0 #17120e,0 9px 18px rgba(0,0,0,.35),0 0 0 3px #ffd45a,0 0 22px 4px rgba(255,200,80,.65)}}
   #endScreen .row button.nx:active{transform:translateY(3px);box-shadow:0 2px 0 #17120e,0 5px 12px rgba(0,0,0,.3)}
   @keyframes nxIn{0%{opacity:0;translate:0 24px;scale:.9}}
   #endScreen .nx .nxArt{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -2052,7 +2109,7 @@ html[data-lg="5"] #evBtn.gold{--evw:linear-gradient(#40375c,#201b34);--evl:rgba(
 <button id="secTest" class="pillBtn" aria-label="Test heist"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M7 4l13 8-13 8z" fill="#ffd45a" stroke="#17120e" stroke-width="2" stroke-linejoin="round"/></svg>Test heist</button>
 <button id="rpFollow" aria-label="Follow the burglar"><svg viewBox="0 0 24 24"><path d="M12 2.8 19.6 20.4 12 16.6 4.4 20.4Z" fill="#fff" stroke="#17120e" stroke-width="2" stroke-linejoin="round"/></svg><span>Follow</span></button><div id="replayBar" class="pillBtn" style="cursor:default"><svg class="rpDot" viewBox="0 0 24 24" width="16" height="16" style="overflow:visible"><circle cx="12" cy="12" r="8" fill="#e3402a" stroke="#17120e" stroke-width="2"/></svg>REPLAY<button id="rpSpeed">1×</button><button id="replayExit">Exit</button></div>
 <button id="testEdit" class="pillBtn" aria-label="Edit base"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 20l1-5L15 5l4 4L9 19z" fill="#ffd45a" stroke="#17120e" stroke-width="2" stroke-linejoin="round"/><path d="M13 7l4 4" stroke="#17120e" stroke-width="2"/></svg>Edit base</button>
-<div id="secBar"><div class="ttl"><svg class="crest" viewBox="0 0 24 26" stroke="#17120e" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><defs><clipPath id="crestClip2"><path d="M12 2.2l8.6 3.1v6.6c0 5.4-3.6 9.2-8.6 10.6-5-1.4-8.6-5.2-8.6-10.6V5.3z"/></clipPath></defs><path d="M12 2.2l8.6 3.1v6.6c0 5.4-3.6 9.2-8.6 10.6-5-1.4-8.6-5.2-8.6-10.6V5.3z" fill="#c23a2c"/><g clip-path="url(#crestClip2)" stroke="none"><path d="M3 2h18v6.5C15 6.6 9 6.6 3 8.5z" fill="rgba(255,190,160,.28)"/><path d="M12 22.6c4.6-1.4 8-5 8.4-10.3L20.6 23H3.4z" fill="rgba(60,0,0,.25)"/><rect class="glint" x="-14" y="-4" width="6" height="34" fill="rgba(255,245,220,.6)" transform="rotate(25 12 13)"/></g><path d="M12 4.1l6.8 2.5v5.3c0 4.3-2.8 7.4-6.8 8.6-4-1.2-6.8-4.3-6.8-8.6V6.6z" fill="none" stroke="#e8b84a" stroke-width="1"/><g fill="#ffd45a" stroke-width="1.1"><ellipse cx="12" cy="15.2" rx="3" ry="2.5"/><ellipse cx="8.5" cy="11.6" rx="1.25" ry="1.6"/><ellipse cx="10.7" cy="9.6" rx="1.25" ry="1.65"/><ellipse cx="13.3" cy="9.6" rx="1.25" ry="1.65"/><ellipse cx="15.5" cy="11.6" rx="1.25" ry="1.6"/></g></svg><span>Security</span></div><div class="bar"><div class="fill"></div><div class="ghost"></div></div><div class="val"></div><button id="secClear" class="clr"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.6 1.6 8.4 7.4" stroke="#17120e" stroke-width="3.2" stroke-linecap="round"/><path d="M13.6 1.6 8.4 7.4" stroke="#c9945a" stroke-width="1.6" stroke-linecap="round"/><path d="M7.6 6.4l2.4 2.2c-.4 2.8-2.4 5-5.2 6L1.6 11.6C3 8.8 5 7 7.6 6.4z" fill="#e8c46a" stroke="#17120e" stroke-width="1.3" stroke-linejoin="round"/><path d="M4.4 12.6l2.2-2.6M3 11l2.4-2.4" stroke="#a87a2a" stroke-width="1" stroke-linecap="round"/></svg>Clear</button><button id="secDone"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.6l3.2 3.2L13 4.6" fill="none" stroke="#2a1c10" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Done</button></div>
+<div id="secBar"><div class="ttl"><svg class="crest" viewBox="0 0 24 26" stroke="#17120e" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><defs><clipPath id="crestClip2"><path d="M12 2.2l8.6 3.1v6.6c0 5.4-3.6 9.2-8.6 10.6-5-1.4-8.6-5.2-8.6-10.6V5.3z"/></clipPath></defs><path d="M12 2.2l8.6 3.1v6.6c0 5.4-3.6 9.2-8.6 10.6-5-1.4-8.6-5.2-8.6-10.6V5.3z" fill="#c23a2c"/><g clip-path="url(#crestClip2)" stroke="none"><path d="M3 2h18v6.5C15 6.6 9 6.6 3 8.5z" fill="rgba(255,190,160,.28)"/><path d="M12 22.6c4.6-1.4 8-5 8.4-10.3L20.6 23H3.4z" fill="rgba(60,0,0,.25)"/><rect class="glint" x="-14" y="-4" width="6" height="34" fill="rgba(255,245,220,.6)" transform="rotate(25 12 13)"/></g><path d="M12 4.1l6.8 2.5v5.3c0 4.3-2.8 7.4-6.8 8.6-4-1.2-6.8-4.3-6.8-8.6V6.6z" fill="none" stroke="#e8b84a" stroke-width="1"/><g fill="#ffd45a" stroke-width="1.1"><ellipse cx="12" cy="15.2" rx="3" ry="2.5"/><ellipse cx="8.5" cy="11.6" rx="1.25" ry="1.6"/><ellipse cx="10.7" cy="9.6" rx="1.25" ry="1.65"/><ellipse cx="13.3" cy="9.6" rx="1.25" ry="1.65"/><ellipse cx="15.5" cy="11.6" rx="1.25" ry="1.6"/></g></svg><span>Security</span></div><div class="bar"><div class="fill"></div><div class="ghost"></div></div><div class="val"></div><button id="secClear" class="clr"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.6 1.6 8.4 7.4" stroke="#17120e" stroke-width="3.2" stroke-linecap="round"/><path d="M13.6 1.6 8.4 7.4" stroke="#c9945a" stroke-width="1.6" stroke-linecap="round"/><path d="M7.6 6.4l2.4 2.2c-.4 2.8-2.4 5-5.2 6L1.6 11.6C3 8.8 5 7 7.6 6.4z" fill="#e8c46a" stroke="#17120e" stroke-width="1.3" stroke-linejoin="round"/><path d="M4.4 12.6l2.2-2.6M3 11l2.4-2.4" stroke="#a87a2a" stroke-width="1" stroke-linecap="round"/></svg>Clear</button><button id="secDone"><i class="seal"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 8.4l3 3L12.8 4.8" fill="none" stroke="#17120e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.4 8.4l3 3L12.8 4.8" fill="none" stroke="#fffbea" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Done</button></div>
 <div id="secTray"><div class="hintTxt">Drag a trap into a room · drag a placed trap here to remove it · the vault and dogs can be moved</div><div class="items"></div></div>
 <div id="toast"></div>
 <div id="hubLoad"><div class="paws"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="16" rx="5.5" ry="4.6"/><circle cx="5.5" cy="10" r="2.3"/><circle cx="9.5" cy="6" r="2.4"/><circle cx="14.5" cy="6" r="2.4"/><circle cx="18.5" cy="10" r="2.3"/></svg><svg viewBox="0 0 24 24"><ellipse cx="12" cy="16" rx="5.5" ry="4.6"/><circle cx="5.5" cy="10" r="2.3"/><circle cx="9.5" cy="6" r="2.4"/><circle cx="14.5" cy="6" r="2.4"/><circle cx="18.5" cy="10" r="2.3"/></svg><svg viewBox="0 0 24 24"><ellipse cx="12" cy="16" rx="5.5" ry="4.6"/><circle cx="5.5" cy="10" r="2.3"/><circle cx="9.5" cy="6" r="2.4"/><circle cx="14.5" cy="6" r="2.4"/><circle cx="18.5" cy="10" r="2.3"/></svg><svg viewBox="0 0 24 24"><ellipse cx="12" cy="16" rx="5.5" ry="4.6"/><circle cx="5.5" cy="10" r="2.3"/><circle cx="9.5" cy="6" r="2.4"/><circle cx="14.5" cy="6" r="2.4"/><circle cx="18.5" cy="10" r="2.3"/></svg></div>Loading</div>
@@ -2501,6 +2558,10 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
       noise(.07,{vol:.16,f:380,q:.8,att:.002});tone(150,.09,{type:'sine',vol:.12,f2:95,att:.002});
       tone(1320,.18,{type:'triangle',vol:.05,at:.012,f2:1250,att:.002,rev:.25});tone(1980,.3,{type:'sine',vol:.03,at:.014,att:.003,rev:.3});
       tone(2640,.22,{type:'sine',vol:.016,at:.05,f2:3100,att:.02,rev:.35})},
+    cardOpen(){ /* opening a calling card: the kunai plucked out of the wall (a little wooden tock and a thin steel 'shing'), then the paper flicked open and settling in your paw */
+      noise(.018,{vol:.07,f:1700,q:2,att:.001});tone(620,.05,{type:'triangle',vol:.04,f2:420,att:.002});
+      tone(3300,.14,{type:'sine',vol:.022,at:.012,att:.002,rev:.25});tone(4950,.09,{type:'sine',vol:.01,at:.014,att:.002});
+      noise(.13,{vol:.05,f:2600,f2:5400,q:.7,at:.1,att:.03});noise(.1,{vol:.032,f:900,type:'lowpass',at:.21,att:.01,fade:1.5})},
     itemPick(){ /* picking up an item to look at it (shop goods, traps in the panel): a crisp wooden tock, a soft card-flip swish and a small bright two-note chime */
       noise(.03,{vol:.26,f:1900,q:2.4,att:.001});tone(780,.07,{type:'triangle',vol:.14,f2:620,att:.001});
       noise(.09,{vol:.05,f:3200,q:.7,at:.015,f2:5200,att:.01});
@@ -5689,7 +5750,7 @@ function drawCat(c,x,y,sz,ppu,cat,face,mov){
     c.fillStyle='rgba(120,80,40,.5)';for(const dx of [-.008,.008])for(const dy of [-.006,.006]){c.beginPath();c.arc(dx,dy,.004,0,7);c.fill()}c.restore()}
   c.save();head();c.clip();c.beginPath();c.moveTo(-.36,-.072);c.quadraticCurveTo(.05,-.147,.36,-.066);c.moveTo(-.36,.076);c.quadraticCurveTo(.05,.02,.36,.064);c.lineWidth=lw*.8;c.strokeStyle=OUT;c.stroke();c.restore();   /* the bandana's edges, kept inside the head so they stop at its outline */
   const squint=(sneak?.7:1)*(1-.45*(P.focus||0));
-  for(const [ex,er] of [[0,.062],[.17,.055]]){
+  for(const [ex,er] of [[0,.062],[.17,.055]]){if(cat.eyeAt){const em=c.getTransform();cat.eyeAt.push({x:em.a*ex-em.c*.01+em.e,y:em.b*ex-em.d*.01+em.f,r:er*Math.hypot(em.a,em.b),q:squint})}
     if(k.pat==='phantom'){const gl=.75+.25*Math.sin(T*5+ex*9);   // hollow black sockets in the bone mask, a cold slit of light in each
       c.beginPath();c.ellipse(ex,-.01,er*1.25,er*1.15,0,0,7);c.fillStyle='#070b12';c.fill();c.lineWidth=lw*.7;c.strokeStyle=OUT;c.stroke();
       c.beginPath();c.ellipse(ex+er*.1,-.01,er*1.05,er*.75,0,0,7);c.fillStyle=`rgba(127,246,255,${.6*gl})`;c.fill();
@@ -6420,10 +6481,8 @@ function tutTick(dt){if(!TUT)return;if(gameOver||isHub()||winRun()){TUT=null;tut
   else if(TUT.step===2&&TUT.t>4.5)return tutEnd();
   tutPlace()}
 
-/* ---- first visit to Security: a short guide to building a defence, in the same card as the first-heist guide.
-   Each step moves on when the player does it (or after a moment for the ones that are just pointers); the last one is the reminder
-   that real players will be breaking in. If they go off to a test heist, coming back shows just that last reminder */
-let SG=null;   /* kept for the Test heist hook; the guide itself is the popup below */
+/* ---- Security's five basics as icons and lines: the handbook's "Setting up" list (the first-visit welcome is further down) ---- */
+let SG=null;   /* kept for the Test heist hook */
 const SG_IC={
   drag:'<svg viewBox="0 0 46 46"><rect x="8" y="5" width="30" height="17" rx="3" fill="#3a2a1a" stroke="#ffd45a" stroke-width="2" stroke-dasharray="4 3"/><g class="tutUp"><rect x="16" y="27" width="14" height="12" rx="3" fill="#c9ccd2" stroke="#17120e" stroke-width="1.8"/><path d="M19 27v-3h8v3" fill="none" stroke="#17120e" stroke-width="1.6"/></g></svg>',
   budget:'<svg viewBox="0 0 46 46"><rect x="5" y="17" width="36" height="12" rx="6" fill="#1d1510" stroke="#17120e" stroke-width="2"/><rect class="sgFill" x="7" y="19" width="20" height="8" rx="4" fill="#5fdc86"/><text x="23" y="42" text-anchor="middle" font="900 9px NekoBaloo,system-ui" font-weight="900" font-size="9" fill="#ffd45a">/ 40</text></svg>',
@@ -6436,16 +6495,167 @@ const SG_STEPS=()=>[
   {ic:'move',b:'Move the vault and dogs',s:'Drag them to new rooms. Put traps and dogs on the routes to your treasure'},
   {ic:'test',b:'Run a test heist',s:'Break in as a burglar yourself to find the gaps before anyone else does'},
   {ic:'shield',b:'Make it tough!',s:'Real players will raid this manor while you\'re away. Build something they can\'t crack'}];
-/* the guide is a popup in the middle of the screen: read a page, press Next, and the last button takes you to the editing */
-function sgStart(){if(MODE!=='security'||store.get('secGuideDone',false)||document.getElementById('sgPop'))return;const N=SG_STEPS();let i=0;modalOpen=true;
-  const el=document.createElement('div');el.id='sgPop';el.innerHTML='<div class="sgCard"><svg class="sgCrest" viewBox="0 0 24 26" stroke="#17120e" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><defs><clipPath id="crestClip3"><path d="M12 2.2l8.6 3.1v6.6c0 5.4-3.6 9.2-8.6 10.6-5-1.4-8.6-5.2-8.6-10.6V5.3z"/></clipPath></defs><path d="M12 2.2l8.6 3.1v6.6c0 5.4-3.6 9.2-8.6 10.6-5-1.4-8.6-5.2-8.6-10.6V5.3z" fill="#c23a2c"/><g clip-path="url(#crestClip3)" stroke="none"><path d="M3 2h18v6.5C15 6.6 9 6.6 3 8.5z" fill="rgba(255,190,160,.28)"/><path d="M12 22.6c4.6-1.4 8-5 8.4-10.3L20.6 23H3.4z" fill="rgba(60,0,0,.25)"/><rect class="glint" x="-14" y="-4" width="6" height="34" fill="rgba(255,245,220,.6)" transform="rotate(25 12 13)"/></g><path d="M12 4.1l6.8 2.5v5.3c0 4.3-2.8 7.4-6.8 8.6-4-1.2-6.8-4.3-6.8-8.6V6.6z" fill="none" stroke="#e8b84a" stroke-width="1"/><g fill="#ffd45a" stroke-width="1.1"><ellipse cx="12" cy="15.2" rx="3" ry="2.5"/><ellipse cx="8.5" cy="11.6" rx="1.25" ry="1.6"/><ellipse cx="10.7" cy="9.6" rx="1.25" ry="1.65"/><ellipse cx="13.3" cy="9.6" rx="1.25" ry="1.65"/><ellipse cx="15.5" cy="11.6" rx="1.25" ry="1.6"/></g></svg><div class="sgTop">Security guide</div><div class="sgBody"><div class="sgIc"></div><h3></h3><p></p></div><div class="sgDots"></div><button class="sgNext"></button></div>';document.body.appendChild(el);
-  const body=el.querySelector('.sgBody'),btn=el.querySelector('.sgNext'),fill=()=>{i=Math.max(0,Math.min(N.length-1,i));const S=N[i];el.querySelector('.sgIc').innerHTML=SG_IC[S.ic];el.querySelector('h3').textContent=S.b;el.querySelector('p').textContent=S.s;
-    el.querySelector('.sgDots').innerHTML=N.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('');btn.textContent=i===N.length-1?'Start building':'Next';btn.classList.toggle('go',i===N.length-1)};
-  fill();requestAnimationFrame(()=>el.classList.add('show'));
-  let busy=false;   /* taps during the page-turn are ignored, so a quick double tap can't skip past the last page */
-  btn.onclick=e=>{e.stopPropagation();if(busy)return;sfx('tap');if(i<N.length-1){busy=true;body.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX(-18px)'}],{duration:140,easing:'ease-in'}).onfinish=()=>{i++;fill();busy=false;body.animate([{opacity:0,transform:'translateX(18px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'})};return}
-    busy=true;store.set('secGuideDone',true);el.classList.remove('show');setTimeout(()=>{el.remove();modalOpen=false},300)}}
-function sgTick(){const el=document.getElementById('sgPop');if(el&&MODE!=='security'){el.remove();modalOpen=false}}
+/* ---- first visit to Security: one screen that says what this place is. It's YOUR manor, and other players will try to rob it while
+   you're away: a little night scene of burglar cats creeping along your roof past the moon, eyes glinting, while more pairs of eyes
+   blink in the dark around the card. Closing it starts the hands-on hints (sgh*, below) ---- */
+const SGP_COATS=['Kagi','Kumo','Mochi','Hana','Shadow','Nyakula'];
+let sgpRaf=0;
+function sgStart(){if(MODE!=='security'||store.get('secGuideDone',false)||document.getElementById('sgPop'))return;modalOpen=true;
+  const el=document.createElement('div');el.id='sgPop';
+  el.innerHTML='<div class="sgEyes"></div><div class="sgCard"><div class="sgArt"><canvas></canvas></div><div class="sgTxt"><div class="sgKick">This is</div><h3><span class="sgYour">YOUR<svg class="sgSwash" viewBox="0 0 100 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M3 11C27 5 63 3.5 97 7.5"/></svg></span> MANOR</h3><p>While you\'re away, <b>other players</b> will break in to steal your treasure. Set traps and post guard dogs to catch them!</p><button class="sgGo">Defend it!</button></div></div>';
+  document.body.appendChild(el);void el.offsetWidth;el.classList.add('show');
+  setTimeout(()=>{if(el.isConnected)try{sfx('stamp')}catch(e){}},500);   /* YOUR MANOR lands like a seal */
+  sgpArt(el);sgpEyes(el);
+  let busy=false;el.querySelector('.sgGo').onclick=e=>{e.stopPropagation();if(busy)return;busy=true;try{sfx('tap')}catch(_){}store.set('secGuideDone',true);el.classList.remove('show');el.classList.add('out');
+    setTimeout(()=>{cancelAnimationFrame(sgpRaf);el.remove();modalOpen=false;try{sghBegin()}catch(_){}},330)}}
+/* the night scene, drawn live on a small canvas: sky, stars, the moon, your roof with its crest, and three burglars on the ridge. They're the
+   game's own cats drawn as silhouettes (so they read as strangers, not your team), moonlit along one edge, with their eyes glowing.
+   They creep, stop to look about, creep on, and loop round */
+function sgpArt(el){const cv=el.querySelector('.sgArt canvas'),m=cv.getContext('2d'),buf=mk(2,2),bm=buf.getContext('2d'),rim=mk(2,2),rm=rim.getContext('2d');
+  const pool=COATS.filter(k=>SGP_COATS.includes(k.name));for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  const crew=pool.slice(0,3).map((k,i)=>({k,pose:{},walk:i*2.3,tailT:i*1.7,blink:0,hp:1,slot:i,x:182-i*54,bt:1.6+i*1.1,bk:0}));
+  const stars=[...Array(28)].map((_,i)=>({x:(i*97.31+13)%320,y:6+((i*53.7)%96),r:.55+((i*7)%5)*.2,sp:.7+(i%5)*.33,ph:i*1.93,big:i%6===0}));
+  let last=performance.now(),t=0,ph=0;
+  const frame=now=>{if(!el.isConnected)return;const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
+    const W=cv.clientWidth,H=cv.clientHeight,d=Math.min(3,window.devicePixelRatio||1);if(!W||!H){sgpRaf=requestAnimationFrame(frame);return}
+    const pw=Math.round(W*d),phh=Math.round(H*d);if(cv.width!==pw||cv.height!==phh){cv.width=buf.width=rim.width=pw;cv.height=buf.height=rim.height=phh}
+    const k=Math.max(W/320,H/190),ox=(W-320*k)/2,oy=H-190*k,K=d*k;m.setTransform(K,0,0,K,d*ox,d*oy);
+    sgpScene(m,t,stars);
+    /* the burglars: walk 2.9s, stop 1.7s to look about, and on */
+    ph=(ph+dt)%4.6;const walking=ph<2.9;
+    bm.setTransform(1,0,0,1,0,0);bm.clearRect(0,0,pw,phh);bm.setTransform(K,0,0,K,d*ox,d*oy);
+    for(const c of crew){c.tailT+=dt;if(walking){c.x+=15*dt;c.walk+=dt*6.2}if(c.x>352)c.x-=430;
+      const P=c.pose;P.sneak=true;P.crouch=walking?.28:.36+.02*Math.sin(t*2+c.slot);P.headRot=walking?0:Math.sin(t*1.25+c.slot*1.7)*.13;
+      c.eyeAt=[];try{drawCat(bm,c.x,121,38,k*d,c,1,walking)}catch(e){}}
+    m.save();m.setTransform(1,0,0,1,0,0);
+    rm.setTransform(1,0,0,1,0,0);rm.clearRect(0,0,pw,phh);rm.globalCompositeOperation='source-over';rm.drawImage(buf,0,0);rm.globalCompositeOperation='source-in';rm.fillStyle='rgba(176,180,240,.95)';rm.fillRect(0,0,pw,phh);
+    const off=1.1*K;m.drawImage(rim,off,-off);   /* moonlight catching their up-right edges */
+    bm.setTransform(1,0,0,1,0,0);bm.globalCompositeOperation='source-in';bm.fillStyle='#0a0c1d';bm.fillRect(0,0,pw,phh);bm.globalCompositeOperation='source-over';m.drawImage(buf,0,0);
+    m.globalCompositeOperation='lighter';
+    for(const c of crew){c.bt-=dt;if(c.bt<0){c.bk=.16;c.bt=2.2+Math.random()*2.6}c.bk=Math.max(0,c.bk-dt);const op=c.bk>0?.15:1;
+      for(const e of c.eyeAt){const R=e.r*2.5,g=m.createRadialGradient(e.x,e.y,0,e.x,e.y,R);g.addColorStop(0,c.k.eye+'99');g.addColorStop(1,c.k.eye+'00');m.fillStyle=g;m.beginPath();m.arc(e.x,e.y,R,0,7);m.fill()}}
+    m.globalCompositeOperation='source-over';
+    for(const c of crew){const op=c.bk>0?.12:1;for(const e of c.eyeAt){const rx=e.r*1.2,ry=Math.max(.5,e.r*.95*op);m.beginPath();m.moveTo(e.x-rx,e.y);m.quadraticCurveTo(e.x,e.y-ry*1.5,e.x+rx,e.y);m.quadraticCurveTo(e.x,e.y+ry*1.5,e.x-rx,e.y);m.closePath();m.fillStyle=c.k.eye;m.fill();
+      if(op>.5){m.beginPath();m.ellipse(e.x+rx*.14,e.y,rx*.2,ry*.86,0,0,7);m.fillStyle='#0d0a14';m.fill()}}}   /* almond eyes with slit pupils, narrowed for sneaking */
+    m.restore();
+    sgpRaf=requestAnimationFrame(frame)};sgpRaf=requestAnimationFrame(frame)}
+function sgpScene(m,t,stars){const OUTC='#17120e';
+  let g=m.createLinearGradient(0,0,0,190);g.addColorStop(0,'#0d1130');g.addColorStop(.48,'#20275a');g.addColorStop(.8,'#3d3676');g.addColorStop(1,'#56427e');m.fillStyle=g;m.fillRect(-80,-120,480,330);
+  for(const s of stars){const a=.25+.75*Math.pow(.5+.5*Math.sin(t*s.sp+s.ph),2);m.globalAlpha=a;m.fillStyle='#fff6dc';m.beginPath();m.arc(s.x,s.y,s.r,0,7);m.fill();
+    if(s.big){m.strokeStyle='rgba(255,246,220,.75)';m.lineWidth=.6;m.beginPath();m.moveTo(s.x-3.4,s.y);m.lineTo(s.x+3.4,s.y);m.moveTo(s.x,s.y-3.4);m.lineTo(s.x,s.y+3.4);m.stroke()}}
+  m.globalAlpha=1;
+  /* the moon, low behind the ridge, so the burglars cross in front of it */
+  const mx=226,my=96,mr=33;g=m.createRadialGradient(mx,my,mr*.8,mx,my,mr*3.1);g.addColorStop(0,'rgba(255,228,170,.34)');g.addColorStop(1,'rgba(255,228,170,0)');m.fillStyle=g;m.beginPath();m.arc(mx,my,mr*3.1,0,7);m.fill();
+  g=m.createRadialGradient(mx-9,my-10,2,mx,my,mr);g.addColorStop(0,'#fffcea');g.addColorStop(1,'#f5dc9e');m.fillStyle=g;m.beginPath();m.arc(mx,my,mr,0,7);m.fill();
+  m.fillStyle='rgba(196,160,96,.16)';for(const [cx,cy,r] of [[-10,-6,7],[9,8,5],[12,-12,3.5],[-4,13,3]]){m.beginPath();m.arc(mx+cx,my+cy,r,0,7);m.fill()}
+  /* a wisp of cloud drifting past */
+  {const cx=((t*5)%420)-60;m.fillStyle='rgba(150,160,225,.16)';for(const [dx,dy,rx,ry] of [[0,0,30,5],[18,-4,20,5],[-16,3,18,4]]){m.beginPath();m.ellipse(cx+dx,74+dy,rx,ry,0,0,7);m.fill()}}
+  /* the roof: ridge, tiled slope, round tile ends, then the lit top floor */
+  g=m.createLinearGradient(0,128,0,168);g.addColorStop(0,'#5c6684');g.addColorStop(1,'#363d56');m.fillStyle=g;m.fillRect(-80,128,480,40);
+  m.lineWidth=1.5;for(let x=-80;x<=400;x+=9){const bx=x+(x-160)*.05;m.strokeStyle='rgba(18,22,38,.6)';m.beginPath();m.moveTo(x,129);m.lineTo(bx,167);m.stroke();m.strokeStyle='rgba(160,172,220,.16)';m.lineWidth=1;m.beginPath();m.moveTo(x+2.2,129);m.lineTo(bx+2.4,167);m.stroke();m.lineWidth=1.5}
+  g=m.createLinearGradient(0,119,0,130);g.addColorStop(0,'#56607e');g.addColorStop(1,'#2c3245');m.fillStyle=g;m.fillRect(-80,120,480,9);m.strokeStyle=OUTC;m.lineWidth=2;m.beginPath();m.moveTo(-80,120);m.lineTo(400,120);m.moveTo(-80,129);m.lineTo(400,129);m.stroke();
+  m.strokeStyle='rgba(205,214,255,.28)';m.lineWidth=1;m.beginPath();m.moveTo(-80,121.6);m.lineTo(400,121.6);m.stroke();
+  /* the gable with the house crest */
+  m.save();m.lineJoin='round';m.beginPath();m.moveTo(54,168);m.lineTo(84,137);m.lineTo(114,168);m.closePath();g=m.createLinearGradient(0,137,0,168);g.addColorStop(0,'#8c5c2e');g.addColorStop(1,'#5e3b1c');m.fillStyle=g;m.fill();
+  m.strokeStyle='rgba(30,18,8,.45)';m.lineWidth=1;for(let y=146;y<168;y+=5){const hw=(y-137)/31*30;m.beginPath();m.moveTo(84-hw+2,y);m.lineTo(84+hw-2,y);m.stroke()}
+  m.beginPath();m.moveTo(50,170);m.lineTo(84,134.5);m.lineTo(118,170);m.strokeStyle=OUTC;m.lineWidth=5.5;m.stroke();m.strokeStyle='#b07a3e';m.lineWidth=2.6;m.stroke();m.strokeStyle='rgba(255,226,170,.35)';m.lineWidth=.8;m.stroke();
+  m.translate(84,155);m.scale(.62,.62);m.translate(-12,-13);m.lineWidth=1.8/.62*.62;m.strokeStyle=OUTC;
+  m.beginPath();m.moveTo(12,2.2);m.lineTo(20.6,5.3);m.lineTo(20.6,11.9);m.bezierCurveTo(20.6,17.3,17,21.1,12,22.5);m.bezierCurveTo(7,21.1,3.4,17.3,3.4,11.9);m.lineTo(3.4,5.3);m.closePath();m.fillStyle='#c23a2c';m.fill();m.lineWidth=2.2;m.stroke();
+  m.fillStyle='#ffd45a';for(const [x,y,rx,ry] of [[12,15.2,3,2.5],[8.5,11.6,1.25,1.6],[10.7,9.6,1.25,1.65],[13.3,9.6,1.25,1.65],[15.5,11.6,1.25,1.6]]){m.beginPath();m.ellipse(x,y,rx,ry,0,0,7);m.fill()}
+  m.restore();
+  /* eave: round tile ends, then the fascia */
+  m.fillStyle='#262b3c';m.fillRect(-80,166,480,4);
+  for(let x=-80;x<=400;x+=9){const bx=x+(x-160)*.05;m.beginPath();m.arc(bx,168.5,4,0,7);m.fillStyle='#66708e';m.fill();m.lineWidth=1.5;m.strokeStyle=OUTC;m.stroke();m.beginPath();m.arc(bx,168.5,1.6,0,7);m.fillStyle='#4a536e';m.fill()}
+  m.fillStyle='#2a1c10';m.fillRect(-80,172.5,480,5);
+  /* the top floor, lamps lit */
+  for(let i=-2;i<8;i++){const x0=i*58+4,x1=x0+50;g=m.createLinearGradient(0,177,0,192);g.addColorStop(0,'#ffe9b0');g.addColorStop(1,'#f0b25a');m.fillStyle=g;m.fillRect(x0,177.5,x1-x0,16);
+    m.strokeStyle='rgba(140,90,40,.6)';m.lineWidth=1;m.beginPath();for(let x=x0+8;x<x1;x+=8.5){m.moveTo(x,177.5);m.lineTo(x,194)}m.moveTo(x0,184.5);m.lineTo(x1,184.5);m.stroke();
+    m.fillStyle='#3a2715';m.fillRect(x1,176,8,18);m.fillStyle='rgba(0,0,0,.35)';m.fillRect(x1+6,176,2,18)}
+  g=m.createLinearGradient(0,150,0,178);g.addColorStop(0,'rgba(255,190,110,0)');g.addColorStop(1,'rgba(255,190,110,.12)');m.fillStyle=g;m.fillRect(-80,150,480,28)}
+/* pairs of eyes in the dark around the card, blinking and glancing about, then gone */
+const SGP_EYE=['#ffcf4a','#7fe0ff','#9be27f','#c49bff','#ffb347','#ff8a5c'];
+function sgpEyes(el){const box=el.querySelector('.sgEyes');let n=0;
+  const spawn=()=>{if(!el.isConnected||el.classList.contains('out'))return;const card=el.querySelector('.sgCard').getBoundingClientRect(),W=innerWidth,H=innerHeight,live=[...box.children].map(e=>({x:+e.dataset.x,y:+e.dataset.y})),
+      ui=[...document.querySelectorAll('#secBar,#secSlots,.pillBtn,#secTray .ti')].map(e=>e.getBoundingClientRect()).filter(r=>r.width>0);   /* they lurk in the scene, not on the buttons */
+    if(live.length<4){for(let tr=0;tr<30;tr++){const es=1+Math.random()*.45,w=30*es,h=12*es,x=14+Math.random()*(W-28-w),y=Math.max(20,(window.safeTop||0)+14)+Math.random()*(H-40-h);
+      if(x+w>card.left-16&&x<card.right+16&&y+h>card.top-16&&y<card.bottom+16)continue;if(ui.some(r=>x+w>r.left-6&&x<r.right+6&&y+h>r.top-6&&y<r.bottom+6))continue;if(live.some(p=>Math.hypot(p.x-x,p.y-y)<60))continue;
+      const e=document.createElement('div');e.className='sgEye';e.dataset.x=x;e.dataset.y=y;e.style.left=x+'px';e.style.top=y+'px';const col=SGP_EYE[(n++)%SGP_EYE.length];e.style.setProperty('--ec',col);e.style.setProperty('--es',es.toFixed(2));
+      e.innerHTML='<svg viewBox="0 0 30 12" aria-hidden="true"><g class="lid"><path d="M1.2 6Q7 .6 12.8 6Q7 11.4 1.2 6Z"/><ellipse class="pu" cx="7.3" cy="6" rx="1.15" ry="3.7"/></g><g class="lid"><path d="M17.2 6Q23 .6 28.8 6Q23 11.4 17.2 6Z"/><ellipse class="pu" cx="23.3" cy="6" rx="1.15" ry="3.7"/></g></svg>';
+      e.addEventListener('animationend',ev=>{if(ev.target===e)e.remove()});box.appendChild(e);break}}
+    setTimeout(spawn,700+Math.random()*900)};setTimeout(spawn,500)}
+/* ---- after the welcome: hands-on hints, each shown until the player has done it. A paw shows a trap being dragged from the tray into a room;
+   once they've placed one, it shows a guard dog being moved; once they've moved one, a tag hangs under Done. Kept in store('secHint'):
+   1 trap, 2 dog, 3 Done, 9 finished, so a test heist in between picks up where it left off. Pressing Done ends it ---- */
+const SGH_PAW='<svg viewBox="0 0 60 70" aria-hidden="true"><g transform="rotate(-24 30 36)">'+
+  [['#17120e','stroke="#17120e" stroke-width="5" stroke-linejoin="round"'],['#fff6e8','']].map(([f,s])=>`<g fill="${f}" ${s}><rect x="20.5" y="42" width="19" height="34" rx="8"/><ellipse cx="30" cy="36" rx="16.5" ry="14.5"/><circle cx="14.2" cy="25" r="6.6"/><circle cx="23" cy="16.6" r="7"/><circle cx="37" cy="16.6" r="7"/><circle cx="45.8" cy="25" r="6.6"/></g>`).join('')+
+  '<path d="M17 44c4 4.6 9 6.4 13 6.4s9-1.8 13-6.4c-1 5.6-6.4 9-13 9s-12-3.4-13-9z" fill="rgba(190,140,90,.22)"/>'+
+  '<g fill="#ff9db3" stroke="#17120e" stroke-width="1.5"><path d="M30 30.6c5.6 0 9.6 4.2 9.6 7.8 0 3.4-3.7 5-9.6 5s-9.6-1.6-9.6-5c0-3.6 4-7.8 9.6-7.8z"/><ellipse cx="14.6" cy="25.8" rx="3.1" ry="3.7"/><ellipse cx="23.2" cy="18" rx="3.3" ry="3.9"/><ellipse cx="36.8" cy="18" rx="3.3" ry="3.9"/><ellipse cx="45.4" cy="25.8" rx="3.1" ry="3.7"/></g>'+
+  '<g fill="rgba(255,255,255,.55)"><ellipse cx="27" cy="33.6" rx="2.6" ry="1.3"/><ellipse cx="22.2" cy="16.4" rx="1.1" ry=".8"/><ellipse cx="35.8" cy="16.4" rx="1.1" ry=".8"/></g></g></svg>';
+const SGH_ARR='<svg viewBox="-20 -18 40 36" aria-hidden="true"><defs><linearGradient id="sghAg" x1="0" x2="1"><stop offset=".5" stop-color="#ffd45a"/><stop offset=".5" stop-color="#f2b437"/></linearGradient></defs><g transform="scale(1,-1)"><path d="M-7-15Q-8.5-15-8.5-13.5L-8.5-4L-15-4Q-17.5-3.6-16-1.6L-1.6 12.4Q0 13.8 1.6 12.4L16-1.6Q17.5-3.6 15-4L8.5-4L8.5-13.5Q8.5-15 7-15Z" fill="url(#sghAg)" stroke="#17120e" stroke-width="2.6" stroke-linejoin="round"/><ellipse cx="-4.5" cy="-9" rx="1.6" ry="4.2" fill="rgba(255,255,255,.55)"/></g></svg>';
+let SGH=null;
+function sghBegin(){store.set('secHint',1);sghStart()}
+function sghStart(){const st=store.get('secHint',0);if(!isSec()||!(st>=1&&st<=3))return;sghStop();
+  const el=document.createElement('div');el.id='sgHint';
+  el.innerHTML='<div class="tgt"></div><canvas class="gh" width="180" height="180"></canvas><div class="ring"></div><div class="paw">'+SGH_PAW+'</div><div class="note"><div class="arr">'+SGH_ARR+'</div><div class="tag"><b>All set?</b><span>'+(TOUCH_UI?'Tap':'Click')+' <em>Done</em> to lock up.</span></div></div>';
+  document.body.appendChild(el);SGH={el,step:0,t:0,plan:null,hold:.5,miss:0};sghGo(st)}
+function sghGo(st){const S=SGH;if(!S)return;store.set('secHint',st);S.step=st;S.t=0;S.plan=null;S.done=false;S.miss=0;S.hold=.35;
+  if(st===2){S.slot=baseSlot;S.dogs=MY_DOGS.map(d=>d.f+','+d.c).join('|')}
+  S.el.querySelector('.note').classList.toggle('on',st===3);const dn=document.getElementById('secDone');if(dn)dn.classList.toggle('sghOn',st===3);if(st!==3)sghPush(false);sghShow(0);if(st===3)sghNote()}
+function sghStop(){if(SGH){SGH.el.remove();SGH=null}const dn=document.getElementById('secDone');if(dn)dn.classList.remove('sghOn');sghPush(false)}
+function sghFinish(){const st=store.get('secHint',0);if(st>=1&&st<=3)store.set('secHint',9);sghStop()}
+function sghDid(what){const S=SGH;if(S&&S.step===1&&what==='trap'&&!S.done){S.done=true;S.wait=.8}}
+const sghCl=v=>Math.max(0,Math.min(1,v)),sghE3=q=>q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2;
+/* the rooms you can see between the Security board and the tray */
+function sghBand(){const sb=secBar.getBoundingClientRect(),tr=secTray.getBoundingClientRect();return{t:sb.bottom+4,b:(tr.height?tr.top:SHh)-4,l:4,r:SW-4}}
+function sghRect(f,c){const a=toScreen(cellX0(c)+8,floorTop(f)+4),b=toScreen(cellX0(c)+ROOM-8,floorTop(f)+FH-4);return{x:a.x,y:a.y,w:b.x-a.x,h:b.y-a.y,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2}}
+const sghVis=(r,B)=>r.x>=B.l-r.w*.12&&r.x+r.w<=B.r+r.w*.12&&r.y>=B.t-r.h*.12&&r.y+r.h<=B.b+r.h*.12;
+function sghPickRoom(B,px,py,not){let best=null,bd=1e9,any=false;
+  for(let f=0;f<FLOORS;f++)for(let c=1;c<NC-1;c++){if(myCellTaken(f,c)||not&&not.f===f&&not.c===c)continue;any=true;const r=sghRect(f,c);if(!sghVis(r,B))continue;const d=Math.hypot(r.cx-px,r.cy-py);if(d<bd){bd=d;best={f,c}}}
+  return best||(any?null:'none')}
+/* the trap shown is one you can afford, wherever it sits on screen in the tray; the room is the empty one nearest the middle of the view */
+function sghPlanTrap(){const all=[...secTray.querySelectorAll('.ti')].filter(e=>!e.classList.contains('poor')&&!e.classList.contains('locked'));if(!all.length)return'skip';
+  const box=secTray.querySelector('.items').getBoundingClientRect(),it=all.find(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.left>=box.left-2&&r.right<=box.right+2});if(!it)return null;
+  const B=sghBand(),to=sghPickRoom(B,SW/2,B.t+(B.b-B.t)*.55);if(to==='none')return'skip';if(!to)return null;
+  return{src:it,to,icon:trapIconCv(it.dataset.id),arc:0}}
+/* a dog in view, moved one room along (towards the middle), or up or down a floor, or to the nearest empty room */
+function sghPlanDog(){if(!MY_DOGS.length)return'skip';const B=sghBand(),my=B.t+(B.b-B.t)*.5;let bi=-1,bd=1e9;
+  MY_DOGS.forEach((d,i)=>{const r=sghRect(d.f,d.c);if(!sghVis(r,B))return;const dd=Math.hypot(r.cx-SW/2,r.cy-my);if(dd<bd){bd=dd;bi=i}});if(bi<0)return null;
+  const d=MY_DOGS[bi],r0=sghRect(d.f,d.c),dir=r0.cx<SW/2?1:-1;let to=null;
+  for(const [f,c] of [[d.f,d.c+dir],[d.f,d.c-dir],[d.f+1,d.c],[d.f-1,d.c]]){if(f<0||f>=FLOORS||c<1||c>NC-2||myCellTaken(f,c))continue;if(sghVis(sghRect(f,c),B)){to={f,c};break}}
+  if(!to){to=sghPickRoom(B,r0.cx,r0.cy);if(to==='none')return'skip';if(!to)return null}
+  return{from:{f:d.f,c:d.c},to,icon:guardIconCv(d),arc:1}}
+function sghShow(a){const S=SGH;if(!S)return;for(const k of ['.paw','.gh','.ring','.tgt'])S.el.querySelector(k).style.opacity=a}
+function sghTick(dt){const S=SGH;if(!S)return;if(!isSec()){sghStop();return}
+  const hid=!!(modalOpen||panel.style.display==='flex'||document.getElementById('sgPop')||trans);S.el.style.visibility=hid?'hidden':'';
+  if(S.step===2&&!S.done){const now=MY_DOGS.map(d=>d.f+','+d.c).join('|');if(S.slot!==baseSlot){S.slot=baseSlot;S.dogs=now}else if(now!==S.dogs){S.done=true;S.wait=.8}}   /* a dog moved (switching layouts doesn't count) */
+  if(S.done){sghShow(0);S.wait-=dt;if(S.wait<=0){try{sfx('catSel')}catch(e){}sghGo(S.step===1&&MY_DOGS.length?2:3)}return}
+  if(S.step===3){if(!hid)sghNote();return}
+  if(hid||secDrag||trayPend||ptrs.size||hubPtrs.size){S.hold=.8;S.plan=null;sghShow(0);return}   /* hands off while they're doing something */
+  if(S.hold>0){S.hold-=dt;return}
+  if(!S.plan){const p=S.step===1?sghPlanTrap():sghPlanDog();if(p==='skip'){sghGo(S.step===1&&MY_DOGS.length?2:3);return}
+    if(!p){sghShow(0);S.hold=.5;return}S.plan=p;S.t=0;const g=S.el.querySelector('.gh').getContext('2d');g.clearRect(0,0,180,180);g.drawImage(p.icon,0,0,180,180)}
+  S.t+=dt;if(S.t>=3.7){S.plan=null;return}   /* each loop plans afresh, so it follows the camera and the tray */
+  sghAnim(S.plan,S.t)}
+/* one loop: the paw lands on the trap (or dog), presses, drags it over, lets go above the room, then lifts away; a short rest, and again */
+function sghAnim(p,t){const el=SGH.el,P=el.querySelector('.paw'),G=el.querySelector('.gh'),R=el.querySelector('.ring'),Tg=el.querySelector('.tgt');
+  let s0;if(p.src){const r=p.src.getBoundingClientRect();s0={x:r.left+r.width/2,y:r.top+r.height*.42}}else{const r=sghRect(p.from.f,p.from.c);s0={x:r.cx,y:r.cy}}
+  const tr=sghRect(p.to.f,p.to.c),s1={x:tr.cx,y:tr.cy+tr.h*.12},dx=s1.x-s0.x,dy=s1.y-s0.y,cx=s0.x+dx*.5-dy*.12*(p.arc?0:1),cy=s0.y+dy*.5-(p.arc?Math.max(36,Math.abs(dx)*.35):0);
+  const q1=sghCl(t/.32),q2=sghCl((t-.32)/.22),q3=sghE3(sghCl((t-.54)/1.15)),q4=sghCl((t-1.69)/.3),q5=sghCl((t-2)/.45);
+  const u=1-q3,x=u*u*s0.x+2*u*q3*cx+q3*q3*s1.x,y=u*u*s0.y+2*u*q3*cy+q3*q3*s1.y-12*q5-(1-sghE3(q1))*14;
+  const pa=t<2?q1:1-q5,ps=t<1.69?1.12-.12*sghE3(q1)-.13*q2:.87+.13*q4;
+  P.style.opacity=pa;P.style.transform=`translate(${x-31}px,${y-38}px) scale(${ps})`;
+  const S2=Math.min(130,Math.max(104,SW*.28))*.86,ga=t<.32?0:t<1.69?.88*q2:.88*(1-q4),gs=(.72+.28*q2)*(1-.3*q4);   /* the trap rides above the paw, like it does under a finger */
+  G.style.opacity=ga;G.style.width=G.style.height=S2+'px';G.style.transform=`translate(${x-S2/2}px,${y-S2*1.02+S2*.2*q4}px) scale(${gs})`;
+  const rq=t<1.69?sghCl((t-.32)/.55):sghCl((t-1.69)/.55),rx=t<1.69?s0.x:s1.x,ry=t<1.69?s0.y:s1.y;R.style.opacity=(t>.32&&t<.87)||(t>1.69&&t<2.24)?(1-rq)*.95:0;R.style.transform=`translate(${rx}px,${ry}px) scale(${.45+rq*1.15})`;
+  const ta=t<1.69?sghCl((q3-.3)/.3)*.85:t<2?.85+.15*Math.sin(q4*Math.PI):.85*(1-q5);Tg.style.opacity=ta;Tg.style.width=tr.w+'px';Tg.style.height=tr.h+'px';Tg.style.transform=`translate(${tr.x}px,${tr.y}px)`;Tg.classList.toggle('hit',t>1.69&&t<2.1)}
+/* the last hint: a tag under Done with an arrow up at it, and Done glowing. Test heist (and the debug buttons under it) step down out of the way */
+function sghNote(){const n=SGH.el.querySelector('.note'),d=document.getElementById('secDone').getBoundingClientRect();if(!d.width)return;
+  const nw=n.offsetWidth,cx=d.left+d.width/2,left=Math.max(8,Math.min(SW-8-nw,cx-nw/2));n.style.transform=`translate(${left}px,${d.bottom+5}px)`;n.style.setProperty('--ax',(cx-left)+'px');sghPush(true)}
+function sghPush(on){const ids=['secTest'],els=ids.map(i=>document.getElementById(i)).filter(Boolean);let need=0;
+  if(on&&SGH){const nr=SGH.el.querySelector('.note .tag').getBoundingClientRect(),ar=SGH.el.querySelector('.note .arr').getBoundingClientRect(),L=Math.min(nr.left,ar.left),Rr=Math.max(nr.right,ar.right);
+    for(const e of els){const r=e.getBoundingClientRect();if(!r.width)continue;const top=r.top-(parseFloat(e.style.marginTop)||0);if(r.right>L&&r.left<Rr&&top<nr.bottom+8)need=Math.max(need,nr.bottom+8-top)}}
+  for(const e of els){const v=need>0?Math.round(need)+'px':'';if(e.style.marginTop!==v)e.style.marginTop=v}}
+function sgTick(dt){const el=document.getElementById('sgPop');if(el&&MODE!=='security'){cancelAnimationFrame(sgpRaf);el.remove();modalOpen=false}sghTick(dt||0)}
 
 /* ============ VAULT + TREASURE ============ */
 let VF=2, VC=NC-2;                     // vault: middle floor, last room before the sealed east balcony
@@ -12076,13 +12286,17 @@ function brkScratch(c,a){const cx=cellX0(MY_VAULT.c)+V_CX,dh=FH-22-V_TOP,cy=floo
     c.beginPath();c.moveTo(x1+1.8,y1+.6);c.quadraticCurveTo(mx+2.2,my+.4,x2+1.6,y2-.6);c.lineWidth=.9;c.strokeStyle='rgba(255,240,214,.6)';c.stroke()}c.restore()}
 /* the calling card: a little card pinned to the wall with a kunai, a red seal in the corner. It glints until you've read it */
 /* until you've cleared away your first break-in, each note it left glows, with a bobbing arrow over it */
-function brkCardMark(c,o,a){const k=.9/Math.max(.6,cam.z),pu=.5+.5*Math.sin(T*4),bob=Math.sin(T*5)*4*k;c.save();c.globalAlpha=a;c.globalCompositeOperation='lighter';const R=34+6*pu,g=c.createRadialGradient(o.x,o.y,4,o.x,o.y,R);g.addColorStop(0,`rgba(255,214,110,${.34+.16*pu})`);g.addColorStop(1,'rgba(255,190,70,0)');c.fillStyle=g;c.beginPath();c.arc(o.x,o.y,R,0,7);c.fill();c.restore();
+function brkCardMark(c,o,a,all){const k=.9/Math.max(.6,cam.z),pu=.5+.5*Math.sin(T*4),bob=Math.sin(T*5)*4*k;c.save();c.globalAlpha=a;c.globalCompositeOperation='lighter';for(const q of all||[o]){const R=34+6*pu,g=c.createRadialGradient(q.x,q.y,4,q.x,q.y,R);g.addColorStop(0,`rgba(255,214,110,${.34+.16*pu})`);g.addColorStop(1,'rgba(255,190,70,0)');c.fillStyle=g;c.beginPath();c.arc(q.x,q.y,R,0,7);c.fill()}c.restore();
   c.save();c.globalAlpha=a;c.translate(o.x,o.y-30-bob);c.scale(k,k);tutArrow(c,0,-14);c.restore()}
-function brkCard(c,B,a,pop){const o=B.card,fresh=!(prog.get('brkRead',[])||[]).includes(B.id),sw=Math.sin(T*1.5+B.i*2)*.035;c.save();c.globalAlpha=a;c.translate(o.x,o.y);if(pop!=null){const e=1+2.2*Math.pow(Math.min(1,pop/.4)-1,3)+1.2*Math.pow(Math.min(1,pop/.4)-1,2);c.scale(e,e)}
-  c.rotate((o.side?.1:-.1)+sw);c.lineJoin='round';
+function brkCard(c,B,a,pop,wr=0){const o=B.card,fresh=!(prog.get('brkRead',[])||[]).includes(B.id),sw=Math.sin(T*1.5+B.i*2)*.035;c.save();c.globalAlpha=a;c.translate(o.x,o.y);if(pop!=null){const e=1+2.2*Math.pow(Math.min(1,pop/.4)-1,3)+1.2*Math.pow(Math.min(1,pop/.4)-1,2);c.scale(e,e)}
+  const W=Math.max(0,Math.min(1,wr));c.rotate((o.side?.1:-.1)*(1+2.4*W)+sw*(1-.5*W));c.lineJoin='round';
   rr(c,-15,-9,31,22,2.5);c.fillStyle='rgba(10,5,2,.35)';c.fill();
-  rr(c,-16,-11,31,22,2.5);const g=c.createLinearGradient(0,-11,0,11);g.addColorStop(0,'#fbf4e2');g.addColorStop(1,'#ecdcb8');c.fillStyle=g;c.fill();c.lineWidth=1.8;c.strokeStyle=OUT;c.stroke();
-  c.strokeStyle='rgba(40,24,12,.6)';c.lineWidth=1.1;c.lineCap='round';for(const [yy,w] of [[-4,17],[0,21],[4,11]]){c.beginPath();c.moveTo(-11,yy);c.quadraticCurveTo(-11+w/2,yy-1,-11+w,yy+.4);c.stroke()}
+  {const mix=(p,q)=>'#'+[0,2,4].map(i=>Math.round(parseInt(p.substr(i+1,2),16)+(parseInt(q.substr(i+1,2),16)-parseInt(p.substr(i+1,2),16))*W).toString(16).padStart(2,'0')).join('');
+  const P=()=>{c.beginPath();c.moveTo(-13.5,-11);c.lineTo(15,-11);c.lineTo(15,11);c.lineTo(-16,11);c.lineTo(-16,-8.5);c.closePath()};   /* a page with one corner folded (the fold only shows once it's aged) */
+  if(W>.3)P();else rr(c,-16,-11,31,22,2.5);const g=c.createLinearGradient(0,-11,0,11);g.addColorStop(0,mix('#fbf4e2','#e6cf96'));g.addColorStop(1,mix('#ecdcb8','#c9a463'));c.fillStyle=g;c.fill();c.lineWidth=1.8;c.strokeStyle=OUT;c.stroke();
+  if(W>.15){c.save();c.clip();c.globalAlpha=a*Math.min(1,(W-.15)*2);c.fillStyle='rgba(140,90,30,.22)';for(const [sx,sy,r] of [[9,-6,5],[-8,6,3.5],[2,8,2.5]]){c.beginPath();c.arc(sx,sy,r,0,7);c.fill()}c.strokeStyle='rgba(110,70,30,.35)';c.lineWidth=.7;c.beginPath();c.moveTo(-16,2);c.lineTo(15,-1.5);c.stroke();c.restore()}   /* water stains and a crease */
+  if(W>.3){c.beginPath();c.moveTo(-16,-8.5);c.lineTo(-13.5,-8.5);c.lineTo(-13.5,-11);c.closePath();c.fillStyle=mix('#d8c49a','#b08a4a');c.fill();c.lineWidth=1.2;c.strokeStyle=OUT;c.stroke()}}
+  c.strokeStyle=`rgba(40,24,12,${.6-.25*W})`;c.lineWidth=1.1;c.lineCap='round';for(const [yy,w] of [[-4,17],[0,21],[4,11]]){c.beginPath();c.moveTo(-11,yy);c.quadraticCurveTo(-11+w/2,yy-1,-11+w,yy+.4);c.stroke()}
   c.beginPath();c.arc(8.5,5,3.7,0,7);c.fillStyle='#c4301f';c.fill();c.lineWidth=1;c.strokeStyle=OUT;c.stroke();c.fillStyle='rgba(255,220,200,.8)';c.beginPath();c.arc(8.5,5,1.2,0,7);c.fill();
   c.save();c.translate(-13,-9);c.rotate(-.75);   /* the kunai: its point in the wall, the wrapped grip and ring standing out */
   c.beginPath();c.moveTo(0,0);c.lineTo(-7,-2.8);c.lineTo(-11,0);c.lineTo(-7,2.8);c.closePath();c.fillStyle='#9aa0ad';c.fill();c.lineWidth=1.2;c.strokeStyle=OUT;c.stroke();
@@ -12091,9 +12305,10 @@ function brkCard(c,B,a,pop){const o=B.card,fresh=!(prog.get('brkRead',[])||[]).i
   if(fresh){const ph=(T*.7+B.i*.3)%2.2;if(ph<.5){const q=ph/.5;c.globalCompositeOperation='lighter';c.globalAlpha=a*(1-q)*.9;c.fillStyle='#fff6d8';c.beginPath();const sx=-10+q*24,sy=-8+q*14;for(let k=0;k<8;k++){const r=k%2?1.3:5.5,an=k*Math.PI/4;c.lineTo(sx+Math.cos(an)*r,sy+Math.sin(an)*r)}c.closePath();c.fill()}}
   c.restore()}
 function drawBrk(c,z){if(!brkInit){brkInit=true;brkBuild(false)}if(isSec()||(!BRK.length&&!brkFx.length))return;const dt=Math.min(.05,_dt||.016);
-  for(const B of BRK){if(B.pend)continue;let a=brkAlpha(B);if(B.sw!=null){B.sw+=dt;a*=Math.max(0,1-B.sw/.35)}if(a<=.01)continue;const pop=B.popT!=null&&T-B.popT<.6?T-B.popT:null;
+  const mk=[];for(const B of BRK){if(B.pend)continue;const life=brkAlpha(B),wear=1-life;let a=Math.min(1,life/.08);if(B.sw!=null){B.sw+=dt;a*=Math.max(0,1-B.sw/.35)}if(a<=.01)continue;const pop=B.popT!=null&&T-B.popT<.6?T-B.popT:null;   /* notes stay solid: age shows as wear (a yellowed, tilted, dog-eared page), with just a quick fade as one finally goes */
     if(B.vault==='held')brkScratch(c,a);
-    if(B.card){brkCard(c,B,a,pop);if(!prog.get('brkTaught',false)&&B.sw==null)brkCardMark(c,B.card,a)}}
+    if(B.card){brkCard(c,B,a,pop,wear);if(B.sw==null)mk.push(B.card)}}
+  if(mk.length&&!prog.get('brkTaught',false)){let x=0,y=1e9;for(const o of mk){x+=o.x;y=Math.min(y,o.y)}brkCardMark(c,{x:x/mk.length,y},1,mk)}   /* one arrow over the whole cluster of notes */
   if(brkFx.length&&!puffImgs)mkPuff();
   for(let i=brkFx.length-1;i>=0;i--){const p=brkFx[i];p.t+=dt;if(p.t>p.life){brkFx.splice(i,1);continue}if(p.t<0)continue;const q=p.t/p.life,t=p.t;c.save();
     if(p.k==='p'){const e=1-Math.pow(1-q,2.2),x=p.x+p.vx*(1-Math.exp(-t*3))/3,y=p.y+p.vy*(1-Math.exp(-t*2.4))/2.4-10*e,R=p.r*(1+e*1.5),im=puffImgs[p.v]||puffImg;   /* drifts out and slows, rising and swelling as it thins */
@@ -12129,7 +12344,7 @@ function openBrkCard(B){if(!brkEl){brkEl=document.createElement('div');brkEl.id=
   go.onclick=()=>{if(!ok||trans)return;sfx('whoosh');el._close();SS.setItem('replayFrom','card');prog.set('newRaids',(prog.get('newRaids',[])||[]).filter(x=>x!==B.id));
     try{SS.setItem('replay',JSON.stringify({dt:r.dt||1/60,tl:+r.tl||0,seed:r.seed,ev:raidEvents(r),team:r.team||[],wear:r.wear||null,base:cleanBase(r.base),name:B.name,win:r.win,drank:typeof r.drank==='number'?r.drank:RANK}))}catch(e){return}trans={t:0,phase:'close',retry:true,replay:true}};
   el.querySelector('.sweep').onclick=()=>{el._close();brkSweep(B)};
-  modalOpen=true;el.style.display='flex';const card=el.querySelector('.card');card.style.animation='none';void card.offsetWidth;card.style.animation='';sfx('click')}
+  modalOpen=true;el.style.display='flex';const card=el.querySelector('.card');card.style.animation='none';void card.offsetWidth;card.style.animation='';sfx('cardOpen')}
 /* a guard's prize, held in its mouth: the caught cat's bandana (drawn in the head's own frame, so it moves with the head) */
 function dogTrophy(c,d,lw){const t=d.trophy;c.save();c.translate(.2,.115);c.rotate(1.05+Math.sin(T*5.5+(d.ph||0))*.09);c.lineJoin='round';
   c.beginPath();c.moveTo(.17,-.012);c.quadraticCurveTo(.22,-.04,.25,-.01);c.moveTo(.17,.012);c.quadraticCurveTo(.215,.035,.245,.025);c.lineWidth=lw*2.2;c.strokeStyle=OUT;c.stroke();c.lineWidth=lw*1.1;c.strokeStyle=t.col;c.stroke();
@@ -13615,10 +13830,10 @@ function secCanAfford(type,from){const extra=from!=null?trapCost(myTraps[from]?m
 const secBar=document.getElementById('secBar'),secTray=document.getElementById('secTray');
 function enterSecurity(){secTray.querySelector('.hintTxt').classList.toggle('gone',!!store.get('secTrayHint',false));document.getElementById('secTest').style.display='flex';document.getElementById('secSlots').style.display='flex';renderSlots();MODE='security';closeModals();document.getElementById('hubTop').style.display='none';document.getElementById('hubUI').style.display='none';document.getElementById('hubLeft').style.display='none';
   secBar.style.display='flex';secTray.style.display='flex';trayNew=new Set(prog.get('newTraps',[]));if(trayNew.size){prog.set('newTraps',[]);saveProg();newsUI()}buildTray();{const nb=secTray.querySelector('.ti.new');if(nb){const it=secTray.querySelector('.items');it.scrollLeft=Math.max(0,nb.offsetLeft-it.clientWidth/2+nb.offsetWidth/2)}}refreshSec();measureSecBand();if(!secTray._ro&&window.ResizeObserver){secTray._ro=new ResizeObserver(()=>{if(!isSec())return;const r=secTray.getBoundingClientRect();if(r.height>0)secBand=Math.round(SHh-r.top)});secTray._ro.observe(secTray)}   /* the tray's tip folding up: the road slides down with it (the zoom stays put) */secCenterCam();{const sgWill=!store.get('secGuideDone',false);if(sgWill&&!document.getElementById('sgBlock')){modalOpen=true;const bl=document.createElement('div');bl.id='sgBlock';bl.style.cssText='position:fixed;inset:0;z-index:30';document.body.appendChild(bl)}   /* the guide is coming: nothing can be touched until it's up */
-  setTimeout(()=>{try{sgStart()}catch(e){}const bl=document.getElementById('sgBlock');if(bl)bl.remove();if(sgWill&&!document.getElementById('sgPop'))modalOpen=false},700)}}
+  setTimeout(()=>{try{sgStart()}catch(e){}try{if(!document.getElementById('sgPop'))sghStart()}catch(e){}const bl=document.getElementById('sgBlock');if(bl)bl.remove();if(sgWill&&!document.getElementById('sgPop'))modalOpen=false},700)}}
 // landscape: start the edit view centred a bit higher, splitting the spare scroll room above and below instead of resting on the street
 function secCenterCam(){if(SW<=SHh*1.15)return;const z=hubZ()*hubZf,p=hubPads(),mid=((ROOF_YB-ROOF_H-28)+GROUND_Y)/2;hubY=mid-((p.t+SHh-p.b)/2-SHh/2)/z;hubCamApply()}   // the manor (roof peak to street) centred in the space between the Security bar and the tray
-function exitSecurity(){hubRoomsDirty=true;document.getElementById('secTest').style.display='none';document.getElementById('secSlots').style.display='none';MODE='hub';secBand=0;saveBase();commitBase();secBar.style.display='none';secTray.style.display='none';document.getElementById('hubUI').style.display='';document.getElementById('hubLeft').style.display='';document.getElementById('hubTop').style.display=''}
+function exitSecurity(){sghFinish();hubRoomsDirty=true;document.getElementById('secTest').style.display='none';document.getElementById('secSlots').style.display='none';MODE='hub';secBand=0;saveBase();commitBase();secBar.style.display='none';secTray.style.display='none';document.getElementById('hubUI').style.display='';document.getElementById('hubLeft').style.display='';document.getElementById('hubTop').style.display=''}
 function trapIcon(cv2,id){const m=cv2.getContext('2d');m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,cv2.width,cv2.height);const k=cv2.width/90;m.setTransform(k,0,0,k,0,0);
   if(id==='cans'){for(const [x,y] of [[28,73],[46,73],[64,73],[37,57],[55,57]])drawCan(m,x,y,0,true)}
   else if(id==='caltrops'){for(const [x,y,r,s] of [[28,66,.4,1.1],[50,72,1.7,1],[66,62,3,1.15],[40,52,2.2,.9]])drawCaltrop(m,x,y,r,s)}
@@ -13809,9 +14024,9 @@ addEventListener('pointerup',e=>{if(!secDrag)return;const d=secDrag,h=d.hover;
   secDrag=null;secTray.classList.remove('dragging');
   // dropping a new trap from the tray onto a placed trap replaces it (if the points allow)
   if(h&&myCellTaken(h.f,h.c)==='trap'){const i=myTraps.findIndex(o=>o.f===h.f&&o.c===h.c),old=myTraps[i];
-    if(old.type!==d.type&&secUsed()-trapCost(old.type)+trapCost(d.type)<=SEC_LIMIT){old.type=d.type;if(d.type==='sirius')old.e=sirEnd(old.c);else delete old.e;sfx('place');for(let k=0;k<2;k++)puff(cellX0(h.c)+ROOM/2,floorBottom(h.f)-24,(k?1:-1)*30,-20,10,.4)}else if(old.type!==d.type)sfx('nope');   // the same trap dropped on itself changes nothing: no error
+    if(old.type!==d.type&&secUsed()-trapCost(old.type)+trapCost(d.type)<=SEC_LIMIT){old.type=d.type;if(d.type==='sirius')old.e=sirEnd(old.c);else delete old.e;sfx('place');sghDid('trap');for(let k=0;k<2;k++)puff(cellX0(h.c)+ROOM/2,floorBottom(h.f)-24,(k?1:-1)*30,-20,10,.4)}else if(old.type!==d.type)sfx('nope');   // the same trap dropped on itself changes nothing: no error
     saveBase();refreshSec();return}
-  if(h&&!myCellTaken(h.f,h.c)){const used=secUsed()+trapCost(d.type);if(used<=SEC_LIMIT){myTraps.push(d.type==='sirius'?{type:d.type,f:h.f,c:h.c,e:sirEndFrom(h.c,d.eo)}:{type:d.type,f:h.f,c:h.c});if(!store.get('secTrayHint',false)){store.set('secTrayHint',true);secTray.querySelector('.hintTxt').classList.add('gone')}sfx('place');puff(cellX0(h.c)+ROOM/2,floorBottom(h.f)-24,0,-20,10,.4)}else sfx('nope')}   // not enough points left
+  if(h&&!myCellTaken(h.f,h.c)){const used=secUsed()+trapCost(d.type);if(used<=SEC_LIMIT){myTraps.push(d.type==='sirius'?{type:d.type,f:h.f,c:h.c,e:sirEndFrom(h.c,d.eo)}:{type:d.type,f:h.f,c:h.c});if(!store.get('secTrayHint',false)){store.set('secTrayHint',true);secTray.querySelector('.hintTxt').classList.add('gone')}sfx('place');if(!d.from)sghDid('trap');puff(cellX0(h.c)+ROOM/2,floorBottom(h.f)-24,0,-20,10,.4)}else sfx('nope')}   // not enough points left
   saveBase();refreshSec()});
 // pick up a placed trap from the manor: drag it to another room, or drop it on the tray to remove it
 function secDown(e){const h=secCellAt(e.clientX,e.clientY);const tk=h&&myCellTaken(h.f,h.c);
@@ -14367,7 +14582,7 @@ function runSet(r){try{SS.setItem('run',JSON.stringify(r))}catch(e){}}
 const RUN_MAX=3;   /* manors in a run before it's time to go home */
 function canChainBase(r){try{return!!(r&&!r.daily&&!r.crossed&&hasWon()&&OPP&&!OPP.first&&!OPP.friendly&&!TEST_HEIST&&!REPLAY&&!window.__OUTDATED)}catch(e){return false}}
 function canChain(r){return canChainBase(r)&&runGet().n<RUN_MAX}
-function mkNextBtn(){const R=runGet(),b=document.createElement('button');b.className='rb nx';
+function mkNextBtn(){const R=runGet(),b=document.createElement('button');b.className='rb nx'+(store.get('nxUsed',false)?'':' hl');   /* glows until it's been pressed once */
   const pips=Array.from({length:RUN_MAX},(_,i)=>`<i class="${i<R.n?'on':i===R.n?'nx1':''}"></i>`).join('');
   b.innerHTML=`${NX_ART}<span class="nxTx"><b>Next manor<span class="pips" aria-label="Manor ${R.n+1} of ${RUN_MAX}">${pips}</span></b><small>${R.g>0?`Run so far <i class="coin"></i>${R.g}`:'Straight to another heist'}</small></span>`;b.onclick=()=>nextManor(b);return b}
 const SEAL_SVG='<svg viewBox="-13 -13 26 26" aria-hidden="true"><g transform="rotate(-14)"><circle r="11.3" fill="#c8372d" stroke="#7d1a12" stroke-width="1.5"/><circle r="8.8" fill="none" stroke="rgba(255,226,214,.6)" stroke-width="1"/><g fill="#fff1e0"><ellipse cx="0" cy="2.4" rx="3.7" ry="3.1"/><circle cx="-4.1" cy="-1.8" r="1.55"/><circle cx="-1.5" cy="-4.3" r="1.55"/><circle cx="1.5" cy="-4.3" r="1.55"/><circle cx="4.1" cy="-1.8" r="1.55"/></g></g></svg>';
@@ -14381,7 +14596,7 @@ function finishResults(){const r=result,row=document.querySelector('#endScreen .
   row.appendChild(mkHomeBtn(goHome))}
 /* finding the next manor works like the hub's HEIST button (a level manor while those last, else an online search, else a computer manor) */
 let nxBusy=false;
-async function nextManor(b){if(trans||nxBusy||!result)return;nxBusy=true;try{guardProgress()}catch(e){}const row=b.parentNode,lab=b.querySelector('b'),sub=b.querySelector('small');
+async function nextManor(b){if(trans||nxBusy||!result)return;nxBusy=true;store.set('nxUsed',true);b.classList.remove('hl');try{guardProgress()}catch(e){}const row=b.parentNode,lab=b.querySelector('b'),sub=b.querySelector('small');
   row.classList.add('busy');row.querySelectorAll('button').forEach(x=>{if(x!==b)x.classList.add('off')});b.classList.add('finding');lab.textContent='Scouting…';sub.textContent='Finding the next manor';
   let o=null;const ts=performance.now();
   try{if(lvState())o=levelManor();
@@ -16021,10 +16236,15 @@ function frame(now){if(LEAVING)return;   /* handed over to the next scene: freez
   const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;_dt=dt;simAcc+=dt*(REPLAY&&!gameOver?rpSpeed:1);let n=0;if(frameGap()<20)perfWatch(raw);   /* only judges the device by full-speed frames: the hub's deliberately slower idle frames aren't a sign of a slow phone */{const bt=bandTarget();bandCur=!bandCur||Math.abs(bt-bandCur)<.5?bt:bandCur+(bt-bandCur)*Math.min(1,dt*10)}
   requestAnimationFrame(frame);   // scheduled first, so one bad frame can never stop the game loop for good
   while(simAcc>=SIM_DT&&n<12){simAcc-=SIM_DT;n++;if(AIBOT.on&&!introOn())AIBOT.tick();runSimStep()}if(n>=12)simAcc=0;
-  if(AISIM)return;if(MODE==='heist'){try{heistWatch();talkTick(dt)}catch(e){}try{tlTick()}catch(e){}}try{frameRest(dt)}catch(e){console.error(e)}try{introTick(dt)}catch(e){console.error(e)}if(!titleCovers&&!WD_OPEN&&!window.HB_OPEN)try{draw()}catch(e){console.error(e)}   // nothing to draw under the (opaque) title screen
+  if(AISIM)return;if(MODE==='heist'){try{heistWatch();talkTick(dt)}catch(e){}try{tlTick()}catch(e){}}try{frameRest(dt)}catch(e){console.error(e)}try{introTick(dt)}catch(e){console.error(e)}if(!titleCovers&&!WD_OPEN&&!window.HB_OPEN&&!endBgSkip(now))try{draw()}catch(e){console.error(e)}   // nothing to draw under the (opaque) title screen
   if(drawnN<3&&++drawnN===2){try{if(parent!==window&&parent.__nekoDrawn)parent.__nekoDrawn(window)}catch(e){}setTimeout(()=>{try{if(!document.hasFocus())window.focus()}catch(e){}},200)}   /* and take the keyboard: after the swap the keys otherwise went nowhere until the screen was tapped */   /* tell the shell this scene has painted, so it can swap over with no blank frame */
 }
 let drawnN=0;
+/* once the results card is up over a finished heist, the dimmed scene behind it is redrawn at ~24fps instead of every frame, leaving the
+   phone's time for the card itself: the chest shake, the lid bursting open and the coin fountain stay at full frame rate */
+let endBgAt=0,endBgLast=0;const endBgEl=document.getElementById('endScreen');
+function endBgSkip(now){if(MODE!=='heist'||!gameOver||!endBgEl.classList.contains('show')){endBgAt=0;return false}if(!endBgAt)endBgAt=now;if(now-endBgAt<700)return false;   /* full rate while the card fades in */
+  if(now-endBgLast<1000/24-2)return true;endBgLast=now;return false}
 /* ---- heist watch: a read-only look at the heist after each frame's sim steps. It never changes the simulation and never draws
    a random number from it, so replays stay exact. It counts the result-card stats and, in replays, writes the commentary ---- */
 const HEV=[];function heistEv(k,ct,name){if(HEV.length<300)HEV.push({k,c:ct&&ct.k?ct.k.name:'',n:name||''});if(k==='trap')traceNote('t',ct,name)}
