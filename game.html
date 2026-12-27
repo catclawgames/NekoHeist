@@ -12979,7 +12979,9 @@ const TRAP_DEFS=[
 TRAP_DEFS.forEach(d=>{if(!d.league)d.league=1});
 /* traps that are made but not out yet: kept out of the shop and its news, and a teaser shows in their place. Their gameplay is already in the
    game, so releasing one is just taking it off this list: nothing about a heist changes, and replays stay current */
-const SOON_TRAPS=new Set(['sirius']),trapLive=id=>!SOON_TRAPS.has(id);
+const SIRIUS_AT=Date.UTC(2026,11,29,2,0,0);   /* 9pm New York time, 28 December 2026: Sirius arrives on his own */
+const SOON_TRAPS=new Set(Date.now()<SIRIUS_AT?['sirius']:[]),trapLive=id=>!SOON_TRAPS.has(id);
+{const ms=SIRIUS_AT-Date.now();if(ms>0&&ms<2**31-1)setTimeout(soonArrive,ms+500,'sirius')}   /* the game left open past the moment: he arrives then and there */
 const DEV_SOON=false;
 const SEC_LIMIT=40;
 let OWNED_TRAPS=prog.get('ownedTraps',['cans','caltrops']);
@@ -13635,8 +13637,8 @@ function flushRaids(){if(!ONLINE||!MYID||raidFlushing)return;const q=(prog.get('
   Promise.all(q.map(r=>Promise.resolve().then(()=>ONLINE.doc('raids/'+r.id).set(r.doc)).then(()=>drop(r.id)).catch(e=>{if(e&&e.code==='permission-denied')drop(r.id)})))   // denied = it's already on the server (records can't be overwritten) or was refused: stop retrying
     .finally(()=>{raidFlushing=false})}
 addEventListener('online',()=>{try{flushRaids()}catch(e){}});
-const GAME_V=66; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
-function gvOk(v){return v===GAME_V||v===65}   /* 65 came just before the time limit: its replays have none and play back exactly the same */
+const GAME_V=67; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
+function gvOk(v){return v===GAME_V||v===66||v===65}   /* 67 is Sirius's arrival; 66 and 65 had no Sirius in any manor, so their replays play back exactly the same */
 const RAID_KEEP_DAYS=30,RAID_KEEP_MAX=40,REPLAY_KEEP=10;   // the log lists up to 40 break-ins from the last 30 days; only the newest 10 keep a replay (and a copy on the server)
 function raidList(){const h=(prog.get('raidHist',[])||[]).filter(x=>x&&!RAIDS.some(r=>r.id===x.id));return[...RAIDS,...h].sort((a,b)=>b.at-a.at).slice(0,RAID_KEEP_MAX)}
 const DEF_CATCH_GOLD=[10,18,28,40,60];   /* gold to the defender for each cat caught or fainted in their manor, by league */
@@ -14230,10 +14232,11 @@ function closeMarket(){mkEl.style.display='none';modalOpen=false}
 mkEl.addEventListener('pointerdown',e=>{mkEl._bd=e.target===mkEl;e.stopPropagation()});mkEl.addEventListener('click',e=>{if(e.target.closest('.x')||(e.target===mkEl&&mkEl._bd))closeMarket()});
 /* ---- the teaser for a trap that's on its way: its icon as a silhouette against the night sky, a few constellation stars picked out on it,
    a soft rim of moonlight round it. A poster at the top of the shop for everyone, and a ??? card on its own shelf. Tapping it, it murmurs */
-const SOON_AT={sirius:Date.UTC(2026,11,29,2,0,0)};   /* when a coming trap arrives: Sirius at 9pm New York time on 28 December 2026 */
+const SOON_AT={sirius:SIRIUS_AT};
+function soonArrive(id){if(!SOON_TRAPS.has(id))return;SOON_TRAPS.delete(id);try{if(getComputedStyle(mkEl).display!=='none')renderMarket()}catch(e){}}   /* when a coming trap arrives: Sirius at 9pm New York time on 28 December 2026 */
 /* a ticking countdown in place of 'Coming soon' on its teasers (the market banner and its shelf card); each label keeps itself up to date while it's on screen */
 function soonLeft(id){const at=SOON_AT[id];if(!at)return null;const ms=at-Date.now();if(ms<=0)return 'Arriving any moment';const s=Math.floor(ms/1000),d=Math.floor(s/86400),p=n=>String(n).padStart(2,'0'),hms=`${p(Math.floor(s%86400/3600))}:${p(Math.floor(s%3600/60))}:${p(s%60)}`;return 'Arrives in '+(d?d+'d ':'')+hms}
-function soonTick(el,id,dflt){const L=soonLeft(id);if(!L){el.textContent=dflt;return}let on=false;const up=()=>{if(el.isConnected)on=true;else if(on)return;el.textContent=soonLeft(id);setTimeout(up,1000-Date.now()%1000+5)};up()}   /* (stops once it has been on screen and is taken off) */
+function soonTick(el,id,dflt){const L=soonLeft(id);if(!L){el.textContent=dflt;return}let on=false;const up=()=>{if(el.isConnected)on=true;else if(on)return;if(SOON_AT[id]&&Date.now()>=SOON_AT[id]){soonArrive(id);return}el.textContent=soonLeft(id);setTimeout(up,1000-Date.now()%1000+5)};up()}   /* (stops once it has been on screen and is taken off) */
 const SOON_TEASE={sirius:{title:'The Night Watch',line:'One room left and one room right,<br>the brightest watch that keeps the night.',snd:'starHeed'}};
 function soonSilhouette(id,S,bg){const t=document.createElement('canvas');t.width=t.height=S;trapIcon(t,id);const sh=document.createElement('canvas');sh.width=sh.height=S;const k=sh.getContext('2d');k.drawImage(t,0,0);
   k.globalCompositeOperation='source-in';const g=k.createLinearGradient(0,0,0,S);g.addColorStop(0,'#3d52a0');g.addColorStop(1,'#151d4a');k.fillStyle=g;k.fillRect(0,0,S,S);
