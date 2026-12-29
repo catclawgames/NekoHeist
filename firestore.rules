@@ -1,6 +1,6 @@
 rules_version = '2';
 // Neko Heist database rules.
-//  bases/{uid}            each player's manor layout. Everyone signed in can read (to raid it); only the owner writes.
+//  bases/{uid}            each player's manor layout, with the badges hung in its rooms. Everyone signed in can read (to raid it); only the owner writes.
 //  raids/{attackerUid_x}  one record per heist on a real player's base. Only the attacker creates it; attacker or defender may delete.
 //  data/users/{uid}/...   private cloud save. Only that player can read or write.
 //  friends/{uid}          a player's friend list (max 5), friend code and small public profile. Everyone signed in reads; only the owner writes.
@@ -20,11 +20,12 @@ service cloud.firestore {
     match /bases/{uid} {
       allow read: if signedIn();
       allow create, update: if isMe(uid)
-        && request.resource.data.keys().hasOnly(['traps', 'vault', 'dogs', 'rank', 'league', 'name', 'updated', 'v', 'av'])
+        && request.resource.data.keys().hasOnly(['traps', 'vault', 'dogs', 'rank', 'league', 'name', 'updated', 'v', 'av', 'badges'])
         && request.resource.data.traps is list && request.resource.data.traps.size() <= 60
         && request.resource.data.dogs is list && request.resource.data.dogs.size() <= 6
         && (!('name' in request.resource.data) || (request.resource.data.name is string && request.resource.data.name.size() <= 16))
-        && (!('av' in request.resource.data) || (request.resource.data.av is string && request.resource.data.av.size() <= 24));
+        && (!('av' in request.resource.data) || (request.resource.data.av is string && request.resource.data.av.size() <= 24))
+        && (!('badges' in request.resource.data) || (request.resource.data.badges is list && request.resource.data.badges.size() <= 24));
       allow delete: if isMe(uid);
       // support can correct a player's rank (and the league that goes with it) on the spot
       allow update: if isSupport()
