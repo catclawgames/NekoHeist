@@ -289,11 +289,11 @@ window.NEKO_FIREBASE = null;
   #leagueUp .noren{position:absolute;left:17.2%;right:17.2%;top:24.5%;height:61%;z-index:1;transform-origin:50% 0;animation:nUnf .5s cubic-bezier(.3,.7,.4,1) .58s both,nSwing 1.5s ease-out 1s both}
   #leagueUp.down .noren{animation:nUnf .85s cubic-bezier(.3,.6,.4,1) .7s both,nSwing 2s ease-out 1.5s both}
   @keyframes nUnf{from{clip-path:inset(-12px -12px 100% -12px)}to{clip-path:inset(-12px -12px -12px -12px)}}
-  @keyframes nSwing{0%{rotate:0deg}18%{rotate:2.6deg}40%{rotate:-1.7deg}62%{rotate:.9deg}82%{rotate:-.35deg}100%{rotate:0deg}}
+  @keyframes nSwing{0%{transform:skewX(0)}18%{transform:skewX(-3deg)}40%{transform:skewX(2deg)}62%{transform:skewX(-1deg)}82%{transform:skewX(.4deg)}100%{transform:skewX(0)}}
   #leagueUp .noren svg{width:100%;height:100%;overflow:visible;display:block}
-  #leagueUp .noren .pn{transform-box:view-box;animation:nSway 3.4s ease-in-out infinite}
-  #leagueUp .noren .pn1{transform-origin:35px 44px;animation-delay:-.4s}#leagueUp .noren .pn2{transform-origin:105px 44px;animation-delay:-1.6s;animation-duration:3.8s}#leagueUp .noren .pn3{transform-origin:175px 44px;animation-delay:-2.5s}
-  @keyframes nSway{0%,100%{transform:rotate(1.6deg)}50%{transform:rotate(-1.6deg)}}
+  #leagueUp .noren .pn{transform-box:view-box;animation:nSway 3.6s ease-in-out infinite}
+  #leagueUp .noren .pn1{transform-origin:35px 44px;animation-delay:-.4s}#leagueUp .noren .pn2{transform-origin:105px 44px;animation-delay:-.85s}#leagueUp .noren .pn3{transform-origin:175px 44px;animation-delay:-1.3s}
+  @keyframes nSway{0%,100%{transform:skewX(1deg)}50%{transform:skewX(-1deg)}}
   #leagueUp.down .noren .pn{animation-duration:5s}
   #leagueUp .noren .km{transform-box:view-box;transform-origin:105px 100px;animation:kmIn .45s cubic-bezier(.3,1.6,.5,1) .95s both}
   @keyframes kmIn{from{opacity:0;transform:scale(1.8)}}
@@ -2401,6 +2401,14 @@ html[data-lg="5"] #evBtn.gold{--evw:linear-gradient(#40375c,#201b34);--evl:rgba(
   #handbook .hb-myst .tx{flex:1;min-width:0}
   #handbook .hb-myst .tx b{display:block;font:800 14px/1.2 NekoBaloo,system-ui;color:#4a3218}
   #handbook .hb-myst .tx small{display:block;margin-top:2px;font:600 12px/1.3 NekoBaloo,system-ui;color:#7a5c3a}
+  /* Security carries more weight than Market: a size up, with its crest, label, red dot and tip scaled to match */
+  #hubLeft{gap:7px}   /* (a touch closer, so the taller stack still starts at the road's edge) */
+  #hubLeft #secBtn{width:94px;height:80px;border-radius:16px}
+  #hubLeft #secBtn svg.crest{width:52px;height:57px;margin:-8px 0 -12px}
+  #hubLeft #secBtn>span:not(.tipB){font-size:12px;letter-spacing:1px}
+  #hubLeft #secBtn.nudge::after{top:-9px;right:-9px;width:21px;height:21px}
+  #hubLeft #secBtn .tipB{left:calc(100% - 58px);bottom:calc(100% + 8px);width:156px;font-size:12.5px;padding:9px 11px}
+  #hubLeft #secBtn .tipB b{font-size:14px}
 </style>
 </head>
 <body>
@@ -2533,9 +2541,13 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
   ['pointerdown','keydown','touchstart','touchend','pointerup','click'].forEach(ev=>addEventListener(ev,unlock,{capture:true}));
   function apply(){if(!ac)return;const vv=typeof st().vol==='number'?st().vol:1,sn=(st().sound?1:0)*vv,mu=(st().music?1:0)*vv;
     {const t=ac.currentTime;for(const g of [sfxG,sfxRev,musG,musRev]){g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t)}}   /* drop a fade-out still pending from before a reload, or it would silence the music after this */
-    sfxG.gain.setTargetAtTime(sn,ac.currentTime,.05);sfxRev.gain.setTargetAtTime(sn,ac.currentTime,.05);musG.gain.setTargetAtTime(mu*.32*duckK,ac.currentTime,duckTc);musRev.gain.setTargetAtTime(mu*duckK,ac.currentTime,duckTc);duckTc=.15}
+    sfxG.gain.setTargetAtTime(sn,ac.currentTime,.05);sfxRev.gain.setTargetAtTime(sn,ac.currentTime,.05);musG.gain.setTargetAtTime(mu*.32*duckK*dipK,ac.currentTime,duckTc);musRev.gain.setTargetAtTime(mu*duckK*dipK,ac.currentTime,duckTc);duckTc=.15}
   /* the music dips under the result screen and comes back up on the way home or into another try */
   let duckK=1,duckTc=.15,duckTm=0;function duck(on){clearTimeout(duckTm);if(on){if(duckK===.32)return;duckK=.32;duckTc=.5;apply()}else if(duckK!==1)duckTm=setTimeout(()=>{duckK=1;duckTc=.45;apply()},1300)}   /* comes back up a beat after the result screen closes (the timer lives with the audio engine, so a scene reload doesn't lose it) */
+  /* a gentler dip of its own, for a sound that wants the room for a few seconds (the welcome bell): the music eases back, then drifts up
+     again by itself. On top of the duck; and coming back up never undoes a fade-out already under way before a scene reload */
+  let dipK=1,dipTm=0,fadeEnd=-1;function dip(k,ms){clearTimeout(dipTm);const live=()=>ac&&ac.currentTime>fadeEnd+.05;dipK=k;if(live()){duckTc=.7;apply()}
+    dipTm=setTimeout(()=>{dipK=1;if(live()){duckTc=2;apply()}},ms)}
   const ok=()=>ac&&st().sound&&ac.state==='running';
   /* a bus for music played as a sound effect (the victory tune): the music's own level, but on the sound-effects volume, with a soft hall reverb
      like the music's (the effects' echo would blur the rhythm) */
@@ -2918,8 +2930,67 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
       lp.type='lowpass';lp.frequency.value=950;lp.Q.value=.5;g2.gain.value=.4;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.017*VS,t+.07);g.gain.setValueAtTime(.017*VS,t+.28);g.gain.exponentialRampToValueAtTime(.0004,t+.6);
       o.connect(lp);o2.connect(g2);g2.connect(lp);lp.connect(g);g.connect(sfxG);const r=ac.createGain();r.gain.value=.5;g.connect(r);r.connect(sfxRev);for(const n of [o,o2]){n.start(t);n.stop(t+.65)}
       tone(1175,.55,{type:'sine',vol:.007,at:.2,att:.005,rev:.6});tone(1568,.65,{type:'sine',vol:.0065,at:.32,att:.005,rev:.6})},
-    leagueChime(){ // a soft temple-bell chord as the league emblem completes
-      for(const [f,v,at] of [[523,.05,0],[784,.04,.06],[1046,.03,.12],[1568,.012,.12]]){tone(f,1.6,{type:'sine',vol:v,at,att:.01,rev:.6});tone(f*2.76,.5,{type:'sine',vol:v*.12,at,att:.005,rev:.5})}},
+    /* the valley the welcome bell rings into: seven seconds of open air. It swells in after a breath (even the nearest slopes are a way
+       off), a few early reflections come back off them, and the tail darkens as it dies, the way distance takes the top off a sound.
+       Built once, the first time it's needed (the welcome card asks for it as it appears, so the work isn't done on the bell's frame) */
+    _valley(){if(!P._vh||P._vh.ctx!==ac){const sr0=ac.sampleRate,len=Math.floor(sr0*7),ir=ac.createBuffer(2,len,sr0);
+        for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);let lp=0;for(let i=0;i<len;i++){const s=i/sr0,c=.22+.72*Math.min(1,s/4);lp=lp*c+(sr()*2-1)*(1-c);d[i]=s<.04?0:lp*Math.min(1,(s-.04)/.18)*Math.exp(-s*.95)}
+          for(let k=0;k<12;k++){const s=.05+Math.pow(sr(),1.5)*.45,i=Math.floor(s*sr0);d[i]+=(sr()<.5?-1:1)*(.3-s*.3)}}
+        const cv=ac.createConvolver();cv.buffer=ir;cv.connect(sfxG);P._vh={ctx:ac,in:cv}}return P._vh},
+    leagueBellPrep(){if(ac)P._valley()},
+    /* a new manor: one strike of a great temple bell (a bonshō, swung at with a hanging log), somewhere far out across the valley. The
+       log's soft thud, then the bell: a low D hum (the home music's key) that rings on for the best part of twenty seconds, each partial
+       paired with a near-twin so the tone slowly breathes in and out the way the old bells do. It blooms into the valley and comes back off
+       the far hills, left and right, each echo later, fainter and duller than the last; a breath of wind follows it, and the music steps
+       back while it rings. Back down a league (a manor you know), it's the same bell, nearer, gentler and shorter */
+    leagueChime(up=true){if(!ac)return;const V=P._valley(),t=ac.currentTime+LA,big=up!==false,v=VS*(big?1:.7),dk=big?1:.55;
+      const sh=ac.createBiquadFilter();sh.type='lowpass';sh.frequency.value=big?2600:3400;sh.Q.value=.4;   /* distance takes the edge off */
+      const dry=ac.createGain();dry.gain.value=(big?.34:.5)*v;sh.connect(dry);dry.connect(sfxG);
+      const snd=ac.createGain();snd.gain.value=(big?1:.65)*v;sh.connect(snd);snd.connect(V.in);
+      const nodes=[sh,dry,snd];
+      /* the far hills answering. Mostly it's the strike that comes back (the send closes down as the bell settles): echoes of the long
+         ring would only blur it */
+      const es=ac.createGain();es.gain.setValueAtTime(1,t);es.gain.setTargetAtTime(.12,t+.22,.3);sh.connect(es);nodes.push(es);
+      for(const [d,g,fc,pn] of (big?[[.62,.42,1900,-.55],[1.31,.3,1350,.6],[2.17,.2,950,-.3],[3.2,.13,700,.45],[4.45,.08,500,-.15]]:[[.5,.26,1600,-.4],[1.1,.15,1100,.45]])){
+        const dl=ac.createDelay(5),f=ac.createBiquadFilter(),eg=ac.createGain(),er=ac.createGain();dl.delayTime.value=d;f.type='lowpass';f.frequency.value=fc;f.Q.value=.5;eg.gain.value=g*v;er.gain.value=g*.6*v;
+        es.connect(dl);dl.connect(f);f.connect(eg);let o=eg;if(ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=pn;eg.connect(p);o=p;nodes.push(p)}o.connect(sfxG);f.connect(er);er.connect(V.in);nodes.push(dl,f,eg,er)}
+      /* the log meeting the bronze: a soft, deep thud with a little wood in it, no clang */
+      {const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='lowpass';f.frequency.value=230;s.buffer=noiseBuf;s.loop=true;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.4,t+.005);g.gain.exponentialRampToValueAtTime(.0004,t+.24);s.connect(f);f.connect(g);g.connect(sh);s.start(t,sr()*.5);s.stop(t+.3)}
+      {const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='bandpass';f.frequency.value=650;f.Q.value=1.4;s.buffer=noiseBuf;s.loop=true;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.14,t+.002);g.gain.exponentialRampToValueAtTime(.0004,t+.07);s.connect(f);f.connect(g);g.connect(sh);s.start(t,sr()*.5);s.stop(t+.09)}
+      {const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(58,t);o.frequency.exponentialRampToValueAtTime(42,t+.3);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.2,t+.006);g.gain.exponentialRampToValueAtTime(.0004,t+.38);o.connect(g);g.connect(sh);o.start(t);o.stop(t+.42)}
+      /* the bell over a low D (73.4 Hz). The partials that ring longest sit on notes of the home music's scale (D, A), so the tail hangs
+         in tune with it; the brighter ones above are each a little out of tune with the rest, which is what makes it bronze rather than an
+         organ pipe, and they're gone within a few seconds. Each partial: a quick strike that settles, then the long ring; its twin, a
+         fraction of a hertz off, is the slow breathing (deepest in the hum) */
+      const H=73.42;for(const [r,a,d,b,k1,ta,att] of [[1,.42,19,.34,.9,.5,.025],[2.012,.48,14,.49,.7,.35,.008],[2.98,.36,10,.71,.55,.3,.006],[3.43,.34,8.5,.92,.5,.25,.004],[4.42,.36,7,1.12,.45,.22,.004],
+          [5.36,.32,5.5,1.38,.4,.2,.004],[6.68,.25,4.2,1.71,.36,.16,.003],[8.15,.18,3.1,2.05,.32,.13,.003],[9.92,.12,2.2,2.42,.3,.11,.003],[12.1,.08,1.5,2.8,.28,.09,.003],[13.5,.05,1.1,3.1,.26,.07,.003]]){
+        const D=d*dk,A=a*.1;for(const [df,g0] of [[0,1],[b,r===1?.65:.6]]){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=H*r+df;
+          g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(A*g0,t+att);g.gain.setTargetAtTime(A*g0*k1,t+att,ta);g.gain.setTargetAtTime(0,t+.9,D/6.5);
+          o.connect(g);g.connect(sh);o.start(t);o.stop(t+D)}}
+      /* a breath of wind down the valley after it, low and soft */
+      if(big){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),r=ac.createGain();f.type='bandpass';f.frequency.setValueAtTime(260,t);f.frequency.linearRampToValueAtTime(380,t+3);f.frequency.linearRampToValueAtTime(220,t+8);f.Q.value=.8;s.buffer=noiseBuf;s.loop=true;
+        g.gain.setValueAtTime(0,t+.4);g.gain.linearRampToValueAtTime(.028*v,t+2.2);g.gain.linearRampToValueAtTime(0,t+8.5);r.gain.value=.6;s.connect(f);f.connect(g);g.connect(sfxG);g.connect(r);r.connect(V.in);s.start(t+.4,sr()*.5);s.stop(t+8.6);nodes.push(f,g,r)}
+      try{dip(big?.5:.75,big?4200:2200)}catch(e){}   /* the music steps back while it blooms */
+      setTimeout(()=>{for(const n of nodes)try{n.disconnect()}catch(e){}},(big?21:12)*1000)},
+    /* thunder for the weather's lightning (see wxStrike in the game). d: how far off (0 right overhead, 1 far over the hills); k: how wild the
+       storm is. Sound covers a kilometre in about three seconds, so the further the strike, the longer the wait after the flash and the
+       duller the sound: far off it's only a low roll, felt as much as heard; nearer, a muffled crackle opens it; right overhead the air
+       tears in a ragged run of snaps before the crack and the punch of it. Every roll is a pile of low swells, uneven, dying away, sent
+       out across the valley (the welcome bell's) so it comes back off the hills, with a growl a little higher up so a phone's small
+       speaker has something to play */
+    wxThunder(d=.7,k=1){if(!ac)return;d=Math.max(0,Math.min(1,+d||0));k=Math.max(0,Math.min(1,+k||0));const V=P._valley(),nb=rbNoise(),near=d<.25,mid=d<.6,
+      t0=ac.currentTime+LA+.1+d*1.2+d*d*4.6+sr()*.25,v=VS*(.42+.25*k)*(1.15-d*.6)*(near?.65:1);
+      const out=ac.createGain(),lp=ac.createBiquadFilter(),wet=ac.createGain();out.gain.value=v;lp.type='lowpass';lp.frequency.value=near?9000:mid?2600:900;lp.Q.value=.3;wet.gain.value=near?.45:.8;out.connect(lp);lp.connect(sfxG);lp.connect(wet);wet.connect(V.in);
+      const nodes=[out,lp,wet],nz=(at,dur,vol,f0,f1,type,q,att)=>{const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;s.loop=true;fl.type=type||'lowpass';fl.frequency.setValueAtTime(f0,at);if(f1)fl.frequency.exponentialRampToValueAtTime(f1,at+dur);fl.Q.value=q||.5;
+        g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+(att||dur*.3));g.gain.exponentialRampToValueAtTime(.0004,at+dur);s.connect(fl);fl.connect(g);g.connect(out);s.start(at,sr()*3.5);s.stop(at+dur+.05);nodes.push(fl,g)};
+      if(near){let at=t0;for(let i=0;i<30&&at<t0+.45;i++){const q=(at-t0)/.45;nz(at,.004+sr()*.008,(.11+.14*sr())*(1-q*.6),6000-4200*q,0,'lowpass',.7,.0006);at+=.004+sr()*.025}   /* the air tearing */
+        nz(t0+.02,.5,.26,5200,600,'lowpass',.5,.02);nz(t0+.05,.16,.8,2400,0,'bandpass',.5,.002);   /* the hiss under it, and the crack */
+        const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(64,t0+.05);o.frequency.exponentialRampToValueAtTime(28,t0+1.1);g.gain.setValueAtTime(0,t0+.05);g.gain.linearRampToValueAtTime(.55,t0+.06);g.gain.exponentialRampToValueAtTime(.0004,t0+1.3);o.connect(g);g.connect(out);o.start(t0+.05);o.stop(t0+1.35);nodes.push(g)}   /* the punch */
+      else if(mid){let at=t0;for(let i=0;i<7;i++){nz(at,.08+sr()*.1,(.1+.1*sr())*(1-i/9),1500-600*(i/7),0,'lowpass',.6,.01);at+=.04+sr()*.09}}   /* a muffled crackle */
+      {const N=near?8:mid?7:6,len=near?6:mid?7:7.5+sr()*2;let at=t0+(near?.25:mid?.15:0);
+        for(let i=0;i<N;i++){const q=i/(N-1),dur=.8+sr()*1.4+q*.8,f=(near?190:mid?150:115)*(1-q*.35)+sr()*30;nz(at,dur,(near?.55:mid?.45:.38)*(1-q*.7)*(.7+sr()*.5),f,f*.7,'lowpass',.4,dur*(.25+sr()*.25));at+=len/N*(.5+sr()*.9)}
+        nz(t0+(near?.1:0),len*.8,near?.16:mid?.13:.17,340,220,'bandpass',.6,len*.25)}
+      setTimeout(()=>{for(const n of nodes)try{n.disconnect()}catch(e){}},(t0-ac.currentTime+15)*1000)},
     /* the time limit. A minute to dawn: four clean, quick ticks, like a pocket watch held close (tik tik tik tik) */
     dawnWarn(){for(let i=0;i<4;i++){const a=i*.15;tone(2350,.042,{type:'sine',vol:.075,at:a,att:.0008});tone(4700,.022,{type:'sine',vol:.014,at:a,att:.0006});noise(.007,{vol:.05,f:5600,q:2.2,at:a,att:.0004})}},
     /* the last ten seconds: a wood-block tok on each over a soft taiko that swells as dawn nears; the last three beat twice, like a heart */
@@ -4036,7 +4107,69 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
   function startMusic(){if(!ac||musicOn)return;musicOn=true;setInterval(schedule,100);setTimeout(loadOrch,2500)}
   function schedule(){if(!ac)return;if(!M||M.ac!==ac){M=MUSIC(ac,musG,musRev,sr,()=>ORCH);M.ac=ac}const heist=(typeof MODE!=='undefined'?MODE:(gs()||{}).mode)==='heist';let ttl=false;try{ttl=typeof titleCovers!=='undefined'?!!titleCovers:!!(gs()||{}).title}catch(e){}   /* nothing plays under the title screen: the music starts once you tap through */
     const RP_MUSIC=true;   /* replays get the orchestral arrangement of the heist piece */
-    let rp=false;if(RP_MUSIC)try{rp=typeof REPLAY!=='undefined'?!!REPLAY:!!(gs()||{}).replay}catch(e){}let want=ttl?null:heist?(rp?'replay':'raid'):'home';if(want==='replay'&&!ORCH)loadOrch();if(force&&Date.now()<force.until)want=force.k;try{M.tick(want,.6)}catch(e){}try{if(want)ambTick()}catch(e){}}
+    let rp=false;if(RP_MUSIC)try{rp=typeof REPLAY!=='undefined'?!!REPLAY:!!(gs()||{}).replay}catch(e){}let want=ttl?null:heist?(rp?'replay':'raid'):'home';if(want==='replay'&&!ORCH)loadOrch();if(force&&Date.now()<force.until)want=force.k;try{M.tick(want,.6)}catch(e){}try{if(want)ambTick()}catch(e){}try{wxTick()}catch(e){}}
+  /* ---- the weather: the sound of the rain, and the thunder (see WX in the game) ----
+     The rain is four quiet layers on the sound-effects channel:
+     - the wash: soft pink noise, the top and bottom taken off: a whole valley of rain at once, far and near
+     - the body: the same noise slowed and kept low, only in a real downpour
+     - the patter: six seconds of single drops, made once (some fifteen hundred tiny ringing ticks, bubbles and plops of different sizes,
+       each placed somewhere in the stereo field) and played twice over itself at different speeds, so its loop is never heard
+     - drips: now and then a clear plink of water into a puddle, or a tok onto wood, close by, with a little echo
+     Every few seconds a gust swells it or lets it ease. The game says how hard it's raining, and whether you're inside (the wardrobe, the
+     handbook): from inside it's muffled, as if heard through the shoji. It carries straight on across a scene reloading, fades when the
+     rain stops, and is put away a little after that. The thunder is its own sound, sent the moment the lightning flashes */
+  let RB=null,RBseen=-9,RBpat=null,RBgen=null,RBnz=null;
+  function wxNow(){try{const g=gs();if(g&&g.wx)return g.wx}catch(e){}try{if(typeof WX!=='undefined'&&WX.init)return{i:WX.I,s:WX.S}}catch(e){}return null}
+  /* the noise: four seconds of stereo pink noise, a little extra made past the end and faded into the start, so the loop has no seam */
+  function rbNoise(){if(RBnz&&RBnz.ctx===ac)return RBnz.b;const SR=22050,N=SR*4,F=Math.floor(SR*.08),b=ac.createBuffer(2,N,SR);
+    for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch),x=new Float32Array(N+F);let b0=0,b1=0,b2=0;for(let i=0;i<N+F;i++){const w=sr()*2-1;b0=.99765*b0+w*.099046;b1=.963*b1+w*.2965164;b2=.57*b2+w*1.0526913;x[i]=(b0+b1+b2+w*.1848)*.16}
+      for(let i=0;i<N;i++)d[i]=x[i];for(let i=0;i<F;i++){const k=i/F;d[i]=x[i]*k+x[N+i]*(1-k)}}
+    RBnz={ctx:ac,b};return b}
+  /* the patter, made a little at a time (a few milliseconds per tick of the scheduler) so it never holds anything up */
+  function* rbPatGen(){const SR=24000,N=SR*6,L=new Float32Array(N),R=new Float32Array(N),drops=6*250;
+    for(let k=0;k<drops;k++){const at=Math.floor(sr()*N),r=sr();let f,f2,tau,amp,nz;
+      if(r<.6){f=2600+sr()*4400;f2=f;tau=.0009+sr()*.0016;amp=.12+sr()*.25;nz=.5}   /* the finest: a tick */
+      else if(r<.93){f=850+sr()*1500;f2=f*(1.15+sr()*.3);tau=.0025+sr()*.004;amp=.2+sr()*.3;nz=.25}   /* a drop: a tiny bubble, its ring rising as it closes */
+      else{f=240+sr()*260;f2=f*(1.2+sr()*.2);tau=.007+sr()*.008;amp=.3+sr()*.35;nz=.4}   /* a fat one: a low plop */
+      const p=sr()*2-1,gl=Math.cos((p+1)*Math.PI/4)*amp,gr=Math.sin((p+1)*Math.PI/4)*amp,len=Math.min(N,Math.floor(tau*6*SR));let ph=0;
+      for(let i=0;i<len;i++){const tt=i/SR,e=Math.exp(-tt/tau);ph+=6.2832*(f+(f2-f)*Math.min(1,tt/(tau*2.5)))/SR;const v=(Math.sin(ph)+(sr()*2-1)*nz*Math.exp(-tt/(tau*.35)))*e,j=(at+i)%N;L[j]+=v*gl;R[j]+=v*gr}
+      if(k%150===149)yield}
+    let pk=0,e2=0;for(let i=0;i<N;i++){pk=Math.max(pk,Math.abs(L[i]),Math.abs(R[i]));e2+=L[i]*L[i]+R[i]*R[i]}const s=Math.min(.9/(pk||1),.14/Math.sqrt(e2/(2*N)||1));
+    const b=ac.createBuffer(2,N,SR),dl=b.getChannelData(0),dr=b.getChannelData(1);for(let i=0;i<N;i++){dl[i]=L[i]*s;dr[i]=R[i]*s}return b}
+  function rbPatPump(){if(RBpat&&RBpat.ctx===ac)return;if(!RBgen||RBgen.ctx!==ac)RBgen={ctx:ac,g:rbPatGen()};const t0=performance.now();let r;do{r=RBgen.g.next()}while(!r.done&&performance.now()-t0<4);
+    if(r.done){RBpat={ctx:ac,b:r.value};RBgen=null;if(RB)rbPatStart()}}
+  function rbBuild(){const t=ac.currentTime,nb=rbNoise(),out=ac.createGain(),mf=ac.createBiquadFilter();out.gain.value=0;mf.type='lowpass';mf.frequency.value=14000;mf.Q.value=.4;out.connect(mf);mf.connect(sfxG);
+    const src=rate=>{const s=ac.createBufferSource();s.buffer=nb;s.loop=true;s.playbackRate.value=rate;s.start(t,sr()*3.5);return s};
+    const w=src(1),wh=ac.createBiquadFilter(),wl=ac.createBiquadFilter(),wg=ac.createGain();wh.type='highpass';wh.frequency.value=650;wh.Q.value=.4;wl.type='lowpass';wl.frequency.value=6000;wl.Q.value=.3;wg.gain.value=0;w.connect(wh);wh.connect(wl);wl.connect(wg);wg.connect(out);
+    const b=src(.71),bl=ac.createBiquadFilter(),bg=ac.createGain();bl.type='lowpass';bl.frequency.value=420;bl.Q.value=.3;bg.gain.value=0;b.connect(bl);bl.connect(bg);bg.connect(out);
+    const pg=ac.createGain();pg.gain.value=0;pg.connect(out);
+    RB={ctx:ac,out,mf,wg,bg,wl,pg,src:[w,b],nodes:[out,mf,wh,wl,wg,bl,bg,pg],pat:false,I:0,gust:1,gustAt:t+2,dripAt:t+1.5,quiet:t};
+    rbPatPump();if(RBpat&&RBpat.ctx===ac)rbPatStart()}
+  function rbPatStart(){if(!RB||RB.pat)return;const t=ac.currentTime,hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=480;hp.Q.value=.5;hp.connect(RB.pg);RB.nodes.push(hp);
+    for(const [rate,pan] of [[1,-.25],[.89,.3]]){const s=ac.createBufferSource();s.buffer=RBpat.b;s.loop=true;s.playbackRate.value=rate;let o=s;if(ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=pan;s.connect(p);o=p;RB.nodes.push(p)}o.connect(hp);s.start(t,sr()*5.5);RB.src.push(s)}
+    RB.pat=true}
+  function rbStop(){if(!RB)return;const R0=RB;RB=null;try{const t=ac.currentTime;R0.out.gain.cancelScheduledValues(t);R0.out.gain.setTargetAtTime(0,t,.25)}catch(e){}
+    setTimeout(()=>{for(const s of R0.src)try{s.stop()}catch(e){}for(const n of R0.nodes)try{n.disconnect()}catch(e){}},2000)}
+  /* a drip, close by: into a puddle (a sine whose pitch flicks up as the little bubble it makes closes) or onto wood (a short hollow tok) */
+  function rbDrip(t,v){if(!RB)return;const g=ac.createGain(),o=ac.createOscillator(),rv=ac.createGain();let n=g;if(ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=(sr()*2-1)*.75;g.connect(p);n=p}
+    n.connect(RB.out);rv.gain.value=.25;n.connect(rv);rv.connect(sfxRev);
+    if(sr()<.25){const f=520+sr()*380;o.type='triangle';o.frequency.setValueAtTime(f*1.4,t);o.frequency.exponentialRampToValueAtTime(f,t+.012);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*.7,t+.001);g.gain.exponentialRampToValueAtTime(.0003,t+.05)}
+    else{const f=1050+sr()*1300;o.type='sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*(1.45+sr()*.5),t+.014+sr()*.01);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.0015);g.gain.exponentialRampToValueAtTime(.0003,t+.07+sr()*.05)}
+    o.connect(g);o.start(t);o.stop(t+.14);setTimeout(()=>{try{g.disconnect();n.disconnect();rv.disconnect()}catch(e){}},700)}
+  function wxTick(){if(!ac)return;const now=ac.currentTime;let w=null,ttl=false,ind=false,heist=false;
+    try{w=wxNow();const g=gs();if(g){ttl=!!g.title;ind=!!g.wd;heist=g.mode==='heist'}else{ttl=typeof titleCovers!=='undefined'&&!!titleCovers;ind=(typeof WD_OPEN!=='undefined'&&!!WD_OPEN)||!!window.HB_OPEN;heist=typeof MODE!=='undefined'&&MODE==='heist'}}catch(e){}
+    let I;if(w){RBseen=now;I=Math.max(0,Math.min(1,+w.i||0))}else I=RB&&now-RBseen<4?RB.I:0;   /* a scene reloading: the rain carries on over the gap */
+    if(ttl||!st().sound)I=0;
+    if(w&&w.s>.02&&!P._vh&&ac.state==='running')try{P._valley()}catch(e){}   /* a storm coming: get the valley the thunder rolls through ready now, not on the first flash */
+    if(RB&&RB.ctx!==ac)RB=null;   /* (a fresh audio context after the phone woke it: the old rain went with the old one) */
+    if(!RB){if(I<.01||ac.state!=='running')return;rbBuild()}
+    if(!RB.pat)rbPatPump();RB.I=I;
+    if(now>=RB.gustAt){RB.gustAt=now+2+sr()*4;RB.gust=.75+sr()*.5}   /* a gust every few seconds: a little more, or a little less */
+    const g=RB.gust,set=(p,v,c)=>p.setTargetAtTime(v,now,c);
+    set(RB.wg.gain,.012*Math.pow(I,.8)*g,1.2);set(RB.bg.gain,.022*Math.pow(I,1.7)*g,1.2);set(RB.pg.gain,.021*Math.pow(I,.9)*(.85+.3*(g-.75)),1.2);set(RB.wl.frequency,4200+2800*I*g,1.5);
+    set(RB.out.gain,I>0?(ind?.55:1)*(heist?.8:1):0,.8);set(RB.mf.frequency,ind?850:14000,.25);   /* indoors: muffled; in a heist: a touch quieter, under the action */
+    if(I>.12&&now>=RB.dripAt){RB.dripAt=now+(.5+sr()*2.6)/(.3+I);rbDrip(now+.02+sr()*.1,(.025+sr()*.028)*(.35+.65*I))}
+    if(I<.005){if(now-RB.quiet>15)rbStop()}else RB.quiet=now}
   /* league ambience, quietly under everything (on the sound-effects channel): crickets and wind chimes in the bamboo (Thief), leaves rustling and
      a far temple bell (Burglar), a moaning wind and the odd creak (Phantom), a slow glassy shimmer with twinkles (Legend); a few crickets in Sneak */
   let ambNext={};
@@ -4073,7 +4206,7 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
       for(const [m,v,d] of [[1,.009,3.2],[2,.0025,2],[3.01,.001,1.2]]){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*AV,t+.03);g.gain.exponentialRampToValueAtTime(.0004,t+d);o.connect(g);g.connect(sfxG);const r=ac.createGain();r.gain.value=1;g.connect(r);r.connect(sfxRev);o.start(t);o.stop(t+d+.05)}}}
   let force=null;function musicTo(k,ms){force={k,until:Date.now()+(ms||5000)}}   // start the crossfade to the next scene's piece before the scene has even loaded
   // fade the music out (used when the scene is about to reload, so the restart isn't heard as a cut)
-  function fadeMusic(dur){if(!ac)return;const t=ac.currentTime;for(const g of [musG,musRev]){g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+dur)}}
+  function fadeMusic(dur){if(!ac)return;const t=ac.currentTime;fadeEnd=t+dur;for(const g of [musG,musRev]){g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+dur)}}
   // mute everything while the tab/window isn't focused (a quick ramp, so it doesn't click)
   function focusMute(off){if(!ac)return;const t=ac.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(off?0:.8,t+(off?.08:.25))}
   // hidden tab = muted. Losing focus mutes on desktop only: phones often don't report focus coming back until the next tap
@@ -4081,7 +4214,7 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
   addEventListener('blur',syncFocus);addEventListener('focus',syncFocus);document.addEventListener('visibilitychange',syncFocus);addEventListener('pageshow',syncFocus);
   return{play,playV,apply,unlock,fadeMusic,syncFocus,musicTo,duck}};
 const SFX=(()=>{try{const P=window.parent;if(P!==window&&P.NEKO_SHELL){   // hosted: one audio engine in the shell survives every reload of the game
-    P.__nekoState=()=>({mode:MODE,settings,replay:(()=>{try{return!!REPLAY}catch(e){return false}})(),title:(()=>{try{return!!titleCovers}catch(e){return false}})(),wd:(()=>{try{return!!WD_OPEN||!!window.HB_OPEN}catch(e){return false}})(),lg:(()=>{try{return SCENE.n||1}catch(e){return 1}})()});if(!P.__nekoSFX){try{P.__nekoSFX=P.Function('return ('+SFX_FACTORY.toString()+')()')()}catch(e){const sc=P.document.createElement('script');sc.textContent='window.__nekoSFX=('+SFX_FACTORY.toString()+')()';P.document.head.appendChild(sc)}}   /* built in the shell's own world (a script tag if the page's rules forbid eval) so it outlives this page */
+    P.__nekoState=()=>({mode:MODE,settings,replay:(()=>{try{return!!REPLAY}catch(e){return false}})(),title:(()=>{try{return!!titleCovers}catch(e){return false}})(),wd:(()=>{try{return!!WD_OPEN||!!window.HB_OPEN}catch(e){return false}})(),lg:(()=>{try{return SCENE.n||1}catch(e){return 1}})(),wx:(()=>{try{return WX.init?{i:WX.I,s:WX.S}:null}catch(e){return null}})()});if(!P.__nekoSFX){try{P.__nekoSFX=P.Function('return ('+SFX_FACTORY.toString()+')()')()}catch(e){const sc=P.document.createElement('script');sc.textContent='window.__nekoSFX=('+SFX_FACTORY.toString()+')()';P.document.head.appendChild(sc)}}   /* built in the shell's own world (a script tag if the page's rules forbid eval) so it outlives this page */
     const S=P.__nekoSFX;if(!S)throw 0;
     ['pointerdown','keydown','touchstart','touchend','pointerup','click'].forEach(ev=>addEventListener(ev,()=>S.unlock({type:ev}),{capture:true}));
     document.addEventListener('visibilitychange',()=>S.syncFocus());addEventListener('focus',()=>S.syncFocus());addEventListener('blur',()=>S.syncFocus());
@@ -8289,8 +8422,9 @@ function sirSees(d){const f=d.cell.f,c0=d.cell.c,c1=c0+d.face;for(const ct of ca
 function sirHeed(d,sc,nx){if(d.gone)return;if(d.drowsy){sirWake(d,sc,nx);return}if(d.state==='rouse'){d.rouse={sc,nx};return}if(d.state==='catch'||d.spooked||d.eager)return;const tc=Math.max(d.lo,Math.min(d.hi,sc)),nf=sc!==d.cell.c?Math.sign(sc-d.cell.c):nx!=null&&Math.abs(nx-d.x)>12?Math.sign(nx-d.x):d.face;   /* a noise in its own room: it turns toward where it actually was, behind it too */
   const look=()=>{if(d.step&&!d.step.v)d.step=null;d.state='heed';d.heedPh='notice';d.t=0;d.heedFrom=d.face;d.heedFace=nf;d.heedWait=false;d.howl=false;d.pause=0;
     const q=!!d._rq;d._rq=false;d.heedNoBub=q;if(!q&&T-(d._hdS??-9)>1.1){d._hdS=T;if(dogInView(d))sfx('starHeed')}};   /* the moment a sound reaches it, it stops where it stands (mid-stride too) and hops round toward it, with a soft, curious 'hm?' */
-  if(d.state==='heed'){d.heedC=tc;if(nf!==(d.heedPh==='notice'?d.heedFace:d.face))look();else if(d.heedPh==='look')d.t=Math.min(d.t,.3);return}   // another noise: from the other side it looks round again at once; from the same side it just keeps listening
-  d.heedC=tc;look()}
+  const hx=sirSeek()&&sc===d.cell.c&&nx!=null?nx:null;   /* in its own room: where to walk to */
+  if(d.state==='heed'){d.heedC=tc;if(hx!=null||d.cell.c!==tc)d.heedX=hx;if(nf!==(d.heedPh==='notice'?d.heedFace:d.face))look();else if(d.heedPh==='look')d.t=Math.min(d.t,.3);return}   // another noise: from the other side it looks round again at once; from the same side it just keeps listening
+  d.heedC=tc;d.heedX=hx;look()}
 /* the first noise a drowsy Sirius hears wakes it for good: it stops where it is, jolts awake and shakes itself off (and can catch anyone in reach
    while it does), then turns to look at where the noise came from, as it always will from now on */
 function sirWake(d,sc,nx){d.drowsy=false;d.nap=false;d.napping=false;d.wakeT=T;if(dogInView(d))sfx('starWake');
@@ -8371,8 +8505,10 @@ function updateDogs(dt){
       continue}
     if(d.state==='heed'){   /* Sirius heard something: a look, a turn toward it, a walk over (never past the end of its beat), a sniff about, then back to its rounds */
       if(d.heedWait){d.heedWait=false;d.t=0}
-      if(d.heedPh==='notice'){if(d.t>=HEED_FLIP)d.face=d.heedFace;if(d.t>=HEED_NOTICE){d.heedPh=d.cell.c!==d.heedC?'go':'look';d.t=0}}
+      if(d.heedPh==='notice'){if(d.t>=HEED_FLIP)d.face=d.heedFace;if(d.t>=HEED_NOTICE){d.heedPh=d.cell.c!==d.heedC?'go':'near';d.t=0}}
       if(d.heedPh==='go'){if(d.cell.c!==d.heedC)stepTo(d.heedC,SIR_WALK,false);else{d.heedPh='look';d.t=0}}
+      else if(d.heedPh==='near'){const xa=cellX0(d.cell.c)+28,xb=cellX0(d.cell.c)+ROOM-28,want=d.heedX==null?d.x:Math.max(xa,Math.min(xb,d.heedX));   /* the noise was in this room: over to where it came from */
+        if(Math.abs(want-d.x)>4){d.face=want>d.x?1:-1;d.step={x0:d.x,x1:want,c1:d.cell.c,t:d._carry,dur:SIR_WALK*Math.max(.12,Math.abs(want-d.x)/ROOM),log:false};d._carry=0;if(d.step.t>0)d.x=d.step.x0+(want-d.step.x0)*Math.min(1,d.step.t/d.step.dur)}else{d.heedPh='look';d.t=0}}
       else if(d.heedPh==='look'&&d.t>=HEED_LOOK){const nd=d.cell.c>=d.hi?-1:d.cell.c<=d.lo?1:d.face;d.state='patrol';d.t=0;d.dir=nd;if(nd!==d.face){d._fromFace=d.face;d.howl=false;d.pause=d.pause0=SIR_TURN}else d.pause=0}   // at the end of its beat it turns round the usual way
       continue}
     if(d.state==='notice'){updateNotice(d);continue}
@@ -13478,7 +13614,7 @@ function openBrkCard(B){if(!brkEl){brkEl=document.createElement('div');brkEl.id=
   const setGo=last=>{r=(RAIDS||[]).find(x=>String(x.id)===B.id);ok=!!(r&&r.seed!=null&&r.base&&cleanBase(r.base)&&gvOk(r.gv));go.disabled=!ok;go.textContent=r&&!gvOk(r.gv)?'Recorded in an older version':ok||!last?'Watch the break-in':'Replay not available'};
   setGo(!ONLINE||!MYID);if(!r&&ONLINE&&MYID){go.textContent='Finding the replay…';loadRaids(true).catch(()=>{}).then(()=>{if(el._b===B&&el.style.display!=='none')setGo(true)})}
   go.onclick=()=>{if(!ok||trans)return;sfx('whoosh');el._close();SS.setItem('replayFrom','card');prog.set('newRaids',(prog.get('newRaids',[])||[]).filter(x=>x!==B.id));
-    try{SS.setItem('replay',JSON.stringify({dt:r.dt||1/60,tl:+r.tl||0,gv:+r.gv||0,seed:r.seed,ev:raidEvents(r),team:r.team||[],wear:r.wear||null,base:cleanBase(r.base),name:B.name,win:r.win,drank:typeof r.drank==='number'?r.drank:RANK}))}catch(e){return}trans={t:0,phase:'close',retry:true,replay:true}};
+    try{SS.setItem('replay',JSON.stringify({dt:r.dt||1/60,tl:+r.tl||0,gv:+r.gv||0,seed:r.seed,ev:raidEvents(r),wx:wxClean(r.wx),team:r.team||[],wear:r.wear||null,base:cleanBase(r.base),name:B.name,win:r.win,drank:typeof r.drank==='number'?r.drank:RANK}))}catch(e){return}trans={t:0,phase:'close',retry:true,replay:true}};
   el.querySelector('.sweep').onclick=()=>{el._close();brkSweep(B)};
   modalOpen=true;el.style.display='flex';const card=el.querySelector('.card');card.style.animation='none';void card.offsetWidth;card.style.animation='';sfx('cardOpen')}
 /* ============ THE CROW POST ============
@@ -14329,7 +14465,7 @@ function drawNextTrans(c){const tr=trans,cl=tr.phase==='close',op=tr.phase==='op
 /* ---- welcome to a new manor (after moving up or down a league) ----
    a quiet title card in the league's colours: a gold ring draws itself round the league emblem, the number settles in and a
    light glints across it, the name rises in beneath with thin gold rules either side, then the card dissolves outward from
-   the emblem onto the new manor. A soft bell marks the emblem completing */
+   the emblem onto the new manor. A great bell, struck somewhere far out across the valley, marks the emblem completing */
 const LW_HOLD=2.3,LW_OPEN=1.0,LW_PRE=.6;let lwBits=[];
 /* coming home from a heist into a league change: the new page starts on the same HOME card the last page ended on, then it
    dissolves into the league card (rather than cutting from one to the other) */
@@ -14338,7 +14474,7 @@ function drawHomeCardStill(c,ht,a){if(a<=0)return;const cx=SW/2,cy=SHh*.48,ed=ht
   c.font='700 14px NekoBaloo,system-ui,-apple-system,sans-serif';c.lineWidth=5;const SUB=ed?'Back to your defences':'Back at your manor';c.strokeText(SUB,0,30);c.fillStyle='#f3e2b8';c.fillText(SUB,0,30);c.restore()}
 function drawLeagueWelcome(c){const tr=trans,L=LEAGUES[(tr.ln||LEAGUE.n)-1]||LEAGUE,th=L.th,col=th.roofA,gold='#e8c46a',cx=SW/2,cy=SHh*.42;
   const hold=tr.phase==='hold',pre=tr.pre||0,t=hold?tr.t-pre:LW_HOLD+tr.t,op=hold?0:Math.min(1,tr.t/LW_OPEN),cl=v=>Math.max(0,Math.min(1,v)),ease=easeOut;
-  if(!tr.s1&&t>.85){tr.s1=1;sfx('leagueChime')}
+  if(!tr.bp){tr.bp=1;sfx('leagueBellPrep')}if(!tr.s1&&t>.85){tr.s1=1;sfx('leagueChime',tr.up!==false)}
   c.save();c.setTransform(dpr,0,0,dpr,0,0);
   // the card: a deep night tinted with the league colour, a soft glow behind the emblem; it opens outward from the emblem
   const R=Math.hypot(SW,SHh),hole=op>0?easeIO(op)*R*1.05:0;
@@ -15041,7 +15177,7 @@ function actDetail(x){const d=x.d,nm=ACT.names[x.id]||'Player',rk=d.rank|0,nT=Ar
   actLastOut(x.id).then(r=>fill('out',r));actLastIn(x.id).then(r=>fill('in',r))}
 function actWatch(x,r,k,other){if(trans||!r||r.seed==null||!r.base)return;const me=ACT.names[x.id]||'Player';
   SS.setItem('replayFrom','activity');SS.setItem('actFocus',x.id);
-  try{SS.setItem('replay',JSON.stringify({dt:r.dt||1/60,tl:+r.tl||0,gv:+r.gv||0,seed:r.seed,ev:raidEvents(r),team:r.team||[],wear:r.wear||null,base:cleanBase(r.base),name:k==='out'?me:other,vs:k==='out'?other:me,win:r.win,drank:typeof r.drank==='number'?r.drank:(x.d.rank|0)}))}catch(e){toast('Could not open that replay');return}
+  try{SS.setItem('replay',JSON.stringify({dt:r.dt||1/60,tl:+r.tl||0,gv:+r.gv||0,seed:r.seed,ev:raidEvents(r),wx:wxClean(r.wx),team:r.team||[],wear:r.wear||null,base:cleanBase(r.base),name:k==='out'?me:other,vs:k==='out'?other:me,win:r.win,drank:typeof r.drank==='number'?r.drank:(x.d.rank|0)}))}catch(e){toast('Could not open that replay');return}
   panelHold();sfx('whoosh');trans={t:0,phase:'close',retry:true,replay:true,keepPanel:true}}
 function actLook(x){if(trans)return;const b=cleanBase(x.d);if(!b){toast("Couldn't read their manor");return}
   if(Array.isArray(x.d.traps)&&x.d.traps.some(o=>o&&typeof o.type==='string'&&!TRAP_IDS.has(o.type))){toast('Please refresh to get the latest version');return}
@@ -15401,7 +15537,7 @@ function dogTally(r){try{if(!Array.isArray(r.ar)||!r.ar.length)return;const S=pr
   prog.set('dogArrests',S)}catch(e){}}
 function dogTallyMarks(n){const P=['','一','丅','下','止'],f=Math.floor(n/5),r=n%5;return n<=20?'正'.repeat(f)+P[r]:`正<i>×${f}</i>${P[r]}`}   /* 正 is five strokes: a full one for every five */
 function sendRaid(win){if(!ONLINE||!MYID||!OPP)return;try{const id=MYID+'_'+Date.now().toString(36);
-  const doc={attacker:MYID,attackerName:PNAME,defender:OPP.id,win:!!win,at:Date.now(),arank:RANK,drank:typeof OPP.rank==='number'?OPP.rank:RANK,league:LEAGUE.n,dormant:!!OPP.dormant,seed:REC.seed,dt:SIM_DT,ev:JSON.stringify(REC.ev),team:cats.map(c=>c.k.name),caught:cats.filter(c=>isOut(c)).length,ar:cats.filter(c=>c.arrested&&c.arrested.dog).map(c=>({d:String(c.arrested.dog).slice(0,20),c:c.k.name})),tr:traceOut(),wear:heistWear(),base:OPP.base,v:1,gv:GAME_V,...(TLIM?{tl:TLIM}:{}),...(DAWN?{why:'dawn'}:{})};
+  const doc={attacker:MYID,attackerName:PNAME,defender:OPP.id,win:!!win,at:Date.now(),arank:RANK,drank:typeof OPP.rank==='number'?OPP.rank:RANK,league:LEAGUE.n,dormant:!!OPP.dormant,seed:REC.seed,dt:SIM_DT,ev:JSON.stringify(REC.ev),team:cats.map(c=>c.k.name),caught:cats.filter(c=>isOut(c)).length,ar:cats.filter(c=>c.arrested&&c.arrested.dog).map(c=>({d:String(c.arrested.dog).slice(0,20),c:c.k.name})),tr:traceOut(),wear:heistWear(),base:OPP.base,v:1,gv:GAME_V,wx:wxSnap(),...(TLIM?{tl:TLIM}:{}),...(DAWN?{why:'dawn'}:{})};
   // queued on this device first, so a dropped connection or a closed tab doesn't lose the break-in: it's re-sent on the next start until the server has it
   const q=(prog.get('raidOut',[])||[]).filter(r=>r&&r.id);q.push({id,doc});prog.set('raidOut',q.slice(-6));flushRaids();
   try{const d=ONLINE.doc('bases/'+OPP.id);if(d.inc)Promise.resolve(d.inc('hits')).catch(()=>{})}catch(e){}}catch(e){}}   /* one more break-in on their manor since they last played */
@@ -15411,9 +15547,10 @@ function flushRaids(){if(!ONLINE||!MYID||raidFlushing)return;const q=(prog.get('
   Promise.all(q.map(r=>Promise.resolve().then(()=>ONLINE.doc('raids/'+r.id).set(r.doc)).then(()=>drop(r.id)).catch(e=>{if(e&&e.code==='permission-denied')drop(r.id)})))   // denied = it's already on the server (records can't be overwritten) or was refused: stop retrying
     .finally(()=>{raidFlushing=false})}
 addEventListener('online',()=>{try{flushRaids()}catch(e){}});
-const GAME_V=69; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
-function gvOk(v){return v===GAME_V||v===68||v===67||v===66||v===65}   /* 67 is Sirius's arrival; 66 and 65 had no Sirius in any manor, so their replays play back exactly the same. 68 added the arrest hand-off; older replays play back with the old rule (arrestSwap). 69 added follow-the-leader; older replays have no 'L' or 'F' inputs, so they play back the same */
+const GAME_V=70; // bump whenever gameplay changes, so older replays are marked instead of playing back wrong
+function gvOk(v){return v===GAME_V||v===69||v===68||v===67||v===66||v===65}   /* 67 is Sirius's arrival; 66 and 65 had no Sirius in any manor, so their replays play back exactly the same. 68 added the arrest hand-off; older replays play back with the old rule (arrestSwap). 69 added follow-the-leader; older replays have no 'L' or 'F' inputs, so they play back the same */
 const arrestSwap=()=>!REPLAY||!REPLAY.gv||REPLAY.gv>=68;
+function sirSeek(){return!REPLAY||!REPLAY.gv||REPLAY.gv>=70}   /* 70: Sirius walks over to a noise in his own room (older replays: he only turned to look) */
 const RAID_KEEP_DAYS=30,RAID_KEEP_MAX=40,REPLAY_KEEP=10;   // the log lists up to 40 break-ins from the last 30 days; only the newest 10 keep a replay (and a copy on the server)
 function raidList(){const h=(prog.get('raidHist',[])||[]).filter(x=>x&&!RAIDS.some(r=>r.id===x.id));return[...RAIDS,...h].sort((a,b)=>b.at-a.at).slice(0,RAID_KEEP_MAX)}
 const DEF_CATCH_GOLD=[10,18,28,40,60];   /* gold to the defender for each cat caught or fainted in their manor, by league */
@@ -15484,7 +15621,7 @@ function rlDraw(LIST,ps,keep){const body=panel.querySelector('.body');if(!body)r
     row.innerHTML=`<i class="pin"></i><div class="wh">${r.win?'WANTED':'FOILED'}</div><canvas class="wc" width="1" height="1"></canvas><b></b><small></small><div class="wf"></div>`+(mood==='wanted'?(gone?'<i class="stamp s-closed">COLD CASE</i>':''):`<i class="stamp s-${mood}">${mood==='avenged'?'AVENGED':mood==='caught'?'CAUGHT':'TOO SLOW'}</i>`)+(isNew?'<i class="newTag">NEW</i>':'');
     row.querySelector('b').textContent=who;row.querySelector('small').textContent=(r.win?'Robbed you':r.why==='dawn'?'Ran out of time':'Got caught')+' · '+timeAgo(r.at);
     const wf=row.querySelector('.wf'),tag=document.createElement('span');tag.className='rk';{const dd=defDelta(r);tag.textContent=(dd>=0?'+':'')+dd}wf.appendChild(tag);
-    let w=document.createElement('button');w.className='btn';w.textContent='Watch';w.onclick=()=>{rlWatching=true;SS.setItem('listFocus','log:'+r.id);prog.set('newRaids',(prog.get('newRaids',[])||[]).filter(x=>x!==r.id));SS.setItem('replayFrom','log');try{SS.setItem('replay',JSON.stringify({dt:r.dt||1/60,tl:+r.tl||0,gv:+r.gv||0,seed:r.seed,ev:raidEvents(r),team:r.team||[],wear:r.wear||null,base:cleanBase(r.base),name:who,win:r.win,drank:typeof r.drank==='number'?r.drank:RANK}))}catch(e){}
+    let w=document.createElement('button');w.className='btn';w.textContent='Watch';w.onclick=()=>{rlWatching=true;SS.setItem('listFocus','log:'+r.id);prog.set('newRaids',(prog.get('newRaids',[])||[]).filter(x=>x!==r.id));SS.setItem('replayFrom','log');try{SS.setItem('replay',JSON.stringify({dt:r.dt||1/60,tl:+r.tl||0,gv:+r.gv||0,seed:r.seed,ev:raidEvents(r),wx:wxClean(r.wx),team:r.team||[],wear:r.wear||null,base:cleanBase(r.base),name:who,win:r.win,drank:typeof r.drank==='number'?r.drank:RANK}))}catch(e){}
       panelHold();sfx('whoosh');trans={t:0,phase:'close',retry:true,replay:true,keepPanel:true}};if(Date.now()-(+r.at||0)>REPLAY_DAYS*864e5){w.disabled=true;w.onclick=null;w.textContent='Old';w.title='Replays are kept for a week'}else if(r.seed==null||!r.base){w=null}else if(!r._cb&&!(r._cb=cleanBase(r.base)?1:-1)||r._cb<0)w.disabled=true;else if(!gvOk(r.gv)){w.disabled=true;w.textContent='Old';w.title='Recorded in an older version of the game'}if(w)wf.appendChild(w);
     todo.push([row.querySelector('canvas'),r,mood]);body.appendChild(row)});
   if(keep&&card)card.scrollTop=st;applyListFocus('log');
@@ -16775,14 +16912,14 @@ async function frTry(uid){if(trans||finding)return;SS.setItem('listFocus','fr:'+
 let frWatching=false;
 function frClearPlayed(){const s=frSeen();let ch=false;for(const u of frPlayedNew()){s.raid[u]=Math.max(s.raid[u]||0,FR.raidIn[u].at||0);ch=true}if(ch){frSaveSeen(s);updateFrDot()}}
 function frWatch(uid,r){if(!r||r.seed==null||!r.base)return;frWatching=true;SS.setItem('listFocus','fr:'+uid);const s=frSeen();s.raid[uid]=Math.max(s.raid[uid]||0,r.at||0);s.watched[uid]=Math.max(s.watched[uid]||0,r.at||0);frSaveSeen(s);try{const w=JSON.parse(SS.getItem('frWatched')||'{}');w[uid]=Math.max(w[uid]||0,r.at||0);SS.setItem('frWatched',JSON.stringify(w))}catch(e){}
-  SS.setItem('replayFrom','friends');try{SS.setItem('replay',JSON.stringify({dt:r.dt||1/60,tl:+r.tl||0,gv:+r.gv||0,seed:r.seed,ev:raidEvents(r),team:r.team||[],wear:r.wear||null,base:cleanBase(r.base),name:(FR.pubs[uid]&&FR.pubs[uid].name)||r.attackerName||frName(uid),win:r.win,drank:typeof r.drank==='number'?r.drank:RANK}))}catch(e){}panelHold();sfx('whoosh');trans={t:0,phase:'close',retry:true,replay:true,keepPanel:true}}
+  SS.setItem('replayFrom','friends');try{SS.setItem('replay',JSON.stringify({dt:r.dt||1/60,tl:+r.tl||0,gv:+r.gv||0,seed:r.seed,ev:raidEvents(r),wx:wxClean(r.wx),team:r.team||[],wear:r.wear||null,base:cleanBase(r.base),name:(FR.pubs[uid]&&FR.pubs[uid].name)||r.attackerName||frName(uid),win:r.win,drank:typeof r.drank==='number'?r.drank:RANK}))}catch(e){}panelHold();sfx('whoosh');trans={t:0,phase:'close',retry:true,replay:true,keepPanel:true}}
 // end of a friendly heist: their copy of the attempt (replay + running score) replaces our last one on their manor
 /* after a friendly heist you can send your friend one emote; it's saved with that attempt and shows next to it on their friends list */
 const FR_EMOTE_OLD=[['wow','🤯','Wow!'],['wave','👋','Paw wave'],['gg','🤝','GG'],['smug','😼','Smug'],['thanks','🙏','Thanks!']];   /* still shown if a friend sent one before it was swapped out */
 const FR_EMOTES=[['palm','🤦','Facepalm'],['hmm','🤨','Hmm?'],['lol','🤣','LOL'],['kiss','😽','Mwah!']];let frSendP=null,frLastRaid=null;
 async function frSendEmote(k){try{await frSendP;if(!frLastRaid)return;frLastRaid.emote=k;await ONLINE.doc('fraids/'+frLastRaid.id).set(Object.assign({},frLastRaid.doc,{emote:k}))}catch(e){}}
 async function frSendRaid(win){if(!ONLINE||!MYID||!OPP||!REC)return;const id=MYID+'_'+OPP.id;let wins=0,tries=0,wonBase=null;try{const o=await frGet('fraids/'+id);if(o){wins=o.wins|0;tries=o.tries|0;wonBase=o.wonBase||null}}catch(e){}const bh=frBaseHash(OPP.base),firstWin=win&&wonBase!==bh;   /* only your first win on each layout of theirs scores a point */
-  const doc={attacker:MYID,attackerName:(PNAME||'Player').slice(0,16),defender:OPP.id,win:!!win,at:Date.now(),seed:REC.seed,dt:SIM_DT,ev:JSON.stringify(REC.ev),team:cats.map(c=>c.k.name),wear:heistWear(),base:OPP.base,drank:typeof OPP.rank==='number'?OPP.rank:0,gv:GAME_V,wins:wins+(firstWin?1:0),tries:tries+1,wonBase:win?bh:wonBase,emote:null,...(TLIM?{tl:TLIM}:{}),...(DAWN?{why:'dawn'}:{})};
+  const doc={attacker:MYID,attackerName:(PNAME||'Player').slice(0,16),defender:OPP.id,win:!!win,at:Date.now(),seed:REC.seed,dt:SIM_DT,ev:JSON.stringify(REC.ev),team:cats.map(c=>c.k.name),wear:heistWear(),base:OPP.base,drank:typeof OPP.rank==='number'?OPP.rank:0,gv:GAME_V,wx:wxSnap(),wins:wins+(firstWin?1:0),tries:tries+1,wonBase:win?bh:wonBase,emote:null,...(TLIM?{tl:TLIM}:{}),...(DAWN?{why:'dawn'}:{})};
   frLastRaid={id,doc};try{await ONLINE.doc('fraids/'+id).set(doc)}catch(e){}}
 function frResults(win,ct){sfx(win?'win':'lose');result=null;const ov=document.getElementById('endScreen');ov.classList.toggle('lose',!win);ov.querySelector('.card').classList.toggle('win',win);delete ov.querySelector('.card').dataset.k;ov.style.display='flex';requestAnimationFrame(()=>ov.classList.add('show'));
   ov.querySelector('h2').textContent=win?'Heist complete!':DAWN?'Dawn broke!':'Caught!';setTimeout(()=>endTitle(ov),0);endCrew(win,ct,false);ov.querySelector('p.sub2').textContent=win?`${ct.k.name} got away with ${OPP.name}'s treasure.`:DAWN?`The sun came up over ${OPP.name}'s manor before you could get away.`:`${OPP.name}'s manor held this time.`;
@@ -17725,6 +17862,7 @@ const AIBOT={on:false,lanWait:0,P:JSON.parse(JSON.stringify(AI_DEF)),blk:new Map
     if(d.state==='shock'){push(Math.max(0,SHOCK_DUR-d.t),f,c);const nd=c>=hi?-1:c<=lo?1:d.face;if(nd!==d.face)push(SIR_TURN,f,c);dir=nd}
     if(d.state==='flee'){push(d.fleePh==='startle'?Math.max(0,FLEE_STARTLE-d.t):0,f,c);while(c!==d.fleeC){const s2=Math.sign(d.fleeC-c),du=step1(SIR_FLEE,c+s2);push(du/2,f,c);c+=s2;push(du/2,f,c)}dir=c>=hi?-1:c<=lo?1:-dir;push(SIR_TURN,f,c)}   // the first stretch is timed from where it actually stands
     if(d.state==='heed'){push(d.heedWait?HEED_NOTICE:d.heedPh==='notice'?Math.max(0,HEED_NOTICE-d.t):0,f,c);let fc=d.heedWait||d.heedPh==='notice'?d.heedFace:d.face;
+      if(c===d.heedC&&d.heedX!=null&&(d.heedWait||d.heedPh==='notice'||d.heedPh==='near')){const xa=cellX0(c)+28,xb=cellX0(c)+ROOM-28;push(SIR_WALK*Math.max(.12,Math.abs(Math.max(xa,Math.min(xb,d.heedX))-d.x)/ROOM),f,c)}
       while(c!==d.heedC){fc=Math.sign(d.heedC-c);const nc=c+fc,du=step1(SIR_WALK,nc);push(du/2,f,c);c=nc;push(du/2,f,c)}push(d.heedPh==='look'&&!d.heedWait?Math.max(0,HEED_LOOK-d.t):HEED_LOOK,f,c);dir=c>=hi?-1:c<=lo?1:fc;if(dir!==fc)push(SIR_TURN,f,c)}
     for(let k=0;k<40&&t<tw+30;k++){const goal=dir>0?hi:lo;if(c===goal){n++;push(d.drowsy?SIR_NAPP:n%3===2?SIR_HOWL:SIR_TURN,f,c);dir=-dir;sk=1;continue}const nc=c+Math.sign(goal-c),du=step1(SIR_WALK*(d.drowsy?SIR_DROWSY:1),nc)*sk;push(du/2,f,c);c=nc;push(du/2,f,c)}
     return seg},
@@ -18084,10 +18222,10 @@ async function botRaid(i,target){const B=BOTS[i],f=await botFB(i),base=cleanBase
   if((r0.rec.team||[]).join()!==B.team.filter(n=>COATS.some(k=>k.name===n)).join()||r0.rec.seed!==seed)throw new Error('The bot\'s run got mixed up with another; nothing was saved');   /* never save a run that isn't this bot's own */
   const r=JSON.parse(JSON.stringify(r0));   /* the result was made inside the hidden page: copy it into this page's own objects, or Firestore refuses its arrays */
   const id=f.uid+'_'+Date.now().toString(36),doc={attacker:f.uid,attackerName:B.name,defender:target.id,win:!!r.win,at:Date.now(),arank:B.rank,drank:typeof target.data.rank==='number'?target.data.rank:B.rank,
-    league:B.league,dormant:false,seed:r.rec.seed,dt:r.rec.dt,ev:JSON.stringify(r.rec.ev),team:r.rec.team,base,v:1,gv:GAME_V,tr:typeof r.tr==='string'?r.tr:'',ar:Array.isArray(r.ar)?r.ar.slice(0,6):[],caught:r.caught|0};
+    league:B.league,dormant:false,seed:r.rec.seed,dt:r.rec.dt,ev:JSON.stringify(r.rec.ev),team:r.rec.team,base,v:1,gv:GAME_V,wx:wxSnap(),tr:typeof r.tr==='string'?r.tr:'',ar:Array.isArray(r.ar)?r.ar.slice(0,6):[],caught:r.caught|0};
   await f.fs.setDoc(f.fs.doc(f.db,'raids/'+id),fbData(doc));try{await botPublish(i)}catch(e){}
   const rec=prog.get('botRec',{}),k=B.name;rec[k]=rec[k]||{w:0,l:0};rec[k][doc.win?'w':'l']++;prog.set('botRec',rec);return doc}   /* each bot's running record, to judge its difficulty by */
-function botWatch(doc){SS.removeItem('replayFrom');try{SS.setItem('replay',JSON.stringify({dt:doc.dt||1/60,tl:+doc.tl||0,seed:doc.seed,ev:raidEvents(doc),team:doc.team||[],wear:doc.wear||null,base:cleanBase(doc.base),name:doc.attackerName,win:doc.win,drank:doc.drank}))}catch(e){}
+function botWatch(doc){SS.removeItem('replayFrom');try{SS.setItem('replay',JSON.stringify({dt:doc.dt||1/60,tl:+doc.tl||0,seed:doc.seed,ev:raidEvents(doc),wx:wxClean(doc.wx),team:doc.team||[],wear:doc.wear||null,base:cleanBase(doc.base),name:doc.attackerName,win:doc.win,drank:doc.drank}))}catch(e){}
   panelHold();sfx('whoosh');trans={t:0,phase:'close',retry:true,replay:true,keepPanel:true}}
 /* ---- the panel: players active in the last 7 days, and a bot to send at each ---- */
 const agoTxt=t=>{const m=Math.max(1,Math.round((Date.now()-t)/6e4));return m<60?m+'m ago':m<1440?Math.round(m/60)+'h ago':Math.round(m/1440)+'d ago'};
@@ -18903,11 +19041,270 @@ function drawLegendFront(c,mY){const col='#0c1030';c.save();
   for(const [fx,dy,s,seed] of [[.04,4,1.2,1],[.27,6,1,2],[.36,3,1.35,3],[.5,8,.9,4],[.63,5,1.15,5],[.78,7,1,6],[.93,4,1.25,7]])tree(SW*fx,mY+dy+6,s,seed);
   for(const [fx,dy] of [[.22,4],[.45,6],[.7,4],[.86,6]]){const x=SW*fx,y=mY+dy-4,fl=.75+.25*Math.sin(T*6+fx*20);c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(x,y,1,x,y,12);g.addColorStop(0,`rgba(255,180,90,${.6*fl})`);g.addColorStop(1,'rgba(255,140,40,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,12,0,7);c.fill();c.restore();c.fillStyle='#ffcf7a';c.beginPath();c.ellipse(x,y,2.4,3,0,0,7);c.fill()}   // stone lanterns glowing along the ridge
   c.restore()}
+/* ============ FOG ============
+   Now and then a fog comes in: the far ridges fade into it, low cloud settles in the valley behind the manor, a bank of ground mist rolls
+   along the foot of the walls and spills out over the road, the air in front of the manor goes soft, and the lanterns' light blooms in it.
+   Through it drift bands of mist drawn the way the old Japanese screen painters drew them (suyari-gasumi: long flat bands with rounded,
+   stepped ends): over the far hills, along the foundations, and at home across the front of the manor (never across the rooms in a
+   heist, which stay clear to play).
+   When: from the clock, the same on every scene and every page load, so it doesn't flicker on and off between screens. The day is cut into
+   three-hour windows; each has its own chance of a fog (likeliest around dawn and in the evening, rarest in the afternoon) that comes in
+   at some point in the window, stays 50 minutes to a little over two hours, and takes a quarter of an hour to roll in and to clear.
+   Roughly an eighth of the time is foggy.
+   Cost: nothing at all when there's no fog. When there is, a handful of pre-drawn soft textures (made once, white, then tinted to the
+   sky's colour and cached), one gradient and about a dozen image draws a frame. A device that's struggling for frames drops the extra
+   layers and keeps the haze and one bank of mist. Drawn only: never part of a heist's simulation or its random numbers */
+const FOG={t:0,I:0,Ik:0,tg:0,at:0,init:false,tex:null,tint:null,tintKey:'',col:'#8f9abb',lite:false,lc:0,L:1,ed:0};
+const FOG_P=[.25,.45,.4,.15,.08,.12,.3,.3];   /* the chance of a fog in each three-hour window from midnight (local time) */
+function fogSchedule(t){const L=t-new Date(t).getTimezoneOffset()*6e4,H3=108e5,w=Math.floor(L/H3);let I=0;
+  for(const k of [w-1,w]){const R=mulberry(Math.imul(k,2654435761)^0x5f3759df),slot=((k%8)+8)%8;if(R()>=FOG_P[slot])continue;
+    const st=k*H3+R()*H3*.8,dur=(50+R()*90)*6e4,pk=.65+R()*.35,ramp=15*6e4,x=L-st;if(x<0||x>dur)continue;
+    const e=Math.min(1,x/ramp,(dur-x)/ramp);I=Math.max(I,pk*e*e*(3-2*e))}
+  return I}
+function fogForce(){try{const v=SS.getItem('dbgFog');return v==='on'?1:v==='off'?0:null}catch(e){return null}}
+function fogUpdate(TOD,NIGHT){const now=performance.now(),dt=Math.min(.05,_dt||.016),sec=typeof isSec==='function'&&isSec();
+  if(!FOG.init)try{FOG.lite=SS.getItem('fogLite')==='1'}catch(e){}
+  if(now-FOG.at>1500||!FOG.init){FOG.at=now;const f=fogForce();const rw=wxRec();FOG.tg=f!=null?f:rw?Math.max(0,Math.min(1,+rw.f||0)):fogSchedule(Date.now())*Math.max(0,1-WX.I*1.4);   /* (rain clears the fog away; a replay has the fog its heist had) */
+    /* a device that keeps dropping frames gets the lighter fog: only after several seconds of it, and the full fog again only once it's been
+       comfortably smooth for a while, so a moment's stutter (a pinch-zoom, a scene loading) never switches layers off and on. The choice is
+       kept for the session, so each new scene starts with the right one */
+    const slow=perfEma>1/40,fast=perfEma<1/50;FOG.lc=slow?Math.max(1,FOG.lc+1):fast?Math.min(-1,FOG.lc-1):0;
+    const was=FOG.lite;if(FOG.lc>=3)FOG.lite=true;else if(FOG.lc<=-6)FOG.lite=false;if(was!==FOG.lite)try{SS.setItem('fogLite',FOG.lite?'1':'0')}catch(e){}}
+  if(!FOG.init){FOG.init=true;FOG.I=FOG.tg;FOG.L=FOG.lite?0:1;FOG.ed=sec?1:0}   /* a new scene opens with the fog already as it is: it doesn't roll in again on every page */
+  else{const k=Math.min(1,dt*.8);FOG.I+=(FOG.tg-FOG.I)*k;   /* (only a change made just now, like the preview's switch, rolls in and out) */
+    FOG.L+=((FOG.lite?0:1)-FOG.L)*Math.min(1,dt*1.2);   /* the lighter fog's dropped layers fade away rather than vanish */
+    FOG.ed+=((sec?1:0)-FOG.ed)*Math.min(1,dt*4)}   /* editing your defences: the mist eases back off the rooms (see fogFront) */
+  FOG.t=Date.now()/1000-1.7e9;   /* the drifting runs on the real clock: a new scene finds the bands where they'd be by now (and nothing jumps at midnight) */
+  if(FOG.I<.004&&!(WX.hz>.004))return false;   /* (the rain's haze is drawn as the fog's haze) */
+  /* its colour: a pale grey by day, a moonlit blue-grey by night, drawn a little towards the sky's own colour at the horizon (warm at dawn,
+     violet in Legend League...) */
+  FOG.Ik=FOG.I*(.72+.28*Math.max(0,Math.min(1,NIGHT)));   /* by day the same fog shows a little lighter: pale mist over dark wood reads far stronger than blue-grey does by night */
+  const SKY=TOD?TOD.sky:TH.sky;FOG.col=hexMix(hexMix('#e3e7ec','#8d98b9',Math.max(0,Math.min(1,NIGHT))),SKY[2],.3);
+  if(!FOG.tex&&FOG.I>=.004)FOG.tex=fogTextures();
+  const q=FOG.col.slice(1).match(/../g).map(h=>Math.round(parseInt(h,16)/6)*6),key=q.join();   /* re-tinted only when the colour has really moved */
+  if(FOG.tex&&key!==FOG.tintKey){FOG.tintKey=key;const col='#'+q.map(v=>Math.min(255,v).toString(16).padStart(2,'0')).join(''),lit=hexMix(col,'#ffffff',.3),old=FOG.tint||{};FOG.tint={};for(const k in FOG.tex)FOG.tint[k]=fogTinted(FOG.tex[k],k.startsWith('gas')?lit:col,old[k])}   /* (the painted bands a little paler than the fog itself) */
+  return true}
+/* the textures, white on clear, made once: a soft puff stamped hundreds of times. 'bank' is a tile of ground mist that repeats sideways
+   (billowy along its top, thick and even below); 'wisp' is one long thin strand */
+function fogTextures(){const st=mk(128,128),sg=st.getContext('2d'),gr=sg.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.42,'rgba(255,255,255,.5)');gr.addColorStop(1,'rgba(255,255,255,0)');sg.fillStyle=gr;sg.fillRect(0,0,128,128);
+  const bank=(seed)=>{const W=1024,H=256,c=mk(W,H),g=c.getContext('2d'),R=mulberry(seed);
+    const base=g.createLinearGradient(0,H*.3,0,H);base.addColorStop(0,'rgba(255,255,255,0)');base.addColorStop(.45,'rgba(255,255,255,.42)');base.addColorStop(.8,'rgba(255,255,255,.62)');base.addColorStop(1,'rgba(255,255,255,.55)');g.fillStyle=base;g.fillRect(0,0,W,H);
+    for(let i=0;i<170;i++){const x=R()*W,y=H*(.3+R()*.62),r=H*(.1+R()*.26)*(1.25-y/H*.5),a=.07+R()*.16;g.globalAlpha=a;for(const dx of [-W,0,W]){if(x+dx+r*1.7<0||x+dx-r*1.7>W)continue;g.drawImage(st,x+dx-r*1.7,y-r*.62,r*3.4,r*1.24)}}   /* wide, flat billows: low cloud lies along the ground */
+    g.globalAlpha=1;return c};
+  /* a suyari-gasumi band: three long capsules stacked and staggered (so its ends come out rounded and stepped), filled flat and softened
+     at the edge. The shapes are drawn off the canvas and only their blurred shadow lands on it, so the softening works in every browser */
+  const gasumi=(caps,seed)=>{const W=1024,H=128,c=mk(W,H),g=c.getContext('2d'),X=-W*2,R=mulberry(seed);g.shadowOffsetX=-X;g.fillStyle='#fff';g.shadowColor='#fff';
+    /* each capsule's long edges waver a little, the way a brush would leave them */
+    const shape=ins=>{g.beginPath();for(const [x0,x1,y0,y1,w] of caps){const t=y0+ins,b=y1-ins,r=(b-t)/2,a=x0+r+ins,z=x1-r-ins,n=5;g.moveTo(X+a,t);
+      for(let i=1;i<=n;i++){const xa=a+(z-a)*(i-.5)/n,xb=a+(z-a)*i/n;g.quadraticCurveTo(X+xa,t+w[i-1],X+xb,t)}g.arc(X+z,t+r,r,-Math.PI/2,Math.PI/2);
+      for(let i=n-1;i>=0;i--){const xa=a+(z-a)*(i+.5)/n,xb=a+(z-a)*i/n;g.quadraticCurveTo(X+xa,b-w[n+i],X+xb,b)}g.arc(X+a,t+r,r,Math.PI/2,Math.PI*1.5);g.closePath()}};
+    caps=caps.map(k=>[...k,Array.from({length:10},()=>(R()-.5)*5)]);
+    g.shadowBlur=10;g.globalAlpha=.72;shape(0);g.fill();   /* the band, softened at its edge */
+    g.shadowBlur=14;g.globalAlpha=.3;shape(7);g.fill();g.globalAlpha=1;   /* and a denser core, so it thins out towards the edges like real mist */
+    return c};
+  /* the near road's mist: the same bank, thinning away to nothing down the road (its foot is out on the road, not hidden under anything) */
+  const thin=src=>{const c=mk(src.width,src.height),g=c.getContext('2d'),H=src.height,gr=g.createLinearGradient(0,0,0,H);g.drawImage(src,0,0);g.globalCompositeOperation='destination-in';
+    gr.addColorStop(0,'#fff');gr.addColorStop(.48,'#fff');gr.addColorStop(.62,'rgba(255,255,255,.72)');gr.addColorStop(.76,'rgba(255,255,255,.34)');gr.addColorStop(.88,'rgba(255,255,255,.1)');gr.addColorStop(.97,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,src.width,H);return c};
+  const b1=bank(11);
+  return{bank:b1,bank2:bank(23),bankR:thin(b1),gas1:gasumi([[150,700,14,52],[40,930,40,84],[260,860,72,112]],5),gas2:gasumi([[300,980,16,56],[90,820,44,90],[200,600,78,114]],9)}}
+function fogTinted(tex,col,into,lift){const c=into&&into.width===tex.width&&into.height===tex.height?into:mk(tex.width,tex.height),g=c.getContext('2d');g.globalCompositeOperation='source-over';g.clearRect(0,0,c.width,c.height);g.fillStyle=col;g.fillRect(0,0,c.width,c.height);g.globalCompositeOperation='destination-in';g.drawImage(tex,0,0);g.globalCompositeOperation='source-over';return c}
+const FOG_TOP=.38;   /* how far down the bank texture its mist really starts */
+/* a bank of mist across [x0,x1], its tile tw wide, between y0 and y1, drifting by off (all in the current space) */
+function fogBand(c,img,x0,x1,y0,y1,tw,off,a,flip,cy0,cy1){if(a<=.003||x1<=x0)return;const sy0=Math.max(y0,cy0==null?-1e9:cy0),sy1=Math.min(y1,cy1==null?1e9:cy1);if(sy1<=sy0+.5)return;
+  const iw=img.width,ky=img.height/(y1-y0),v0=(sy0-y0)*ky,vh=(sy1-sy0)*ky,s=((off%tw)+tw)%tw,q=c.imageSmoothingQuality;c.globalAlpha=a;c.imageSmoothingQuality='low';   /* (pure blur: the cheapest resampling looks the same) */
+  /* the joins between tiles land exactly on the edge of a device pixel, so each pixel there is painted by one tile only: no hairline where
+     two half-covered pixels overlap (which grew wider the closer you zoomed) */
+  const m=c.getTransform?c.getTransform():null,ka=m&&m.a>0&&!m.b&&!m.c?m.a:0,snap=x=>ka?(Math.round(ka*x+m.e)-m.e)/ka:x;
+  for(let x=Math.floor((x0-s)/tw)*tw+s;x<x1;x+=tw){const a0=x<=x0?x0:snap(x),a1=x+tw>=x1?x1:snap(x+tw);if(a1<=a0)continue;
+    let u0=Math.max(0,Math.min(iw,(a0-x)/tw*iw)),u1=Math.max(0,Math.min(iw,(a1-x)/tw*iw));if(u1-u0<.01)continue;   /* only the part inside [x0,x1] and [cy0,cy1] is drawn, cut from the texture exactly: pixels that would be hidden anyway are where fog costs */
+    if(flip){const t=iw-u1;u1=iw-u0;u0=t;c.save();c.translate(a0+a1,0);c.scale(-1,1);c.drawImage(img,u0,v0,u1-u0,vh,a0,sy0,a1-a0,sy1-sy0);c.restore()}
+    else c.drawImage(img,u0,v0,u1-u0,vh,a0,sy0,a1-a0,sy1-sy0)}
+  c.globalAlpha=1;c.imageSmoothingQuality=q}
+/* the block of rooms on screen (solid: nothing behind it ever shows), in screen pixels */
+function fogRooms(){const z=cam.z;return{x0:(BAL-cam.x)*z+SW/2,x1:(W-BAL-cam.x)*z+SW/2,y0:(TOP-cam.y)*z+SHh/2,y1:(floorBottom(0)-cam.y)*z+SHh/2}}
+/* gasumi bands len long at height y (their middle), one every P along the way, drifting at sp: an endless slow procession fixed to the
+   world (or, behind everything, to the far country), never to the view, so zooming and panning leave them exactly where they are. Only
+   those inside [vx0,vx1] are drawn */
+function fogGas(c,img,vx0,vx1,y,len,sp,ph,a,P){if(a<=.003)return;const h=len/8,q=c.imageSmoothingQuality,o=((FOG.t*sp+ph*P)%P+P)%P;let on=false;
+  for(let x=o+Math.floor((vx0-len/2-o)/P)*P;x-len/2<vx1;x+=P){if(x+len/2<=vx0)continue;if(!on){on=true;c.imageSmoothingQuality='low';c.globalAlpha=a}
+    if(sp<0){c.save();c.translate(x,y);c.scale(-1,1);c.drawImage(img,-len/2,-h/2,len,h);c.restore()}else c.drawImage(img,x-len/2,y-h/2,len,h)}
+  if(on){c.globalAlpha=1;c.imageSmoothingQuality=q}}
+/* 1. behind everything (screen space, after the background): the far country fades into the fog, and low cloud sits in the valley */
+function fogBack(c,mY,gY,TOD,NIGHT){if(!fogUpdate(TOD,NIGHT))return;const I=FOG.I>=.004&&FOG.tint?FOG.Ik:0,IH=Math.max(I,WX.hz),yB=Math.min(SHh,gY+12);   /* (IH: the haze, which the rain thickens too) */
+  const rgb=FOG.col.slice(1).match(/../g).map(h=>parseInt(h,16)).join(','),p1=Math.max(.02,Math.min(.9,(mY-SHh*.12)/yB)),p2=Math.max(p1+.02,Math.min(.98,mY/yB)),g=c.createLinearGradient(0,0,0,yB);
+  g.addColorStop(0,`rgba(${rgb},${.12*IH})`);g.addColorStop(p1,`rgba(${rgb},${.34*IH})`);g.addColorStop(p2,`rgba(${rgb},${.58*IH})`);g.addColorStop(1,`rgba(${rgb},${.48*IH})`);
+  const Rm=fogRooms(),top=Math.max(0,Math.min(yB,Rm.y0)),lx=Math.max(0,Math.min(SW,Rm.x0)),rx=Math.max(0,Math.min(SW,Rm.x1)),bot=Math.max(top,Math.min(yB,Rm.y1));c.fillStyle=g;   /* painted round the block of rooms, never under it */
+  if(top>0)c.fillRect(0,0,SW,top);if(bot>top){if(lx>0)c.fillRect(0,top,lx,bot-top);if(rx<SW)c.fillRect(rx,top,SW-rx,bot-top)}if(yB>bot)c.fillRect(0,bot,SW,yB-bot);
+  if(FOG.L>.01&&I>0){const FL=FOG.L,h=Math.max(70,SHh*.17),y0=mY-h*.28-h*FOG_TOP,tw=Math.max(520,SW*.9),off=FOG.t*5;   /* the valley cloud, along the near ridge */
+    if(y0>=top&&y0+h<=bot){fogBand(c,FOG.tint.bank2,0,lx,y0,y0+h,tw,off,.8*I*FL);fogBand(c,FOG.tint.bank2,rx,SW,y0,y0+h,tw,off,.8*I*FL)}else fogBand(c,FOG.tint.bank2,0,SW,y0,y0+h,tw,off,.8*I*FL);
+    const L=Math.max(420,SW*.75),hid=lx<=0&&rx>=SW&&mY-SHh*.2-L/16>=top&&mY-SHh*.1+L/16<=bot;   /* and painted bands across the far hills (unless the rooms hide them entirely) */
+    if(!hid){fogGas(c,FOG.tint.gas1,0,SW,mY-SHh*.1,L,9,.15,.6*I*FL,L*2.3);fogGas(c,FOG.tint.gas2,0,SW,mY-SHh*.2,L*.8,-6,.6,.45*I*FL,L*2.7)}}}
+/* 2. in the world, behind the manor: the same ground mist off to either side of it (where the manor hides it, nothing is drawn) */
+function fogMid(c,vx0,vx1){if(FOG.I<.004||FOG.L<.01||!FOG.tint)return;const I=FOG.Ik,a=.7*I*FOG.L,h=420,y0=GROUND_Y-170-h*FOG_TOP,y1=y0+h;
+  if(vx0<0)fogBand(c,FOG.tint.bank2,vx0,Math.min(0,vx1),y0,y1,1300,FOG.t*7,a,true);if(vx1>W)fogBand(c,FOG.tint.bank2,Math.max(W,vx0),vx1,y0,y1,1300,FOG.t*7,a,true)}
+/* 3. in the world, in front of the manor: the ground mist along the foot of the walls (it laps at the ground floor at home; in a heist, and
+   while you're editing your defences, it stays down on the foundations, clear of the rooms), and at home a few strands of cloud drifting
+   across the front of the manor (which drift off the rooms too while you edit) */
+function fogFront(c,vx0,vx1,HUB){const fo=FOG.I>=.004&&!!FOG.tint;if(!fo&&!(WX.hz>.004))return;const I=fo?FOG.Ik:0,FL=FOG.L,hb=HUB?1-FOG.ed:0,top=-40-110*hb,h=530,y0=top-h*FOG_TOP;   /* top: where the mist starts */
+  const yR=(roadTop()-SHh/2)/cam.z+cam.y+4;   /* the near road covers everything below this */
+  if(fo){fogBand(c,FOG.tint.bank,vx0,vx1,y0,y0+h,1500,-FOG.t*9,(HUB?.55:.5)*I,false,y0+h*.07,yR);
+  if(HUB&&FL>.01)fogBand(c,FOG.tint.bank2,vx0,vx1,y0+40,y0+40+h,1150,FOG.t*6+400,.42*I*FL,true,y0+40+h*.07,yR);
+  fogGas(c,FOG.tint.gas1,vx0,vx1,-58,1700,10,.3,(HUB?.55:.5)*I,2900);if(FL>.01)fogGas(c,FOG.tint.gas2,vx0,vx1,-20,1300,-7,.75,.42*I*FL,2300);   /* along the foundations */
+  if(hb*FL>.01){fogGas(c,FOG.tint.gas2,vx0,vx1,floorTop(3)+40+Math.sin(FOG.t*.11)*10,1500,8,.05,.34*I*hb*FL,2900);fogGas(c,FOG.tint.gas1,vx0,vx1,floorTop(1)+95+Math.sin(FOG.t*.09+2)*10,1800,-6,.55,.3*I*hb*FL,3300)}}   /* at home, drifting across the front of the manor */
+  /* the air itself: a soft veil over everything in front, thickening towards the ground (very light in a heist, lighter while editing; the rain
+     thickens it too). It's
+     hung in the world, from the ground to about two thirds of the way up the manor, so it stays put as the camera moves and zooms */
+  {const z=cam.z,gy=(GROUND_Y-cam.y)*z+SHh/2,v0=(GROUND_Y-810-cam.y)*z+SHh/2,a0=Math.max(0,v0),v1=Math.min(SHh,roadTop()+2),rgb=FOG.col.slice(1).match(/../g).map(h=>parseInt(h,16)).join(','),k=HUB?1-.45*FOG.ed:.4;
+    if(v1>a0&&gy>v0+1){c.save();c.setTransform(dpr,0,0,dpr,0,0);const g=c.createLinearGradient(0,v0,0,gy);g.addColorStop(0,`rgba(${rgb},0)`);g.addColorStop(1,`rgba(${rgb},${.24*Math.max(I,WX.hz*.85)*k})`);c.fillStyle=g;c.fillRect(0,a0,SW,v1-a0);c.restore()}}}   /* (higher up it'd be too faint to be worth painting) */
+/* 4. over the near road (screen space): the mist spills out of the yard across the road's far edge */
+function fogRoad(c,rt){if(FOG.I<.004||FOG.L<.01||!FOG.tint)return;const I=FOG.Ik,h=Math.max(90,RHv*.75),y0=rt-h*.06-h*FOG_TOP;fogBand(c,FOG.tint.bankR,0,SW,y0,y0+h,Math.max(600,SW*1.1),-FOG.t*12-cam.x*.63,.5*I*FOG.L,true)}   /* (it slides with the road's far edge as the camera pans) */
+/* ===== WEATHER: now and then a rain comes through, and some of those rains are thunderstorms =====
+   Like the fog it follows the clock, so every scene and every page load agrees on it and it never flickers on and off between screens.
+   The day is cut into three-hour windows, each with its own chance of a rain (all told, about one hour in thirteen is wet). A rain lasts
+   from half an hour to an hour and a quarter: the cloud closes in and it starts as a drizzle, has heavier and lighter spells, and tapers
+   off. About a third of them are thunderstorms: a few minutes in the lightning starts, mostly far off over the hills (a flicker in the
+   cloud, the thunder rolling in seconds later), now and then close enough to see the bolt.
+   What it looks like: the sky goes grey under a low deck of cloud; rain slants through the valley behind the manor and, nearer and
+   faster, in front of it; it bounces in tiny splashes off the roof tiles, the awnings and the yard, drips from each balcony awning onto
+   the one below, streams off the roof's two corners, and rings out in ripples on the wet road, which darkens and catches the sky (and,
+   at night, the lantern's light). The air thickens with a little haze (drawn by the fog's haze, see fogBack) and any fog clears. In the
+   Thief League its usual fine drizzle gives way to it.
+   Cost: nothing when it's dry. In the rain: thin strokes in a few paths (each drop's place is worked out from the clock, so nothing is
+   stored or updated), a few dozen tiny splashes and ripples, one cloud texture (made once, tinted when the light changes) and a wash over
+   the road. A device that's struggling (see FOG.lite) gets fewer drops. Drawn only: never part of a heist's simulation or its random
+   numbers (the weather has its own dice) */
+const WX={I:0,S:0,tg:0,sg:0,at:0,init:false,ov:0,hz:0,sl:.12,fl:0,next:7,strikes:[],deck:null,deckSrc:null,deckKey:'',skyK:'',sky:null,skyH:'#6e7884',dp:null,sp:null,rp:null};
+const WX_P=[.3,.24,.2,.22,.28,.3,.32,.3];   /* the chance of a rain in each three-hour window from midnight (local time) */
+const WX_RM=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}})();   /* softer lightning for anyone who's asked their device for less motion */
+const wxR=mulberry((Date.now()^0x51ab3)|0);   /* the weather's own dice */
+const wxH=(n,s)=>{let h=Math.imul(n^0x9e3779b9,0x85ebca6b)^Math.imul(s+0x632be5ab,0xc2b2ae35);h^=h>>>13;h=Math.imul(h,0x27d4eb2f);h^=h>>>15;return(h>>>0)/4294967296};   /* a number from two others, the same every time */
+let WX_D=null;function wxDrops(){if(!WX_D){const R=mulberry(77);WX_D=new Float32Array(1800);for(let i=0;i<1800;i++)WX_D[i]=R()}return WX_D}   /* 600 raindrops: where each starts, and how fast and long it is */
+function wxSchedule(t){const L=t-new Date(t).getTimezoneOffset()*6e4,H3=108e5,w=Math.floor(L/H3);let I=0,S=0;
+  for(const k of [w-1,w]){const R=mulberry(Math.imul(k+7919,2246822519)^0x2c1b3c6d),slot=((k%8)+8)%8;if(R()>=WX_P[slot])continue;
+    const st=k*H3+R()*H3*.75,dur=(28+R()*48)*6e4,storm=R()<.36,pk=storm?.85+R()*.15:.5+R()*.45,ph=R()*99,x=L-st;if(x<0||x>dur)continue;
+    const e=Math.min(1,x/(4*6e4),(dur-x)/(7*6e4)),env=e*e*(3-2*e),m=x/6e4;   /* four minutes to come in, seven to taper off */
+    const v=.8+.2*Math.sin(m*.9+ph)*Math.sin(m*.37+ph*2),i=pk*env*v;   /* heavier and lighter spells, a few minutes each */
+    if(i>I){I=i;S=storm?Math.max(0,Math.min(1,(Math.min(m,dur/6e4-m)-4)/5))*env:0}}   /* the lightning starts a few minutes in and stops before the end */
+  return{i:I,s:S}}
+/* the weather a heist was played in, kept with its record; a replay plays back under it (one recorded before there was weather had clear skies) */
+function wxSnap(){try{return{i:+WX.I.toFixed(3),s:+WX.S.toFixed(3),f:+(FOG.I||0).toFixed(3)}}catch(e){return{i:0,s:0,f:0}}}
+function wxClean(w){if(!w||typeof w!=='object')return null;const c=v=>Math.max(0,Math.min(1,+v||0));return{i:c(w.i),s:c(w.s),f:c(w.f)}}
+function wxRec(){try{return typeof REPLAY!=='undefined'&&REPLAY&&!REPLAY.look?(wxClean(REPLAY.wx)||{i:0,s:0,f:0}):null}catch(e){return null}}   /* (looking round a manor: today's weather) */
+function wxForce(){try{const v=SS.getItem('dbgRain');return v==='rain'?{i:.8,s:0}:v==='storm'?{i:1,s:1}:v==='off'?{i:0,s:0}:null}catch(e){return null}}
+function wxUpdate(NIGHT){const now=performance.now(),dt=Math.min(.05,_dt||.016);
+  if(now-WX.at>2000||!WX.init){WX.at=now;const r=wxRec(),s=wxForce()||(r?{i:Math.max(0,Math.min(1,+r.i||0)),s:Math.max(0,Math.min(1,+r.s||0))}:wxSchedule(Date.now()));WX.tg=s.i;WX.sg=s.s}
+  if(!WX.init){WX.init=true;WX.I=WX.tg;WX.S=WX.sg}   /* a new scene opens with the weather already as it is */
+  else{const k=Math.min(1,dt*.35);WX.I+=(WX.tg-WX.I)*k;WX.S+=(WX.sg-WX.S)*k}   /* (a change made just now, like the preview's switch, comes in over a few seconds) */
+  const I=WX.I<.003?0:WX.I,t=now/1000;WX.ov=Math.min(1,I*1.7+WX.S*.2);WX.hz=.36*Math.min(1,I*1.3)+.08*WX.S;
+  WX.sl=.1+.12*WX.S+.04*I+.06*Math.sin(t*.21)*Math.sin(t*.083+1);   /* the slant of the rain: the wind, gusting a little (harder in a storm) */
+  WX.fl=0;
+  if(WX.S>.04&&!titleCovers&&!document.hidden){WX.next-=dt;if(WX.next<=0){wxStrike();WX.next=Math.max(4,(6+wxR()*20)/(.35+WX.S))}}   /* never closer together than four seconds */
+  for(let i=WX.strikes.length-1;i>=0;i--){const s=WX.strikes[i];s.t+=dt;if(s.t>1.2){WX.strikes.splice(i,1);continue}WX.fl=Math.max(WX.fl,wxFlash(s))}
+  return I>0||WX.strikes.length>0}
+/* a strike: how far off (mostly far, over the hills; near ones are rare, and never in a heist), where in the sky, whether the bolt shows,
+   and the thunder, which the sound engine holds back by the distance */
+function wxStrike(){const r=wxR(),hz=MODE==='heist',d=r<(hz?0:.1)?.06+wxR()*.18:r<.42?.26+wxR()*.32:.6+wxR()*.4,
+    xl=Math.max(0,(-110-cam.x)*cam.z+SW/2-20),xr=Math.max(0,SW-((W+110-cam.x)*cam.z+SW/2)-20),u=wxR(),x=xl+xr>70?(u*(xl+xr)<xl?u*(xl+xr):SW-(u*(xl+xr)-xl)):SW*(.1+u*.8),   /* in the open sky beside the manor, if there's room for it */
+    s={t:0,d,x:x/SW,vis:d<.6&&wxR()<.8,two:wxR()<.55&&!WX_RM,seed:(wxR()*1e9)|0,bolt:null};
+  WX.strikes.push(s);if(WX.strikes.length>3)WX.strikes.shift();try{sfx('wxThunder',d,WX.S)}catch(e){}}
+/* the flash: a sharp first stroke, a flicker, often a second stroke, then it dies away; brighter the nearer it is */
+function wxFlash(s){const t=s.t;let f;if(t<.045)f=t/.045;else if(t<.09)f=1-(t-.045)/.045*.75;else if(s.two&&t<.13)f=.25+(t-.09)/.04*.75;else{const t0=s.two?.13:.09;f=(s.two?1:.25)*Math.exp(-(t-t0)*6.5)}
+  return f*(1-s.d*.72)*(WX_RM?.4:1)}
+/* the sky under the cloud: drawn towards a grey day's sky, or a wet night's (only re-mixed when it has really moved) */
+function wxSky(SKY,NIGHT){try{if(WX.ov<.01){WX.skyH=SKY[2];return SKY}const q=Math.round(WX.ov*20)/20,n=Math.round(Math.max(0,Math.min(1,NIGHT))*20)/20,k=SKY.join()+q+'|'+n;if(k===WX.skyK)return WX.sky;
+    const D=['#5a626d','#78808a','#99a0a6'],N=['#10141b','#191e27','#262c36'];WX.skyK=k;WX.sky=SKY.map((c,j)=>hexMix(c,hexMix(D[j],N[j],n),q*.82));WX.skyH=WX.sky[2];return WX.sky}catch(e){return SKY}}
+function wxRainCol(NIGHT,a){const n=Math.max(0,Math.min(1,NIGHT));return`rgba(${226-38*n|0},${232-32*n|0},${240-16*n|0},${a})`}   /* pale by day, a cool blue-grey by night */
+/* a layer of falling streaks in screen space: n drops from the table (starting at o), each falling at its own pace and length, slanting
+   with the wind, shifted sideways by par as the camera pans (nearer layers shift more) */
+function wxStreaks(c,n,o,spd,len,lw,col,par,sl){if(n<1)return;n=Math.min(n,600);const D=wxDrops(),t=performance.now()/1000,Wd=SW+120,Hd=SHh+len*3;c.strokeStyle=col;c.lineWidth=lw;c.lineCap='round';c.beginPath();
+  for(let i=0;i<n;i++){const j=((i+o)%600)*3,v=spd*(.78+.44*D[j+2]),L=len*(.7+.6*D[j+2]),y=(D[j+1]*Hd+t*v)%Hd-len,x=((D[j]*Wd+par+y*sl)%Wd+Wd)%Wd-60;c.moveTo(x,y);c.lineTo(x-sl*L,y-L)}
+  c.stroke()}
+/* the cloud deck: a wide strip of low cloud, solid along its top and breaking up underneath into heavy, rounded lumps; white on clear,
+   made once, then tinted top to bottom (a little lighter where it's lower) whenever the light changes */
+function wxDeckTex(){const W2=1024,H2=320,c=mk(W2,H2),g=c.getContext('2d'),R=mulberry(41),st=mk(128,128),sg=st.getContext('2d'),gr=sg.createRadialGradient(64,64,0,64,64,64);
+  gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.5,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');sg.fillStyle=gr;sg.fillRect(0,0,128,128);
+  const base=g.createLinearGradient(0,0,0,H2);base.addColorStop(0,'#fff');base.addColorStop(.42,'rgba(255,255,255,.93)');base.addColorStop(.66,'rgba(255,255,255,.4)');base.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=base;g.fillRect(0,0,W2,H2);
+  for(let i=0;i<170;i++){const x=R()*W2,y=H2*(.38+R()*.4),r=H2*(.06+R()*.16)*(1.25-(y/H2-.38)*1.2),a=.22+R()*.4;g.globalAlpha=a;for(const dx of [-W2,0,W2]){if(x+dx+r*1.9<0||x+dx-r*1.9>W2)continue;g.drawImage(st,x+dx-r*1.9,y-r*.8,r*3.8,r*1.6)}}
+  g.globalAlpha=1;return c}
+/* behind everything but the sky (before the hills): the cloud deck closing over, and the lightning, lighting up the cloud from inside and,
+   when it's near enough, striking down behind the hills */
+function wxClouds(c,gY,NIGHT,off){const ov=WX.ov;if(ov<.01&&!WX.strikes.length)return;const n=Math.round(Math.max(0,Math.min(1,NIGHT))*16)/16,H=SHh*(.34+.12*ov),y0=-SHh*.05+off*.03-(1-ov)*H*.6;
+  if(ov>.01){const top=hexMix('#2b313a','#040507',n),bot=hexMix(hexMix('#4d545d','#10141b',n),WX.skyH,.15),key=top+bot;
+    if(key!==WX.deckKey){WX.deckKey=key;const src=WX.deckSrc||(WX.deckSrc=wxDeckTex()),d=WX.deck||(WX.deck=mk(src.width,src.height)),g=d.getContext('2d');g.globalCompositeOperation='source-over';g.clearRect(0,0,d.width,d.height);
+      const gr=g.createLinearGradient(0,0,0,d.height);gr.addColorStop(0,top);gr.addColorStop(.6,bot);gr.addColorStop(1,bot);g.fillStyle=gr;g.fillRect(0,0,d.width,d.height);g.globalCompositeOperation='destination-in';g.drawImage(src,0,0);g.globalCompositeOperation='source-over'}
+    const tw=Math.max(700,SW*1.35),t=performance.now()/1000;fogBand(c,WX.deck,0,SW,y0,y0+H,tw,t*3.2,.97*ov,false);if(!FOG.lite)fogBand(c,WX.deck,0,SW,y0+H*.34,y0+H*.9,tw*.72,t*6.5+300,.42*ov,true)}   /* and a lower rag of cloud, drifting faster */
+  for(const s of WX.strikes){const f=wxFlash(s);if(f<.01)continue;const fx=s.x*SW,fy=y0+H*.55;c.save();c.globalCompositeOperation='lighter';
+    const g=c.createRadialGradient(fx,fy,0,fx,fy,SW*.55);g.addColorStop(0,`rgba(195,205,255,${.42*f})`);g.addColorStop(.45,`rgba(150,165,235,${.15*f})`);g.addColorStop(1,'rgba(120,140,220,0)');c.fillStyle=g;c.fillRect(0,0,SW,SHh*.85);
+    if(s.vis){if(!s.bolt)s.bolt=wxBolt(s,fx,y0+H*.62,gY);wxDrawBolt(c,s.bolt,f)}c.restore()}}
+/* a bolt: a crooked path from the cloud base down past the far ridge (the hills are drawn over its foot), with a fork or two */
+function wxBolt(s,x0,y0,gY){const R=mulberry(s.seed),mY=gY+(SHh*.5-gY)*.78,y1=mY+6+R()*10,n=13+Math.floor(R()*6),dy=(y1-y0)/n,lean=(R()-.5)*1.1,main=[[x0,y0]];let x=x0,y=y0;
+  for(let i=1;i<=n;i++){x+=lean*dy*.6+(R()-.5)*dy*1.1;y=Math.min(y1,y+dy*(.7+R()*.6));main.push([x,y])}
+  const B=[{p:main,w:1}],nb=1+Math.floor(R()*3);
+  for(let b=0;b<nb;b++){const [bx,by]=main[2+Math.floor(R()*(n-5))],dir=R()<.5?-1:1,m=3+Math.floor(R()*4),br=[[bx,by]];let px=bx,py=by;for(let j=0;j<m;j++){px+=dir*dy*(.4+R()*.7);py+=dy*(.5+R()*.6);br.push([px,py])}B.push({p:br,w:.5})}
+  return B}
+function wxDrawBolt(c,B,f){c.lineJoin='round';c.lineCap='round';   /* a wide soft glow, a brighter body, a white-hot core */
+  for(const [lw,col,al] of [[7,'150,170,255',.22],[3,'200,215,255',.5],[1.3,'250,252,255',1]]){c.strokeStyle=`rgba(${col},${al*f})`;for(const s of B){c.lineWidth=lw*(s.w<1?.6:1);c.beginPath();s.p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()}}}
+/* far off, behind the manor: fine rain slanting through the valley, slower to the eye and fainter */
+function wxBackRain(c,NIGHT){const I=WX.I;if(I<.01)return;const ar=Math.max(.6,Math.min(2.2,SW*SHh/329000)),n=Math.round(120*I*ar*(FOG.lite?.6:1)*(MODE==='heist'?.75:1));
+  wxStreaks(c,n,0,760,13,1,wxRainCol(NIGHT,.22+.25*WX.fl),-cam.x*cam.z*.55,WX.sl*.85)}
+/* in the world, in front of the manor: drips off every balcony awning (where its tiles end, short of the upturned tip) onto the awning
+   below or into the yard, and off the roof's two corners all the way down; and tiny splashes on the roof tiles, the awnings and the yard.
+   Splashes and drips are as big on screen as they are in the world, so they grow as the camera zooms in, like everything else there */
+function wxWorld(c,vx0,vx1,HUB,NIGHT){const I=WX.I;if(I<.03)return;const t=performance.now()/1000,z=cam.z,k=1/z,G=2200,lite=FOG.lite,vy0=cam.y-SHh/2/z-20,vy1=cam.y+SHh/2/z+20,yR=(roadTop()-SHh/2)/z+cam.y,spl=[];
+  const awTop=(bb,x)=>{const q=(-56+Math.sqrt(3136+64*(58+x)))/32;return bb-(6+36*q-10*q*q)};   /* the top of an awning's tiles at x (see balconyEave) */
+  if(!WX.dp){WX.dp=[];for(let f=0;f<FLOORS-1;f++){const bb=floorTop(f);for(const x of [-50,-44]){const y1=f?awTop(floorTop(f-1),x):6;WX.dp.push({x,y0:bb+7,y1,p:.34+.05*f+(x+50)*.004},{x:W-x,y0:bb+7,y1,p:.37+.04*f-(x+50)*.003})}}
+    for(const x of [-66,W+66])WX.dp.push({x,y0:ROOF_YB-6,y1:6,p:.13})}
+  c.save();c.lineCap='round';c.strokeStyle=wxRainCol(NIGHT,.5);c.lineWidth=1.3*k;c.beginPath();
+  WX.dp.forEach((d,di)=>{if(d.x<vx0-20||d.x>vx1+20||d.y1<vy0||d.y0>vy1)return;const tf=Math.sqrt(2*(d.y1-d.y0)/G),u=t/d.p+di*.37,n0=Math.floor(u),M=Math.ceil((tf+.2)/d.p);
+    for(let m=0;m<=M;m++){if(wxH(n0-m,di+500)>.25+.75*I)continue;const a=(u-n0+m)*d.p,dx=WX.sl*40;   /* (lighter rain: fewer drops) */
+      if(a<tf){const y=d.y0+.5*G*a*a,L=Math.min(16*k+4,G*a*.012+2*k),x=d.x+dx*a;c.moveTo(x,y-L);c.lineTo(x,y)}else if(a<tf+.2&&d.y1>vy0&&d.y1<vy1)spl.push(d.x+dx*tf,d.y1,(a-tf)/.2,d.y1>0?1:0)}});
+  c.stroke();
+  if(!WX.sp){WX.sp=[];for(let i=0;i<28;i++)WX.sp.push({n:-1,on:false,x:0,y:0,k:0,p:.45+(i%7)*.06,ph:i*1.37})}
+  const ns=lite?16:28,ry=ROOF_YB-ROOF_H;
+  for(let i=0;i<ns;i++){const s=WX.sp[i],u=(t+s.ph)/s.p,n=Math.floor(u),a=(u-n)*s.p;
+    if(n!==s.n){s.n=n;s.on=wxH(n,i)<.2+.8*I;if(s.on){const r=wxH(n,i+99),h1=wxH(n,i+3),h2=wxH(n,i+7);
+        if(r<.45){const yy=ry+14+h2*(ROOF_H-30),q=(yy-ry)/ROOF_H,xl=(-20+ROOF_H*.8)+(-92-(-20+ROOF_H*.8))*q+14;s.x=xl+h1*(W-2*xl);s.y=yy;s.k=2}   /* on the roof tiles */
+        else if(r<.85){s.x=vx0+h1*(vx1-vx0);s.y=3+h2*Math.max(3,Math.min(170,yR-6));s.k=1}   /* in the yard */
+        else{const f=Math.floor(wxH(n,i+5)*(FLOORS-1)),xx=-50+h1*56;s.x=wxH(n,i+11)<.5?W-xx:xx;s.y=awTop(floorTop(f),xx)+1;s.k=2}}}   /* on an awning */
+    if(s.on&&a<.26&&s.x>vx0&&s.x<vx1&&s.y>vy0&&s.y<vy1)spl.push(s.x,s.y,a/.26,s.k)}
+  /* each splash: three beads of spray flicked up and falling back, and a ring where it's flat ground */
+  const rgb=NIGHT>.5?'200,214,236':'228,234,242';
+  for(let i=0;i<spl.length;i+=4){const x=spl[i],y=spl[i+1],q=spl[i+2],al=Math.pow(1-q,1.3)*.6;c.fillStyle=`rgba(${rgb},${al})`;
+    for(let j=0;j<3;j++){const an=-1.57+(j-1)*.85+(j===1?0:(q-.5)*.2),r=(2+8*q)*k;c.fillRect(x+Math.cos(an)*r-.7*k,y+Math.sin(an)*r+26*q*q*k-.7*k,1.4*k,1.4*k)}
+    if(spl[i+3]===1){const rx=(1.5+7*q)*k;c.strokeStyle=`rgba(${rgb},${al*.6})`;c.lineWidth=k;c.beginPath();c.ellipse(x,y,rx,rx*.3,0,0,6.283);c.stroke()}}
+  c.restore()}
+/* over the near road (screen space): the road wet, ripples ringing out where drops land, the rain nearest to us falling past, and the
+   lightning lighting everything for an instant */
+function wxRoad(c,rt,NIGHT){const I=WX.I,fl=WX.fl;if(I<.01&&fl<.01)return;const t=performance.now()/1000,rb=SHh-rt,heist=MODE==='heist',lite=FOG.lite,n=Math.max(0,Math.min(1,NIGHT));
+  if(I>.01){
+    /* the stones darken with the wet, the far side of the road catches the sky, and at night the lantern's light runs down it */
+    c.fillStyle=`rgba(6,10,18,${.2*I})`;c.fillRect(0,rt,SW,rb);
+    const sk=WX.skyH.slice(1).match(/../g).map(h=>parseInt(h,16)).join(',');{const g=c.createLinearGradient(0,rt,0,rt+rb*.55);g.addColorStop(0,`rgba(${sk},${(.22+.35*fl)*I})`);g.addColorStop(1,`rgba(${sk},0)`);c.fillStyle=g;c.fillRect(0,rt,SW,rb*.55)}
+    /* puddles: lying on the stones (they slide with the road as the camera pans, nearer ones faster), holding a little sky, warmed by the
+       lit windows at night, brighter in a flash */
+    {const cx=SW/2+(W/2-cam.x)*.55;for(let i=0;i<26;i++){const d=.12+.8*wxH(i,700),s=.62+.93*d,x=cx+s*(-2200+wxH(i,701)*5600-.715*cam.x),rx=(24+44*wxH(i,702))*s;if(x+rx<0||x-rx>SW)continue;
+        const y=rt+Math.max(14,RHv*.09)+(rb-Math.max(14,RHv*.09))*d,ry=rx*(.14+.1*d),g=c.createRadialGradient(x,y,0,x,y,rx),a=(.2+.3*fl)*Math.min(1,I*1.4);
+        g.addColorStop(0,`rgba(${sk},${a})`);g.addColorStop(.7,`rgba(${sk},${a*.7})`);g.addColorStop(1,`rgba(${sk},0)`);c.save();c.translate(x,y);c.scale(1,ry/rx);c.translate(-x,-y);c.fillStyle=g;c.beginPath();c.arc(x,y,rx,0,6.283);c.fill();
+        if(n>.3){c.globalCompositeOperation='lighter';c.fillStyle=`rgba(255,170,90,${.07*n*Math.min(1,I*1.4)})`;c.beginPath();c.arc(x,y,rx*.6,0,6.283);c.fill()}c.restore()}}
+    if(n>.05){const lx=(44-cam.x)*cam.z+SW/2;if(lx>-40&&lx<SW+40){c.save();c.translate(lx,rt+rb*.28);c.scale(1,3.4);const g=c.createRadialGradient(0,0,0,0,0,15);g.addColorStop(0,`rgba(255,178,100,${.24*I*n})`);g.addColorStop(1,'rgba(255,178,100,0)');c.fillStyle=g;c.fillRect(-15,-15,30,30);c.restore()}}
+    /* ripples: a ring, then a second inside it, flattened more the further up the road; and the drop that made it bouncing back up */
+    if(!WX.rp){WX.rp=[];for(let i=0;i<20;i++)WX.rp.push({n:-1,on:false,x:0,y:0,p:.55+(i%5)*.07,ph:i*.731})}
+    const nr=lite?10:20,rgb=n>.5?'200,214,236':'226,233,242';c.lineWidth=1;
+    for(let i=0;i<nr;i++){const s=WX.rp[i],u=(t+s.ph)/s.p,m=Math.floor(u),a=(u-m)*s.p;
+      if(m!==s.n){s.n=m;s.on=wxH(m,i+300)<.15+.85*I;s.x=wxH(m,i+301)*SW;s.y=rt+rb*(.12+.84*Math.pow(wxH(m,i+302),.8))}
+      if(!s.on||a>.7)continue;const q=a/.7,d=(s.y-rt)/rb,sc=.45+.95*d,fy=.22+.12*d;c.strokeStyle=`rgba(${rgb},${Math.pow(1-q,1.5)*.55})`;c.beginPath();
+      const r1=sc*(2+19*q);c.ellipse(s.x,s.y,r1,r1*fy,0,0,6.283);if(q>.22){const r2=sc*(2+19*(q-.22))*.65;c.moveTo(s.x+r2,s.y);c.ellipse(s.x,s.y,r2,r2*fy,0,0,6.283)}c.stroke();
+      if(q<.18){c.fillStyle=`rgba(${rgb},${(1-q/.18)*.5})`;const h=sc*(3+10*q);c.fillRect(s.x-.6,s.y-h,1.2,h*.6)}}
+    /* the rain in front of everything: the main fall, and a few big drops right in front of us, long and faint and fast */
+    const ar=Math.max(.6,Math.min(2.2,SW*SHh/329000)),dk=(lite?.6:1)*(heist?.65:1);
+    wxStreaks(c,Math.round(170*I*ar*dk),100,1250,22,1.15,wxRainCol(NIGHT,.28+.12*(1-n)+.3*fl),-cam.x*cam.z*1.15,WX.sl);
+    if(!lite&&!heist)wxStreaks(c,Math.round(16*I*ar),400,2300,64,2.2,wxRainCol(NIGHT,.09+.15*fl),-cam.x*cam.z*1.7,WX.sl*1.1)}
+  if(fl>.01){c.save();c.globalCompositeOperation='lighter';c.fillStyle=`rgba(140,155,200,${.17*fl*(heist?.55:1)})`;c.fillRect(0,0,SW,SHh);c.restore()}}
 // ambient particles in screen space: maple leaves (3), ghost wisps (4), sakura petals and sky lanterns (5)
 /* league weather: a fine rain slanting through the bamboo with mist low over the ground (Thief); fog rolling along the foot of the manor (Phantom) */
 let RAIN=null;
-function drawWeather(c,n){if(n===2){if(!RAIN){RAIN=[];for(let k=0;k<70;k++)RAIN.push({x:Math.random(),y:Math.random(),s:.7+Math.random()*.6})}const dt=_dt||.016;c.save();c.strokeStyle='rgba(200,225,235,.28)';c.lineWidth=1;c.beginPath();
-    for(const r of RAIN){r.y+=dt*.9*r.s;r.x-=dt*.12*r.s;if(r.y>1){r.y-=1;r.x=Math.random()*1.1}if(r.x<-.05)r.x+=1.1;const x=r.x*SW,y=r.y*SHh,L=14*r.s;c.moveTo(x,y);c.lineTo(x-L*.18,y+L)}c.stroke();
+function drawWeather(c,n){if(n===2){if(!RAIN){RAIN=[];for(let k=0;k<70;k++)RAIN.push({x:Math.random(),y:Math.random(),s:.7+Math.random()*.6})}const dt=_dt||.016;const dz=Math.max(0,1-WX.I*2.5);c.save();c.strokeStyle=`rgba(200,225,235,${.28*dz})`;c.lineWidth=1;c.beginPath();
+    for(const r of RAIN){r.y+=dt*.9*r.s;r.x-=dt*.12*r.s;if(r.y>1){r.y-=1;r.x=Math.random()*1.1}if(r.x<-.05)r.x+=1.1;const x=r.x*SW,y=r.y*SHh,L=14*r.s;c.moveTo(x,y);c.lineTo(x-L*.18,y+L)}if(dz>.01)c.stroke();   /* (when a real rain comes, the drizzle gives way to it) */
     for(let k=0;k<2;k++){const yy=SHh*(.78+k*.1),xo=((T*(10+k*6))%(SW*1.6));const g=c.createLinearGradient(0,yy-22,0,yy+22);g.addColorStop(0,'rgba(200,230,215,0)');g.addColorStop(.5,`rgba(200,230,215,${.1+.04*k})`);g.addColorStop(1,'rgba(200,230,215,0)');c.fillStyle=g;for(const dx of [-SW*1.6,0]){c.beginPath();c.ellipse(xo+dx+SW*.3,yy,SW*.6,22,0,0,7);c.fill()}}c.restore()}
   if(n===4){c.save();for(let k=0;k<3;k++){const yy=SHh*(.8+k*.07),xo=((T*(14+k*7)*(k%2?-1:1))%(SW*1.6)+SW*1.6)%(SW*1.6);const g=c.createLinearGradient(0,yy-26,0,yy+26);g.addColorStop(0,'rgba(170,180,215,0)');g.addColorStop(.5,`rgba(170,180,215,${.16+.05*k})`);g.addColorStop(1,'rgba(170,180,215,0)');c.fillStyle=g;for(const dx of [-SW*1.6,0]){c.beginPath();c.ellipse(xo+dx+SW*.2,yy,SW*.55,26,0,0,7);c.fill()}}c.restore()}}
 function drawLeagueFx(c){const n=SCENE.n;drawWeather(c,n);if(n<3)return;const dt=_dt||.016;bgSpawn-=dt;
@@ -18955,29 +19352,30 @@ function hubTod(){if(!isHub())return null;const ov=+SS.getItem('todH');const d=n
   const P=k=>k==='N'?{sky:TH.sky,n:1,w:0}:TOD_PAL[k],A=P(k0),B=P(k1);
   return{sky:A.sky.map((c,j)=>hexMix(c,B.sky[j],e)),n:A.n+(B.n-A.n)*e,w:A.w+(B.w-A.w)*e,sun:h>5.8&&h<20.2?Math.sin(Math.PI*(h-5.8)/14.4):0,hp:Math.max(0,Math.min(1,(h-5.8)/14.4))}}
 function draw(){
-  const c=ctx,z=cam.z,TOD=hubTod()||dawnTod(),NIGHT=TOD?TOD.n:1;c.setTransform(dpr,0,0,dpr,0,0);c.imageSmoothingQuality='medium';
+  const c=ctx,z=cam.z,TOD=hubTod()||dawnTod(),NIGHT=TOD?TOD.n:1;try{wxUpdate(NIGHT)}catch(e){}c.setTransform(dpr,0,0,dpr,0,0);c.imageSmoothingQuality='medium';
   const gY=(0-cam.y)*z+SHh/2,off=gY-(SHh-RHv);
-  const SKY=TOD?TOD.sky:TH.sky,skyFill=g=>{const sky=g.createLinearGradient(0,0,0,SHh);sky.addColorStop(0,SKY[0]);sky.addColorStop(.55,SKY[1]);sky.addColorStop(1,SKY[2]);g.fillStyle=sky;g.fillRect(0,0,SW,SHh)};
+  const SKY=wxSky(TOD?TOD.sky:TH.sky,NIGHT),skyFill=g=>{const sky=g.createLinearGradient(0,0,0,SHh);sky.addColorStop(0,SKY[0]);sky.addColorStop(.55,SKY[1]);sky.addColorStop(1,SKY[2]);g.fillStyle=sky;g.fillRect(0,0,SW,SHh)};
   /* Legend: the sky and its Milky Way are drawn together into one canvas, so the screen is filled once rather than twice. It's only redrawn
      when the colours or the night level change, or the Milky Way's slight parallax moves it by a pixel */
-  if(SCENE.n===5){if(!CEL||CEL.W!==Math.round(SW)||CEL.H!==Math.round(SHh))CEL=celBuild(Math.round(SW),Math.round(SHh));const Nq=Math.round(NIGHT*50)/50,dyq=Math.round(off*.05),bk=SKY.join()+'|'+Nq+'|'+dyq+'|'+dpr;
+  if(SCENE.n===5){if(!CEL||CEL.W!==Math.round(SW)||CEL.H!==Math.round(SHh))CEL=celBuild(Math.round(SW),Math.round(SHh));const Nq=Math.round(NIGHT*(1-.85*WX.ov)*50)/50,dyq=Math.round(off*.05),bk=SKY.join()+'|'+Nq+'|'+dyq+'|'+dpr;
     if(!CEL.bg||CEL.bg.k!==bk){const cv=CEL.bg&&CEL.bg.cv.width===Math.ceil(SW*dpr)&&CEL.bg.cv.height===Math.ceil(SHh*dpr)?CEL.bg.cv:mk(Math.ceil(SW*dpr),Math.ceil(SHh*dpr)),g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.globalAlpha=1;skyFill(g);
       if(Nq>.02){g.globalAlpha=Nq;g.drawImage(CEL.cv,0,dyq);g.globalAlpha=1}CEL.bg={k:bk,cv}}
     c.drawImage(CEL.bg.cv,0,0,SW,SHh)}
   else skyFill(c);
   for(const s of stars){const y=((s.y*SHh*1.3+off*.06)%(SHh*1.3)+SHh*1.3)%(SHh*1.3)-SHh*.15;
-    const a=(.35+.65*Math.pow(.5+.5*Math.sin(T*s.sp+s.ph),2))*NIGHT;if(a<.02)continue;c.fillStyle=`rgba(230,238,255,${a*.85})`;c.fillRect(s.x*SW,y,s.s,s.s)}
-  if(TOD&&TOD.sun>0&&NIGHT<.98){const sx=TOD.sx!=null?TOD.sx:SW*(.08+.84*TOD.hp),sy=TOD.sy!=null?TOD.sy:SHh*(.4-.28*TOD.sun)+off*.04,r=TOD.sr||34,w=TOD.w,a=TOD.sa!=null?TOD.sa:1-NIGHT;c.save();c.globalAlpha=a;   // the sun (low and orange at dawn and dusk)
+    const a=(.35+.65*Math.pow(.5+.5*Math.sin(T*s.sp+s.ph),2))*NIGHT*(1-.92*WX.ov);if(a<.02)continue;c.fillStyle=`rgba(230,238,255,${a*.85})`;c.fillRect(s.x*SW,y,s.s,s.s)}
+  if(TOD&&TOD.sun>0&&NIGHT<.98){const sx=TOD.sx!=null?TOD.sx:SW*(.08+.84*TOD.hp),sy=TOD.sy!=null?TOD.sy:SHh*(.4-.28*TOD.sun)+off*.04,r=TOD.sr||34,w=TOD.w,a=TOD.sa!=null?TOD.sa:1-NIGHT;c.save();c.globalAlpha=a*(1-.9*WX.ov);   // the sun (low and orange at dawn and dusk)
     const g=c.createRadialGradient(sx,sy,r*.6,sx,sy,r*4);g.addColorStop(0,`rgba(255,${Math.round(236-70*w)},${Math.round(170-90*w)},.55)`);g.addColorStop(1,'rgba(255,220,150,0)');c.fillStyle=g;c.fillRect(sx-r*4,sy-r*4,r*8,r*8);
     c.beginPath();c.arc(sx,sy,r,0,7);c.fillStyle=w>.5?'#ffb15a':'#fff1b8';c.fill();c.lineWidth=3;c.strokeStyle='rgba(23,18,14,.55)';c.stroke();c.restore()}
-  {const mx=SW*.78,my=SHh*.1+off*.04,n=SCENE.n,ms=n===4?150:n===3?125:110;c.save();c.globalAlpha=Math.max(.12,NIGHT);c.drawImage(moonImg,mx-ms/2,my-ms/2,ms,ms);c.restore();
+  {const mx=SW*.78,my=SHh*.1+off*.04,n=SCENE.n,ms=n===4?150:n===3?125:110;c.save();c.globalAlpha=Math.max(.12,NIGHT)*(1-.88*WX.ov);c.drawImage(moonImg,mx-ms/2,my-ms/2,ms,ms);c.restore();
    if(n===5){c.save();c.globalCompositeOperation='lighter';c.globalAlpha=Math.max(.15,NIGHT);c.strokeStyle='rgba(200,220,255,.10)';c.lineWidth=9;c.beginPath();c.arc(mx,my,ms*1.15,0,7);c.stroke();c.strokeStyle='rgba(255,220,180,.06)';c.lineWidth=4;c.beginPath();c.arc(mx,my,ms*1.15+6,0,7);c.stroke();c.restore()}   /* Legend: a moon halo ring */
    if(n===3){c.save();c.globalCompositeOperation='multiply';c.fillStyle=n===3?'rgba(255,90,70,.75)':'rgba(255,200,120,.6)';c.beginPath();c.arc(mx,my,ms*.28,0,7);c.fill();c.restore()}
    if(n===4){c.save();c.globalCompositeOperation='lighter';c.strokeStyle='rgba(190,210,255,.18)';c.lineWidth=6;c.beginPath();c.arc(mx,my,ms*.46,0,7);c.stroke();c.restore()}}
-  if(SCENE.n===5)drawCelestialSky(c,NIGHT,off,TOD);
+  if(SCENE.n===5)drawCelestialSky(c,NIGHT*(1-.85*WX.ov),off,TOD);
   for(const k of clouds){k.x+=k.sp*_dt/SW;const img=cloudImgs[k.img];const f=Math.max(.8,Math.min(1.4,z*1.6)),cw=img.width*.62*k.sc*f,ch=img.height*.62*k.sc*f;
     const range=SW+cw*2,x=((k.x*range)%range+range)%range-cw,yr=SHh*1.6,y=((k.y*SHh+off*.3)%yr+yr)%yr-SHh*.3;
     c.globalAlpha=.95*(.3+.7*NIGHT)*(SCENE.n===5?1-.55*NIGHT:1);c.drawImage(img,x,y,cw,ch);c.globalAlpha=1}   // the night clouds thin out by day (Legend keeps its night sky clear for the aurora)
+  try{wxClouds(c,gY,NIGHT,off)}catch(e){}   // rain: the sky closes over, and the lightning
   const mY=gY+(SHh*.5-gY)*.78;
   const hg=c.createLinearGradient(0,mY-SHh*.2,0,mY+10);hg.addColorStop(0,'rgba(70,130,140,0)');hg.addColorStop(1,'rgba(70,130,140,.25)');c.fillStyle=hg;c.fillRect(0,mY-SHh*.2,SW,SHh*.2+10);
   drawLeagueBack(c,mY,true);
@@ -19017,13 +19415,15 @@ function draw(){
     else if(MX){const mg=c.createLinearGradient(0,mY-10,0,mY+16);mg.addColorStop(0,'rgba(180,200,230,0)');mg.addColorStop(.5,'rgba(180,200,230,.10)');mg.addColorStop(1,'rgba(180,200,230,0)');c.fillStyle=mg;c.fillRect(0,mY-10,SW,26)}}});   // a thin mist band between the ridges
   if(SCENE.n===5)drawLegendFront(c,mY+8-SHh*.05*.55);   // in front of the near ridge, standing on its lowest dips so nothing floats
   drawLeagueFx(c);
+  try{wxBackRain(c,NIGHT)}catch(e){}   // rain, far off behind the manor
+  try{fogBack(c,mY,gY,TOD,NIGHT)}catch(e){}   // fog, when there is one: the far country fades into it
   // ---- world ----
   const shOn=shake>0&&settings.shake,shx=shOn?(Math.random()-.5)*shake*30:0,shy=shOn?(Math.random()-.5)*shake*30:0;
   c.setTransform(dpr*z,0,0,dpr*z,dpr*(SW/2-cam.x*z+shx),dpr*(SHh/2-cam.y*z+shy));
   const vx0=cam.x-SW/2/z-10,vx1=cam.x+SW/2/z+10;
   if(courtOn())try{drawCourt(c,vx0,vx1,TOD,NIGHT)}catch(e){console.error(e)}
   {const tw=treeImg.width/RES,th=treeImg.height/RES,pad=(tw-200)/2,T2=(x,y,w,h)=>{const k=w/200,ky=h/230;c.drawImage(treeImg,x-pad*k,y-(th-230)*ky,tw*k,th*ky)};T2(-330,-215,200,230);c.save();c.translate(W+330,0);c.scale(-1,1);T2(0,-200,180,207);c.restore();T2(-520,-170,150,172)}
-  glassWarp(c,vx0,vx1);drawManorTiles(c,vx0,vx1);
+  try{fogMid(c,vx0,vx1)}catch(e){}glassWarp(c,vx0,vx1);drawManorTiles(c,vx0,vx1);
   const HUB=isHub();try{drawRoomBadges(c,z);drawBdgOverlay(c,z)}catch(e){}
   if(HUB){drawMyBase(c,z);if(isSec()){drawNoisePreview(c);drawSiriusPreview(c)}else drawHubBeds(c,z)}   /* at home: each guard's bed, bowl and name plate, where Security put them */
   if(!HUB){drawVault(c);
@@ -19052,7 +19452,7 @@ function draw(){
     c.save();c.beginPath();c.rect(x-4,yt,SH_W+8,FH);c.clip();c.drawImage(s.side?heavyDoorImg:shutterImg,x+rx*(s.side?.25:1),sy-ry*(s.side?.2:1),SH_W,FH);   /* the iron door barely budges when it's shoved */c.fillStyle='rgba(0,0,0,.35)';c.fillRect(x,yt,SH_W,3);c.restore()}
   for(const L of lanterns)drawLantern(c,L);
   c.globalCompositeOperation='lighter';
-  for(const L of lanterns){const a=lanA(L),fl=(.75+.12*Math.sin(T*7+L.ph)+.06*Math.sin(T*13+L.ph*2))*(.15+.85*NIGHT);c.globalAlpha=fl;c.drawImage(glowW,L.x-Math.sin(a)*26-60,L.y+26-60,120,120)}
+  for(const L of lanterns){const a=lanA(L),fl=(.75+.12*Math.sin(T*7+L.ph)+.06*Math.sin(T*13+L.ph*2))*(.15+.85*NIGHT);c.globalAlpha=fl;c.drawImage(glowW,L.x-Math.sin(a)*26-60,L.y+26-60,120,120);{const fi=Math.max(FOG.I,WX.hz*.9);if(fi>.02){c.globalAlpha=fl*.5*fi;c.drawImage(glowW,L.x-Math.sin(a)*26-115,L.y+26-115,230,230)}}}   /* in fog (or rain), the light blooms out round each lantern */
   c.globalAlpha=1;c.globalCompositeOperation='source-over';
   for(const p of puffs){const a=Math.min(1,p.life/p.max*1.6),q=1-p.life/p.max,R2=p.r*1.25;c.globalAlpha=a*.92;const im=puffImgs?puffImgs[p.v|0]||puffImg:puffImg;if(p.rot){c.save();c.translate(p.x,p.y);c.rotate(p.rot+q*.3*Math.sign(p.vx||1));c.drawImage(im,-R2,-R2,R2*2,R2*2);c.restore()}else c.drawImage(im,p.x-R2,p.y-R2,R2*2,R2*2)}c.globalAlpha=1;try{drawDawnWorld(c)}catch(e){}
   /* where a cat can go in: the dashed outline, now with a soft glow around it that breathes with the pulse. The balcony the held cat is
@@ -19076,6 +19476,8 @@ function draw(){
   drawPassiveFx(c);drawFaintStars(c);drawSickFx(c);drawFallingApples(c);drawBonk(c);if(!HUB){drawNestFx(c);drawSwarms(c);drawNetHints(c);drawLanternSpot(c);drawFireflyLures(c);drawCatFireflies(c);drawBooms(c);drawConfused(c);drawDisarmFx(c);drawPickFx(c);drawSpiritFx(c);drawRailFx(c);drawCurseFx(c);drawHaunters(c)}drawTreasureFlight(c);drawSparks(c);if(!HUB){drawLaserFx(c);drawPhantomFx(c);drawTutorialGuide(c);drawDepTips(c);drawLeadFx(c)}
   const t0=Math.floor(vx0/TILE)*TILE;
   for(let x=t0;x<vx1;x+=TILE){c.drawImage(yardTile,x,26,TILE+.5,200);if(isSec()){c.drawImage(yardTile,x,225.5,TILE+.5,200);c.drawImage(yardTile,x,425,TILE+.5,200)}c.drawImage(wallTile,x,-64,TILE+.5,64);c.drawImage(groundTile,x,0,TILE+.5,26)}
+  try{fogFront(c,vx0,vx1,HUB)}catch(e){}   // ground mist along the foot of the manor
+  try{wxWorld(c,vx0,vx1,HUB,NIGHT)}catch(e){}   // rain: splashes on the tiles and in the yard, drips off the awnings
   if(!HUB)for(const ct of cats)if(ct.escape)escTouches(ct);
   for(const ct of cats)if(ct.escape)drawEscaper(c,ct,z);
   if(!HUB){drawEscFireflies(c);drawEscBits(c)}
@@ -19085,7 +19487,8 @@ function draw(){
   c.globalAlpha=1;c.globalCompositeOperation='source-over';
   // ---- near road ----
   c.setTransform(dpr,0,0,dpr,0,0);renderRoad();const rt=roadTop();c.drawImage(roadC,0,rt,SW,RHv+UB);if(rt+RHv+UB<SHh){if(roadAvgK!==roadKey){roadAvgK=roadKey;try{const m=(roadAvgC||(roadAvgC=document.createElement('canvas'))).getContext('2d',{willReadFrequently:true});roadAvgC.width=roadAvgC.height=1;m.drawImage(roadC,0,roadC.height-4,roadC.width,4,0,0,1,1);const d=m.getImageData(0,0,1,1).data;roadAvg=`rgb(${d[0]},${d[1]},${d[2]})`}catch(e){roadAvg='#1a1612'}}c.fillStyle=roadAvg;c.fillRect(0,rt+RHv+UB-.5,SW,SHh-(rt+RHv+UB)+1)}   /* the road band is briefly taller than the road (leaving the editor, whose tray covered it): carry the road's bottom edge down to the screen's edge, so there's never a gap */ // road runs all the way to the screen edge
-  if(TOD&&NIGHT<.99){const d=1-NIGHT;c.save();c.globalCompositeOperation='soft-light';c.fillStyle=TOD.w>.05?`rgba(255,150,80,${.45*d*TOD.w})`:`rgba(255,240,210,${.42*d})`;c.fillRect(0,0,SW,SHh);c.restore()}   // day lightens the manor a touch, dusk and dawn warm it
+  try{fogRoad(c,rt)}catch(e){}try{wxRoad(c,rt,NIGHT)}catch(e){}   // rain: the wet road, ripples, the rain nearest us, the lightning's flash
+  if(TOD&&NIGHT<.99){const d=(1-NIGHT)*(1-.75*WX.ov);c.save();c.globalCompositeOperation='soft-light';c.fillStyle=TOD.w>.05?`rgba(255,150,80,${.45*d*TOD.w})`:`rgba(255,240,210,${.42*d})`;c.fillRect(0,0,SW,SHh);c.restore()}   // day lightens the manor a touch, dusk and dawn warm it
   try{drawDawnFx(c)}catch(e){}if(!HUB&&!introOn()){drawCardsPop(c);lpTick(c)}   /* during the intro's camera move the portraits aren't on screen yet */
   for(const ct of cats){if(!ct.ret)continue;const r=cardRect(ct.slot),k=1-Math.pow(1-ct.ret.t,3),tx=r.cx,ty=r.y+r.h*.85;
     c.globalAlpha=1-k*.8;drawCat(c,ct.ret.x+(tx-ct.ret.x)*k,ct.ret.y+(ty-ct.ret.y)*k,ct.ret.sz*(1-k*.5),1,ct,1,true);c.globalAlpha=1}
