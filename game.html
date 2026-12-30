@@ -4708,13 +4708,12 @@ function l5Fusuma(m,x,y,w){const X0=x+5,X1=x+w-5,Y0=y+34,Y1=y+104,FW=X1-X0,FH2=Y
   m.beginPath();m.rect(X0,Y0,FW,FH2);strokeOut(m,1.4)}
 function l5Goose(m,x,y){m.strokeStyle='rgba(238,228,198,.85)';m.lineWidth=1.2;m.beginPath();m.moveTo(x-4.2,y-1.2);m.quadraticCurveTo(x-2,y-3,x,y);m.quadraticCurveTo(x+2,y-3,x+4.2,y-1.2);m.stroke()}
 
-/* the tatami room: a tokonoma alcove with a hanging scroll, a round window or a hanging flower vase on one side wall, tatami with
+/* the tatami room: a tokonoma alcove with a hanging scroll, sometimes a flower vase hung on one side wall, tatami with
    indigo-and-gold borders. Nothing stands in the room: only what's built in or hung on the walls */
 function l5Toko(m,x,y,w){const Y0=y+34,TY=y+104,ax0=x+63,ax1=x+137,cx=(ax0+ax1)/2,side=R()<.5?-1:1,feat=R();
-  // a side wall: a round window, a hanging flower vase, or bare plaster
+  // a side wall: a hanging flower vase, or bare plaster
   const sx0=side<0?x+12:ax1+6,sx1=side<0?ax0-6:x+w-12,scx=(sx0+sx1)/2;
-  if(feat<.45)l5Maru(m,scx,y+64,17,R()<.6?-side:0);
-  else if(feat<.78)l5Kakebana(m,scx,y+44,R());
+  if(feat<.6)l5Kakebana(m,scx,y+44,R());
   // the alcove: deeper, a little darker, a soft light falling on the scroll
   let g=m.createLinearGradient(0,Y0,0,TY);g.addColorStop(0,'#10142f');g.addColorStop(1,'#181e48');m.fillStyle=g;m.fillRect(ax0,Y0,ax1-ax0,TY-Y0);l5Tex(m,'plaster',ax0,Y0,ax1-ax0,TY-Y0,.8);
   g=m.createLinearGradient(ax0,0,ax0+10,0);g.addColorStop(0,'rgba(2,2,10,.45)');g.addColorStop(1,'rgba(2,2,10,0)');m.fillStyle=g;m.fillRect(ax0,Y0,10,TY-Y0);
