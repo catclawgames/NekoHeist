@@ -15158,7 +15158,7 @@ async function deleteAccount(btn){const A=FB.mods.auth,u=FB.auth.currentUser;if(
   catch(e){if(e&&e.code==='auth/requires-recent-login'){btn.disabled=false;btn.textContent='Delete my account and data';toast('For safety, sign out and back in, then delete again');CLOUD_READY=true;return}}
   PROG_SWAP=true;try{const keep=new Set(['settings']);for(const k of Object.keys(localStorage))if(!keep.has(k))localStorage.removeItem(k)}catch(e){}toast('Account deleted');setTimeout(()=>location.reload(),900)}
 // ---- cloud save: progress follows the player's account across devices ----
-const CS_SKIP=k=>k==='roomLayout'||k.startsWith('ss_')||k.startsWith('firebase')||k.startsWith('__')||k==='_saveAt'||k==='_syncedHash'||k==='_syncUid';
+const CS_SKIP=k=>k==='roomLayout'||k.startsWith('ss_')||k.startsWith('firebase')||k.startsWith('__')||k==='_saveAt'||k==='_syncedHash'||k==='_syncUid'||k==='_rev';
 let CLOUD_READY=false,csDoc=null,csBusy=false;
 function csSnap(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&!CS_SKIP(k))o[k]=localStorage.getItem(k)}}catch(e){}return o}
 function csHash(o){const str=JSON.stringify(Object.keys(o).sort().map(k=>[k,o[k]]));let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+'_'+str.length}
@@ -15176,14 +15176,26 @@ function guardProgress(){try{if(LEAVING||PROG_SWAP||!(BEST>0||RANK>0))return;if(
   if(!localStorage.getItem('saveEpoch'))localStorage.setItem('saveEpoch',String(SAVE_EPOCH));saveProg();if(!((store.get('heistWins',0)|0)>0))store.set('heistWins',1);prog.set('firstRunDone',true)}catch(e){}}
 function freshGuest(){try{return BACKEND==='firebase'&&FB.auth&&FB.auth.currentUser&&FB.auth.currentUser.isAnonymous&&!hasWon()}catch(e){return false}}
 // an awaited save (used before signing out, so the last progress isn't lost when the sign-in goes away mid-upload)
-async function csSaveNow(){if(LEAVING||!CLOUD_READY||!csDoc||TEST_HEIST||REPLAY||freshGuest()||window.__OUTDATED)return;const o=csSnap(),at=Date.now();
-  try{await Promise.race([csDoc.set({data:o,at,v:1}),new Promise(r=>setTimeout(r,6000))])}catch(e){}}
+/* every save the account's cloud copy gets carries a revision number, one more than the last. Before writing, the device checks the
+   number on the server: if it's moved on since this device last synced, another device has saved progress in the meantime, and that
+   save is loaded here instead of being written over. (The account's save is the real one; this browser's copy only ever continues it) */
+const csRev=()=>localStorage.getItem('_syncUid')===MYID?(+localStorage.getItem('_rev')||0):-1;
+let csStaleAt=0;
+async function csWrite(o,h,quiet){const doc=csDoc,uid=MYID,mine=csRev();let cur=null;try{cur=await withTimeout(doc.get(),6000)}catch(e){return false}   /* (the revision this snapshot continues: read with it, not after the wait) */
+  if(doc!==csDoc||uid!==MYID||PROG_SWAP||csRev()!==mine)return false;   /* the account, or the save itself, changed while waiting: this snapshot is out of date */
+  const cd=cur&&cur.exists!==false&&(typeof cur.data==='function'?cur.data():cur.data),cr=cd&&cd.rev!=null?+cd.rev||0:null;
+  if(cd&&cd.data&&(cr!=null?cr>mine:mine<0)){if(!quiet)csStale(cd);return false}   /* another device got there first (signing out: just don't write) */
+  if(PROG_SWAP||csRev()!==mine)return false;const rev=Math.max(mine,cr||0)+1,at=Date.now();await doc.set({data:o,at,v:1,rev});
+  try{localStorage.setItem('_syncUid',uid);localStorage.setItem('_saveAt',String(at));localStorage.setItem('_syncedHash',h);localStorage.setItem('_rev',String(rev))}catch(e){}return true}
+/* the account's save moved on elsewhere: load it, at the next calm moment at home (the page reloads with it) */
+function csStale(cd){CLOUD_READY=false;csStaleAt=Date.now();netLog('save moved on elsewhere',{rev:cd.rev});const doc=csDoc,uid=MYID,go=()=>{if(doc!==csDoc||uid!==MYID||PROG_SWAP)return;if(MODE==='hub'&&!trans&&!modalOpen&&(!location.hash||location.hash==='#home')){SS.setItem('acctMsg','moved');applyCloudSave(cd,MYID);location.reload()}else setTimeout(go,1500)};go()}
+async function csSaveNow(){if(LEAVING||!CLOUD_READY||!csDoc||TEST_HEIST||REPLAY||freshGuest()||window.__OUTDATED)return;const o=csSnap();
+  try{await Promise.race([csWrite(o,csHash(o),true),new Promise(r=>setTimeout(r,6000))])}catch(e){}}
 function csPush(force){if(LEAVING||!CLOUD_READY||!csDoc||csBusy||TEST_HEIST||REPLAY||freshGuest()||window.__OUTDATED)return;guardProgress();   /* never upload a save that has lost the progress this page knows about */const o=csSnap(),h=csHash(o);if(!force&&h===localStorage.getItem('_syncedHash'))return;
-  const at=Date.now();csBusy=true;try{localStorage.setItem('_syncUid',MYID);localStorage.setItem('_saveAt',String(at));localStorage.setItem('_syncedHash',h)}catch(e){}
-  Promise.resolve(csDoc.set({data:o,at,v:1})).catch(()=>{try{localStorage.removeItem('_syncedHash')}catch(e){}}).finally(()=>{csBusy=false})}
+  csBusy=true;Promise.resolve(csWrite(o,h)).catch(()=>{}).finally(()=>{csBusy=false})}
 function applyCloudSave(cd,uid){PROG_SWAP=true;const local=csSnap();for(const k of Object.keys(local))localStorage.removeItem(k);
   for(const [k,v] of Object.entries(cd.data))if(typeof v==='string'&&!CS_SKIP(k))localStorage.setItem(k,v);
-  localStorage.setItem('_syncedHash',csHash(csSnap()));localStorage.setItem('_saveAt',String(+cd.at||0));localStorage.setItem('_syncUid',uid)}
+  localStorage.setItem('_syncedHash',csHash(csSnap()));localStorage.setItem('_saveAt',String(+cd.at||0));localStorage.setItem('_syncUid',uid);localStorage.setItem('_rev',String(+cd.rev||0))}
 async function cloudInit(db){try{csDoc=db.collection('data/users/'+MYID).doc('save');let snap=null,got=false;
     await Promise.race([(async()=>{snap=await csDoc.get();got=true})(),new Promise(r=>setTimeout(r,10000))]);
     if(!got){setTimeout(()=>cloudInit(db),15000);return}
@@ -15193,21 +15205,22 @@ async function cloudInit(db){try{csDoc=db.collection('data/users/'+MYID).doc('sa
     const cloud=ce===SAVE_EPOCH?cd:null;  // saves from before a reset are ignored (and overwritten)
     const local=csSnap(),lh=csHash(local),synced=localStorage.getItem('_syncUid')===MYID?localStorage.getItem('_syncedHash'):null,force=SS.getItem('forceCloud')==='1',lat=+localStorage.getItem('_saveAt')||0,canApply=MODE==='hub'&&(!location.hash||location.hash==='#home')&&!trans;
     let useCloud=false;SS.removeItem('forceCloud');
-    if(cloud){if(!synced){// first sync on this device: keep whichever save has gone further
-        const num=(o,k)=>{try{return +JSON.parse(o[k])||0}catch(e){return 0}},hasLocal='rank' in local;
-        useCloud=!hasLocal||num(cloud.data,'bestRank')>num(local,'bestRank')||(num(cloud.data,'bestRank')===num(local,'bestRank')&&num(cloud.data,'coins')>=num(local,'coins'))}
-      else useCloud=lh===synced&&(+cloud.at||0)>lat;if(force)useCloud=true}
+    /* the account's own save always comes first. On a browser that hasn't synced with this account before, it's loaded whatever this
+       browser holds (that could be another account's or a guest's). On one that has, it's loaded if another device has saved since this one
+       last did (its revision has moved on), even if this browser has changes of its own the server hasn't seen: those are dropped rather
+       than written over newer progress. Only when nothing has been saved elsewhere does this browser's copy carry on (and get uploaded) */
+    if(cloud){const mine=csRev();useCloud=mine<0||(cloud.rev!=null?(+cloud.rev||0)>mine:(+cloud.at||0)>lat);if(force)useCloud=true}
     // the account's save should be loaded but the scene is busy (e.g. the "returning home" transition right after a reload): wait and try
     // again. Previously this marked the device as synced without loading anything, and the next autosave overwrote the account's save
     if(useCloud&&!canApply&&csHash(cloud.data)!==lh){if(force)SS.setItem('forceCloud','1');setTimeout(()=>cloudInit(db),1200);return}
     if(useCloud&&canApply&&csHash(cloud.data)!==lh){PROG_SWAP=true;SS.setItem('acctMsg',SS.getItem('acctMsg')==='in'?'loaded':'');try{for(const k of Object.keys(local))localStorage.removeItem(k);for(const [k,v] of Object.entries(cloud.data))if(typeof v==='string'&&!CS_SKIP(k))localStorage.setItem(k,v);
-        localStorage.setItem('_syncedHash',csHash(csSnap()));localStorage.setItem('_saveAt',String(+cloud.at||0));localStorage.setItem('_syncUid',MYID)}catch(e){}
+        localStorage.setItem('_syncedHash',csHash(csSnap()));localStorage.setItem('_saveAt',String(+cloud.at||0));localStorage.setItem('_syncUid',MYID);localStorage.setItem('_rev',String(+cloud.rev||0))}catch(e){}
       location.reload();return}
-    if(useCloud){try{localStorage.setItem('_syncUid',MYID);localStorage.setItem('_syncedHash',lh);localStorage.setItem('_saveAt',String(+cloud.at||0))}catch(e){}}
+    if(useCloud){try{localStorage.setItem('_syncUid',MYID);localStorage.setItem('_syncedHash',lh);localStorage.setItem('_saveAt',String(+cloud.at||0));localStorage.setItem('_rev',String(+cloud.rev||0))}catch(e){}}
     CLOUD_READY=true;publishBase();if(!cloud||!useCloud)csPush(true);
     applyQuitPenalty();
     if(MODE==='hub'&&!REPLAY){BOOT.raids=true;Promise.resolve(loadRaids()).finally(()=>{BOOT.raids=false});loadGrants()}   // only now: raid rank changes are applied against this account's own list of already-seen raids
-    {const m=SS.getItem('acctMsg');SS.removeItem('acctMsg');if(m==='loaded')toast('Signed in · your saved progress is loaded');else if(m==='in')toast(cloud?'Signed in':'Signed in · your progress is now saved to this account');else if(m==='out')toast('Signed out · playing as a guest')}
+    {const m=SS.getItem('acctMsg');SS.removeItem('acctMsg');if(m==='loaded')toast('Signed in · your saved progress is loaded');else if(m==='moved')toast('Your progress from another device is loaded');else if(m==='in')toast(cloud?'Signed in':'Signed in · your progress is now saved to this account');else if(m==='out')toast('Signed out · playing as a guest')}
   }catch(e){applyQuitPenalty()}}
 setInterval(()=>csPush(false),5000);
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')csPush(false)});addEventListener('pagehide',()=>csPush(false));
@@ -15331,6 +15344,7 @@ function manorAway(d,now=Date.now()){return !d||(+d.updated||0)<now-MM_AWAY_DAYS
 /* finding someone to rob. Each scene is a fresh page, so right after coming home the connection is still coming back: wait for it (up to 8s)
    instead of giving up at once, and give the whole search one more go if it fails for any reason other than an out-of-date copy */
 async function findOpponent(){if(!(ONLINE&&MYID))await withTimeout(ensureOnline(),8000).catch(()=>{});
+  if(ONLINE&&MYID&&!CLOUD_READY){const t0=Date.now();while(!CLOUD_READY&&Date.now()-t0<7000)await new Promise(r=>setTimeout(r,200))}   /* the account's save is checked before anything is played on top of it */
   try{return await pickOpponent()}catch(e){if(window.__OUTDATED||!(ONLINE&&MYID))throw e;await new Promise(r=>setTimeout(r,400));return pickOpponent()}}
 const mmRows=async q=>{const snap=await q.get();const docs=snap.docs||snap||[];return docs.map(d=>({id:d.id,data:typeof d.data==='function'?d.data():d.data}))};
 const soft=(p,ms,v)=>withTimeout(p,ms).catch(()=>v);   /* the optional lookups: slow or failed ones just count as 'nothing found' */
