@@ -185,7 +185,8 @@ window.NEKO_FIREBASE = null;
   #panel .fcBub{position:relative;display:flex;align-items:center;gap:7px;margin:10px 0 0;padding:7px 10px;border-radius:12px;background:#f3e2b8;color:#2a1c10;border:2px solid #17120e;font:800 12.5px NekoBaloo,system-ui;box-shadow:0 2px 0 #17120e}
   #panel .fcBub::before{content:'';position:absolute;left:22px;top:-9px;border:7px solid transparent;border-bottom:8px solid #17120e;border-top:0}#panel .fcBub::after{content:'';position:absolute;left:24px;top:-5.5px;border:5px solid transparent;border-bottom:6px solid #f3e2b8;border-top:0}
   #panel .fcBub.hot{background:#ffe1d6}#panel .fcBub.hot::after{border-bottom-color:#ffe1d6}
-  #panel .fcBub .tx{flex:1;min-width:0}#panel .fcBub .ago{flex:none;font:800 10.5px NekoBaloo,system-ui;color:#7a5a32;background:rgba(0,0,0,.08);border-radius:8px;padding:2px 6px}
+  #panel .fcBub .tx{flex:1;min-width:0}
+  #panel .fcB.closed{background:linear-gradient(#a3a8b1,#7c818b 55%,#686d77)!important;color:#f1f2f5!important;opacity:1!important;animation:none!important;cursor:default}   /* a friend's manor that's out of the pool */#panel .fcBub .ago{flex:none;font:800 10.5px NekoBaloo,system-ui;color:#7a5a32;background:rgba(0,0,0,.08);border-radius:8px;padding:2px 6px}
   #panel .fcBub .fIc svg{width:22px;height:22px}
   #panel .fcSticker{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;margin:-16px -4px -14px 2px;transform:rotate(9deg);animation:stIn .5s cubic-bezier(.2,1.7,.4,1) both,stWig 2.6s ease-in-out .6s infinite}
   #panel .fcSticker .em{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#fff;border:2.5px solid #17120e;box-shadow:0 3px 0 #17120e,inset 0 -3px 0 rgba(0,0,0,.08);font-size:23px;line-height:1}
@@ -239,7 +240,7 @@ window.NEKO_FIREBASE = null;
   #endScreen .card.win .reveal{min-height:150px}
   #endScreen .chestBox{position:relative;cursor:pointer}#profBtn.nudge{position:relative}#profBtn.nudge::after{content:'';position:absolute;top:4px;left:56px;width:14px;height:14px;border-radius:50%;background:#e8483c;border:2.5px solid #17120e;animation:pulse 1s infinite alternate}
   #endScreen .rankNote{font:700 11.5px NekoBaloo,system-ui;color:#f3e2b8;opacity:.75;text-align:center;margin:4px 0 2px}
-  #endScreen .chestBox canvas{width:200px;height:240px;display:block;margin:-47px auto;pointer-events:none}#endScreen h2,#endScreen .sub2,#endScreen .tapHint,#endScreen .reveal,#endScreen .row{position:relative}
+  #endScreen .chestBox canvas{width:300px;height:240px;display:block;margin:-47px calc(50% - 150px);pointer-events:none}#endScreen h2,#endScreen .sub2,#endScreen .tapHint,#endScreen .reveal,#endScreen .row{position:relative}
   #endScreen .tapHint{font:800 13px NekoBaloo,system-ui;color:#ffd45a;animation:pulse 1s infinite alternate}
   @keyframes pulse{from{opacity:.5;transform:scale(.96)}to{opacity:1;transform:scale(1.04)}}
   /* "No cats lost!" bonus: a little stamp under the gold on a clean win */
@@ -985,7 +986,7 @@ html[data-lg="5"] #evBtn.gold{--evw:linear-gradient(#40375c,#201b34);--evl:rgba(
   #catInfo.trapInfo canvas{background:rgba(190,220,255,.06);border:2px dashed rgba(190,220,255,.7);border-radius:6px;box-shadow:none}
   #catInfo.trapInfo h2{color:#fff;text-shadow:0 3px 0 #0d1a2e}#catInfo.trapInfo .sub{color:#9fc4ee;opacity:1}#catInfo.trapInfo .bio{color:#d3e3f8}
   #catInfo.trapInfo .skill{background:rgba(10,25,50,.45);border:2px solid rgba(190,220,255,.65);box-shadow:inset 0 0 0 3px rgba(10,25,50,.5)}
-  #catInfo.trapInfo .sk-head b{color:#fff}#catInfo.trapInfo .tag{background:#e8a33a;color:#2a1c10}
+  #catInfo.trapInfo .sk-head b{color:#fff}#catInfo.trapInfo .tag{background:#e8a33a;color:#2a1c10;display:inline-flex;align-items:center;padding:3px 8px 3px 0;margin-left:auto;border:2px solid #17120e;box-shadow:0 2px 0 #17120e}#catInfo.trapInfo .tag .tcost{flex:none;width:25px;height:28px;margin:-8px 4px -8px -12px;box-sizing:border-box;padding-bottom:4px;display:flex;align-items:center;justify-content:center;font:900 13px NekoBaloo,system-ui;font-style:normal;letter-spacing:0;color:#2a1c10;line-height:1;font-variant-numeric:tabular-nums;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 27 30'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe68a'/%3E%3Cstop offset='1' stop-color='%23e8a520'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M13.5 1.5 L25 5.5 V14 C25 21.5 19.5 26 13.5 28.5 C7.5 26 2 21.5 2 14 V5.5 Z' fill='url(%23g)' stroke='%2317120e' stroke-width='2.6' stroke-linejoin='round'/%3E%3Cpath d='M6 7.6 L13.5 4.6 L21 7.6' fill='none' stroke='%23fff6cf' stroke-width='1.6' stroke-linecap='round' opacity='.85'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 1.5px 0 #17120e)}
   /* ---- a guard dog's details: a kennel record on a plank of hinoki, the dog framed in dark wood over tatami, a red 番犬 (guard dog) seal, the duty note on a washi slip ---- */
   #catInfo.dogInfo .card{background:repeating-linear-gradient(90deg,rgba(130,78,30,.08) 0 1px,transparent 1px 7px),repeating-linear-gradient(90deg,rgba(255,240,205,.07) 0 2px,transparent 2px 19px),
       radial-gradient(ellipse 60% 6px at 30% 22%,rgba(120,70,25,.15),transparent),radial-gradient(ellipse 50% 5px at 70% 64%,rgba(120,70,25,.13),transparent),radial-gradient(ellipse 40% 4px at 40% 86%,rgba(120,70,25,.12),transparent),linear-gradient(#e2b77a,#c48c52);
@@ -1012,6 +1013,28 @@ html[data-lg="5"] #evBtn.gold{--evw:linear-gradient(#40375c,#201b34);--evl:rgba(
   #catInfo .arrests em b{color:#3a1c08}
   #catInfo:not(.dogInfo) .arrests{display:none!important}
   /* ---- a calling card left by a break-in: heavy cream card with a gilt hairline, pinned by a kunai, sealed in red wax ---- */
+  /* the Crow Post: a letter unknotted and flattened out, the crow's feather tucked into its corner */
+  #crowMail{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 45%,rgba(16,18,40,.5),rgba(6,8,20,.74));z-index:12;padding:26px 22px;overflow-y:auto}
+  #crowMail .cm{position:relative;margin:auto;width:min(318px,100%);transform:rotate(-1.4deg);animation:cmOpen .7s cubic-bezier(.25,1.15,.35,1) both}
+  #crowMail.closing .cm{animation:cmFold .3s cubic-bezier(.5,0,.8,.4) both}
+  @keyframes cmOpen{0%{transform:rotate(-14deg) scale(.1,.07);opacity:0}18%{opacity:1}40%{transform:rotate(-6deg) scale(.16,1.02)}72%{transform:rotate(-.6deg) scale(1.03,.99)}100%{transform:rotate(-1.4deg) scale(1)}}   /* the strip unrolls its length first, then opens out sideways */
+  @keyframes cmFold{0%{transform:rotate(-1.4deg) scale(1);opacity:1}55%{transform:rotate(-5deg) scale(.16,1);opacity:1}100%{transform:rotate(-12deg) scale(.1,.06);opacity:0}}
+  #crowMail .pp{position:relative;padding:30px 40px 50px 24px;color:#2b2018;font-family:NekoBaloo,system-ui,-apple-system,sans-serif;min-height:250px}
+  #crowMail .pp canvas{position:absolute;left:-16px;top:-16px;pointer-events:none}
+  #crowMail .pp>div{position:relative}
+  #crowMail .kj{position:absolute!important;right:12px;top:84px;writing-mode:vertical-rl;font:900 17px/1 NekoBaloo,system-ui;letter-spacing:6px;color:rgba(184,52,36,.5)}
+  #crowMail .eb{font:900 10px NekoBaloo,system-ui;letter-spacing:2.6px;text-transform:uppercase;color:#a83224;margin:6px 0 1px 30px}
+  #crowMail .route{font:700 italic 11px/1.3 NekoBaloo,system-ui;color:rgba(80,60,40,.62);margin:0 0 12px 30px}
+  #crowMail .greet{font:900 15.5px/1.25 NekoBaloo,system-ui;color:#22170f;margin-bottom:6px}
+  #crowMail .body{font:600 14.5px/1.5 NekoBaloo,system-ui;color:#2b2018}
+  #crowMail .body p{margin:0 0 9px}#crowMail .body b{font-weight:900;color:#8c2a1e}
+  #crowMail[data-via=rain] .body{text-shadow:0 0 1.4px rgba(40,34,60,.35)}   /* the ink's run a little in the rain */
+  #crowMail .from{margin-top:12px;text-align:right;font:800 italic 13.5px NekoBaloo,system-ui;color:#5a4128}
+  #crowMail .feather{position:absolute;right:-12px;top:-30px;width:46px;height:96px;transform:rotate(24deg);pointer-events:none;filter:drop-shadow(0 3px 0 rgba(23,18,14,.35));
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 96'%3E%3Cpath d='M23 94 C20 70 8 52 10 30 C11 16 18 6 24 2 C30 12 35 26 34 44 C33 62 26 76 23 94 Z' fill='%231c1e28' stroke='%2317120e' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M23 92 C23 66 22 34 24 6' fill='none' stroke='%23a8b8e0' stroke-width='1.4' stroke-linecap='round' opacity='.6'/%3E%3Cpath d='M23 70 L14 60 M23 58 L12 46 M23 46 L13 33 M24 34 L16 22 M23 64 L31 54 M23 52 L32 40 M24 40 L32 28 M24 28 L29 18' stroke='%236f84c0' stroke-width='1' stroke-linecap='round' opacity='.45'/%3E%3Cpath d='M12 42 l-5 2 M13 54 l-5 3' stroke='%2317120e' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
+  #crowMail .foot{display:flex;justify-content:center;margin-top:18px}
+  #crowMail .fold{font:900 14px NekoBaloo,system-ui;color:#f3e2b8;background:linear-gradient(#3a2a40,#241a2c);border:2.5px solid #17120e;border-radius:12px;padding:8px 20px;box-shadow:0 4px 0 #17120e;cursor:pointer;letter-spacing:.4px}
+  #crowMail .fold:active{transform:translateY(2px);box-shadow:0 2px 0 #17120e}
   #brkCard{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(8,10,24,.58);z-index:12;padding:20px}
   #brkCard .card{position:relative;width:min(300px,100%);box-sizing:border-box;padding:30px 20px 18px;text-align:center;color:#2a1c10;font-family:NekoBaloo,system-ui,-apple-system,sans-serif;transform:rotate(-1.6deg);
     background:radial-gradient(circle at 30% 40%,rgba(150,110,50,.08) 1px,transparent 1.6px) 0 0/15px 13px,radial-gradient(ellipse at 50% 0%,#fffaf0,transparent 70%),linear-gradient(#f9f1df,#ecdcbb);
@@ -1590,9 +1613,16 @@ html[data-lg="5"] #evBtn.gold{--evw:linear-gradient(#40375c,#201b34);--evl:rgba(
   :is(#panel[data-k=log],#handbook) .wp .btn{margin:0;padding:5px 11px;font-size:12.5px}
   :is(#panel[data-k=log],#handbook) .wp .stamp{position:absolute;left:50%;top:50%;z-index:2;transform:translate(-50%,-50%) rotate(-13deg);padding:3px 9px 1px;border:3px solid currentColor;border-radius:7px;box-shadow:inset 0 0 0 1.5px rgba(255,248,235,.75),inset 0 0 0 3.5px currentColor;
     font:900 19px/1.15 NekoBaloo,system-ui;font-style:normal;letter-spacing:2px;white-space:nowrap;opacity:.9;mix-blend-mode:multiply;pointer-events:none;background:rgba(255,246,236,.18)}
-  :is(#panel[data-k=log],#handbook) .wp .stamp.s-avenged{color:#c22e2a}:is(#panel[data-k=log],#handbook) .wp .stamp.s-caught{color:#23834a}:is(#panel[data-k=log],#handbook) .wp .stamp.s-slow{color:#3b56a8;font-size:17px}
+  :is(#panel[data-k=log],#handbook) .wp .stamp.s-avenged{color:#c22e2a}:is(#panel[data-k=log],#handbook) .wp .stamp.s-caught{color:#23834a}:is(#panel[data-k=log],#handbook) .wp .stamp.s-slow{color:#3b56a8;font-size:17px}:is(#panel[data-k=log],#handbook) .wp .stamp.s-closed{color:#5d6470;font-size:16px}:is(#panel[data-k=log],#handbook) .wp .btn:disabled{filter:grayscale(1);opacity:.5}
   :is(#panel[data-k=log],#handbook) .wp .newTag{position:absolute;left:-7px;top:10px;z-index:3;transform:rotate(-14deg);padding:1px 6px;border:2px solid #17120e;border-radius:5px;background:#e2483c;color:#fff;font:900 10px/1.3 NekoBaloo,system-ui;font-style:normal;letter-spacing:.8px;box-shadow:0 2px 0 #17120e}
   /* and the same board, in miniature, in the handbook */
+  /* a failed break-in isn't a wanted poster: it's a record card on file. Cooler ruled card stock, a bulldog clip instead of a pin,
+     FOILED in green ink, and a mugshot height chart behind the crew. Same size as the posters */
+  :is(#panel[data-k=log],#handbook) .wp.held{background:repeating-linear-gradient(transparent 0 15px,rgba(70,110,150,.16) 15px 16px),radial-gradient(ellipse at 85% 90%,rgba(120,140,110,.22),transparent 55%),linear-gradient(#f1f3ea,#dce2d2);border-radius:4px}
+  :is(#panel[data-k=log],#handbook) .wp.held .pin{top:-8px;width:34px;height:11px;margin-left:-17px;border-radius:3px 3px 5px 5px;border:2px solid #17120e;background:linear-gradient(#5b6270,#23272f 60%,#3a404c);box-shadow:0 2px 0 rgba(0,0,0,.4)}
+  :is(#panel[data-k=log],#handbook) .wp.held .pin::after{content:'';position:absolute;left:5px;right:5px;top:-7px;height:7px;border:2px solid #9aa3b2;border-bottom:0;border-radius:6px 6px 0 0}
+  :is(#panel[data-k=log],#handbook) .wp.held .wh{color:#1f5a36;border-color:#1f5a36}
+  :is(#panel[data-k=log],#handbook) .wp.held b{color:#1d2a24}:is(#panel[data-k=log],#handbook) .wp.held small{color:#5d6b62}
   #handbook .hb-wb{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 4px;padding:16px 10px 10px;border:2.5px solid #17120e;border-radius:12px;box-shadow:0 3px 0 #17120e,inset 0 3px 8px rgba(0,0,0,.45);
     background:repeating-linear-gradient(90deg,rgba(20,10,4,.34) 0 2px,rgba(255,220,170,.07) 2px 3px,transparent 3px 46px),linear-gradient(#6e4828,#4b301a)}
   #handbook .wp .btn{display:inline-block;padding:3px 9px;border:2px solid #17120e;border-radius:9px;background:linear-gradient(#fff1b8,#ffd45a 45%,#f0aa33);color:#2a1c10;font:900 11.5px/1.3 NekoBaloo,system-ui;box-shadow:0 2px 0 #17120e}
@@ -2401,7 +2431,7 @@ html[data-lg="5"] #evBtn.gold{--evw:linear-gradient(#40375c,#201b34);--evl:rgba(
   <h2></h2><div class="sub"></div><p class="bio"></p><div class="skill"><div class="sk-head"><span class="badge"></span><b></b><span class="tag"></span></div><p></p></div></div></div>
 <div id="vaultUp"><div class="card"><i class="vfit"></i><i class="vlock"></i><div class="bal vbal"></div><button class="x" aria-label="Close">✕</button><h2>Your Vault</h2><div class="sub">Upgrades are visual</div><div class="vprev"><button class="prev" aria-label="Previous design">◀</button><div class="vwin"><canvas width="440" height="320"></canvas></div><button class="next" aria-label="Next design">▶</button></div><div class="vname"></div><div class="vnum"></div><div class="dots"></div><button class="vbuy"></button><div class="vstate"></div></div></div>
 <div id="teamPick"><div class="card"><button class="x" aria-label="Close">✕</button><div class="tpLabel"><h2>The crew</h2></div><div class="sub">Pin up to 3 cats for the next job · <span class="count"></span></div><div class="board"><svg class="string"></svg><div class="grid"></div></div><button class="done">Lock in the crew</button></div></div>
-<div id="endScreen"><div class="card"><div class="ebal"></div><h2></h2><p class="sub2"></p><div class="chestBox"><canvas width="300" height="360"></canvas><div class="tapHint">Tap to open</div></div><div class="reveal"></div><div class="row"></div></div></div>
+<div id="endScreen"><div class="card"><div class="ebal"></div><h2></h2><p class="sub2"></p><div class="chestBox"><canvas width="450" height="360"></canvas><div class="tapHint">Tap to open</div></div><div class="reveal"></div><div class="row"></div></div></div>
 <div id="leagueUp"></div>
 <div id="wardrobe" aria-hidden="true"><canvas class="wd-stage"></canvas>
   <div class="wd-top"><div class="bal"></div><div class="wd-sign">Wardrobe<i>衣</i></div><button class="x" aria-label="Close">✕</button></div>
@@ -2919,6 +2949,10 @@ const SFX_FACTORY=()=>{const sr=Math.random.bind(Math);let ac=null,master,sfxG,m
       noise(.018,{vol:.07,f:1700,q:2,att:.001});tone(620,.05,{type:'triangle',vol:.04,f2:420,att:.002});
       tone(3300,.14,{type:'sine',vol:.022,at:.012,att:.002,rev:.25});tone(4950,.09,{type:'sine',vol:.01,at:.014,att:.002});
       noise(.13,{vol:.05,f:2600,f2:5400,q:.7,at:.1,att:.03});noise(.1,{vol:.032,f:900,type:'lowpass',at:.21,att:.01,fade:1.5})},
+    mailOpen(){ /* a letter from the Crow Post: the cord slipping loose, then the washi strip unfolding, once along, once across */
+      noise(.06,{vol:.032,f:3800,f2:2600,q:1.2,att:.004});tone(1900,.05,{type:'sine',vol:.011,f2:1500,att:.002,at:.01});
+      noise(.16,{vol:.042,f:1400,f2:3200,q:.6,at:.16,att:.04,fade:1.4});noise(.18,{vol:.038,f:1100,f2:2600,q:.6,at:.38,att:.05,fade:1.6});noise(.12,{vol:.024,f:700,type:'lowpass',at:.56,att:.02,fade:1.5})},
+    mailFold(){noise(.12,{vol:.032,f:2200,f2:1200,q:.6,att:.02,fade:1.4});noise(.1,{vol:.026,f:1600,f2:900,q:.6,at:.13,att:.02,fade:1.4})},   /* folding it back up */
     itemPick(){ /* picking up an item to look at it (shop goods, traps in the panel): a crisp wooden tock, a soft card-flip swish and a small bright two-note chime */
       noise(.03,{vol:.26,f:1900,q:2.4,att:.001});tone(780,.07,{type:'triangle',vol:.14,f2:620,att:.001});
       noise(.09,{vol:.05,f:3200,q:.7,at:.015,f2:5200,att:.01});
@@ -12929,7 +12963,7 @@ const HB_CH=[
     {h:'The Defense log'},
     'The newspaper button at the top of the home screen opens your <b>Defense log</b>: a board with a wanted poster for every raid, showing the thief\'s crew and the rank it was worth. Thieves who got away stay <b>WANTED</b> until you get your revenge, then they\'re stamped <b>AVENGED</b>. The ones your manor stopped are stamped <b>CAUGHT</b>, or <b>TOO SLOW</b> if dawn chased them off. Tap <b>Watch</b> to see a raid play out.',
     {el:()=>{const f=hbE('div'),b=hbE('div','hb-wb');for(const [nm,st,team,rk,mood] of [['Kaze','Got caught · 3h ago',['Kumo','Mochi'],'+11','caught'],['Tama','Robbed you · 1d ago',['Shadow','Hana','Kagi'],'−9','wanted']]){
-      const p=hbE('div','wp '+(mood==='wanted'?'lost':'held'),`<i class="pin"></i><div class="wh">WANTED</div><canvas class="wc" width="1" height="1"></canvas><b>${nm}</b><small>${st}</small><div class="wf"><span class="rk">${rk}</span><span class="btn">Watch</span></div>`+(mood==='caught'?'<i class="stamp s-caught">CAUGHT</i>':''));
+      const p=hbE('div','wp '+(mood==='wanted'?'lost':'held'),`<i class="pin"></i><div class="wh">${mood==='wanted'?'WANTED':'FOILED'}</div><canvas class="wc" width="1" height="1"></canvas><b>${nm}</b><small>${st}</small><div class="wf"><span class="rk">${rk}</span><span class="btn">Watch</span></div>`+(mood==='caught'?'<i class="stamp s-caught">CAUGHT</i>':''));
       p.style.setProperty('--rt',mood==='caught'?'-1.4deg':'1.2deg');wpPortrait(p.querySelector('canvas'),{team},mood);b.appendChild(p)}
       f.appendChild(b);f.appendChild(hbE('div','hb-cap','How the Defense log looks: a poster for every thief, stamped once they\'re dealt with.'));return f}},
     'Holding off a stronger thief earns more rank. Being robbed by a weaker one costs more.']},
@@ -13447,6 +13481,207 @@ function openBrkCard(B){if(!brkEl){brkEl=document.createElement('div');brkEl.id=
     try{SS.setItem('replay',JSON.stringify({dt:r.dt||1/60,tl:+r.tl||0,gv:+r.gv||0,seed:r.seed,ev:raidEvents(r),team:r.team||[],wear:r.wear||null,base:cleanBase(r.base),name:B.name,win:r.win,drank:typeof r.drank==='number'?r.drank:RANK}))}catch(e){return}trans={t:0,phase:'close',retry:true,replay:true}};
   el.querySelector('.sweep').onclick=()=>{el._close();brkSweep(B)};
   modalOpen=true;el.style.display='flex';const card=el.querySelector('.card');card.style.animation='none';void card.offsetWidth;card.style.animation='';sfx('cardOpen')}
+/* ============ THE CROW POST ============
+   落とし文, "dropped letters": in old Edo, anonymous letters left where the right person would find them. Here they come by night crow:
+   one lands on your eave, leaves a letter knotted in the old way (musubi-bumi: folded into a strip and tied, which makes a little
+   pentagon of a knot) hanging from a red-and-white cord with one of its feathers tucked in as the post's mark, and is gone. Nobody signs
+   them. Each one shows what it came through on its way over the rooftops (rain, snow, the river flats, the lanterns of the Phantom
+   quarter, the blossoms), and every one is sealed with the three-legged crow in its sun.
+   Letters: CROW_MAIL below (shipped with the game), plus any 'events' document of type 'mail' (sent from the Firebase console, no update needed):
+     {id, at (when it can arrive), end (default a week later), to: 'all' or [leagues], via, greet, body, from}
+     via: 'rain' | 'snow' | 'mud' | 'ember' | 'blossom' | 'wind' | 'moon'.  greet/body/from may use {name} and {league}.  **bold** in the body.
+   One letter hangs at a time: the oldest you haven't read, else the newest you have (tap it again to re-read). The next arrives by crow
+   once you've read the last. */
+const CROW_MAIL=[];
+const MAIL_LIFE=7*864e5,MAIL_VIA={rain:'through the rain',snow:'through the snow',mud:'over the river flats',ember:'past the lanterns of the Phantom quarter',blossom:'under the blossoms',wind:'on a gale',moon:'by moonlight'};
+const MAIL={cur:null,dl:null,popT:null,homeAt:performance.now(),next:0,lastAt:0};
+function mailHash(s){let h=2166136261;for(const ch of String(s)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function mailFill(t){return String(t||'').replace(/\{name(?:\|([^}]*))?\}/g,(a,fb)=>PNAME||fb||'thief').replace(/\{league\}/g,LEAGUE.name)}   /* {name|fallback}: what to say when they haven't named themselves */
+function mailAll(){const db=store.get('__mail',null),L=[...CROW_MAIL,...(window.CROW_MAIL_DEV||[]),...(db&&Array.isArray(db.list)?db.list:[]),...(prog.get('mailLocal',[])||[])],seen=new Set(),out=[];
+  for(const m of L){if(!m||!m.id||typeof m.body!=='string'||seen.has(m.id))continue;seen.add(m.id);out.push(m)}return out}
+function mailList(){const now=Date.now();return mailAll().filter(m=>{const at=+m.at||0,end=+m.end||at+MAIL_LIFE;if(at>now||now>=end)return false;const to=m.to;return to==null||to==='all'||(Array.isArray(to)?to.map(Number).includes(LEAGUE.n):+to===LEAGUE.n)}).sort((a,b)=>(+a.at||0)-(+b.at||0))}
+/* the letter hanging now: the oldest delivered one you haven't read, else the newest you have */
+function mailPick(){const L=mailList(),came=new Set(prog.get('mailCame',[])||[]),read=new Set(prog.get('mailRead',[])||[]),here=L.filter(m=>came.has(m.id));
+  return{cur:here.find(m=>!read.has(m.id))||here[here.length-1]||null,pend:L.filter(m=>!came.has(m.id)),unread:here.some(m=>!read.has(m.id))}}
+const MAIL_X=()=>cellX0(1)+150,MAIL_Y=()=>ROOF_YB+17;   /* hung from the beam under the eave, over the first room: close to where burglars leave their cards */
+function mailCanDeliver(){try{return MODE==='hub'&&!modalOpen&&!titleCovers&&!trans&&!isSec()&&!hubIntro&&!brkEcho&&!(panel&&panel.style.display==='flex')&&performance.now()-MAIL.homeAt>2600&&!document.hidden}catch(e){return false}}
+/* a crow brings it: it flies in to the eave just above the hook, and as it lands the letter is hanging there. A soft caw, a moment's
+   look round, and it's off over the rooftops. With no birds about (the bird layer not running) the letter just appears with a flutter */
+function mailDeliver(m){const X=MAIL_X(),k=typeof BRD_SP!=='undefined'&&BRD_SP.karasu;MAIL.dl={m,t:0,b:null};
+  try{if(k&&BRD.t-BRD.drawnAt<.5){const p={k:'eave',x0:X+20,x1:X+20,y:()=>ROOF_YB-13.5,roof:1},e=brdExit(X+20,ROOF_YB-14,brdR()<.5?0:1,false),b=brdNew(k,e[0],e[1]);
+    b.mail=1;b.flock=0;b.tgt={p,x:X+20};brdFly(b,X+20,p.y(X+20),'in');MAIL.dl.b=b}}catch(e){MAIL.dl.b=null}}
+function mailDrop(){const D=MAIL.dl;if(!D||D.dropped)return;D.dropped=true;const came=prog.get('mailCame',[])||[];if(!came.includes(D.m.id))prog.set('mailCame',[...came,D.m.id].slice(-80));
+  MAIL.popT=T;MAIL.cur=D.m;const X=MAIL_X(),Y=MAIL_Y();try{brkPuff(X,Y+26,4,0)}catch(e){}
+  try{for(let i=0;i<2;i++)BRD.feath.push({x:X+brdRg(-6,14),y:Y-6,t:-i*.15,vx:brdRg(-14,14),r:brdRg(0,6),col:'#2a2c38',s:1.1})}catch(e){}
+  const b=D.b;if(b&&BRD.list.includes(b)){try{if(brdSnd(b,b.k.call,2)){const a={k:'call',t:0,syl:BRD_SYL.karasu(2)};const e=a.syl[a.syl.length-1];a.d=e[0]+e[1]+.25;b.a=a}}catch(e){}b.stay=brdRg(1.1,1.8);b.wait=9}
+  else try{sfx('tap')}catch(e){}
+  MAIL.dl=null}
+function mailTick(){if(MODE!=='hub')return;const now=performance.now();
+  if(MAIL.dl){const D=MAIL.dl,b=D.b;D.t+=Math.min(.05,_dt||.016);
+    if(!b||!BRD.list.includes(b)||D.t>9||b.st==='land'||b.st==='perch'||(b.st==='in'&&b.fl&&b.fl.t>=b.fl.d-.05))mailDrop();return}
+  if(now<MAIL.next)return;MAIL.next=now+700;if(now>(MAIL.autoAt||0)){MAIL.autoAt=now+5000;try{mailAuto()}catch(e){}}const S=mailPick();MAIL.cur=S.cur;
+  if(S.pend.length&&!S.unread&&mailCanDeliver()&&now-MAIL.lastAt>4000){MAIL.lastAt=now;mailDeliver(S.pend[0])}}
+/* the letter on its cord: a red-and-white mizuhiki cord from a nail, the knotted strip (the pentagon knot with its two tails), the
+   crow's feather tucked through, and what the weather did to it. It sways a little; it swings when it's just been hung */
+function mailLetter(c,m,read){const X=MAIL_X(),Y=MAIL_Y(),via=m.via||'moon',pop=MAIL.popT!=null&&T-MAIL.popT<2.6?T-MAIL.popT:null,S=1.6;
+  let th=(Math.sin(T*1.25+.3)*.07+Math.sin(T*.53)*.05)*(via==='wind'?1.9:1);if(pop!=null)th+=.5*Math.exp(-pop*2.1)*Math.sin(pop*6.5);
+  c.save();c.translate(X,Y);c.fillStyle=OUT;c.beginPath();c.arc(0,0,2.2,0,7);c.fill();c.fillStyle='#8a8f99';c.beginPath();c.arc(-.5,-.6,1,0,7);c.fill();   /* the nail */
+  c.rotate(th);c.scale(S,S);if(pop!=null&&pop<.45){const q=pop/.45,e=1+1.7*Math.pow(q-1,3)+.7*Math.pow(q-1,2);c.translate(0,12);c.scale(e,e);c.translate(0,-12)}
+  c.lineCap='round';c.lineJoin='round';
+  /* the cord: two twisted strands, red and white */
+  c.beginPath();c.moveTo(0,0);c.lineTo(0,12.5);c.lineWidth=2.6;c.strokeStyle=OUT;c.stroke();
+  for(let i=0;i<5;i++){c.beginPath();c.moveTo(-.7,i*2.5+.3);c.lineTo(.7,i*2.5+1.5);c.lineWidth=1.1;c.strokeStyle=i%2?'#f4efe4':'#c8382a';c.stroke()}
+  c.translate(0,19);const R5=6.6,V=[];for(let i=0;i<5;i++){const a=-Math.PI/2+i*Math.PI*2/5;V.push([Math.cos(a)*R5,Math.sin(a)*R5])}
+  const paper=(g0,g1,y0,y1)=>{const g=c.createLinearGradient(0,y0,0,y1);g.addColorStop(0,g0);g.addColorStop(1,g1);return g};
+  /* the feather, tucked in behind the knot */
+  c.save();c.rotate(-.62);c.beginPath();c.moveTo(0,-2);c.quadraticCurveTo(-4.2,-11,-.6,-21);c.quadraticCurveTo(3.6,-11,1.4,-2);c.closePath();c.fillStyle='#1c1e28';c.fill();c.lineWidth=1.1;c.strokeStyle=OUT;c.stroke();
+    c.beginPath();c.moveTo(.6,-1);c.quadraticCurveTo(-.4,-11,-.5,-20);c.lineWidth=.55;c.strokeStyle='rgba(150,170,220,.55)';c.stroke();
+    c.strokeStyle='rgba(120,140,200,.35)';c.lineWidth=.4;for(let k=0;k<4;k++){c.beginPath();c.moveTo(-.2,-6-k*3.5);c.lineTo(-2.6,-8.5-k*3.5);c.stroke()}c.restore();
+  /* the long tail, hanging down */
+  const tl=()=>{c.beginPath();c.moveTo(V[3][0]+.6,V[3][1]-1);c.quadraticCurveTo(-5.5,13,-3.2,23);c.lineTo(via==='wind'?-.4:1.8,via==='wind'?24.6:22.2);if(via==='wind'){c.lineTo(.8,23.2);c.lineTo(2.4,24)}c.quadraticCurveTo(.4,13,V[2][0]-.4,V[2][1]-.6);c.closePath()};
+  tl();c.fillStyle=paper('#efe3c6','#dccaa0',4,24);c.fill();c.lineWidth=1.25;c.strokeStyle=OUT;c.stroke();
+  /* the short tail, out to the side */
+  c.beginPath();c.moveTo(V[1][0]-.8,V[1][1]-1.6);c.lineTo(V[1][0]+6.5,V[1][1]-4.6);c.lineTo(V[1][0]+7.6,V[1][1]-.8);c.lineTo(V[1][0]+.2,V[1][1]+2.2);c.closePath();c.fillStyle='#e9dcbc';c.fill();c.stroke();
+  /* the knot */
+  c.beginPath();V.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=paper('#fbf4e2','#e6d6b2',-R5,R5);c.fill();c.lineWidth=1.35;c.stroke();
+  c.save();c.clip();c.beginPath();c.moveTo(V[4][0],V[4][1]);c.lineTo(V[2][0],V[2][1]);c.moveTo(V[0][0],V[0][1]);c.lineTo(V[3][0]+1,V[3][1]);c.lineWidth=.8;c.strokeStyle='rgba(120,90,45,.55)';c.stroke();
+    c.fillStyle='rgba(150,115,60,.18)';c.beginPath();c.moveTo(V[4][0],V[4][1]);c.lineTo(V[2][0],V[2][1]);c.lineTo(V[1][0],V[1][1]);c.closePath();c.fill();c.restore();
+  c.save();c.translate(-1.1,16.4);c.rotate(.12);c.fillStyle='#c8382a';c.fillRect(-1.4,-1.4,2.8,2.8);c.restore();   /* the corner of the seal, showing on the tail */
+  /* what the journey did to it */
+  if(via==='rain'){c.fillStyle='rgba(90,110,140,.42)';for(const [x,y,r] of [[-2.6,9,1.4],[-1,19,1.1],[2.4,-1,1.2]]){c.beginPath();c.arc(x,y,r,0,7);c.fill()}c.fillStyle='rgba(120,140,170,.7)';c.beginPath();c.ellipse(-2.2,24.6,.9,1.3,0,0,7);c.fill()}
+  else if(via==='snow'){c.fillStyle='#fbfdff';c.beginPath();c.moveTo(V[4][0]-.5,V[4][1]-.4);c.quadraticCurveTo(-1,-R5-2.4,V[1][0]+.5,V[1][1]-.4);c.quadraticCurveTo(0,-R5+1.6,V[4][0]-.5,V[4][1]-.4);c.fill();c.lineWidth=.7;c.strokeStyle='rgba(23,18,14,.7)';c.stroke()}
+  else if(via==='mud'){c.fillStyle='rgba(96,66,34,.5)';c.beginPath();c.ellipse(-1.6,15,2.4,1.5,.4,0,7);c.fill();c.beginPath();c.arc(1.4,4,1,0,7);c.fill()}
+  else if(via==='ember'){c.save();tl();c.clip();const g=c.createLinearGradient(0,16,0,25);g.addColorStop(0,'rgba(60,30,10,0)');g.addColorStop(.6,'rgba(60,30,10,.75)');g.addColorStop(1,'#2a1608');c.fillStyle=g;c.fillRect(-8,14,14,12);c.restore();
+    const gl=.5+.5*Math.sin(T*3.1);c.fillStyle=`rgba(255,150,60,${.45+.35*gl})`;c.beginPath();c.arc(-1.4,22.6,.8,0,7);c.arc(.8,21.4,.55,0,7);c.fill()}
+  else if(via==='blossom'){c.save();c.translate(-1.5,12);c.rotate(.5);c.beginPath();c.moveTo(0,-2.8);c.quadraticCurveTo(2.6,-1.4,1.8,1.6);c.lineTo(0,1);c.lineTo(-1.8,1.6);c.quadraticCurveTo(-2.6,-1.4,0,-2.8);c.fillStyle='#f7b6c8';c.fill();c.lineWidth=.7;c.strokeStyle=OUT;c.stroke();c.restore()}
+  /* not read yet: a glint runs across it now and then */
+  if(!read){const ph=(T*.7)%2.4;if(ph<.55){const q=ph/.55;c.globalCompositeOperation='lighter';c.globalAlpha=(1-q)*.9;c.fillStyle='#fff6d8';c.beginPath();const sx=-6+q*12,sy=-6+q*22;for(let k=0;k<8;k++){const r=k%2?1:4.4,an=k*Math.PI/4;c.lineTo(sx+Math.cos(an)*r,sy+Math.sin(an)*r)}c.closePath();c.fill()}}
+  c.restore();
+  if(!read&&!prog.get('mailTaught',false)&&pop==null)try{brkCardMark(c,{x:X+Math.sin(th)*36,y:Y+36},1)}catch(e){}}
+function drawMail(c,z){if(MODE!=='hub')return;try{mailTick();if(isSec())return;const m=MAIL.cur;if(!m)return;const read=(prog.get('mailRead',[])||[]).includes(m.id);mailLetter(c,m,read)}catch(e){}}
+function mailTap(p){if(MODE!=='hub'||isSec()||!MAIL.cur||MAIL.dl)return false;const X=MAIL_X(),Y=MAIL_Y()+30,tol=Math.max(26,30/Math.max(.15,cam.z));
+  if(Math.hypot(p.x-X,(p.y-Y)*.7)<tol){openMail(MAIL.cur);return true}return false}
+/* ---- the letter, opened: the strip unknotted and flattened out, every fold still in it ---- */
+let mailEl=null;
+function openMail(m){if(!mailEl){mailEl=document.createElement('div');mailEl.id='crowMail';
+    mailEl.innerHTML='<div class="cm"><div class="pp"><canvas></canvas><div class="kj">落とし文</div><div class="eb">A letter came by crow</div><div class="route"></div><div class="greet"></div><div class="body"></div><div class="from"></div></div><i class="feather"></i><div class="foot"><button class="fold">Fold it up</button></div></div>';
+    document.body.appendChild(mailEl);
+    const close=()=>{if(mailEl.classList.contains('closing'))return;mailEl.classList.add('closing');try{sfx('mailFold')}catch(e){}setTimeout(()=>{mailEl.style.display='none';mailEl.classList.remove('closing');modalOpen=false},300)};
+    mailEl.querySelector('.fold').onclick=close;mailEl.addEventListener('click',e=>{if(e.target===mailEl)close()});mailEl._close=close}
+  const el=mailEl,via=MAIL_VIA[m.via]?m.via:'moon',to=m.to;el.dataset.via=via;
+  el.querySelector('.route').textContent='Carried across the rooftops '+MAIL_VIA[via];
+  el.querySelector('.greet').textContent=mailFill(m.greet||(to==null||to==='all'?'To whoever finds this,':'To the thieves of the {league},'));
+  const body=el.querySelector('.body');body.innerHTML='';for(const para of mailFill(m.body).split(/\n\s*\n/)){const p=document.createElement('p');p.innerHTML=escHtml(para.trim()).replace(/\n/g,'<br>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');body.appendChild(p)}
+  el.querySelector('.from').textContent=m.from?'— '+mailFill(m.from):'— left unsigned';
+  const read=prog.get('mailRead',[])||[];if(!read.includes(m.id))prog.set('mailRead',[...read,m.id].slice(-80));prog.set('mailTaught',true);
+  modalOpen=true;el.style.display='flex';const cm=el.querySelector('.cm');cm.style.animation='none';void cm.offsetWidth;cm.style.animation='';
+  requestAnimationFrame(()=>{try{mailPaper(el.querySelector('canvas'),el.querySelector('.pp'),m,via)}catch(e){}});try{sfx('mailOpen')}catch(e){}}
+/* the paper itself, drawn to fit: a deckled washi sheet with its fibres, the creases of every fold, what the weather did to it, the
+   untied cord lying across the corner, and the Crow Post's seal: the three-legged crow in its sun */
+function mailPaper(cv,box,m,via){const w=box.offsetWidth,h=box.offsetHeight,d=Math.min(3,devicePixelRatio||1),P=16;cv.width=Math.round((w+P*2)*d);cv.height=Math.round((h+P*2)*d);cv.style.width=(w+P*2)+'px';cv.style.height=(h+P*2)+'px';
+  const c=cv.getContext('2d'),R=mulberry(mailHash(m.id)),rg=(a,b)=>a+(b-a)*R();c.setTransform(d,0,0,d,P*d,P*d);c.lineJoin='round';c.lineCap='round';
+  /* the deckled edge: a little ragged all round, and a bite out of one corner for the rough journeys */
+  const pts=[],edge=(x0,y0,x1,y1)=>{const L=Math.hypot(x1-x0,y1-y0),n=Math.max(2,Math.round(L/7));for(let i=0;i<n;i++){const q=i/n,nx=-(y1-y0)/L,ny=(x1-x0)/L,j=rg(-1.5,1.5);pts.push([x0+(x1-x0)*q+nx*j,y0+(y1-y0)*q+ny*j])}};
+  const bite=via==='wind'||via==='ember';edge(0,0,w,0);edge(w,0,w,h);if(bite){edge(w,h,w-34,h);pts.push([w-38,h-14],[w-50,h-8],[w-58,h-17],[w-66,h-6],[w-74,h]);edge(w-74,h,0,h)}else edge(w,h,0,h);edge(0,h,0,0);
+  const path=(dx=0,dy=0)=>{c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x+dx,y+dy):c.moveTo(x+dx,y+dy));c.closePath()};
+  path(0,7);c.fillStyle=OUT;c.fill();   /* the hard drop shadow every card in the game has */
+  path();{const g=c.createLinearGradient(0,0,w*.3,h);g.addColorStop(0,via==='snow'?'#f4f2ea':'#f7efdc');g.addColorStop(1,via==='ember'?'#e4cfa4':'#ead9b6');c.fillStyle=g}c.fill();
+  c.save();path();c.clip();
+  /* fibres */
+  for(let i=0;i<150;i++){const x=rg(0,w),y=rg(0,h),l=rg(3,12),a=rg(0,Math.PI);c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+Math.cos(a)*l*.5+rg(-2,2),y+Math.sin(a)*l*.5+rg(-2,2),x+Math.cos(a)*l,y+Math.sin(a)*l);c.lineWidth=rg(.3,.8);c.strokeStyle=`rgba(150,118,70,${rg(.06,.16)})`;c.stroke()}
+  /* the folds: it was pleated into a long strip, then knotted, so the creases run across it and the knot left a diamond of them */
+  const crease=(x0,y0,x1,y1,k=1)=>{c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.lineWidth=1.3;c.strokeStyle=`rgba(255,253,245,${.55*k})`;c.stroke();c.beginPath();c.moveTo(x0,y0+1.2);c.lineTo(x1,y1+1.2);c.lineWidth=.8;c.strokeStyle=`rgba(110,80,40,${.2*k})`;c.stroke()};
+  for(let i=1;i<6;i++){const y=h*i/6+rg(-4,4);crease(-4,y+rg(-3,3),w+4,y+rg(-3,3),i%2?1:.7)}
+  const kx=w*rg(.42,.58),ky=h*rg(.4,.55),kr=Math.min(w,h)*.32;for(let i=0;i<5;i++){const a=-Math.PI/2+i*Math.PI*2/5,b=a+Math.PI*4/5;crease(kx+Math.cos(a)*kr,ky+Math.sin(a)*kr,kx+Math.cos(b)*kr,ky+Math.sin(b)*kr,.55)}
+  c.fillStyle='rgba(140,105,55,.04)';for(let i=0;i<4;i++){c.beginPath();c.ellipse(rg(0,w),rg(0,h),rg(20,60),rg(14,40),rg(0,3),0,7);c.fill()}   /* handling */
+  if(via==='wind'){for(let i=0;i<7;i++){let x=rg(0,w),y=rg(0,h);c.beginPath();c.moveTo(x,y);for(let k=0;k<3;k++){x+=rg(-30,30);y+=rg(-26,26);c.lineTo(x,y)}c.lineWidth=.9;c.strokeStyle='rgba(110,80,40,.16)';c.stroke()}}   /* crumpled in the gale */
+  if(via==='rain'){for(let i=0;i<7;i++){const x=rg(10,w-10),y=rg(10,h-10),r=rg(6,20),g=c.createRadialGradient(x,y,r*.55,x,y,r);g.addColorStop(0,'rgba(120,135,150,.07)');g.addColorStop(.85,'rgba(110,100,85,.16)');g.addColorStop(1,'rgba(110,100,85,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+    for(let i=0;i<2;i++){const x=rg(20,w-20);const g=c.createLinearGradient(0,0,0,60);g.addColorStop(0,'rgba(100,110,130,.16)');g.addColorStop(1,'rgba(100,110,130,0)');c.fillStyle=g;c.fillRect(x,-2,rg(3,6),rg(30,70))}}
+  if(via==='snow'){const g=c.createLinearGradient(0,0,60,60);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(1,'rgba(220,235,250,0)');c.fillStyle=g;c.fillRect(0,0,90,90);
+    c.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<40;i++){c.beginPath();c.arc(rg(0,w),rg(0,h),rg(.6,1.8),0,7);c.fill()}c.fillStyle='rgba(170,200,230,.14)';c.fillRect(0,0,w,h)}
+  if(via==='mud'){const prints=(x,y,a)=>{c.save();c.translate(x,y);c.rotate(a);c.strokeStyle='rgba(88,58,28,.62)';c.lineWidth=3.4;for(const t of [-.5,0,.5]){c.beginPath();c.moveTo(0,0);c.lineTo(Math.sin(t)*15,-Math.cos(t)*15);c.stroke()}c.beginPath();c.moveTo(0,0);c.lineTo(0,8);c.stroke();c.fillStyle='rgba(88,58,28,.4)';c.beginPath();c.arc(0,0,3.2,0,7);c.fill();c.restore()};
+    let y=h-16;for(let i=0;i<3;i++){prints(w-26+(i%2?7:-3),y,rg(-.25,.1));y-=rg(30,36)}c.fillStyle='rgba(96,66,34,.18)';c.beginPath();c.ellipse(rg(20,w*.4),h-rg(14,30),24,10,rg(-.3,.3),0,7);c.fill()}
+  if(via==='ember'){const g=c.createRadialGradient(w,h,10,w,h,110);g.addColorStop(0,'rgba(40,20,6,.9)');g.addColorStop(.35,'rgba(90,50,16,.5)');g.addColorStop(.6,'rgba(160,100,40,.16)');g.addColorStop(1,'rgba(160,100,40,0)');c.fillStyle=g;c.fillRect(0,0,w,h);
+    c.fillStyle='rgba(40,20,6,.75)';for(let i=0;i<3;i++){c.beginPath();c.arc(w-rg(16,70),h-rg(10,50),rg(1,2.4),0,7);c.fill()}}
+  if(via==='blossom'){const petal=(x,y,a,s)=>{c.save();c.translate(x,y);c.rotate(a);c.scale(s,s);c.beginPath();c.moveTo(0,-7);c.quadraticCurveTo(6.5,-4,4.6,3.6);c.lineTo(0,2.2);c.lineTo(-4.6,3.6);c.quadraticCurveTo(-6.5,-4,0,-7);c.fillStyle='#f6b3c6';c.fill();c.lineWidth=1.2;c.strokeStyle=OUT;c.stroke();c.beginPath();c.moveTo(0,1.5);c.lineTo(0,-4);c.lineWidth=.6;c.strokeStyle='rgba(200,90,120,.6)';c.stroke();c.restore()};
+    c.fillStyle='rgba(240,150,180,.1)';c.beginPath();c.arc(w-40,52,34,0,7);c.fill();petal(w-21,h*.62,.6,1.7);petal(w*.3,h-20,-.9,1.5)}
+  if(via==='moon'){c.fillStyle='rgba(60,50,40,.1)';const fx=rg(w*.6,w-30),fy=rg(h*.7,h-24);for(let i=0;i<6;i++){c.beginPath();c.ellipse(fx,fy,4+i*2.1,3+i*1.6,.4,Math.PI*.1,Math.PI*1.7);c.lineWidth=.9;c.strokeStyle='rgba(60,50,40,.16)';c.stroke()}}   /* a sooty thumbprint */
+  c.restore();
+  path();c.lineWidth=2.4;c.strokeStyle=OUT;c.stroke();
+  /* the cord it was tied with, lying where it was dropped */
+  c.save();c.translate(-6,-4);c.rotate(.22);const cord=(off,col,lw)=>{c.beginPath();c.moveTo(-6,22+off);c.bezierCurveTo(18,-2+off,40,18+off,30,30+off);c.bezierCurveTo(22,40+off,6,26+off,22,12+off);c.bezierCurveTo(34,2+off,56,4+off,74,-6+off);c.lineWidth=lw;c.strokeStyle=col;c.stroke()};
+    cord(0,OUT,6.2);cord(-1.2,'#c8382a',2.4);cord(1.2,'#f4efe4',2.4);c.restore();
+  /* the seal: the three-legged crow in its sun, stamped a little unevenly */
+  {const sx=26,sy=h-28,r=19;c.save();c.translate(sx,sy);c.rotate(rg(-.25,.15));c.globalAlpha=.86;c.beginPath();c.arc(0,0,r,0,7);c.fillStyle='#c8382a';c.fill();c.lineWidth=1.6;c.strokeStyle='rgba(140,30,20,.8)';c.stroke();
+    c.translate(0,-1.4);c.fillStyle='#f6ecd6';c.strokeStyle='#f6ecd6';   /* the Yatagarasu, wings spread, standing on its three legs */
+      for(const sd of [-1,1]){c.beginPath();c.moveTo(sd*2,-3.4);c.quadraticCurveTo(sd*8.5,-12.6,sd*15.2,-8.6);c.lineTo(sd*13.4,-6);c.lineTo(sd*15.6,-4.2);c.lineTo(sd*12.8,-2.2);c.lineTo(sd*14,0);c.lineTo(sd*10.8,.2);c.quadraticCurveTo(sd*6,1.4,sd*2,2.4);c.closePath();c.fill()}
+      c.beginPath();c.ellipse(0,.2,3.7,6.2,0,0,7);c.fill();c.beginPath();c.arc(0,-7.2,3,0,7);c.fill();c.beginPath();c.moveTo(2.2,-8.3);c.lineTo(6.6,-7);c.lineTo(2.3,-5.9);c.closePath();c.fill();
+      c.lineWidth=1.35;for(const lx of [-2.7,0,2.7]){c.beginPath();c.moveTo(lx*.5,5.6);c.lineTo(lx,11.4);c.moveTo(lx-1.4,12.9);c.lineTo(lx,11.4);c.lineTo(lx+1.4,12.9);c.stroke()}
+      c.fillStyle='#c8382a';c.beginPath();c.arc(1,-7.7,.85,0,7);c.fill();c.beginPath();c.moveTo(-9,-5.6);c.quadraticCurveTo(-6,-8,-3,-4.6);c.moveTo(9,-5.6);c.quadraticCurveTo(6,-8,3,-4.6);c.lineWidth=.8;c.strokeStyle='#c8382a';c.stroke();
+    c.globalCompositeOperation='destination-out';for(let i=0;i<26;i++){c.globalAlpha=rg(.2,.7);c.beginPath();c.arc(rg(-r,r),rg(-r,r),rg(.4,1.4),0,7);c.fill()}c.restore()}}
+/* ---- letters the Crow Post sends of its own accord: a first one once you've a heist or two behind you, one for each league (and each tier
+   of Legend League) the first time you reach it, and every few days of play something from the pool below: mostly news and gossip from
+   round the city, sometimes something the crows saw at your own manor, now and then a word of advice. Written when it's sent, kept in the
+   save (mailLocal), delivered like any other letter. Tokens: {name} {league} and, for the pool, {thief} {dog} {caught} {cat} ---- */
+const MAIL_INTRO={key:'intro',via:'rain',greet:'To whoever lives here,',body:"You won't know us, and you shouldn't try.\n\nWe are the crows on your ridge and the shadows on your eaves. When there's word worth carrying between the manors, we carry it, and we tie it where you'll find it.\n\nRead what we bring. Then fold it up, and tell no one where you got it."};
+const MAIL_LEAGUE={
+  L2:{key:'lg2',via:'wind',greet:'To {name|the newest thief} of the Thief League,',body:"So, you've climbed out of the Sneak League. We noticed. So will the people you rob from now on.\n\nManors up here keep cleverer things than tin cans: wind-up mice, banana peels, firefly jars, traffic lights, and apple trees that drop on whoever's underneath. The Market has started selling them to you as well.\n\nSpend like someone who knows what they cost to get past."},
+  L3:{key:'lg3',via:'rain',greet:'To {name|the newest thief} of the Burglar League,',body:"The Burglar League. Hornets in the eaves, floors iced over, tatami that flip under a careless paw, cages, and firecrackers strung on beams of light.\n\nNobody at this height leaves a door open by accident. If you find one open, ask yourself who wanted you to.\n\nYou've earned the right to be suspicious. Use it."},
+  L4:{key:'lg4',via:'ember',greet:'To {name|the newest thief} of the Phantom League,',body:"Welcome to the Phantom quarter. We know it well: those are our cousins up on the roofs here, and they don't take to strangers.\n\nThe traps stop pretending to be ordinary now. Gates that answer to spirits. Lanterns that look back. Haunters that follow you room to room. Dogs that arrive by balloon, or with something lit.\n\nNothing here is quite what it seems. That includes you, now."},
+  T1:{key:'lgT1',via:'moon',greet:'To {name|the newest legend} of Legend League I,',body:"Legend League. Very few of the letters we carry come this high.\n\nUp here they keep lightning spirits, rail cannons and alarms that wake the whole house, and some of them keep a dog who came down from the stars. You'll have heard the stories. He's real.\n\nFrom now on, the people breaking into your manor are the best there are. Make them earn it."},
+  T2:{key:'lgT2',via:'snow',greet:'To {name|the newest legend} of Legend League II,',body:"Legend League II. The air is thin up here, and the list of names is short.\n\nLately we've been carrying letters that mention you. We don't read them, of course.\n\nKeep climbing."},
+  T3:{key:'lgT3',via:'moon',greet:'To {name|the newest legend} of Legend League III,',body:"Legend League III. There's nowhere higher to climb.\n\nWe have carried letters across this city for longer than any of its manors have stood. Hardly any have been addressed to someone where you are now.\n\nSo, from all of us on the eaves: well done, {name|thief}.\n\nNow hold on to it.",from:'every crow in the city'}};
+const MAIL_POOL=[
+  /* round the city */
+  {key:'sardine',via:'snow',body:"Every night this week, at the stroke of three, someone has left a single dried sardine on the ridge of a different manor.\n\nNobody has seen who. The dogs won't go near it.\n\nIf you find one on yours, leave it be."},
+  {key:'tanuki',via:'moon',body:"Lord Tanuki has bought a new lock for his vault.\n\nIt's exactly the same as his old lock. He liked the colour."},
+  {key:'koi',via:'mud',body:"Madam Koi has been feeding her guard dogs fish cakes at midnight, out on the back step, where she thinks nobody can see.\n\nEither she's very kind, or she's training them for something. We've known her long enough to say: probably both."},
+  {key:'mogura',via:'mud',body:"Count Mogura swears his manor has a secret tunnel running under the canal.\n\nIt doesn't. We've checked. Twice. The second time he followed us round asking what we were looking for."},
+  {key:'grey',via:'moon',body:"There's a cat in a grey coat who sits on the ridge of the old customs house every night, and never moves.\n\nWe've flown past her for years. She has never once asked for a letter, or sent one.\n\nWe've started leaving her the odd sardine. She hasn't eaten one yet, but she always watches us go.",from:'the one with the bent feather'},
+  {key:'sandal',via:'wind',body:"Every so often, somebody tries to follow us home.\n\nThey get as far as the bell tower and find they've lost a sandal. We genuinely don't know how that keeps happening."},
+  {key:'lanterns',via:'ember',body:"There was a fire in the lantern-makers' street last night. Nobody was hurt.\n\nSeveral of our letters, however, arrived rather warmer than they left. If this one smells of smoke, that's why."},
+  {key:'riverrain',via:'rain',body:"It has rained for three nights over the river quarter. The paper we use doesn't care for it, and neither do we.\n\nIf the ink on this has run a little, read it kindly."},
+  {key:'bell',via:'wind',body:"The bell at the old temple cracked in the cold. It still rings, just half a note flat.\n\nThe monks say it sounds sadder now. The thieves say it sounds like a warning. It's the same bell either way."},
+  {key:'kitsune',via:'blossom',body:"Lady Kitsune has redecorated. Every room of her manor is now a slightly different shade of red.\n\nHer guards keep getting lost. She says that's the point."},
+  {key:'wager',via:'moon',body:"Two of us had a wager on how many tries it would take the newest thief in the Sneak League to reach a vault.\n\nThe one who said nine lost. It took eleven. We're not saying it was you.",from:'the one with the bent feather'},
+  {key:'moonwatch',via:'moon',body:"Some nights, the thieves of the city all seem to stop at once and look up at the same patch of sky. Something about the way the moon sits over the rooftops.\n\nNobody robs anybody for a minute or two. Then they remember who they are."},
+  {key:'kame',via:'snow',body:"Master Kame hasn't left his manor in forty winters. He says he doesn't need to: everything worth knowing comes to him eventually.\n\nHe's right, as it happens. Mostly by crow."},
+  /* the seasons (northern ones: the game's are tied to the calendar) */
+  {key:'snowridge',via:'snow',when:x=>x.month===12||x.month<=2,w:2,body:"Snow on the ridges this morning. Every paw print shows.\n\nA good night to stay in, and a better one to notice who doesn't."},
+  {key:'blossomweek',via:'blossom',when:x=>x.month===3||x.month===4,w:2,body:"The blossoms are out along the canal, and everyone in the city is looking up.\n\nIt's the one week of the year nobody keeps an eye on their own roof. Just so you know."},
+  /* your own manor */
+  {key:'goma',via:'moon',when:x=>x.dogs.includes('Goma'),body:"Goma fell asleep with his nose in his water dish again last night.\n\nWe thought you'd want to know, in case anyone asks how seriously your manor is guarded."},
+  {key:'taro',via:'moon',when:x=>x.dogs.includes('Taro'),body:"Taro walked your whole manor at midnight, floor by floor, stopping at every creaky board as though he were counting them.\n\nHe was. He seemed satisfied with the total."},
+  {key:'yuki',via:'blossom',when:x=>x.dogs.includes('Yuki'),body:"Yuki thinks nobody knows she follows your cats about to say hello when she's off duty.\n\nEveryone knows. Even the cats. They've decided to let her keep the secret."},
+  {key:'ledge',via:'moon',when:x=>!!x.cat,body:"We saw {cat} out on a ledge last night, looking at the moon as if it owed them money.\n\nGood instincts, that one."},
+  {key:'robbed',via:'rain',when:x=>!!x.thief,w:4,body:"We saw {thief} leave your manor with something that wasn't theirs.\n\nTheir poster's up in your log. The trail stays warm for ten days, and after that it goes cold.\n\nWe only carry the news. What you do with it is your business."},
+  {key:'caught',via:'mud',when:x=>!!x.caught&&!!x.catcher,w:4,body:"{catcher} spent the morning parading a bandana up and down the hall.\n\nIt belonged to {caught}, who we don't expect back in a hurry."},
+  {key:'late',via:'moon',when:x=>x.hour>=1&&x.hour<5,w:3,body:"It's late, {name|thief}. Even we're tired, and we hardly sleep.\n\nThe manors will all still be here tomorrow. Most of them, anyway."},
+  {key:'friends',via:'wind',when:x=>!x.friends,body:"A thief with no friends has nobody to practise on.\n\nThere are manors you can try without risking a thing, if you know the right people. Swap a code with someone. You'll learn more from them than from us.",from:'the one with the bent feather'},
+  /* now and then, a word of advice */
+  {key:'noise',via:'rain',body:"Something we've learned from watching a great many break-ins: a guard dog sleeps until a noise reaches its room.\n\nThe quiet ones get further. The loud ones sometimes get further too. Just not as often."},
+  {key:'breath',via:'moon',body:"The best thief we ever carried letters for used to stand on the balcony for a full breath before going in. Just watching.\n\nWe never asked what she was looking for. She always seemed to find it."},
+  {key:'dawn',via:'ember',body:"Every heist ends at dawn, finished or not. We've watched good thieves stand at an open vault with the sky going grey, realising they took the long way round.\n\nThe short way usually has a dog on it. Usually."}];
+function mailIssue(L,X){const loc=prog.get('mailLocal',[])||[],used=prog.get('mailUsed',[])||[],n=used.filter(k=>k===L.key).length,id='a:'+L.key+(n?':'+n:'');if(loc.some(m=>m.id===id))return;X=X||{};
+  const fill=t=>t==null?undefined:String(t).replace(/\{(thief|dog|caught|catcher|cat)\}/g,(a,k)=>X[k]||a);
+  loc.push({id,at:Date.now(),via:L.via,greet:fill(L.greet||'{name|To whoever lives here},'),body:fill(L.body),from:fill(L.from)});prog.set('mailLocal',loc.slice(-30));prog.set('mailUsed',[...used,L.key].slice(-120))}
+function mailCtx(){const now=Date.now(),R=(typeof RAIDS!=='undefined'&&RAIDS||[]).filter(r=>r&&r.at),d=new Date();
+  const robbed=R.find(r=>r.win&&now-r.at<3*864e5&&!(prog.get('avenged',[])||[]).includes(r.id)),hc=R.find(r=>!r.win&&now-r.at<2*864e5&&Array.isArray(r.ar)&&r.ar.length),ar=hc&&hc.ar[0];
+  const dogs=(typeof MY_DOGS!=='undefined'&&MY_DOGS||[]).map(g=>g&&g.name).filter(Boolean),tm=typeof team!=='undefined'&&Array.isArray(team)?team:[];
+  return{hour:d.getHours(),month:d.getMonth()+1,thief:robbed&&String(robbed.attackerName||'').trim().slice(0,16)||null,catcher:ar?String((Array.isArray(ar)?ar[0]:ar.d)||'').slice(0,20):null,caught:ar?String((Array.isArray(ar)?ar[1]:ar.c)||'').slice(0,20):null,
+    dog:dogs[Math.floor(Math.random()*dogs.length)]||'Taro',dogs,cat:tm.length?tm[Math.floor(Math.random()*tm.length)]:null,friends:typeof FR!=='undefined'&&FR&&Array.isArray(FR.list)?FR.list.length:1}}
+function mailGap(){const g=window.MAIL_GAP_DEV||[2*864e5,4*864e5];return g[0]+Math.random()*(g[1]-g[0])}   /* every two to four days */
+function mailAuto(){if(MODE!=='hub'||!prog.get('firstRunDone',false))return;const now=Date.now();
+  if(!prog.get('mailIntro',false)){if((store.get('heistWins',0)|0)<1)return;mailIssue(MAIL_INTRO);prog.set('mailIntro',true);prog.set('mailNext',now+mailGap())}
+  /* the first time you reach a league (or a tier of Legend League): leagues reached before this letter-writing began count as told */
+  {const b=Math.max(BEST|0,RANK|0),got=[];for(const n of [2,3,4])if(b>=LEAGUES[n-1].min)got.push('L'+n);LEGEND_TIERS.forEach((t,i)=>{if(b>=t)got.push('T'+(i+1))});
+    let done=prog.get('mailLg',null);if(!Array.isArray(done)){prog.set('mailLg',got);done=got}
+    const fresh=got.filter(k=>!done.includes(k));if(fresh.length){mailIssue(MAIL_LEAGUE[fresh[fresh.length-1]]);prog.set('mailLg',[...done,...fresh])}}
+  /* and every few days, something from the pool, once the last letter has been read */
+  const nx=+prog.get('mailNext',0)||0,read=new Set(prog.get('mailRead',[])||[]);if(!nx||now<nx||(prog.get('mailLocal',[])||[]).some(m=>!read.has(m.id)))return;
+  const X=mailCtx(),used=prog.get('mailUsed',[])||[];let pool=MAIL_POOL.filter(L=>!used.includes(L.key)&&(!L.when||L.when(X)));
+  if(!pool.length){const recent=new Set(used.slice(-8));pool=MAIL_POOL.filter(L=>!recent.has(L.key)&&(!L.when||L.when(X)))}   /* all read: round again, never one of the last few */
+  prog.set('mailNext',now+mailGap());if(!pool.length)return;const tot=pool.reduce((s,L)=>s+(L.w||1),0);let r=Math.random()*tot;for(const L of pool){r-=L.w||1;if(r<=0){mailIssue(L,X);return}}mailIssue(pool[pool.length-1],X)}
 /* a guard's prize, held in its mouth: the caught cat's bandana (drawn in the head's own frame, so it moves with the head) */
 function dogTrophy(c,d,lw){const t=d.trophy;c.save();c.translate(.2,.115);c.rotate(1.05+Math.sin(T*5.5+(d.ph||0))*.09);c.lineJoin='round';
   c.beginPath();c.moveTo(.17,-.012);c.quadraticCurveTo(.22,-.04,.25,-.01);c.moveTo(.17,.012);c.quadraticCurveTo(.215,.035,.245,.025);c.lineWidth=lw*2.2;c.strokeStyle=OUT;c.stroke();c.lineWidth=lw*1.1;c.strokeStyle=t.col;c.stroke();
@@ -13521,7 +13756,7 @@ function hubUp(e){hubPtrs.delete(e.pointerId);if(hubPress&&hubPress.pid===e.poin
   if(hubCarry&&hubCarry.carry&&hubCarry.carry.pid===e.pointerId){hubCarryEnd(hubCarry);hubDrag=null;hubVel=hubVelY=0;return}if(hubPtrs.size<2)hubPinch=null;const d=hubDrag;
   if(hubPtrs.size===1){hubDrag=null;hubVel=hubVelY=0;return}   // after a pinch the finger left on screen doesn't drag the camera (easy to fling it by accident)
   if(hubPtrs.size>0)return;hubDrag=null;if(!d)return;if(performance.now()-d.lt>90)hubVel=hubVelY=0;
-  if(!d.moved&&MODE==='hub'){hubVel=hubVelY=0;const h=hubCatAt(e.clientX,e.clientY)||hubDogAt(e.clientX,e.clientY);if(h){if(h.isDog)openDogInfo(h);else openInfo(h);hubTap2=null}else{const p=toWorld(e.clientX,e.clientY),at=hubCellAtWorld(p.x,p.y);if(brkTap(p)){hubTap2=null}else if(at&&at.f===MY_VAULT.f&&at.c===MY_VAULT.c){openVaultUp();hubTap2=null}else bdgRoomTap(e.clientX,e.clientY,p,at)}}
+  if(!d.moved&&MODE==='hub'){hubVel=hubVelY=0;const h=hubCatAt(e.clientX,e.clientY)||hubDogAt(e.clientX,e.clientY);if(h){if(h.isDog)openDogInfo(h);else openInfo(h);hubTap2=null}else{const p=toWorld(e.clientX,e.clientY),at=hubCellAtWorld(p.x,p.y);if(mailTap(p)||brkTap(p)){hubTap2=null}else if(at&&at.f===MY_VAULT.f&&at.c===MY_VAULT.c){openVaultUp();hubTap2=null}else bdgRoomTap(e.clientX,e.clientY,p,at)}}
   else if(!d.moved&&isSec()){hubVel=hubVelY=0;hubDoubleTap(e.clientX,e.clientY,toWorld(e.clientX,e.clientY))}}   /* edit mode: double-tap an empty spot to zoom in/out too */
 /* double-tap an empty spot in the manor (or while editing it): zoom in on it; double-tap again (anywhere empty) to zoom back out. The camera eases there */
 let hubTap2=null;
@@ -13611,7 +13846,7 @@ function trapBadgeURL(){if(TRAP_BADGE)return TRAP_BADGE;const S=96,cv=document.c
   return TRAP_BADGE=cv.toDataURL()}
 function openTrapInfo(d){modalOpen=true;const L=LEAGUES[d.league-1];
   infoEl.querySelector('h2').textContent=d.name;infoEl.querySelector('.sub').textContent=`Trap · ${L.name}`;{const bio=infoEl.querySelector('.bio'),tx=TRAP_FLAVOR[d.id]||'',poem=tx.includes('\n');bio.classList.toggle('poem',poem);bio.textContent=poem?'':tx;if(poem)for(const v of tx.split('\n\n')){const e=document.createElement('div');e.textContent=v;bio.appendChild(e)}}
-  infoEl.querySelector('.sk-head b').textContent='How it works';infoEl.querySelector('.tag').textContent=`${d.cost} security pts`;infoEl.querySelector('.skill p').textContent=d.desc;
+  infoEl.querySelector('.sk-head b').textContent='How it works';infoEl.querySelector('.tag').innerHTML=`<i class="tcost">${d.cost|0}</i>security pts`;   /* the cost on the same gold shield as the Security tray's */infoEl.querySelector('.skill p').textContent=d.desc;
   infoEl.classList.remove('dogInfo');infoEl.classList.add('trapInfo');infoEl.querySelector('.badge').style.background=`#e8a33a url(${trapBadgeURL()}) center/100% no-repeat`;const cv2=infoEl.querySelector('canvas');cv2.width=cv2.height=250;trapIcon(cv2,d.id);
   infoEl.style.display='flex';const card=infoEl.querySelector('.card');card.style.animation='none';void card.offsetWidth;card.style.animation='';fitInfoCard()}
 /* each cat's catchphrase: their personality in a line, said when they arrive */
@@ -14533,7 +14768,7 @@ async function initFirebase(){const cfg=window.NEKO_FIREBASE;if(!cfg||!cfg.apiKe
     else await auth.signInAnonymously(au)}
   if(au.currentUser)try{localStorage.removeItem('__authFail')}catch(e){}
 setTimeout(   /* the guest account is only made after the first win (linking Google makes one any time) */()=>{try{itchNudge()}catch(e){}},0);   // guest first: everyone gets an account instantly, linking Google/Apple is optional
-  const wrapD=ref=>({set:v=>fs.setDoc(ref,fbData(v)),get:async()=>{const d=await fs.getDoc(ref);return{exists:d.exists(),data:()=>d.data()}},delete:()=>fs.deleteDoc(ref)});
+  const wrapD=ref=>({inc:f=>{const H=fbHost(),o=H?new H.Object():{};o[f]=fs.increment(1);return fs.updateDoc(ref,o)},set:v=>fs.setDoc(ref,fbData(v)),get:async()=>{const d=await fs.getDoc(ref);return{exists:d.exists(),data:()=>d.data()}},delete:()=>fs.deleteDoc(ref)});
   const wrapQ=(q,coll)=>({where:(f,op,v)=>wrapQ(fs.query(q,fs.where(f,op,v)),coll),limit:n=>wrapQ(fs.query(q,fs.limit(n)),coll),orderBy:(f,dir)=>wrapQ(fs.query(q,fs.orderBy(f,dir)),coll),
     get:async()=>{const r=await fs.getDocs(q);return{docs:r.docs.map(d=>({id:d.id,data:()=>d.data()}))}},doc:id=>wrapD(fs.doc(coll,id))});
   return{db:{doc:p=>wrapD(fs.doc(db,p)),collection:p=>{const c=fs.collection(db,p);return wrapQ(c,c)}},users:{id:async()=>au.currentUser?au.currentUser.uid:null,profiles:async()=>({})}}}
@@ -14561,11 +14796,12 @@ function evMs(v){try{if(v==null||v==='')return NaN;if(typeof v==='number')return
 function evList(){const c=store.get('__events',null),L=c&&Array.isArray(c.list)?c.list:[],ty=new Set(c&&Array.isArray(c.types)?c.types:L.map(e=>e.type));return L.concat(EV_BUILTIN.filter(b=>!ty.has(b.type)))}
 function activeEvent(f,t=Date.now()){for(const e of evList())if(EV_TYPES[e.type]&&(!f||f(e))&&e.start<=t&&t<e.end)return e;return null}
 function rushMul(t){const e=activeEvent(e=>EV_TYPES[e.type].rush,t||Date.now());return e?Math.max(1,Math.min(5,+e.mult||2)):1}
-async function loadEvents(){if(!ONLINE)return;try{const snap=await withTimeout(ONLINE.collection('events').limit(20).get(),8000);const list=[],types=new Set();
+async function loadEvents(){if(!ONLINE)return;try{const snap=await withTimeout(ONLINE.collection('events').limit(20).get(),8000);const list=[],types=new Set(),mail=[];
   for(const d of snap.docs){const x=d.data()||{},st=evMs(x.start),en=evMs(x.end),e={id:String(d.id),type:String(x.type||'').trim().toLowerCase(),start:isNaN(st)?0:st,end:isNaN(en)?EV_NOEND:en,mult:Math.max(1,Math.min(5,+x.mult||2))};if(e.type)types.add(e.type);
+    if(e.type==='mail'){if(x.off!==true&&typeof x.body==='string')mail.push({id:'db:'+e.id,at:e.start,end:e.end===EV_NOEND?undefined:e.end,to:Array.isArray(x.to)?x.to.map(Number):x.to==null||x.to==='all'?'all':+x.to,via:String(x.via||'').slice(0,12),greet:typeof x.greet==='string'?x.greet.slice(0,90):undefined,body:x.body.slice(0,1500),from:typeof x.from==='string'?x.from.slice(0,70):undefined});continue}   /* a letter for the Crow Post */
     if(x.off===true||!EV_TYPES[e.type]||!(e.end>e.start))continue;list.push(e)}
   list.sort((a,b)=>(EV_TYPES[b.type].poll?1:0)-(EV_TYPES[a.type].poll?1:0)||a.start-b.start);   // the playtest's plaque wins if two overlap
-  store.set('__events',{at:Date.now(),list,types:[...types]});renderEvent()}catch(e){}}
+  store.set('__events',{at:Date.now(),list,types:[...types]});store.set('__mail',{at:Date.now(),list:mail});renderEvent()}catch(e){}}
 function evLeft(ms){ms=Math.max(0,ms);const m=Math.floor(ms/6e4),h=Math.floor(m/60),d=Math.floor(h/24);return d?`${d}d ${h%24}h`:h?`${h}h ${m%60}m`:m?`${m}m`:'<1m'}
 const EV_HEART='<svg class="evHt2" viewBox="0 0 12 12"><path d="M6 10.6S1.2 7.6 1.2 4.4A2.5 2.5 0 0 1 6 3.3a2.5 2.5 0 0 1 4.8 1.1C10.8 7.6 6 10.6 6 10.6z" fill="#ff8a7a" stroke="#17120e" stroke-width="1.1"/></svg>';
 function pollMine(poll){const m=store.get('polls',null);return m&&m[poll]||null}
@@ -15000,11 +15236,11 @@ const NOISY=new Set(['cans','banana','net','balloon','alarm','windup','lantern',
 // round the vault, a deeper vault and more guards close to it. Each league keeps its own trap theme.
 const CPU_DIFF={1:{pts:22,crowd:.35,jit:2.6,guardsNear:0,deep:0},2:{pts:28,crowd:.48,jit:2.0,guardsNear:1,deep:.3},3:{pts:33,crowd:.58,jit:1.5,guardsNear:1,deep:.55},
   4:{pts:37,crowd:.66,jit:1.1,guardsNear:2,deep:.8},5:{pts:40,crowd:.74,jit:.8,guardsNear:2,deep:1}};
-/* hand-built computer manors, by league: each replaces the generated manor in its slot (same owner's name). Leagues 1 to 4 laid out by hand, League 5 picked from the AI's training manors */
+/* hand-built computer manors, by league: each replaces the generated manor in its slot (same owner's name). Leagues 1 to 4 laid out by hand; League 5's first nine are hand-picked player-style manors (two with Sirius), the tenth the corner vault behind its apple trees and balloon */
 const CPU_HAND={2:[{traps:[{type:'windup',f:1,c:5},{type:'cans',f:1,c:2},{type:'shroom',f:2,c:3},{type:'shroom',f:3,c:3},{type:'shroom',f:4,c:3},{type:'shroom',f:0,c:5},{type:'light',f:2,c:8},{type:'cans',f:0,c:6},{type:'light',f:0,c:7},{type:'apple',f:1,c:8},{type:'banana',f:2,c:9},{type:'caltrops',f:0,c:9},{type:'windup',f:0,c:1}],vault:{f:1,c:9},dogs:[{f:1,c:7},{f:0,c:8},{f:1,c:3}]},{traps:[{type:'cans',f:0,c:4},{type:'jar',f:0,c:3},{type:'cans',f:1,c:3},{type:'jar',f:1,c:2},{type:'jar',f:2,c:3},{type:'apple',f:1,c:6},{type:'apple',f:1,c:7},{type:'apple',f:0,c:7},{type:'apple',f:3,c:1},{type:'apple',f:0,c:2},{type:'apple',f:2,c:5},{type:'apple',f:3,c:7},{type:'apple',f:4,c:4},{type:'apple',f:2,c:9}],vault:{f:0,c:6},dogs:[{f:1,c:5},{f:0,c:8},{f:0,c:5}]},{traps:[{type:'banana',f:2,c:6},{type:'banana',f:2,c:5},{type:'banana',f:2,c:7},{type:'light',f:0,c:6},{type:'caltrops',f:0,c:5},{type:'windup',f:0,c:8},{type:'windup',f:1,c:4},{type:'windup',f:1,c:8},{type:'apple',f:1,c:1},{type:'apple',f:2,c:1},{type:'apple',f:3,c:1},{type:'apple',f:4,c:1},{type:'apple',f:0,c:1}],vault:{f:0,c:7},dogs:[{f:1,c:5},{f:1,c:7},{f:1,c:6}]},{traps:[{type:'windup',f:0,c:4},{type:'windup',f:1,c:7},{type:'light',f:0,c:3},{type:'light',f:0,c:8},{type:'cans',f:2,c:8},{type:'banana',f:3,c:7},{type:'caltrops',f:4,c:7},{type:'caltrops',f:4,c:6},{type:'caltrops',f:4,c:5},{type:'caltrops',f:4,c:4},{type:'caltrops',f:4,c:3},{type:'cans',f:2,c:5}],vault:{f:0,c:9},dogs:[{f:0,c:6},{f:2,c:6},{f:1,c:8}]},{traps:[{type:'light',f:0,c:2},{type:'light',f:1,c:2},{type:'light',f:2,c:2},{type:'caltrops',f:0,c:1},{type:'caltrops',f:1,c:1},{type:'caltrops',f:2,c:1},{type:'apple',f:4,c:2},{type:'cans',f:0,c:5},{type:'banana',f:1,c:3},{type:'banana',f:1,c:4},{type:'shroom',f:2,c:6},{type:'shroom',f:4,c:6},{type:'shroom',f:3,c:8}],vault:{f:0,c:3},dogs:[{f:1,c:5},{f:3,c:2},{f:0,c:4}]},{traps:[{type:'cans',f:0,c:5},{type:'apple',f:0,c:9},{type:'jar',f:0,c:4},{type:'jar',f:2,c:5},{type:'jar',f:1,c:3},{type:'jar',f:3,c:7},{type:'banana',f:1,c:8},{type:'banana',f:2,c:7},{type:'windup',f:1,c:5},{type:'caltrops',f:1,c:1},{type:'caltrops',f:2,c:2},{type:'caltrops',f:3,c:1},{type:'caltrops',f:0,c:2},{type:'caltrops',f:4,c:2}],vault:{f:0,c:8},dogs:[{f:1,c:7},{f:0,c:7},{f:0,c:6}]},{traps:[{type:'jar',f:2,c:2},{type:'cans',f:2,c:4},{type:'cans',f:3,c:3},{type:'cans',f:4,c:4},{type:'cans',f:4,c:7},{type:'cans',f:3,c:5},{type:'cans',f:2,c:6},{type:'jar',f:1,c:5},{type:'jar',f:1,c:7},{type:'light',f:4,c:3},{type:'light',f:3,c:2},{type:'banana',f:4,c:2},{type:'jar',f:0,c:3},{type:'apple',f:3,c:8}],vault:{f:4,c:6},dogs:[{f:4,c:5},{f:2,c:5},{f:3,c:4}]},{traps:[{type:'light',f:4,c:7},{type:'light',f:4,c:3},{type:'banana',f:4,c:2},{type:'banana',f:4,c:8},{type:'banana',f:4,c:4},{type:'banana',f:4,c:6},{type:'cans',f:3,c:2},{type:'cans',f:3,c:8},{type:'caltrops',f:1,c:5},{type:'caltrops',f:0,c:5},{type:'apple',f:2,c:5}],vault:{f:4,c:5},dogs:[{f:3,c:7},{f:3,c:5},{f:3,c:3}]},{traps:[{type:'windup',f:1,c:3},{type:'light',f:1,c:4},{type:'light',f:3,c:5},{type:'caltrops',f:2,c:4},{type:'banana',f:2,c:5},{type:'banana',f:4,c:4},{type:'apple',f:0,c:2},{type:'shroom',f:0,c:3},{type:'jar',f:4,c:3},{type:'windup',f:1,c:8},{type:'shroom',f:1,c:6},{type:'caltrops',f:0,c:7},{type:'apple',f:2,c:7}],vault:{f:1,c:7},dogs:[{f:1,c:5},{f:3,c:4},{f:3,c:7}]},{traps:[{type:'banana',f:2,c:8},{type:'cans',f:0,c:6},{type:'light',f:0,c:5},{type:'banana',f:2,c:9},{type:'banana',f:2,c:7},{type:'banana',f:2,c:1},{type:'light',f:0,c:1},{type:'light',f:1,c:1},{type:'light',f:3,c:1},{type:'light',f:4,c:1},{type:'shroom',f:3,c:2},{type:'shroom',f:4,c:2}],vault:{f:0,c:9},dogs:[{f:1,c:8},{f:0,c:7},{f:0,c:8}]}],   /* League 2's computer manors, laid out by hand */
   3:[{traps:[{type:'hornet',f:0,c:6},{type:'laser',f:1,c:5},{type:'laser',f:1,c:8},{type:'tatami',f:2,c:9},{type:'tatami',f:3,c:9},{type:'tatami',f:4,c:9},{type:'hornet',f:1,c:1},{type:'ice',f:0,c:7},{type:'cans',f:1,c:6},{type:'ice',f:2,c:7},{type:'laser',f:0,c:5},{type:'hornet',f:2,c:2}],vault:{f:0,c:8},dogs:[{f:0,c:9},{f:1,c:9},{f:1,c:7}]},{traps:[{type:'net',f:0,c:6},{type:'light',f:1,c:7},{type:'tatami',f:2,c:7},{type:'tatami',f:2,c:6},{type:'windup',f:1,c:5},{type:'light',f:0,c:8},{type:'caltrops',f:0,c:9},{type:'ice',f:1,c:8},{type:'ice',f:2,c:8},{type:'ice',f:3,c:8},{type:'laser',f:0,c:3},{type:'ice',f:0,c:2},{type:'ice',f:1,c:4},{type:'ice',f:1,c:3}],vault:{f:0,c:7},dogs:[{f:0,c:4},{f:0,c:5},{f:1,c:6}]},{traps:[{type:'hornet',f:2,c:7},{type:'laser',f:3,c:6},{type:'cans',f:4,c:3},{type:'cans',f:3,c:4},{type:'net',f:4,c:7},{type:'net',f:4,c:4},{type:'net',f:2,c:5},{type:'tatami',f:4,c:8},{type:'ice',f:4,c:2},{type:'ice',f:4,c:1},{type:'ice',f:3,c:3},{type:'tatami',f:3,c:8},{type:'ice',f:1,c:9},{type:'ice',f:0,c:9}],vault:{f:4,c:6},dogs:[{f:3,c:5},{f:4,c:5},{f:3,c:7}]},{traps:[{type:'tatami',f:1,c:6},{type:'ice',f:1,c:5},{type:'tatami',f:0,c:5},{type:'ice',f:0,c:4},{type:'net',f:2,c:7},{type:'cans',f:0,c:9},{type:'hornet',f:1,c:8},{type:'ice',f:1,c:4},{type:'ice',f:1,c:3},{type:'tatami',f:1,c:2},{type:'hornet',f:4,c:1},{type:'light',f:3,c:1},{type:'light',f:2,c:1}],vault:{f:0,c:6},dogs:[{f:0,c:8},{f:1,c:7},{f:0,c:7}]},{traps:[{type:'cans',f:1,c:3},{type:'windup',f:2,c:4},{type:'light',f:2,c:6},{type:'laser',f:3,c:5},{type:'tatami',f:4,c:5},{type:'hornet',f:0,c:2},{type:'cans',f:2,c:8},{type:'caltrops',f:0,c:7},{type:'shroom',f:1,c:6},{type:'cans',f:3,c:7},{type:'tatami',f:4,c:4},{type:'cans',f:3,c:4}],vault:{f:2,c:9},dogs:[{f:1,c:4},{f:2,c:7},{f:3,c:6}]},{traps:[{type:'cans',f:0,c:2},{type:'cans',f:1,c:2},{type:'cans',f:2,c:2},{type:'tatami',f:3,c:3},{type:'jar',f:4,c:3},{type:'banana',f:3,c:4},{type:'banana',f:2,c:5},{type:'banana',f:1,c:5},{type:'cans',f:0,c:5},{type:'laser',f:2,c:3},{type:'jar',f:3,c:2},{type:'windup',f:2,c:6},{type:'windup',f:1,c:6},{type:'ice',f:0,c:3}],vault:{f:1,c:3},dogs:[{f:0,c:4},{f:1,c:4},{f:2,c:4}]},{traps:[{type:'windup',f:0,c:6},{type:'windup',f:0,c:1},{type:'net',f:1,c:2},{type:'net',f:1,c:4},{type:'net',f:1,c:5},{type:'ice',f:1,c:3},{type:'ice',f:2,c:3},{type:'hornet',f:3,c:3},{type:'hornet',f:4,c:3},{type:'tatami',f:2,c:4}],vault:{f:0,c:3},dogs:[{f:0,c:4},{f:0,c:2},{f:0,c:5}]},{traps:[{type:'light',f:1,c:4},{type:'banana',f:1,c:3},{type:'caltrops',f:2,c:3},{type:'caltrops',f:2,c:4},{type:'caltrops',f:3,c:4},{type:'caltrops',f:3,c:5},{type:'banana',f:2,c:5},{type:'windup',f:0,c:3},{type:'windup',f:0,c:7},{type:'cans',f:0,c:2},{type:'shroom',f:1,c:6},{type:'banana',f:2,c:6},{type:'banana',f:1,c:7}],vault:{f:0,c:5},dogs:[{f:1,c:5},{f:0,c:4},{f:0,c:6}]},{traps:[{type:'ice',f:3,c:5},{type:'ice',f:2,c:5},{type:'ice',f:1,c:5},{type:'ice',f:0,c:5},{type:'laser',f:4,c:4},{type:'laser',f:4,c:6},{type:'net',f:3,c:3},{type:'net',f:3,c:7},{type:'tatami',f:4,c:2},{type:'tatami',f:4,c:8},{type:'ice',f:2,c:6},{type:'banana',f:4,c:1},{type:'banana',f:4,c:9},{type:'windup',f:3,c:4},{type:'jar',f:0,c:1}],vault:{f:4,c:5},dogs:[{f:4,c:3},{f:3,c:6},{f:4,c:7}]},{traps:[{type:'cans',f:1,c:7},{type:'shroom',f:1,c:1},{type:'shroom',f:0,c:1},{type:'shroom',f:2,c:1},{type:'shroom',f:3,c:1},{type:'caltrops',f:4,c:1},{type:'cans',f:0,c:6},{type:'hornet',f:0,c:7},{type:'net',f:2,c:9},{type:'ice',f:3,c:9},{type:'ice',f:4,c:9},{type:'ice',f:2,c:8}],vault:{f:0,c:9},dogs:[{f:1,c:9},{f:0,c:8},{f:1,c:8}]}],   /* League 3's computer manors, laid out by hand */
   4:[{traps:[{type:'balloon',f:1,c:6},{type:'balloon',f:0,c:7},{type:'lantern',f:2,c:6},{type:'lantern',f:1,c:5},{type:'balloon',f:2,c:8},{type:'cans',f:1,c:9},{type:'phantom',f:2,c:9},{type:'phantom',f:0,c:9},{type:'phantom',f:1,c:4},{type:'balloon',f:3,c:7},{type:'lantern',f:2,c:2},{type:'bomber',f:2,c:3},{type:'lantern',f:0,c:1},{type:'lantern',f:4,c:2}],vault:{f:1,c:8},dogs:[{f:1,c:7},{f:0,c:8},{f:2,c:7}]},{traps:[{type:'balloon',f:3,c:4},{type:'balloon',f:2,c:4},{type:'balloon',f:0,c:4},{type:'light',f:1,c:5},{type:'light',f:4,c:5},{type:'balloon',f:0,c:6},{type:'balloon',f:2,c:6},{type:'balloon',f:3,c:6},{type:'caltrops',f:1,c:4},{type:'caltrops',f:4,c:4},{type:'caltrops',f:1,c:6},{type:'caltrops',f:4,c:6},{type:'shroom',f:0,c:8}],vault:{f:0,c:9},dogs:[{f:2,c:5},{f:3,c:5},{f:0,c:5}]},{traps:[{type:'lantern',f:2,c:3},{type:'haunter',f:4,c:8},{type:'haunter',f:2,c:2},{type:'phantom',f:0,c:2},{type:'phantom',f:1,c:2},{type:'lantern',f:4,c:7},{type:'balloon',f:3,c:6},{type:'haunter',f:3,c:7},{type:'haunter',f:4,c:2},{type:'cans',f:4,c:3},{type:'caltrops',f:3,c:2},{type:'bomber',f:4,c:4},{type:'balloon',f:3,c:5}],vault:{f:4,c:6},dogs:[{f:2,c:4},{f:2,c:6},{f:4,c:5}]},{traps:[{type:'cans',f:2,c:3},{type:'lantern',f:3,c:3},{type:'caltrops',f:2,c:2},{type:'caltrops',f:3,c:2},{type:'phantom',f:0,c:2},{type:'phantom',f:1,c:2},{type:'bomber',f:2,c:4},{type:'bomber',f:3,c:4},{type:'tatami',f:4,c:2},{type:'tatami',f:4,c:3},{type:'lantern',f:1,c:3},{type:'lantern',f:0,c:3},{type:'tatami',f:4,c:4}],vault:{f:2,c:6},dogs:[{f:1,c:4},{f:0,c:4},{f:2,c:5}]},{traps:[{type:'haunter',f:2,c:7},{type:'haunter',f:0,c:5},{type:'cans',f:1,c:7},{type:'cans',f:0,c:4},{type:'laser',f:1,c:9},{type:'phantom',f:2,c:8},{type:'balloon',f:1,c:3},{type:'laser',f:1,c:5},{type:'laser',f:1,c:6},{type:'balloon',f:0,c:8},{type:'phantom',f:0,c:7},{type:'jar',f:0,c:6},{type:'lantern',f:0,c:1},{type:'windup',f:0,c:2}],vault:{f:0,c:9},dogs:[{f:1,c:8},{f:0,c:3},{f:1,c:4}]},{traps:[{type:'cans',f:0,c:3},{type:'cans',f:0,c:7},{type:'bomber',f:0,c:8},{type:'laser',f:1,c:3},{type:'laser',f:1,c:7},{type:'lantern',f:0,c:1},{type:'balloon',f:1,c:4},{type:'balloon',f:1,c:6},{type:'ice',f:2,c:5},{type:'bomber',f:0,c:4},{type:'bomber',f:1,c:1},{type:'phantom',f:3,c:2}],vault:{f:0,c:5},dogs:[{f:0,c:6},{f:0,c:2},{f:1,c:5}]},{traps:[{type:'phantom',f:0,c:2},{type:'phantom',f:1,c:2},{type:'phantom',f:2,c:2},{type:'phantom',f:3,c:2},{type:'phantom',f:4,c:2},{type:'laser',f:3,c:7},{type:'lantern',f:4,c:8},{type:'balloon',f:3,c:5},{type:'laser',f:2,c:5},{type:'light',f:3,c:4},{type:'lantern',f:3,c:9},{type:'cans',f:4,c:5},{type:'caltrops',f:4,c:4}],vault:{f:4,c:7},dogs:[{f:3,c:8},{f:4,c:6},{f:3,c:6}]},{traps:[{type:'bomber',f:0,c:5},{type:'bomber',f:0,c:6},{type:'lantern',f:0,c:4},{type:'ice',f:0,c:3},{type:'cans',f:2,c:5},{type:'cans',f:0,c:7},{type:'balloon',f:1,c:4},{type:'balloon',f:3,c:4},{type:'windup',f:1,c:8},{type:'jar',f:2,c:7},{type:'banana',f:4,c:5},{type:'haunter',f:4,c:4},{type:'balloon',f:1,c:6}],vault:{f:1,c:7},dogs:[{f:2,c:6},{f:3,c:5},{f:1,c:5}]},{traps:[{type:'haunter',f:0,c:1},{type:'caltrops',f:0,c:2},{type:'shroom',f:1,c:2},{type:'cans',f:0,c:3},{type:'phantom',f:1,c:3},{type:'ice',f:1,c:4},{type:'haunter',f:2,c:4},{type:'caltrops',f:3,c:4},{type:'windup',f:2,c:5},{type:'cans',f:0,c:6},{type:'lantern',f:1,c:6},{type:'bomber',f:0,c:7}],vault:{f:0,c:4},dogs:[{f:0,c:5},{f:2,c:3},{f:1,c:5}]},{traps:[{type:'net',f:3,c:9},{type:'balloon',f:2,c:8},{type:'balloon',f:3,c:7},{type:'apple',f:3,c:6},{type:'banana',f:4,c:6},{type:'ice',f:1,c:9},{type:'ice',f:0,c:9},{type:'phantom',f:4,c:3},{type:'phantom',f:0,c:5},{type:'hornet',f:4,c:8},{type:'lantern',f:4,c:5},{type:'lantern',f:1,c:2},{type:'bomber',f:1,c:3}],vault:{f:4,c:9},dogs:[{f:2,c:9},{f:4,c:7},{f:3,c:8}]}],   /* League 4's computer manors, laid out by hand */
-  5:[{traps:[{type:'haunter',f:0,c:7},{type:'cans',f:0,c:6},{type:'windup',f:0,c:4},{type:'caltrops',f:1,c:4},{type:'light',f:1,c:5},{type:'laser',f:1,c:6},{type:'laser',f:1,c:8},{type:'shroom',f:2,c:6},{type:'banana',f:2,c:7},{type:'banana',f:2,c:9},{type:'jar',f:2,c:8},{type:'hornet',f:0,c:9}],vault:{f:0,c:8},dogs:[{f:1,c:9},{f:1,c:7},{f:0,c:5}]},{traps:[{type:'haunter',f:3,c:7},{type:'phantom',f:3,c:8},{type:'caltrops',f:3,c:9},{type:'laser',f:2,c:7},{type:'caltrops',f:2,c:8},{type:'haunter',f:2,c:9},{type:'light',f:1,c:6},{type:'balloon',f:1,c:7},{type:'laser',f:1,c:9},{type:'bomber',f:0,c:5},{type:'drum',f:0,c:6},{type:'balloon',f:0,c:8}],vault:{f:0,c:9},dogs:[{f:2,c:6},{f:1,c:8},{f:0,c:7}]},{traps:[{type:'ice',f:4,c:5},{type:'rail',f:3,c:4},{type:'ice',f:3,c:5},{type:'rail',f:3,c:6},{type:'drum',f:2,c:2},{type:'balloon',f:2,c:3},{type:'balloon',f:2,c:7},{type:'drum',f:2,c:8},{type:'rail',f:1,c:4},{type:'ice',f:1,c:5},{type:'rail',f:1,c:6},{type:'ice',f:0,c:5}],vault:{f:2,c:5},dogs:[{f:2,c:4},{f:2,c:6},{f:1,c:7}]},{traps:[{type:'lantern',f:0,c:1},{type:'lantern',f:1,c:1},{type:'lantern',f:2,c:1},{type:'lantern',f:3,c:1},{type:'lantern',f:4,c:1},{type:'shroom',f:0,c:5},{type:'shroom',f:1,c:6},{type:'apple',f:0,c:6},{type:'apple',f:1,c:7},{type:'apple',f:2,c:8},{type:'apple',f:3,c:9},{type:'drum',f:0,c:7},{type:'balloon',f:1,c:8},{type:'phantom',f:2,c:9}],vault:{f:0,c:9},dogs:[{f:0,c:8},{f:1,c:9},{f:2,c:7}]},{traps:[{type:'cans',f:4,c:6},{type:'light',f:4,c:7},{type:'drum',f:4,c:8},{type:'windup',f:3,c:6},{type:'light',f:3,c:8},{type:'laser',f:3,c:9},{type:'haunter',f:2,c:6},{type:'rail',f:2,c:7},{type:'rail',f:2,c:8},{type:'rail',f:2,c:9},{type:'bomber',f:1,c:8}],vault:{f:4,c:9},dogs:[{f:4,c:5},{f:3,c:5},{f:3,c:7}]},{traps:[{type:'phantom',f:0,c:3},{type:'phantom',f:1,c:4},{type:'phantom',f:2,c:5},{type:'phantom',f:3,c:6},{type:'phantom',f:4,c:7},{type:'lantern',f:0,c:2},{type:'lantern',f:1,c:3},{type:'lantern',f:2,c:4},{type:'lantern',f:3,c:5},{type:'lantern',f:4,c:6},{type:'alarm',f:0,c:7},{type:'laser',f:1,c:7},{type:'laser',f:1,c:9}],vault:{f:0,c:8},dogs:[{f:1,c:6},{f:0,c:9},{f:1,c:8}]},{traps:[{type:'haunter',f:4,c:7},{type:'haunter',f:4,c:8},{type:'ice',f:3,c:6},{type:'drum',f:3,c:7},{type:'laser',f:3,c:9},{type:'windup',f:2,c:6},{type:'alarm',f:2,c:8},{type:'ice',f:1,c:6},{type:'drum',f:1,c:7},{type:'laser',f:1,c:9},{type:'haunter',f:0,c:7},{type:'haunter',f:0,c:8}],vault:{f:2,c:9},dogs:[{f:3,c:8},{f:2,c:7},{f:1,c:8}]},{traps:[{type:'shroom',f:4,c:1},{type:'shroom',f:3,c:1},{type:'caltrops',f:2,c:1},{type:'banana',f:2,c:7},{type:'banana',f:2,c:8},{type:'banana',f:2,c:9},{type:'shroom',f:1,c:1},{type:'cans',f:1,c:5},{type:'drum',f:1,c:6},{type:'shroom',f:0,c:1},{type:'apple',f:0,c:6},{type:'apple',f:0,c:7},{type:'apple',f:0,c:8}],vault:{f:0,c:9},dogs:[{f:1,c:7},{f:1,c:8},{f:1,c:9}]},{traps:[{type:'phantom',f:0,c:1},{type:'phantom',f:1,c:1},{type:'phantom',f:2,c:1},{type:'phantom',f:3,c:1},{type:'phantom',f:4,c:1},{type:'alarm',f:0,c:7},{type:'alarm',f:1,c:8},{type:'alarm',f:2,c:9},{type:'bomber',f:2,c:7},{type:'bomber',f:3,c:9}],vault:{f:0,c:9},dogs:[{f:1,c:9},{f:0,c:8},{f:0,c:6}]},{traps:[{type:'lantern',f:4,c:7},{type:'ice',f:4,c:8},{type:'bomber',f:4,c:9},{type:'lantern',f:3,c:7},{type:'ice',f:3,c:8},{type:'drum',f:2,c:6},{type:'windup',f:2,c:7},{type:'ice',f:2,c:8},{type:'apple',f:1,c:7},{type:'ice',f:1,c:8},{type:'phantom',f:1,c:9},{type:'hornet',f:0,c:6},{type:'alarm',f:0,c:7}],vault:{f:0,c:8},dogs:[{f:3,c:9},{f:2,c:9},{f:0,c:9}]}],1:[{traps:[{type:'cans',f:4,c:2},{type:'cans',f:3,c:3},{type:'cans',f:2,c:3},{type:'caltrops',f:3,c:5},{type:'caltrops',f:2,c:5},{type:'caltrops',f:1,c:1},{type:'caltrops',f:3,c:1},{type:'shroom',f:4,c:7},{type:'shroom',f:3,c:6},{type:'shroom',f:0,c:5}],vault:{f:4,c:5},dogs:[{f:2,c:4},{f:3,c:4},{f:4,c:4}]},{traps:[{type:'cans',f:2,c:6},{type:'cans',f:2,c:8},{type:'shroom',f:0,c:3},{type:'shroom',f:2,c:3},{type:'shroom',f:1,c:3},{type:'caltrops',f:3,c:4},{type:'caltrops',f:2,c:4},{type:'cans',f:4,c:5},{type:'caltrops',f:1,c:9},{type:'cans',f:3,c:9},{type:'shroom',f:4,c:9}],vault:{f:2,c:9},dogs:[{f:2,c:7},{f:0,c:9},{f:4,c:7}]},{traps:[{type:'caltrops',f:1,c:3},{type:'caltrops',f:1,c:5},{type:'cans',f:0,c:8},{type:'cans',f:0,c:6},{type:'caltrops',f:1,c:2},{type:'caltrops',f:1,c:1},{type:'caltrops',f:1,c:9},{type:'caltrops',f:3,c:5},{type:'caltrops',f:4,c:7},{type:'caltrops',f:3,c:3},{type:'caltrops',f:3,c:8}],vault:{f:1,c:7},dogs:[{f:1,c:6},{f:0,c:7},{f:1,c:8}]},{traps:[{type:'shroom',f:3,c:3},{type:'caltrops',f:4,c:4},{type:'caltrops',f:3,c:7},{type:'caltrops',f:0,c:7},{type:'caltrops',f:0,c:1},{type:'caltrops',f:1,c:1},{type:'caltrops',f:2,c:1},{type:'caltrops',f:3,c:1},{type:'caltrops',f:4,c:1},{type:'shroom',f:1,c:4},{type:'cans',f:4,c:7},{type:'cans',f:1,c:7},{type:'shroom',f:2,c:6}],vault:{f:2,c:9},dogs:[{f:3,c:8},{f:4,c:9},{f:1,c:8}]},{traps:[{type:'caltrops',f:2,c:4},{type:'caltrops',f:1,c:4},{type:'caltrops',f:1,c:5},{type:'caltrops',f:1,c:6},{type:'caltrops',f:2,c:6},{type:'caltrops',f:3,c:6},{type:'caltrops',f:3,c:5},{type:'caltrops',f:3,c:4},{type:'cans',f:2,c:2}],vault:{f:2,c:5},dogs:[{f:4,c:6},{f:2,c:3},{f:0,c:6}]},{traps:[{type:'shroom',f:0,c:8},{type:'shroom',f:0,c:7},{type:'shroom',f:0,c:6},{type:'shroom',f:0,c:5},{type:'shroom',f:0,c:4},{type:'shroom',f:0,c:3},{type:'shroom',f:0,c:2},{type:'shroom',f:0,c:1},{type:'cans',f:1,c:8},{type:'caltrops',f:3,c:7},{type:'caltrops',f:4,c:7}],vault:{f:0,c:9},dogs:[{f:2,c:7},{f:1,c:7},{f:1,c:9}]},{traps:[{type:'cans',f:1,c:1},{type:'cans',f:2,c:1},{type:'cans',f:3,c:1},{type:'caltrops',f:0,c:1},{type:'caltrops',f:0,c:2},{type:'caltrops',f:2,c:4},{type:'caltrops',f:4,c:2}],vault:{f:2,c:2},dogs:[{f:2,c:3},{f:3,c:3},{f:1,c:3}]},{traps:[{type:'cans',f:0,c:4},{type:'cans',f:1,c:2},{type:'cans',f:3,c:4},{type:'shroom',f:3,c:1},{type:'caltrops',f:1,c:7},{type:'cans',f:0,c:6},{type:'cans',f:1,c:4},{type:'cans',f:3,c:6},{type:'caltrops',f:3,c:8},{type:'shroom',f:0,c:9},{type:'shroom',f:2,c:7},{type:'caltrops',f:4,c:5},{type:'shroom',f:4,c:4}],vault:{f:2,c:9},dogs:[{f:3,c:5},{f:0,c:5},{f:1,c:3}]},{traps:[{type:'cans',f:1,c:7},{type:'cans',f:2,c:7},{type:'cans',f:2,c:8},{type:'cans',f:2,c:9},{type:'cans',f:0,c:7},{type:'shroom',f:0,c:8},{type:'shroom',f:1,c:8},{type:'shroom',f:1,c:9},{type:'caltrops',f:0,c:6},{type:'caltrops',f:1,c:6},{type:'caltrops',f:2,c:6}],vault:{f:0,c:9},dogs:[{f:2,c:5},{f:0,c:5},{f:1,c:5}]},{traps:[{type:'cans',f:1,c:7},{type:'cans',f:0,c:7},{type:'caltrops',f:0,c:3},{type:'caltrops',f:1,c:3},{type:'caltrops',f:2,c:3},{type:'caltrops',f:3,c:3},{type:'caltrops',f:4,c:3},{type:'shroom',f:2,c:2},{type:'shroom',f:0,c:1}],vault:{f:0,c:9},dogs:[{f:1,c:8},{f:1,c:9},{f:0,c:8}]}]};
+  5:[{traps:[{type:'alarm',f:0,c:3},{type:'alarm',f:0,c:7},{type:'alarm',f:1,c:6},{type:'alarm',f:2,c:5},{type:'alarm',f:1,c:4},{type:'bomber',f:0,c:1},{type:'bomber',f:0,c:9},{type:'bomber',f:4,c:5}],vault:{f:0,c:5},dogs:[{f:0,c:6},{f:1,c:5},{f:0,c:4}]},{traps:[{type:'balloon',f:3,c:6},{type:'cans',f:2,c:1},{type:'windup',f:2,c:7},{type:'light',f:2,c:8},{type:'jar',f:1,c:1},{type:'jar',f:3,c:1},{type:'jar',f:0,c:1},{type:'jar',f:4,c:1},{type:'ice',f:1,c:5},{type:'ice',f:0,c:5},{type:'ice',f:3,c:5},{type:'ice',f:4,c:5},{type:'balloon',f:1,c:6},{type:'balloon',f:1,c:4},{type:'balloon',f:3,c:4},{type:'windup',f:2,c:3}],vault:{f:2,c:5},dogs:[{f:2,c:2},{f:2,c:4},{f:2,c:6}]},{traps:[{type:'rail',f:3,c:5},{type:'balloon',f:2,c:4},{type:'phantom',f:2,c:6},{type:'banana',f:4,c:7},{type:'phantom',f:1,c:5},{type:'jar',f:4,c:6},{type:'bomber',f:3,c:4},{type:'light',f:4,c:3},{type:'cans',f:3,c:7},{type:'banana',f:4,c:4},{type:'drum',f:3,c:3},{type:'banana',f:4,c:2},{type:'lantern',f:0,c:5}],vault:{f:4,c:5},dogs:[{f:3,c:1},{f:3,c:6},{f:2,c:5}]},{traps:[{type:'laser',f:1,c:9},{type:'balloon',f:2,c:8},{type:'laser',f:1,c:7},{type:'sirius',f:0,c:7},{type:'net',f:2,c:6},{type:'drum',f:1,c:5},{type:'cans',f:0,c:6},{type:'cans',f:0,c:4},{type:'lantern',f:0,c:3},{type:'lantern',f:1,c:4},{type:'lantern',f:2,c:5},{type:'lantern',f:3,c:6},{type:'lantern',f:4,c:7}],vault:{f:0,c:8},dogs:[{f:1,c:6},{f:0,c:5},{f:1,c:8}]},{traps:[{type:'balloon',f:4,c:7},{type:'rail',f:4,c:9},{type:'alarm',f:3,c:6},{type:'drum',f:3,c:8},{type:'balloon',f:2,c:7},{type:'rail',f:2,c:9},{type:'rail',f:1,c:9},{type:'bomber',f:1,c:8},{type:'ice',f:3,c:5},{type:'ice',f:2,c:6},{type:'ice',f:4,c:6},{type:'lantern',f:1,c:7},{type:'laser',f:1,c:6}],vault:{f:3,c:9},dogs:[{f:4,c:8},{f:3,c:7},{f:2,c:8}]},{traps:[{type:'drum',f:2,c:9},{type:'laser',f:1,c:8},{type:'cans',f:1,c:7},{type:'drum',f:0,c:7},{type:'apple',f:0,c:6},{type:'hornet',f:1,c:6},{type:'hornet',f:0,c:5},{type:'ice',f:0,c:4},{type:'ice',f:0,c:3},{type:'ice',f:0,c:2},{type:'lantern',f:2,c:6},{type:'balloon',f:2,c:8},{type:'lantern',f:3,c:9}],vault:{f:0,c:8},dogs:[{f:1,c:9},{f:2,c:7},{f:0,c:9}]},{traps:[{type:'alarm',f:2,c:8},{type:'drum',f:1,c:7},{type:'drum',f:3,c:7},{type:'haunter',f:0,c:7},{type:'haunter',f:0,c:8},{type:'haunter',f:4,c:7},{type:'haunter',f:4,c:8},{type:'windup',f:2,c:6},{type:'ice',f:1,c:6},{type:'ice',f:3,c:6},{type:'laser',f:1,c:9},{type:'laser',f:3,c:9},{type:'lantern',f:2,c:5}],vault:{f:2,c:9},dogs:[{f:3,c:8},{f:2,c:7},{f:1,c:8}]},{traps:[{type:'sirius',f:0,c:8},{type:'sirius',f:1,c:9},{type:'sirius',f:0,c:7},{type:'sirius',f:1,c:8},{type:'lantern',f:0,c:6},{type:'lantern',f:1,c:7},{type:'alarm',f:2,c:9}],vault:{f:0,c:9},dogs:[{f:3,c:9},{f:4,c:9},{f:2,c:5}]},{traps:[{type:'lantern',f:0,c:1},{type:'lantern',f:1,c:1},{type:'lantern',f:2,c:1},{type:'lantern',f:3,c:1},{type:'lantern',f:4,c:1},{type:'phantom',f:0,c:2},{type:'phantom',f:1,c:2},{type:'phantom',f:2,c:2},{type:'phantom',f:3,c:2},{type:'phantom',f:4,c:2},{type:'alarm',f:0,c:7},{type:'laser',f:1,c:7},{type:'laser',f:1,c:9},{type:'drum',f:0,c:6}],vault:{f:0,c:8},dogs:[{f:1,c:8},{f:1,c:6},{f:0,c:9}]},{traps:[{type:'lantern',f:0,c:1},{type:'lantern',f:1,c:1},{type:'lantern',f:2,c:1},{type:'lantern',f:3,c:1},{type:'lantern',f:4,c:1},{type:'shroom',f:0,c:5},{type:'shroom',f:1,c:6},{type:'apple',f:0,c:6},{type:'apple',f:1,c:7},{type:'apple',f:2,c:8},{type:'apple',f:3,c:9},{type:'drum',f:0,c:7},{type:'balloon',f:1,c:8},{type:'phantom',f:2,c:9}],vault:{f:0,c:9},dogs:[{f:0,c:8},{f:1,c:9},{f:2,c:7}]}],1:[{traps:[{type:'cans',f:4,c:2},{type:'cans',f:3,c:3},{type:'cans',f:2,c:3},{type:'caltrops',f:3,c:5},{type:'caltrops',f:2,c:5},{type:'caltrops',f:1,c:1},{type:'caltrops',f:3,c:1},{type:'shroom',f:4,c:7},{type:'shroom',f:3,c:6},{type:'shroom',f:0,c:5}],vault:{f:4,c:5},dogs:[{f:2,c:4},{f:3,c:4},{f:4,c:4}]},{traps:[{type:'cans',f:2,c:6},{type:'cans',f:2,c:8},{type:'shroom',f:0,c:3},{type:'shroom',f:2,c:3},{type:'shroom',f:1,c:3},{type:'caltrops',f:3,c:4},{type:'caltrops',f:2,c:4},{type:'cans',f:4,c:5},{type:'caltrops',f:1,c:9},{type:'cans',f:3,c:9},{type:'shroom',f:4,c:9}],vault:{f:2,c:9},dogs:[{f:2,c:7},{f:0,c:9},{f:4,c:7}]},{traps:[{type:'caltrops',f:1,c:3},{type:'caltrops',f:1,c:5},{type:'cans',f:0,c:8},{type:'cans',f:0,c:6},{type:'caltrops',f:1,c:2},{type:'caltrops',f:1,c:1},{type:'caltrops',f:1,c:9},{type:'caltrops',f:3,c:5},{type:'caltrops',f:4,c:7},{type:'caltrops',f:3,c:3},{type:'caltrops',f:3,c:8}],vault:{f:1,c:7},dogs:[{f:1,c:6},{f:0,c:7},{f:1,c:8}]},{traps:[{type:'shroom',f:3,c:3},{type:'caltrops',f:4,c:4},{type:'caltrops',f:3,c:7},{type:'caltrops',f:0,c:7},{type:'caltrops',f:0,c:1},{type:'caltrops',f:1,c:1},{type:'caltrops',f:2,c:1},{type:'caltrops',f:3,c:1},{type:'caltrops',f:4,c:1},{type:'shroom',f:1,c:4},{type:'cans',f:4,c:7},{type:'cans',f:1,c:7},{type:'shroom',f:2,c:6}],vault:{f:2,c:9},dogs:[{f:3,c:8},{f:4,c:9},{f:1,c:8}]},{traps:[{type:'caltrops',f:2,c:4},{type:'caltrops',f:1,c:4},{type:'caltrops',f:1,c:5},{type:'caltrops',f:1,c:6},{type:'caltrops',f:2,c:6},{type:'caltrops',f:3,c:6},{type:'caltrops',f:3,c:5},{type:'caltrops',f:3,c:4},{type:'cans',f:2,c:2}],vault:{f:2,c:5},dogs:[{f:4,c:6},{f:2,c:3},{f:0,c:6}]},{traps:[{type:'shroom',f:0,c:8},{type:'shroom',f:0,c:7},{type:'shroom',f:0,c:6},{type:'shroom',f:0,c:5},{type:'shroom',f:0,c:4},{type:'shroom',f:0,c:3},{type:'shroom',f:0,c:2},{type:'shroom',f:0,c:1},{type:'cans',f:1,c:8},{type:'caltrops',f:3,c:7},{type:'caltrops',f:4,c:7}],vault:{f:0,c:9},dogs:[{f:2,c:7},{f:1,c:7},{f:1,c:9}]},{traps:[{type:'cans',f:1,c:1},{type:'cans',f:2,c:1},{type:'cans',f:3,c:1},{type:'caltrops',f:0,c:1},{type:'caltrops',f:0,c:2},{type:'caltrops',f:2,c:4},{type:'caltrops',f:4,c:2}],vault:{f:2,c:2},dogs:[{f:2,c:3},{f:3,c:3},{f:1,c:3}]},{traps:[{type:'cans',f:0,c:4},{type:'cans',f:1,c:2},{type:'cans',f:3,c:4},{type:'shroom',f:3,c:1},{type:'caltrops',f:1,c:7},{type:'cans',f:0,c:6},{type:'cans',f:1,c:4},{type:'cans',f:3,c:6},{type:'caltrops',f:3,c:8},{type:'shroom',f:0,c:9},{type:'shroom',f:2,c:7},{type:'caltrops',f:4,c:5},{type:'shroom',f:4,c:4}],vault:{f:2,c:9},dogs:[{f:3,c:5},{f:0,c:5},{f:1,c:3}]},{traps:[{type:'cans',f:1,c:7},{type:'cans',f:2,c:7},{type:'cans',f:2,c:8},{type:'cans',f:2,c:9},{type:'cans',f:0,c:7},{type:'shroom',f:0,c:8},{type:'shroom',f:1,c:8},{type:'shroom',f:1,c:9},{type:'caltrops',f:0,c:6},{type:'caltrops',f:1,c:6},{type:'caltrops',f:2,c:6}],vault:{f:0,c:9},dogs:[{f:2,c:5},{f:0,c:5},{f:1,c:5}]},{traps:[{type:'cans',f:1,c:7},{type:'cans',f:0,c:7},{type:'caltrops',f:0,c:3},{type:'caltrops',f:1,c:3},{type:'caltrops',f:2,c:3},{type:'caltrops',f:3,c:3},{type:'caltrops',f:4,c:3},{type:'shroom',f:2,c:2},{type:'shroom',f:0,c:1}],vault:{f:0,c:9},dogs:[{f:1,c:8},{f:1,c:9},{f:0,c:8}]}]};
 function cpuLayout(league,idx){{const H=CPU_HAND[league]&&CPU_HAND[league][idx];if(H)return JSON.parse(JSON.stringify(H))}const rnd=mulberry(league*1009+idx*7919+17),ri=n=>Math.floor(rnd()*n),taken=new Set(),key=(f,c)=>f+','+c,free=(f,c)=>f>=0&&f<FLOORS&&c>=1&&c<=NC-2&&!taken.has(key(f,c)),take=(f,c)=>taken.add(key(f,c));
   const D=CPU_DIFF[league]||CPU_DIFF[5],style=rnd(),crowd=Math.max(.2,Math.min(.8,D.crowd+(style-.5)*.3));   // some manors are fortresses, some are mazes
   // vault: low leagues keep it within reach in the middle floors; higher leagues push it into the far east corners and the top/bottom floors
@@ -15074,56 +15310,70 @@ function firstManor(){return{id:'first_manor',name:'Grandma Tama',rank:RANK,cpu:
   vault:{f:2,c:NC-2},dogs:[{f:0,c:6},{f:4,c:3},{f:3,c:8}],traps:[{type:'caltrops',f:2,c:3},{type:'cans',f:2,c:5},{type:'shroom',f:2,c:7}]})}}
 function cpuOpponent(){const recent=new Set(prog.get('recentOpps',[])),n=LEAGUE.n;let ids=[...Array(10).keys()].filter(i=>!recent.has('cpu'+n+'_'+i));if(!ids.length){const order=prog.get('recentOpps',[]);ids=[[...Array(10).keys()].sort((a,b)=>order.indexOf('cpu'+n+'_'+a)-order.indexOf('cpu'+n+'_'+b))[0]]}  // all seen recently: the one played longest ago
   const i=ids[Math.floor(Math.random()*ids.length)];const base=cleanBase(cpuLayout(n,i));if(base){const h=Math.abs(Math.sin(n*12.9898+i*78.233)*43758.5453)%1;base.vault.d=Math.min(VD_N-1,Math.floor(h*(n*1.7+.5)))}   // computer manors show fancier vaults in higher leagues
-  return{id:'cpu'+n+'_'+i,name:CPU_NAMES[(i+n*3)%10],rank:LEAGUE.min,base,cpu:true}}
+  /* each computer manor has its own rank, scattered across its league (Legend League's across Legend League I): one to each tenth of the
+     range, in a shuffled order, nudged a little within it, and always the same for the same manor */
+  const N2=nextLeague(LEAGUE),hi=N2?N2.min:LEGEND_TIERS[1],slot=(i*7+n*3)%10,j=Math.abs(Math.sin(n*39.17+i*11.31)*24634.6345)%1,rank=LEAGUE.min+Math.floor((slot+.15+.7*j)/10*(hi-LEAGUE.min));
+  return{id:'cpu'+n+'_'+i,name:CPU_NAMES[(i+n*3)%10],rank,base,cpu:true}}
 const RECENT_N=10; // don't face the same player again within this many heists
 // ---- matchmaking ----
-// 1) Unavenged revenge targets from your last 10 defenses come first most of the time.
-// 2) Otherwise a league is drawn first: your own most likely (always in the draw, players or not), a neighbouring one that has players now and
-//    then (players under rank 100: league 1 only). Only that league's manors count from there. 3) In that league, a player you haven't faced in your last 10 heists is picked, weighted by how active they are:
-//    active (played or raided in the last 24h) > semi-active (last week) > inactive. No such player in that league: your own league's players, then a computer manor of your league you haven't
-//    played recently (returns null; the caller makes it, and it counts as an online heist).
+// 1) Unavenged revenge targets (anyone who robbed you in the last 10 days) come first most of the time.
+// 2) Otherwise a league is drawn first: your own most likely, a neighbouring one now and then (players under rank 100: league 1 only).
+//    In that league, a player you haven't faced in your last 10 heists is picked, weighted by how active they are: active (last 24h) > semi-active (last week).
+//    No such player in that league: your own league's players, then a computer manor of your league you haven't played recently (returns null;
+//    the caller makes it, and it counts as an online heist).
+// The pool: a manor leaves it once its owner hasn't played for a week, or it's been broken into 10 times since they last did, and comes back
+// the moment they play again. Out of the pool it's only fetched by someone it robbed, for their revenge, until that poster expires (10 days)
+// or they've had their go. So the search only ever reads the manors that are in play, however many players have come and gone.
 // Throws when the search itself fails (no connection): the caller then runs an offline practice heist.
-const MM_NEIGHBOR_W=.15,MM_NEWBIE_RANK=100,MM_DORMANT_HITS=10,MM_POOL_W={active:1,semi:.45,inactive:.15},MM_REVENGE_P=.65;
+const MM_NEIGHBOR_W=.15,MM_NEWBIE_RANK=100,MM_DORMANT_HITS=10,MM_POOL_W={active:1,semi:.45},MM_REVENGE_P=.65,MM_AWAY_DAYS=7,WANTED_DAYS=10,REPLAY_DAYS=7;
+/* out of the pool: not played for a week, or robbed 10 times since they last did (also how a friend's manor shows as Closed) */
+function manorAway(d,now=Date.now()){return !d||(+d.updated||0)<now-MM_AWAY_DAYS*864e5||(d.hits|0)>=MM_DORMANT_HITS}
 /* finding someone to rob. Each scene is a fresh page, so right after coming home the connection is still coming back: wait for it (up to 8s)
    instead of giving up at once, and give the whole search one more go if it fails for any reason other than an out-of-date copy */
 async function findOpponent(){if(!(ONLINE&&MYID))await withTimeout(ensureOnline(),8000).catch(()=>{});
   try{return await pickOpponent()}catch(e){if(window.__OUTDATED||!(ONLINE&&MYID))throw e;await new Promise(r=>setTimeout(r,400));return pickOpponent()}}
 const mmRows=async q=>{const snap=await q.get();const docs=snap.docs||snap||[];return docs.map(d=>({id:d.id,data:typeof d.data==='function'?d.data():d.data}))};
 const soft=(p,ms,v)=>withTimeout(p,ms).catch(()=>v);   /* the optional lookups: slow or failed ones just count as 'nothing found' */
-/* the list of manors is fetched in the background as soon as you're home (and kept for two minutes), so tapping Heist doesn't wait for it */
-let MM_PRE=null;
-function mmBases(){if(MM_PRE&&Date.now()-MM_PRE.at<120000)return MM_PRE.p;const p=mmRows(ONLINE.collection('bases').limit(500));MM_PRE={at:Date.now(),p};p.catch(()=>{if(MM_PRE&&MM_PRE.p===p)MM_PRE=null});return p}
-async function pickOpponent(){if(!ONLINE||!MYID)throw new Error('offline');const rows=mmRows;
-  const now0=Date.now(),[all,actRows,myRaids]=await Promise.all([mmBases(),soft(rows(ONLINE.collection('raids').where('at','>',now0-864e5).limit(300)),3000,null),soft(rows(ONLINE.collection('raids').where('defender','==',MYID).limit(60)),3000,null)]);
-  const raidsSlow=actRows===null&&myRaids===null;   /* raid lookups timing out: skip the per-player checks below rather than wait on them too */
+/* a league's manors in the pool, fetched in the background as soon as you're home and kept for three minutes (across scenes too), so
+   tapping Heist doesn't wait for it. Only manors played in the last week are read: at most the 150 most recently played in that league.
+   That query needs a database index (league, then updated, newest first); until it exists, the newest 300 of all leagues stand in */
+const MM_PRE={},MM_KEEP=180000;
+function mmBases(L){L=L||(RANK<MM_NEWBIE_RANK?1:LEAGUE.n);const k='mmB'+L,now=Date.now(),c=MM_PRE[k];if(c&&now-c.at<MM_KEEP)return c.p;
+  try{const j=JSON.parse(SS.getItem(k)||'null');if(j&&j.me===MYID&&now-j.at<MM_KEEP&&Array.isArray(j.rows)){const p=Promise.resolve(j.rows);MM_PRE[k]={at:j.at,p};return p}}catch(e){}
+  const cut=now-MM_AWAY_DAYS*864e5,C=()=>ONLINE.collection('bases');
+  const p=mmRows(C().where('league','==',L).where('updated','>',cut).orderBy('updated','desc').limit(150))
+    .catch(e=>{netLog('mmIndex',{err:String(e&&e.message||e).slice(0,300)});return mmRows(C().where('updated','>',cut).orderBy('updated','desc').limit(300))})
+    .catch(()=>mmRows(C().limit(500)))
+    .then(rs=>{rs=rs.filter(r=>r.data&&!manorAway(r.data,now));try{SS.setItem(k,JSON.stringify({at:now,me:MYID,rows:rs}))}catch(e){}return rs});
+  MM_PRE[k]={at:now,p};p.catch(()=>{if(MM_PRE[k]&&MM_PRE[k].p===p)delete MM_PRE[k]});return p}
+async function pickOpponent(){if(!ONLINE||!MYID)throw new Error('offline');const rows=mmRows,now=Date.now();
+  const recent=new Set(prog.get('recentOpps',[])),myL=LEAGUE.n,newbie=RANK<MM_NEWBIE_RANK,own=newbie?1:myL,lgOf=d=>leagueOf(d&&d.rank|0).n;
+  const lw=l=>newbie?(l===1?1:0):l===myL?1:Math.abs(l-myL)===1?MM_NEIGHBOR_W:0;
+  const usable=r=>r&&r.id!==MYID&&!frIsFriend(r.id)&&r.data&&cleanBase(r.data);
+  const weighted=(list,wf)=>{const c=[...new Map(list.filter(r=>wf(r)>0).map(r=>[r.id,r])).values()];const tot=c.reduce((s,r)=>s+wf(r),0);if(!tot)return null;let x=Math.random()*tot;for(const r of c){x-=wf(r);if(x<=0)return r}return c[c.length-1]};
   // a base using a trap this copy of the game doesn't know means this copy is out of date: it would quietly drop those traps and rob a
   // weaker version of that player's defense (and that's what their replay would show). Update first instead.
-  if(all.some(r=>r.data&&Array.isArray(r.data.traps)&&r.data.traps.some(o=>o&&typeof o.type==='string'&&!TRAP_IDS.has(o.type)))){window.__OUTDATED=true;if(!SS.getItem('outdatedReload')){SS.setItem('outdatedReload','1');toast('Updating to the latest version…');setTimeout(()=>location.reload(),900)}else toast('Please refresh to get the latest version');throw new Error('outdated')}
-  const bases=all.filter(r=>r.id!==MYID&&!frIsFriend(r.id)&&r.data&&cleanBase(r.data));   // friends never come up here: they try each other's manors from Friends   // a failure here throws: practice heist
-  const recentL=prog.get('recentOpps',[]),recent=new Set(recentL),myL=LEAGUE.n,newbie=RANK<MM_NEWBIE_RANK,lg=r=>leagueOf(r.data.rank|0).n;
-  const lw=r=>{const d=Math.abs(lg(r)-myL);return newbie?(lg(r)===1?1:0):d===0?1:d===1?MM_NEIGHBOR_W:0};
-  const now=Date.now(),upd=r=>+r.data.updated||0;const act=new Set((actRows||[]).map(r=>r.data&&r.data.attacker));
-  const pool=r=>r._dormant?'inactive':act.has(r.id)||upd(r)>now-864e5?'active':upd(r)>now-7*864e5?'semi':'inactive';
-  const weighted=(list,wf)=>{const c=[...new Map(list.filter(r=>wf(r)>0).map(r=>[r.id,r])).values()];const tot=c.reduce((s,r)=>s+wf(r),0);if(!tot)return null;let x=Math.random()*tot;for(const r of c){x-=wf(r);if(x<=0)return r}return c[c.length-1]};
-  // the league to look in, then only players not faced in your last 10 heists
-  const LW={[newbie?1:myL]:1};for(const r of bases){const w=lw(r),l=lg(r);if(w>0&&l!==myL&&!newbie)LW[l]=w}let tl=null;{const ks=Object.keys(LW),tot=ks.reduce((a,k)=>a+LW[k],0);let x=Math.random()*tot;for(const k of ks){x-=LW[k];if(x<=0){tl=+k;break}}if(tl==null)tl=newbie?1:myL}   /* your own league always in the draw */
-  const pickFrom=(list,extra)=>tl==null?null:weighted(list,r=>lg(r)===tl&&!recent.has(r.id)?(extra?extra(r):1):0);
-  // raids on this player since they last played (their base's "updated" time); 10+ means dormant: still robbable, but it won't touch their rank or log
-  const hitsSince=async r=>{if(raidsSlow)return 0;try{const t=upd(r),rs=await soft(rows(ONLINE.collection('raids').where('defender','==',r.id).limit(60)),2000,[]);return rs.filter(x=>x.data&&(+x.data.at||0)>t).length}catch(e){return 0}};
-  const byId=new Map(bases.map(r=>[r.id,r]));let pick=null,revenge=null,revengeAt=0;
-  try{const done=new Set(prog.get('avenged',[])),mine=(myRaids||[]).filter(r=>r.data&&r.data.at).sort((a,b)=>b.data.at-a.data.at).slice(0,10).filter(r=>r.data.win&&!done.has(r.id));
-    const tg=mine.map(r=>byId.get(r.data.attacker)).filter(Boolean);if(tg.length&&Math.random()<MM_REVENGE_P){pick=weighted(tg,lw);if(pick){const hit=mine.filter(r=>r.data.attacker===pick.id);revenge=hit.map(r=>r.id);revengeAt=hit[0]&&hit[0].data.at}}}catch(e){}
-  let dormant=false;
-  if(pick)dormant=(await hitsSince(pick))>=MM_DORMANT_HITS;
-  else for(let k=0;k<4&&!pick;k++){const c=pickFrom(bases,r=>MM_POOL_W[pool(r)]);if(!c)break;const hit=(await hitsSince(c))>=MM_DORMANT_HITS;
-    if(hit&&!c._dormant&&pool(c)!=='inactive'){c._dormant=true;continue}   // dormant: re-draw with it moved to the inactive pool
-    pick=c;dormant=hit}
-  /* nobody left after the usual filters (a small pool, where everyone in your league was among your last 10 opponents): widen the search
-     before ever falling back to an offline manor - any league you can be matched into, then people faced recently (longest ago first),
-     then the nearest league */
-  if(!pick&&tl!==(newbie?1:myL)){tl=newbie?1:myL;for(let k=0;k<4&&!pick;k++){const c=pickFrom(bases,r=>MM_POOL_W[pool(r)]);if(!c)break;const hit=(await hitsSince(c))>=MM_DORMANT_HITS;   /* a neighbouring league with nobody new: back to your own */
-    if(hit&&!c._dormant&&pool(c)!=='inactive'){c._dormant=true;continue}pick=c;dormant=hit}}
-  /* still nobody: one of your own league's computer manors (the caller makes it), rather than someone from another league */
+  const outdated=list=>{if(list.some(r=>r.data&&Array.isArray(r.data.traps)&&r.data.traps.some(o=>o&&typeof o.type==='string'&&!TRAP_IDS.has(o.type)))){window.__OUTDATED=true;if(!SS.getItem('outdatedReload')){SS.setItem('outdatedReload','1');toast('Updating to the latest version…');setTimeout(()=>location.reload(),900)}else toast('Please refresh to get the latest version');throw new Error('outdated')}};
+  /* break-ins on a manor since its owner last played. Firebase keeps a running count on the manor itself (hits); the Claude preview can't
+     (only the owner writes there), so it still counts the raids */
+  const hitsOf=async r=>{if(BACKEND==='firebase')return r.data.hits|0;try{const t=+r.data.updated||0,rs=await soft(rows(ONLINE.collection('raids').where('defender','==',r.id).limit(60)),2000,[]);return rs.filter(x=>x.data&&(+x.data.at||0)>t).length}catch(e){return 0}};
+  let pick=null,revenge=null,revengeAt=0,dormant=false;
+  /* 1) revenge, most of the time: someone who robbed you in the last 10 days that you haven't gone after yet. Their manor is fetched by
+     name, not from the pool, so a thief who has since gone quiet (out of the pool) can still be paid back until the poster expires */
+  try{const done=new Set(prog.get('avenged',[])),srv=await soft(rows(ONLINE.collection('raids').where('defender','==',MYID).limit(60)),3000,[]),all=new Map();
+    for(const r of srv)if(r.data)all.set(r.id,Object.assign({id:r.id},r.data));for(const r of raidList())if(r&&r.id&&!all.has(r.id))all.set(r.id,r);
+    const W=[...all.values()].filter(r=>r.win&&typeof r.attacker==='string'&&r.attacker!==MYID&&!frIsFriend(r.attacker)&&(+r.at||0)>now-WANTED_DAYS*864e5&&!done.has(r.id));
+    if(W.length&&Math.random()<MM_REVENGE_P){const who=[...new Set(W.map(r=>r.attacker))].slice(0,6);
+      const got=(await Promise.all(who.map(id=>soft(ONLINE.doc('bases/'+id).get(),2500,null).then(d=>d&&d.exists?{id,data:d.data()}:null)))).filter(usable);
+      if(got.length){outdated(got);pick=weighted(got,r=>lw(lgOf(r.data)));if(pick){const hit=W.filter(r=>r.attacker===pick.id).sort((a,b)=>b.at-a.at);revenge=hit.map(r=>r.id);revengeAt=hit[0].at;dormant=(await hitsOf(pick))>=MM_DORMANT_HITS}}}}
+  catch(e){if(window.__OUTDATED)throw e}
+  /* 2) the pool: players in the drawn league who've played in the last week and haven't been robbed 10 times since (inactive manors aren't
+     in it at all: computer manors come before them), weighted by how recently they played, never anyone faced in your last 10 heists */
+  if(!pick){let tl=own;if(!newbie){const LW={[myL]:1};for(const l of [myL-1,myL+1])if(l>=1&&l<=LEAGUES.length)LW[l]=MM_NEIGHBOR_W;const ks=Object.keys(LW),tot=ks.reduce((a,k)=>a+LW[k],0);let x=Math.random()*tot;for(const k of ks){x-=LW[k];if(x<=0){tl=+k;break}}}
+    const draw=async L=>{const list=await mmBases(L);outdated(list);const ok=list.filter(r=>usable(r)&&lgOf(r.data)===L&&!recent.has(r.id)&&!manorAway(r.data,now));
+      for(let k=0;k<4;k++){const c=weighted(ok,r=>MM_POOL_W[(+r.data.updated||0)>now-864e5?'active':'semi']);if(!c)return null;if(BACKEND==='firebase'||(await hitsOf(c))<MM_DORMANT_HITS)return c;ok.splice(ok.indexOf(c),1)}return null};
+    pick=await draw(tl);if(!pick&&tl!==own)pick=await draw(own)}   /* a neighbouring league with nobody new: back to your own */
+  /* still nobody: one of your own league's computer manors (the caller makes it), never someone who's left the pool */
   if(!pick)return null;
   const r=pick,base=cleanBase(r.data);let name=typeof r.data.name==='string'&&r.data.name.trim()?r.data.name.slice(0,16):'';if(!name){try{const ps=await soft(USERS.profiles([r.id]),2500,null);name=(ps&&ps[r.id]&&ps[r.id].name)||'Someone'}catch(e){name='Someone'}}
   return{id:r.id,name,rank:r.data.rank|0,base,revenge,revengeAt,dormant}}
@@ -15139,7 +15389,8 @@ function dogTallyMarks(n){const P=['','一','丅','下','止'],f=Math.floor(n/5)
 function sendRaid(win){if(!ONLINE||!MYID||!OPP)return;try{const id=MYID+'_'+Date.now().toString(36);
   const doc={attacker:MYID,attackerName:PNAME,defender:OPP.id,win:!!win,at:Date.now(),arank:RANK,drank:typeof OPP.rank==='number'?OPP.rank:RANK,league:LEAGUE.n,dormant:!!OPP.dormant,seed:REC.seed,dt:SIM_DT,ev:JSON.stringify(REC.ev),team:cats.map(c=>c.k.name),caught:cats.filter(c=>isOut(c)).length,ar:cats.filter(c=>c.arrested&&c.arrested.dog).map(c=>({d:String(c.arrested.dog).slice(0,20),c:c.k.name})),tr:traceOut(),wear:heistWear(),base:OPP.base,v:1,gv:GAME_V,...(TLIM?{tl:TLIM}:{}),...(DAWN?{why:'dawn'}:{})};
   // queued on this device first, so a dropped connection or a closed tab doesn't lose the break-in: it's re-sent on the next start until the server has it
-  const q=(prog.get('raidOut',[])||[]).filter(r=>r&&r.id);q.push({id,doc});prog.set('raidOut',q.slice(-6));flushRaids()}catch(e){}}
+  const q=(prog.get('raidOut',[])||[]).filter(r=>r&&r.id);q.push({id,doc});prog.set('raidOut',q.slice(-6));flushRaids();
+  try{const d=ONLINE.doc('bases/'+OPP.id);if(d.inc)Promise.resolve(d.inc('hits')).catch(()=>{})}catch(e){}}catch(e){}}   /* one more break-in on their manor since they last played */
 let raidFlushing=false;
 function flushRaids(){if(!ONLINE||!MYID||raidFlushing)return;const q=(prog.get('raidOut',[])||[]).filter(r=>r&&r.id&&r.doc&&r.id.startsWith(MYID+'_')&&Date.now()-(r.doc.at||0)<3*864e5);if(!q.length){prog.set('raidOut',[]);return}
   raidFlushing=true;const drop=id=>prog.set('raidOut',(prog.get('raidOut',[])||[]).filter(r=>r&&r.id!==id));
@@ -15174,8 +15425,8 @@ async function loadRaids0(){if(!ONLINE||!MYID)return;try{flushRaids()}catch(e){}
     const oldL=LEAGUE,r0=RANK;RANK=Math.max(0,RANK+delta);BEST=Math.max(BEST,RANK);saveProg();const L2=leagueOf(RANK),r1=RANK;
     if(L2.n!==oldL.n)prog.set('pendingLeague',{from:oldL.n,to:L2.n});   /* kept even if the card never gets to play */
     if(MODE==='hub')rankShow=r0;refreshLeagueUI();notify(()=>queueCard(done=>showRaidCard({list:fl,delta,r0,r1,caught,bounty,bRush},()=>{done();payBounty();if(L2.n!==oldL.n)playLeagueChange(oldL.n,L2.n)})))}
-  const extra=RAIDS.slice(REPLAY_KEEP);RAIDS=RAIDS.slice(0,REPLAY_KEEP);
-  {let hist=prog.get('raidHist',[]);if(!Array.isArray(hist))hist=[];for(const r of extra)if(!hist.some(h=>h.id===r.id))hist.push({id:r.id,attacker:r.attacker,attackerName:r.attackerName,win:!!r.win,at:r.at,arank:r.arank,drank:r.drank});
+  const rcut=Date.now()-REPLAY_DAYS*864e5,extra=RAIDS.filter((r,i)=>i>=REPLAY_KEEP||r.at<rcut);RAIDS=RAIDS.filter((r,i)=>i<REPLAY_KEEP&&r.at>=rcut);   /* replays are kept for a week */
+  {let hist=prog.get('raidHist',[]);if(!Array.isArray(hist))hist=[];for(const r of extra)if(!hist.some(h=>h.id===r.id))hist.push({id:r.id,attacker:r.attacker,attackerName:r.attackerName,win:!!r.win,at:r.at,arank:r.arank,drank:r.drank,team:Array.isArray(r.team)?r.team.slice(0,3):undefined,wear:r.wear||undefined,why:r.why||undefined,caught:r.caught|0});
     hist=hist.filter(h=>h&&h.at>=cut&&!RAIDS.some(r=>r.id===h.id)).sort((a,b)=>b.at-a.at).slice(0,Math.max(0,RAID_KEEP_MAX-RAIDS.length));prog.set('raidHist',hist)}
   for(const r of [...expired,...extra].slice(0,60)){try{Promise.resolve(ONLINE.doc('raids/'+r.id).delete()).catch(()=>{})}catch(e){}}
   updateRaidDot();refreshRaidLogCache();brkBuild(true)}catch(e){}}
@@ -15199,7 +15450,9 @@ async function openRaidLog(){if(RLC&&RLC.me&&MYID&&RLC.me!==MYID)RLC=null;store.
 function wpPortrait(cv,r,mood){try{const names=(Array.isArray(r.team)?r.team:[]).map(n=>RENAMED[n]||n).filter(n=>COATS.some(k=>k.name===n)).slice(0,3);
   const W=132,H=70,d=Math.min(3,window.devicePixelRatio||1),m=cv.getContext('2d');cv.width=Math.round(W*d);cv.height=Math.round(H*d);m.setTransform(d,0,0,d,0,0);
   const Y0=H-5,E=Y0-2.5;   /* the frame is drawn here, not in CSS, so the crew sits exactly on its bottom line: bodies end at the top of the line, paws rest on it */
-  {const g=m.createLinearGradient(0,0,0,Y0);g.addColorStop(0,'rgba(255,248,230,.6)');g.addColorStop(1,'rgba(226,200,150,.45)');m.fillStyle=g;m.fillRect(1,1,W-2,Y0-1);m.lineWidth=2;m.strokeStyle='#2a1a0c';m.strokeRect(1,1,W-2,Y0-1)}
+  {const g=m.createLinearGradient(0,0,0,Y0);const held=mood==='caught'||mood==='slow';g.addColorStop(0,held?'rgba(225,232,236,.9)':'rgba(255,248,230,.6)');g.addColorStop(1,held?'rgba(196,208,214,.8)':'rgba(226,200,150,.45)');m.fillStyle=g;m.fillRect(1,1,W-2,Y0-1);
+    if(held){for(let y=Y0-6,i=0;y>3;y-=6,i++){m.fillStyle=i%2?'rgba(60,80,100,.18)':'rgba(60,80,100,.3)';m.fillRect(2,y,W-4,i%2?.8:1.2);m.fillRect(2,y-.4,i%2?4:8,1.6);m.fillRect(W-2-(i%2?4:8),y-.4,i%2?4:8,1.6)}}   /* the height chart */
+    m.lineWidth=2;m.strokeStyle=held?'#1d2a24':'#2a1a0c';m.strokeRect(1,1,W-2,Y0-1)}
   const K=.88,N=names.length||1,L=CREW_LAY[N],list=(names.length?names:['Shadow']).map((n,i)=>({k:COATS.find(q=>q.name===n),i,lay:L[i]}));
   let c2=m;if(!names.length){const o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;c2=o.getContext('2d');c2.setTransform(d,0,0,d,0,0)}   /* no crew on record: a silhouette, drawn apart so only the cat goes dark */
   for(const c of [...list].sort((a,b)=>a.lay.z-b.lay.z)){const S=CREW_SZ*K*c.lay.s,F=CREW_FACE[c.k.name]||{};let P={},hr=0;
@@ -15207,18 +15460,18 @@ function wpPortrait(cv,r,mood){try{const names=(Array.isArray(r.team)?r.team:[])
     else if(mood==='avenged'){P={sad:1,earsBack:1};hr=.14}else if(mood==='caught'){P={dizzy:1,earsBack:.8};hr=.08}else{P={sad:1,sweat:c.i===0?1:0,earsBack:.5};hr=.1}
     rimCat(c2,{k:c.k,slot:COATS.indexOf(c.k),wear:outfitOk(r.wear&&r.wear[c.k.name]),x:W/2+c.lay.x*K,y:E-(CREW_K.head*S+c.lay.up*K),E,S,f:c.lay.f,P,hr,tt:1.3+c.i*2.1})}
   if(c2!==m){c2.setTransform(1,0,0,1,0,0);c2.globalCompositeOperation='source-atop';c2.fillStyle='rgba(28,20,34,.94)';c2.fillRect(0,0,cv.width,cv.height);m.setTransform(1,0,0,1,0,0);m.drawImage(c2.canvas,0,0);m.setTransform(d,0,0,d,0,0);
-    m.textAlign='center';m.font='900 24px NekoBaloo,system-ui';m.lineWidth=4;m.strokeStyle=OUT;m.strokeText('?',W/2+3,E-17);m.fillStyle='#f6e6c4';m.fillText('?',W/2+3,E-17)}}catch(e){}}
+    const L1=CREW_LAY[1][0],qx=W/2+L1.x*K+.08*CREW_SZ*K,qy=E-(CREW_K.head*CREW_SZ*K+L1.up*K)+1;m.textAlign='center';m.textBaseline='middle';m.font='900 22px NekoBaloo,system-ui';m.lineWidth=4;m.strokeStyle=OUT;m.strokeText('?',qx,qy);m.fillStyle='#f6e6c4';m.fillText('?',qx,qy)}}catch(e){}}
 function rlDraw(LIST,ps,keep){const body=panel.querySelector('.body');if(!body)return;const card=panel.querySelector('.card'),st=card?card.scrollTop:0;body.innerHTML='';body.classList.remove('enter');if(!keep)setTimeout(()=>panelEnter(body),0);
   if(!LIST.length){body.innerHTML='<p class="muted">Nobody has tried to rob your manor yet.</p>';return}
   const NEW=new Set(prog.get('newRaids',[])||[]),WON=new Set(prog.get('avengeWon',[])||[]),todo=[];
-  LIST.forEach((r,ix)=>{const isNew=NEW.has(r.id),aven=!!r.win&&WON.has(r.id),mood=r.win?(aven?'avenged':'wanted'):r.why==='dawn'?'slow':'caught';
+  LIST.forEach((r,ix)=>{const isNew=NEW.has(r.id),aven=!!r.win&&WON.has(r.id),gone=!!r.win&&!aven&&Date.now()-(+r.at||0)>WANTED_DAYS*864e5,mood=r.win?(aven?'avenged':'wanted'):r.why==='dawn'?'slow':'caught';
     const row=document.createElement('div');row.className='wp '+(r.win?'lost':'held')+(isNew?' new':'');row.dataset.fid=r.id;row.style.setProperty('--rt',[-1.6,1.3,-.7,1.9,-1.2,.8][ix%6]+'deg');
     const who=(typeof r.attackerName==='string'&&r.attackerName.trim()?r.attackerName.slice(0,16):'')||(ps[r.attacker]&&ps[r.attacker].name)||'Someone';
-    row.innerHTML=`<i class="pin"></i><div class="wh">WANTED</div><canvas class="wc" width="1" height="1"></canvas><b></b><small></small><div class="wf"></div>`+(mood==='wanted'?'':`<i class="stamp s-${mood}">${mood==='avenged'?'AVENGED':mood==='caught'?'CAUGHT':'TOO SLOW'}</i>`)+(isNew?'<i class="newTag">NEW</i>':'');
+    row.innerHTML=`<i class="pin"></i><div class="wh">${r.win?'WANTED':'FOILED'}</div><canvas class="wc" width="1" height="1"></canvas><b></b><small></small><div class="wf"></div>`+(mood==='wanted'?(gone?'<i class="stamp s-closed">COLD CASE</i>':''):`<i class="stamp s-${mood}">${mood==='avenged'?'AVENGED':mood==='caught'?'CAUGHT':'TOO SLOW'}</i>`)+(isNew?'<i class="newTag">NEW</i>':'');
     row.querySelector('b').textContent=who;row.querySelector('small').textContent=(r.win?'Robbed you':r.why==='dawn'?'Ran out of time':'Got caught')+' · '+timeAgo(r.at);
     const wf=row.querySelector('.wf'),tag=document.createElement('span');tag.className='rk';{const dd=defDelta(r);tag.textContent=(dd>=0?'+':'')+dd}wf.appendChild(tag);
     let w=document.createElement('button');w.className='btn';w.textContent='Watch';w.onclick=()=>{rlWatching=true;SS.setItem('listFocus','log:'+r.id);prog.set('newRaids',(prog.get('newRaids',[])||[]).filter(x=>x!==r.id));SS.setItem('replayFrom','log');try{SS.setItem('replay',JSON.stringify({dt:r.dt||1/60,tl:+r.tl||0,gv:+r.gv||0,seed:r.seed,ev:raidEvents(r),team:r.team||[],wear:r.wear||null,base:cleanBase(r.base),name:who,win:r.win,drank:typeof r.drank==='number'?r.drank:RANK}))}catch(e){}
-      panelHold();sfx('whoosh');trans={t:0,phase:'close',retry:true,replay:true,keepPanel:true}};if(r.seed==null||!r.base){w=null}else if(!r._cb&&!(r._cb=cleanBase(r.base)?1:-1)||r._cb<0)w.disabled=true;else if(!gvOk(r.gv)){w.disabled=true;w.textContent='Old';w.title='Recorded in an older version of the game'}if(w)wf.appendChild(w);
+      panelHold();sfx('whoosh');trans={t:0,phase:'close',retry:true,replay:true,keepPanel:true}};if(Date.now()-(+r.at||0)>REPLAY_DAYS*864e5){w.disabled=true;w.onclick=null;w.textContent='Old';w.title='Replays are kept for a week'}else if(r.seed==null||!r.base){w=null}else if(!r._cb&&!(r._cb=cleanBase(r.base)?1:-1)||r._cb<0)w.disabled=true;else if(!gvOk(r.gv)){w.disabled=true;w.textContent='Old';w.title='Recorded in an older version of the game'}if(w)wf.appendChild(w);
     todo.push([row.querySelector('canvas'),r,mood]);body.appendChild(row)});
   if(keep&&card)card.scrollTop=st;applyListFocus('log');
   requestAnimationFrame(()=>{for(const [cv,r,md] of todo)if(cv.isConnected)wpPortrait(cv,r,md)})}
@@ -16157,7 +16410,7 @@ function showUpdateChest(){const gold=(DAILY_GOLD[LEAGUE.n-1]||40)*5;prog.set('u
   ov.querySelectorAll('.streak').forEach(e=>e.remove());ov.querySelector('h2').textContent='Update gift!';setTimeout(()=>endTitle(ov),0);ov.querySelector('p.sub2').textContent='Thanks for playing! A little something for the new update. Tap the chest!';
   ov.querySelector('.reveal').innerHTML='';ov.querySelector('.row').innerHTML='';ov.querySelector('.chestBox').style.display='';ov.querySelector('.tapHint').style.display='';sfx('heistGo')}
 function showDaily(day){const last=prog.get('dailyDay',-1)|0,st=last===day-1?((prog.get('dailyStreak',0)|0)%7)+1:1,base=DAILY_GOLD[LEAGUE.n-1]||40,gold=st===7?base*3:Math.round(base*(1+(st-1)*.1));prog.set('dailyStreak',st);prog.set('dailyDay',day);setEbal(COINS);COINS+=gold;SS.setItem('goldPend',String(goldPend()+gold));saveProg();
-  result={win:true,daily:true,gold,t:0,opened:false};document.querySelector('#endScreen .card').dataset.k='daily';modalOpen=true;const ov=document.getElementById('endScreen');ov.classList.remove('lose');ov.querySelector('.card').classList.add('win');ov.style.display='flex';requestAnimationFrame(()=>ov.classList.add('show'));
+  result={win:true,daily:true,big:st===7,gold,t:0,opened:false};document.querySelector('#endScreen .card').dataset.k='daily';modalOpen=true;const ov=document.getElementById('endScreen');ov.classList.remove('lose');ov.querySelector('.card').classList.add('win');ov.style.display='flex';requestAnimationFrame(()=>ov.classList.add('show'));
   {ov.querySelectorAll('.streak').forEach(e=>e.remove());const ch=g=>`<svg viewBox="0 0 24 22"><rect x="2" y="9" width="20" height="11" rx="2" fill="${g?'#e8a520':'#a8672e'}" stroke="#17120e" stroke-width="2"/><path d="M2 11a10 7 0 0 1 20 0z" fill="${g?'#ffd45a':'#c9843d'}" stroke="#17120e" stroke-width="2" stroke-linejoin="round"/><rect x="10" y="9.5" width="4" height="5" rx="1" fill="${g?'#fff3c4':'#ffd45a'}" stroke="#17120e" stroke-width="1.5"/></svg>`;
     let h='<div class="streak">';for(let i=1;i<=7;i++)h+=`<div class="d ${i<st?'done':i===st?'today':'later'}${i===7?' big':''}">${ch(i===7)}<span>${i===7?'DAY 7':i}</span></div>`;ov.querySelector('p.sub2').insertAdjacentHTML('afterend',h+'</div>')}
   ov.querySelector('h2').textContent=st>1?`Daily reward · Day ${st}`:'Daily reward';setTimeout(()=>endTitle(ov),0);ov.querySelector('p.sub2').textContent=`A gift for ${leagueTitle(RANK)} thieves. Tap the chest!`;ov.querySelector('.reveal').innerHTML='';ov.querySelector('.row').innerHTML='';
@@ -16218,6 +16471,7 @@ function startResults(win,ct){try{if(OPP&&OPP.first&&win&&!prog.get('lvIntro',nu
   ov.querySelector('h2').textContent=win?'Heist complete!':DAWN?'Dawn broke!':'All cats stopped';ov.querySelector('p.sub2').textContent=win?`${ct.k.name} escaped with ${OPP?OPP.name+'\'s':'the'} treasure.`:DAWN?(OPP?`The sun came up over ${OPP.name}\'s manor, so your crew slipped away empty-handed.`:'The sun came up, so your crew slipped away empty-handed.'):OPP?`${OPP.name}\'s base held. Every cat was caught or knocked out.`:'Every cat was caught or knocked out.';
   const rv=ov.querySelector('.reveal');rv.innerHTML='';ov.querySelector('.row').innerHTML='';ov.querySelector('.chestBox').style.display=win?'':'none';ov.querySelector('.tapHint').style.display=win?'':'none';
   if(!win)showRank();
+  ov.classList.add('crew');try{endFit()}catch(er){}   /* room for the crew first, so the chest lands where the card will be */
   {const e=win&&ct&&ct.escape;if(e&&e.ch&&!e.ch.gone)chestFly(e.ch);else{ov.classList.remove('fly');ov.querySelector('.card').style.transformOrigin=''}}
   endTitle(ov);endCrew(win,ct,win)}
 /* the getaway chest flies from the street up into the middle of the screen and becomes the result screen's chest: the card then
@@ -16227,7 +16481,7 @@ function chestFly(ch){const ov=document.getElementById('endScreen'),card=ov.quer
   if(!flyCv){flyCv=document.createElement('canvas');flyCv.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:11;pointer-events:none';document.body.appendChild(flyCv)}
   const k=Math.min(3,devicePixelRatio||1);flyCv.width=innerWidth*k;flyCv.height=innerHeight*k;flyCv.style.transition='';flyCv.style.opacity='1';flyCv.style.display='block';const m=flyCv.getContext('2d');
   const tr=card.style.transition;card.style.transition='none';card.classList.add('measure');void card.offsetWidth;const cr=card.getBoundingClientRect(),r=cvE.getBoundingClientRect();card.classList.remove('measure');void card.offsetWidth;card.style.transition=tr;
-  const tx=r.left+r.width/2,ty=r.top+r.height*(254.8/360),ts=r.width/300*2.7;card.style.transformOrigin=`${tx-cr.left}px ${ty-cr.top}px`;
+  const tx=r.left+r.width/2,ty=r.top+r.height*(254.8/360),ts=r.width/cvE.width*2.7;card.style.transformOrigin=`${tx-cr.left}px ${ty-cr.top}px`;
   try{if(result)result.ready=false}catch(e){}
   const s0=toScreen(ch.cx||0,ch.cy||0),x0=s0.x,y0=s0.y,sc0=.8*cam.z,r0=ch.rot||0,cx1=(x0+tx)/2+(tx-x0)*.15,cy1=Math.min(y0,ty)-140,DUR=.9,t0=performance.now(),trail=[];
   let landT=null,swapped=false;const fr=now=>{const q=Math.min(1,(now-t0)/1000/DUR),e=q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2,u=1-e,x=u*u*x0+2*u*e*cx1+e*e*tx,y=u*u*y0+2*u*e*cy1+e*e*ty,sc=sc0+(ts-sc0)*e+Math.sin(q*Math.PI)*ts*.25;
@@ -16251,7 +16505,7 @@ function endTitle(ov){const h=ov.querySelector('h2');if(!h)return;const t=h.text
 /* the result card always fits the screen: on a short (landscape phone) screen the full win card - chest, gold, rank and stats - is taller
    than the view, which pushed the Home button off the bottom where it couldn't be tapped. It sits in a wrapper that scales it down to fit */
 {const es=document.getElementById('endScreen'),card=es.querySelector('.card'),w=document.createElement('div');w.className='fitW';es.insertBefore(w,card);w.appendChild(card);
-  const fit=()=>{const h=card.offsetHeight+14+(es.classList.contains('crew')?70:0);if(!h)return;const k=Math.min(1,(innerHeight-16)/h);w.style.transform=k<.999?`scale(${k.toFixed(4)})`:''};
+  const fit=now=>{const h=card.offsetHeight+14+(es.classList.contains('crew')?70:0);if(!h)return;const k=Math.min(1,(innerHeight-16)/h);if(now===true){w.style.transition='none';void w.offsetWidth}w.style.transform=k<.999?`scale(${k.toFixed(4)})`:'';if(now===true){void w.offsetWidth;w.style.transition=''}};window.endFit=()=>fit(true);
   try{new ResizeObserver(fit).observe(card)}catch(e){setInterval(fit,250)}addEventListener('resize',fit);new MutationObserver(fit).observe(es,{attributes:true,attributeFilter:['class']})}
 /* the music dips while the result screen is up (heists only) and comes back as it closes, on the way home or into another try */
 {const es=document.getElementById('endScreen');let dk=false;new MutationObserver(()=>{const on=es.classList.contains('show')&&!isHub();if(on!==dk){dk=on;try{SFX.duck&&SFX.duck(on)}catch(e){}}}).observe(es,{attributes:true,attributeFilter:['class']})}
@@ -16500,7 +16754,7 @@ async function frDecline(r){try{await ONLINE.doc('freq/'+r.id).delete()}catch(e)
 async function frCancel(r){try{await ONLINE.doc('freq/'+r.id).delete()}catch(e){}FR.out=FR.out.filter(x=>x.id!==r.id)}
 async function frRemove(uid){FR.list=FR.list.filter(x=>x!==uid);await frSaveDoc();try{await frSend(uid,'remove','done')}catch(e){}const s=frSeen();s.notes=s.notes.filter(n=>n.uid!==uid);frSaveSeen(s);updateFrDot()}
 // a friendly heist on a friend's manor: no rewards and no rank either way
-async function frTry(uid){if(trans||finding)return;SS.setItem('listFocus','fr:'+uid);if(!FR.pubs[uid]||!FR.bases[uid])await frLoadPeople([uid]);const b=FR.bases[uid];if(!b||!cleanBase(b)){toast("Couldn't load their manor");return}
+async function frTry(uid){if(trans||finding)return;SS.setItem('listFocus','fr:'+uid);if(!FR.pubs[uid]||!FR.bases[uid])await frLoadPeople([uid]);const b=FR.bases[uid];if(!b||!cleanBase(b)){toast("Couldn't load their manor");return}if(manorAway(b)){toast(`${frName(uid)}'s manor is closed until they're back`);return}
   if(Array.isArray(b.traps)&&b.traps.some(o=>o&&typeof o.type==='string'&&!TRAP_IDS.has(o.type))){toast('Please refresh to get the latest version');return}
   const s=frSeen();s.def[uid]=frBaseHash(b);s.tried[uid]=frBaseHash(b);frSaveSeen(s);SS.setItem('frJustPlayed',uid);   /* you've now played this layout of theirs */
   OPP={id:uid,name:frName(uid).slice(0,16),rank:b.rank|0,base:cleanBase(b),friendly:true};try{SS.setItem('opp',JSON.stringify(OPP))}catch(e){}panel.style.pointerEvents='none';panel._closeOnCover=true;startHeist();if(!trans)closePanel()}   /* the popup stays up until the closing circle covers it */
@@ -16564,7 +16818,8 @@ const FI={play:'<svg viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z" fill="current
   shield:'<svg viewBox="0 0 24 24"><path d="M12 2.5l8 3v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10v-6z" fill="#6fcf5c" stroke="#17120e" stroke-width="2" stroke-linejoin="round"/><path d="M12 7v9M8 11.5h8" stroke="#17120e" stroke-width="2" stroke-linecap="round"/></svg>',
   hey:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#ffd45a" stroke="#17120e" stroke-width="2"/><path d="M8 13.5c1 2 7 2 8 0" fill="none" stroke="#17120e" stroke-width="2" stroke-linecap="round"/><circle cx="9" cy="9.5" r="1.3" fill="#17120e"/><circle cx="15" cy="9.5" r="1.3" fill="#17120e"/></svg>',
   copy:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M13 4H5a1 1 0 0 0-1 1v8"/></svg>',
-  send:'<svg viewBox="0 0 20 20"><path d="M2.5 9.5L17.5 3l-5 14.5-2.8-6z" fill="currentColor"/></svg>'};
+  send:'<svg viewBox="0 0 20 20"><path d="M2.5 9.5L17.5 3l-5 14.5-2.8-6z" fill="currentColor"/></svg>',
+  lock:'<svg viewBox="0 0 24 24"><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#17120e" stroke-width="2.4"/><rect x="5" y="10.5" width="14" height="10.5" rx="2.4" fill="#9aa0aa" stroke="#17120e" stroke-width="2"/><circle cx="12" cy="15.4" r="1.7" fill="#17120e"/></svg>'};
 const fIcon=(k,txt)=>{const b=document.createElement('span');b.className='fIc';b.innerHTML=FI[k]+(txt?`<span>${txt}</span>`:'');return b};
 /* the friends list: one card per friend. Name and league up top with a little scoreboard of your wins on each other's manors,
    then a speech bubble with their news (a raid on you, with their emote as a sticker), then two clear buttons */
@@ -16589,8 +16844,8 @@ function frRenderList(body,mySeq){const s=frSeen(),fresh=new Set(frPlayedNew()),
     /* actions */
     const bt=frEl('div','fcBtns');
     if(rin&&rin.seed!=null&&rin.base){const seenR=!!rin.at&&(s.watched[u]||0)>=rin.at,w=frEl('button','btn sm fcB watch'+(seenR?' dimB':played?' hot':''));w.appendChild(fIcon('play',seenR?'Watch again':rin.win?'Watch the raid':'Watch them get caught'));   /* dims once you've watched this raid, like Play again */
-      if(!gvOk(rin.gv)||!cleanBase(rin.base)){w.disabled=true;w.innerHTML='';w.appendChild(fIcon('play','Old replay'));w.title='Recorded in an older version of the game'}else w.onclick=()=>frWatch(u,rin);bt.appendChild(w)}
-    const tried=!!b&&s.tried[u]===frBaseHash(b),t=frEl('button','btn sm fcB try'+(tried?' dimB':' glow'));t.appendChild(fIcon('paw',tried?'Play again':played?'Rob them back':'Try their manor'));   /* highlighted until you've played their current layout; a new layout makes it fresh again */t.onclick=()=>frTry(u);if(ONLINE&&MYID)bt.appendChild(t);card.appendChild(bt);   /* offline: their manor can't be fetched, so no button until we're back */
+      const rOld=Date.now()-(+rin.at||0)>REPLAY_DAYS*864e5;if(rOld||!gvOk(rin.gv)||!cleanBase(rin.base)){w.disabled=true;w.innerHTML='';w.appendChild(fIcon('play','Old replay'));w.title=rOld?'Replays are kept for a week':'Recorded in an older version of the game'}else w.onclick=()=>frWatch(u,rin);bt.appendChild(w)}
+    const tried=!!b&&s.tried[u]===frBaseHash(b),t=frEl('button','btn sm fcB try'+(tried?' dimB':' glow'));t.appendChild(fIcon('paw',tried?'Play again':played?'Rob them back':'Try their manor'));   /* highlighted until you've played their current layout; a new layout makes it fresh again */t.onclick=()=>frTry(u);if(b&&manorAway(b)){t.className='btn sm fcB try closed';t.disabled=true;t.onclick=null;t.innerHTML='';t.appendChild(fIcon('lock',"Closed until they're back"));t.title=(b.hits|0)>=MM_DORMANT_HITS&&(+b.updated||0)>=Date.now()-MM_AWAY_DAYS*864e5?`${nm}'s manor has been broken into ${MM_DORMANT_HITS} times since they last played. It opens again when they next play`:`${nm} hasn't played for over a week. Their manor opens again when they next play`}if(ONLINE&&MYID)bt.appendChild(t);card.appendChild(bt);   /* offline: their manor can't be fetched, so no button until we're back */
     body.appendChild(card)}
   body.appendChild(frEl('p','muted small','Friendly heists give no rewards and don\'t affect rank'));
   // seen: new-friend notes clear once shown here; a friend's attempt clears when watched (its row stays marked until then)
@@ -16771,9 +17026,10 @@ function showTitle(){BOOT.title=false;document.documentElement.classList.add('ui
   const ease=q=>q<=0?0:q>=1?1:.5-.5*Math.cos(q*Math.PI);
   const env=(q,a,b)=>q<a?ease(q/a):q>1-b?ease((1-q)/b):1;
   const ACTS={gaze:3.6,stretch:3.6,groom:3.4,blink:1.6,tail:2.4,settle:3,turn:.62,star:2.4};
-  function startAct(c,type,delay){c.act={type,t:-(delay||0),dur:ACTS[type]*(type==='turn'||type==='star'?1:.9+R()*.25)}}
+  function startAct(c,type,delay){c.act={type,t:-(delay||0),dur:ACTS[type]*(type==='turn'||type==='star'?1:.9+R()*.25)};c.lastAct=type}
   function pickAct(c,i){const away=c.face!==[1,-1,-1][i];if(away&&R()<.55)return'turn';
-    const L=[['gaze',1.2],['stretch',.55],['groom',.8],['blink',.9],['tail',1],['settle',.8],['turn',.35]];let tot=0;for(const x of L)tot+=x[1];let v=R()*tot;for(const x of L){v-=x[1];if(v<=0)return x[0]}return'gaze'}
+    const L=[['gaze',1.2],['stretch',.55],['groom',.8],['blink',.9],['tail',1],['settle',.8],['turn',.35]].filter(x=>x[0]!==c.lastAct&&!(x[0]==='gaze'&&c.lastAct==='star'));   /* never the same idle twice running (and no gazing straight after looking up at a star) */
+    let tot=0;for(const x of L)tot+=x[1];let v=R()*tot;for(const x of L){v-=x[1];if(v<=0)return x[0]}return L[0][0]}
   function catAct(c,i,dt){const P={},X={sx:1,sy:1,dy:0};
     c.earT=(c.earT||0)-dt;if(c.earT<-.2&&R()<dt*.12)c.earT=.2;
     if(!c.act){c.next-=dt;if(c.next<=0&&!cats.some(o=>o!==c&&o.act&&o.act.t<o.act.dur*.5&&o.act.type!=='star')){startAct(c,pickAct(c,i));c.next=6+R()*6}}   /* never two cats starting something at once */
@@ -16788,7 +17044,7 @@ function showTitle(){BOOT.title=false;document.documentElement.classList.add('ui
       else if(A.type==='settle'){const e=env(q,.35,.35);P.crouch=.14*e;P.tilt=.035*e;P.headRot+=.05*e;X.sx=1+.012*e;X.sy=1-.012*e}
       else if(A.type==='turn'){   /* dips, and at the bottom of the dip it's already facing the other way; then it rises with a small settle */
         if(q<.42){const e=ease(q/.42);P.crouch=.2*e;P.headRot+=.08*e;X.sx=1+.025*e;X.sy=1-.025*e}
-        else{if(!A.flipped){A.flipped=true;c.face=-c.face}const k=(q-.42)/.58,e=1-ease(k);P.crouch=.2*e-Math.sin(k*Math.PI)*.04;P.headRot+=-.06*Math.sin(k*Math.PI);X.sx=1+.025*e;X.sy=1-.025*e+Math.sin(k*Math.PI)*.012}}}
+        else{if(!A.flipped){A.flipped=true;c.face=-c.face}const k=(q-.42)/.58,e=1-ease(k);P.crouch=.2*e-Math.sin(k*Math.PI)*.04;P.headRot+=.08*e-.06*Math.sin(k*Math.PI);X.sx=1+.025*e;X.sy=1-.025*e+Math.sin(k*Math.PI)*.012}}}
     c.pose=P;return X}
 
   const stars=Array.from({length:110},()=>[R(),R()*.62,R()*1.4+.5,R()*6.3]);
@@ -17138,7 +17394,7 @@ function showTitle(){BOOT.title=false;document.documentElement.classList.add('ui
           m.beginPath();m.ellipse(lx,ly,u*(.15+q*.6),u*(.06+q*.22),0,0,7);m.lineWidth=Math.max(1,u*.01*(1-q));m.strokeStyle=`rgba(255,240,200,${.8*(1-q)})`;m.stroke()}}}
     // cats on the ridge
     const cs=u*(portrait?.27:.26),xs=portrait?[.24,.52,.8]:[.3,.5,.7],faces=[1,-1,-1];
-    if(shoot&&!shoot.seen&&!introOn()){shoot.seen=true;cats.forEach((c,i)=>{if(!c.act||c.act.type==='gaze'||c.act.type==='tail'||c.act.type==='blink')startAct(c,'star',.25+i*.22)})}   /* everyone looks up at a shooting star */
+    if(shoot&&!shoot.seen&&!introOn()){shoot.seen=true;let d=.25;cats.forEach(c=>{if(!c.act&&t-(c.starAt||-99)>22&&R()<.6){c.starAt=t;startAct(c,'star',d);d+=.22;c.next=Math.max(c.next,5+R()*5)}})}   /* a shooting star catches the eye of whoever's free (never cutting into what a cat's doing, and not every star) */
     drawTaro(ry,u,cs);
     cats.forEach((c,i)=>{c.tailT=t*.75+i*1.7;c.bt-=fdt;if(c.bt<0){c.blink=.12;c.bt=2+R()*3}if(c.blink>0)c.blink-=fdt;
       const s=i===1?cs*1.12:cs;
@@ -17239,6 +17495,31 @@ function chestDraw(m,o,CH){if(!(o>0)&&holoLoot()){chestHolo(m,0,false);return}co
   if(o===0){rr(m,x,y-12,w,13,5);m.fillStyle=CH.lid;m.fill();m.stroke();m.fillStyle='rgba(255,255,255,.15)';m.fillRect(x+3,y-10,w-6,2);for(const bx of [x+6,x+w-11]){m.fillStyle=CH.band;m.fillRect(bx,y-11,5,11)}
     rr(m,-5,y-5,10,11,2);m.fillStyle=CH.lock;m.fill();m.lineWidth=1.4;m.stroke();m.fillStyle=OUT;m.beginPath();m.arc(0,y,1.6,0,7);m.fill();
     if(CH.gem){m.beginPath();m.moveTo(0,y-10);m.lineTo(4,y-6);m.lineTo(0,y-2);m.lineTo(-4,y-6);m.closePath();m.fillStyle=CH.gem;m.fill();m.lineWidth=1.2;m.stroke()}}}
+/* day 7's chest: a grand gold one to match the big gold chest at the end of the streak. Domed lid, riveted corner brackets, a cream lock
+   plate set with a ruby; opened, it's heaped with coins and a few gems. Same size and hinge as the usual chest, so its animation is the same */
+function chestGrand(m,o,t){const w=46,h=24,x=-w/2,y=-h,GD='#9c6414';m.lineJoin='round';
+  const dome=H=>{m.beginPath();m.moveTo(x-1,0);m.lineTo(x-1,-H*.42);m.bezierCurveTo(x-1,-H*1.02,x+w*.2,-H,0,-H);m.bezierCurveTo(x+w*.8,-H,x+w+1,-H*1.02,x+w+1,-H*.42);m.lineTo(x+w+1,0);m.closePath()};
+  const rivet=(rx,ry)=>{m.beginPath();m.arc(rx,ry,1.15,0,7);m.fillStyle='#fff0b0';m.fill();m.lineWidth=.7;m.strokeStyle=OUT;m.stroke()};
+  if(o>0){m.fillStyle='#1a0f04';m.fillRect(x,y-9,w,9);m.beginPath();m.moveTo(x,y);m.lineTo(x,y-9);m.moveTo(x+w,y);m.lineTo(x+w,y-9);m.lineWidth=2.2;m.strokeStyle=OUT;m.stroke();   /* the dark inside, walled at both ends (the lid covers its top) */
+    const H=16+8*Math.min(1,o);m.save();m.translate(0,y-3*Math.min(1,o));m.rotate(-(o-1)*.4);   /* the lid swung back, its underside showing: everything clipped to its shape, the outline last */
+      dome(H);m.fillStyle='#8a5a14';m.fill();m.save();dome(H);m.clip();m.fillStyle='#6a420c';m.fillRect(x+3.5,-H+3.5,w-7,H);
+        for(const bx of [x+7,x+w-12]){m.fillStyle=GD;m.fillRect(bx,-H-2,5,H+2);m.beginPath();m.moveTo(bx,0);m.lineTo(bx,-H-2);m.moveTo(bx+5,0);m.lineTo(bx+5,-H-2);m.lineWidth=1.1;m.strokeStyle=OUT;m.stroke()}m.restore();
+      dome(H);m.lineWidth=2.2;m.strokeStyle=OUT;m.stroke();m.restore();
+    for(let i=0;i<10;i++){m.beginPath();m.ellipse(x+5+i*4,y+1-Math.sin(i*1.1)*3-(i>2&&i<7?2:0),3.2,1.9,0,0,7);m.fillStyle=i%2?'#ffd75a':'#f2b93a';m.fill();m.lineWidth=.8;m.strokeStyle='#8a5a10';m.stroke()}
+    for(const [gx,gy,gc] of [[-9,y-3,'#e0405a'],[7,y-4,'#3fd58a'],[-1,y-6,'#7ad0ff']]){m.beginPath();m.moveTo(gx,gy-3);m.lineTo(gx+2.6,gy);m.lineTo(gx,gy+2.4);m.lineTo(gx-2.6,gy);m.closePath();m.fillStyle=gc;m.fill();m.lineWidth=.9;m.strokeStyle=OUT;m.stroke()}}   /* gems among the coins */
+  {const g=m.createLinearGradient(0,y,0,0);g.addColorStop(0,'#ffcf4a');g.addColorStop(.55,'#e8a520');g.addColorStop(1,'#c27e16');m.fillStyle=g;m.fillRect(x,y,w,h)}
+  m.fillStyle='rgba(255,250,220,.35)';m.fillRect(x+2,y+2,w-4,2.5);m.fillStyle='rgba(90,50,0,.25)';m.fillRect(x,y+h-5,w,5);
+  for(const bx of [x+7,x+w-12]){m.fillStyle=GD;m.fillRect(bx,y,5,h);m.lineWidth=1.2;m.strokeStyle=OUT;m.strokeRect(bx,y,5,h);rivet(bx+2.5,y+5);rivet(bx+2.5,y+h-5)}
+  for(const [cx,sx] of [[x,1],[x+w,-1]]){m.beginPath();m.moveTo(cx,y+h);m.lineTo(cx+sx*6,y+h);m.lineTo(cx+sx*6,y+h-2.5);m.lineTo(cx+sx*2.5,y+h-2.5);m.lineTo(cx+sx*2.5,y+h-8);m.lineTo(cx,y+h-8);m.closePath();m.fillStyle='#d8dde8';m.fill();m.lineWidth=1;m.strokeStyle=OUT;m.stroke()}   /* silver corner brackets */
+  m.beginPath();m.rect(x,y,w,h);m.lineWidth=2.2;m.strokeStyle=OUT;m.stroke();
+  if(o===0){m.save();m.translate(0,y);const H=15;dome(H);{const g=m.createLinearGradient(0,-H,0,0);g.addColorStop(0,'#fff0a0');g.addColorStop(.5,'#ffd45a');g.addColorStop(1,'#e2a225');m.fillStyle=g}m.fill();
+      m.save();dome(H);m.clip();m.fillStyle='rgba(255,255,240,.45)';m.beginPath();m.ellipse(-8,-H*.7,10,2.4,-.15,0,7);m.fill();
+        for(const bx of [x+7,x+w-12]){m.fillStyle=GD;m.fillRect(bx,-H-2,5,H+2);m.beginPath();m.moveTo(bx,0);m.lineTo(bx,-H-2);m.moveTo(bx+5,0);m.lineTo(bx+5,-H-2);m.lineWidth=1.2;m.strokeStyle=OUT;m.stroke()}
+        m.fillStyle='rgba(90,50,0,.22)';m.fillRect(x-2,-2.5,w+4,2.5);m.restore();   /* (a little shade along the bottom of the lid) */
+      dome(H);m.lineWidth=2.2;m.strokeStyle=OUT;m.stroke();m.restore();
+    m.beginPath();m.moveTo(-6,y-6);m.lineTo(6,y-6);m.lineTo(6,y+4);m.quadraticCurveTo(0,y+10,-6,y+4);m.closePath();m.fillStyle='#fff3c4';m.fill();m.lineWidth=1.4;m.strokeStyle=OUT;m.stroke();   /* the lock plate */
+    m.beginPath();m.moveTo(0,y-4);m.lineTo(3.4,y);m.lineTo(0,y+4);m.lineTo(-3.4,y);m.closePath();m.fillStyle='#e0405a';m.fill();m.lineWidth=1.1;m.stroke();m.fillStyle='rgba(255,255,255,.7)';m.fillRect(-1.6,y-2.2,1.4,1.4);   /* its ruby */
+    const tw=(Math.sin((t||0)*3)+1)/2;if(tw>.6){const a=(tw-.6)/.4;m.save();m.translate(x+w-6,y-11);m.globalAlpha=a;m.fillStyle='#fff';m.beginPath();for(let i=0;i<8;i++){const r=i%2?.7:3.2,ang=i*Math.PI/4;m.lineTo(Math.cos(ang)*r,Math.sin(ang)*r)}m.closePath();m.fill();m.restore()}}}   /* a glint on the lid */
 /* the chest canvas's context is taken once at startup so it always exists (iOS can refuse new canvas memory later on). Time runs on the
    real clock, so a phone drawing at 30fps (iOS Low Power Mode) plays the opening at full speed instead of half. The light-ray fan is
    drawn once to its own canvas and only rotated each frame */
@@ -17264,10 +17545,10 @@ function chestFrame(dt){const cv2=chestCv,m=chestCtx;
     if(glowA>0){const fan=chestRayFan();if(fan){m.save();m.translate(W2/2,H2*.58);m.rotate(t*.6);m.globalAlpha=.45*glowA;m.drawImage(fan,-180,-180);m.restore()}
       m.save();m.globalCompositeOperation='lighter';m.globalAlpha=.8*glowA;m.drawImage(glowW,W2/2-140,H2*.58-150,280,280);m.restore()}
     if(result.holiday)holidaySnow(m,W2,H2,t);
-    m.save();m.translate(W2/2,H2*.84+bob);m.rotate(rot);m.scale(2.7*sx,2.7*sy);
+    {const K=result.big?3.6:2.7;m.save();m.translate(W2/2,H2*.84+bob);m.rotate(rot);m.scale(K*sx,K*sy)}   /* (day 7's chest is a size up) */
     if(result.opened&&t<SH){m.save();m.globalCompositeOperation='lighter';m.fillStyle=`rgba(255,220,120,${t/SH})`;m.fillRect(-20,-25,40,3);m.restore()} // light leaking from the seam
-    chestDraw(m,Math.max(0,o),CH);if(result.holiday&&!result.opened)chestRibbon(m);m.restore();
-    for(const c of chestCoins){c.vy+=900*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.r+=c.vr*dt;c.l-=dt;m.save();m.translate(c.x,c.y);m.scale(Math.abs(Math.cos(c.r))*.9+.1,1);m.globalAlpha=Math.max(0,Math.min(1,c.l*2,(H2+PAD-6-c.y)/45));   // fade out before the canvas's bottom edge instead of being cut off
+    if(result.big)chestGrand(m,Math.max(0,o),t);else chestDraw(m,Math.max(0,o),CH);if(result.holiday&&!result.opened)chestRibbon(m);m.restore();
+    for(const c of chestCoins){c.vy+=900*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.r+=c.vr*dt;c.l-=dt;m.save();m.translate(c.x,c.y);m.scale(Math.abs(Math.cos(c.r))*.9+.1,1);m.globalAlpha=Math.max(0,Math.min(1,c.l*2,(H2+PAD-6-c.y)/45,(c.y+PAD-6)/30,(c.x-6)/40,(W2-6-c.x)/40));   // fade out before any edge of the canvas instead of being cut off
       m.beginPath();m.arc(0,0,8,0,7);m.fillStyle='#ffd45a';m.fill();m.lineWidth=2;m.strokeStyle='#8a5a10';m.stroke();m.fillStyle='rgba(255,255,255,.6)';m.fillRect(-2,-5,2,4);m.restore()}
     for(let i=chestCoins.length-1;i>=0;i--)if(chestCoins[i].l<=0)chestCoins.splice(i,1);
     for(const p of chestSparks){p.l-=dt;const a=Math.max(0,p.l/.7);m.save();m.translate(p.x,p.y-(.7-p.l)*20);m.rotate(p.l*4);m.globalAlpha=a;m.fillStyle='#fff6c8';m.beginPath();
@@ -17759,7 +18040,7 @@ const BOTS=[
   {name:'MidnightMiso',league:2,rank:320,team:['Mochi','Kumo','Hana'],idx:5},
   {name:'Kagero',league:3,rank:590,team:['Hana','Shadow','Mochi'],idx:7},
   {name:'Ronin_Rin',league:4,rank:920,team:['Shadow','Nyakula','Kagi'],idx:2},
-  {name:'Tsukimaru',league:5,rank:1260,team:['Kagi','Miru','Shadow'],idx:8}];
+  {name:'Tsukimaru',league:5,rank:1260,team:['Kagi','Miru','Shadow'],idx:3}];
 function botP(i,ov){const D=Object.assign({},BOT_DIFF[i],ov||{}),c=D.care==null?1:D.care,P={human:Object.assign({},D.human,ov&&ov.human||{}),jit:D.jit,jseed:(Math.random()*1e4)|0,lanPat:D.lanPat||0};
   if(c!==1){P.trap={};for(const k in AI_DEF.trap)P.trap[k]=AI_DEF.trap[k]*c;for(const k of ['dogSame','dogAdj','dog2','noiseWake','landOn','laserJump','railJump','jumpWake'])P[k]=AI_DEF[k]*c}   /* a less careful player: rates traps, guards and noise as less of a threat */
   return P}
@@ -18201,7 +18482,7 @@ function brdFly(b,x1,y1,mode,flee,out){const x0=b.x,y0=b.y-(b.P.hop||0),dx=x1-x0
   else{const sd=Math.sign(dx)||b.face;c1=[x0+sd*Math.min(26,D*.08),y0-Math.min(flee?70:46,D*.2)];c2=[x1-dx*.32,y1-dy*.22]}
   if(out){c1=[x0+out*Math.min(95,D*.3),y0-12];if(mode==='in')c2=[x1+out*Math.min(70,D*.2),y1+Math.min(30,D*.1)]}   /* scattering off a balcony: a low dash out through its open side first, under the cat, then up and away */
   let L=0,px=x0,py=y0;for(let i=1;i<=10;i++){const u=i/10,p=brdBez(x0,y0,c1,c2,x1,y1,u);L+=Math.hypot(p[0]-px,p[1]-py);px=p[0];py=p[1]}
-  b.fl={x0,y0,c1,c2,x1,y1,t:0,d:Math.max(.45,L/(b.k.spd*(flee?1.4:1))),mode,flee};b.st=mode;b.a=null;b.P.hop=0}
+  b.fl={x0,y0,c1,c2,x1,y1,t:0,d:Math.max(.45,L/(b.k.spd*(flee?1.4:1))),mode,flee};b.st=mode;b.a=null;b.P.hop=0;b.btk=0;b.gld=0;if(mode!=='in')b.ph=1.571}   /* off the perch: wings up, then the first downstroke */
 function brdBez(x0,y0,c1,c2,x1,y1,u){const v=1-u;return[v*v*v*x0+3*v*v*u*c1[0]+3*v*u*u*c2[0]+u*u*u*x1,v*v*v*y0+3*v*v*u*c1[1]+3*v*u*u*c2[1]+u*u*u*y1]}
 function brdExit(x,y,side,flee){const V=BRD.vw,a=(side?-.62:-2.52)+(flee?(side?-.25:.25):0)+brdRg(-.22,.22),dx=Math.cos(a),dy=Math.sin(a);let d=300;
   for(let i=0;i<40;i++){const px=x+dx*d,py=y+dy*d;if(px<V.x0-70||px>V.x1+70||py<V.y0-70||py>V.y1+70)return[px,py];d+=90}return[x+dx*d,y+dy*d]}
@@ -18287,13 +18568,20 @@ function brdPose(b,dt){const k=b.k,P=b.P,a=b.a,T=BRD.t,ease=(v,to,r)=>v+(to-v)*M
   else{ // flying
     const f=b.fl,q=Math.max(0,Math.min(1,f.t/f.d)),u=f.mode==='in'?1-Math.pow(1-q,1.8):Math.pow(q,1.3),pos=brdBez(f.x0,f.y0,f.c1,f.c2,f.x1,f.y1,u),pn=brdBez(f.x0,f.y0,f.c1,f.c2,f.x1,f.y1,Math.min(1,u+.02));
     const vx=pn[0]-pos[0],vy=pn[1]-pos[1];if(Math.abs(vx)>.3)b.face=vx>0?1:-1;
-    let bob=0,flap=true,landing=f.mode==='in'&&q>.82;
-    if(k.bound&&!landing&&q>.08){const w=Math.sin(f.t*13.8+b.id);bob=-w*4;flap=Math.cos(f.t*13.8+b.id)>-.15}   /* small birds bound along: a burst of wingbeats, then a dip with the wings tucked */
-    b.x=pos[0];b.y=pos[1]+bob;b.ph+=dt*k.flap*6.283*(f.mode!=='in'&&q<.25?1.35:1)*(landing?1.5:1);
-    const climb=Math.atan2(vy,Math.abs(vx)||.001);
+    const sm=(e0,e1,v)=>{const x=Math.max(0,Math.min(1,(v-e0)/(e1-e0)));return x*x*(3-2*x)},inF=f.mode==='in',landing=inF&&q>.82,lb=inF?sm(.76,.86,q):0;   /* lb: the landing pose comes in over a few frames */
+    /* wingbeats: never more than one per ~5½ drawn frames, so the beat always reads as a loop (the hub idles at ~30fps, where a sparrow's
+       real 17 beats a second strobed into a stutter); a little quicker just after take-off, easing back to cruising */
+    let bob=0,dph=Math.min(dt*k.flap*6.283*(inF?1:1+.35*(1-sm(.12,.32,q)))*(1+.5*lb),1.14);
+    if(k.bound){const bw=sm(.06,.2,q)*(1-(inF?sm(.7,.8,q):0)),w=Math.sin(f.t*13.8+b.id);bob=-w*4*bw;   /* small birds bound along: a burst of wingbeats, then a dip with the wings tucked */
+      if(bw<.5||Math.cos(f.t*13.8+b.id)>-.15)b.btk=0;   /* (eased in after take-off and out before landing, so the bird never jumps) */
+      else if(!b.btk){const B=4.712,n0=Math.floor((b.ph-B)/6.283),n1=Math.floor((b.ph+dph-B)/6.283);if(n1>n0){b.ph=B+n1*6.283;b.btk=1}}   /* it tucks only at the bottom of a downstroke, and opens again from there */
+      if(b.btk)dph=0}
+    b.x=pos[0];b.y=pos[1]+bob;b.ph+=dph;
+    const climb=Math.atan2(vy,Math.abs(vx)||.001),sn=Math.sin(b.ph);
     P.fly=1;P.legs=landing?1:0;P.sleep=0;P.blink=false;P.beak=0;P.hop=0;P.sq=0;P.crouch=0;P.wob=0;P.hf=1;b.hfC=1;b.hk=0;P.hr=0;P.hdx=0;P.hdy=0;P.puff=0;P.wl=0;P.coo=0;P.tail=0;
-    if(k.owl){const glide=!landing&&Math.sin(f.t*2.2+b.id)>.35;P.phi=glide?.22+Math.sin(f.t*3)*.05:Math.sin(b.ph);P.wo=1;P.rot=landing?.35:Math.max(.6,Math.min(1.25,1+climb*.4));P.swivel=0}
-    else{P.wo=flap||landing?1:0;P.phi=landing?.82+Math.sin(b.ph)*.18:Math.sin(b.ph)*.9+.1;P.rot=landing?-.38:Math.max(-.5,Math.min(.5,climb*.55))}}}
+    if(k.owl){const gt=(inF?q<.7:q>.3)&&Math.sin(f.t*2.2+b.id)>.35?1:0;b.gld=ease(b.gld||0,gt,4);   /* glides drift in and out of the wingbeat rather than snapping (and none straight off the perch) */
+      P.phi=sn+(.22+Math.sin(f.t*3)*.05-sn)*b.gld;P.wo=1;P.rot=Math.max(.6,Math.min(1.25,1+climb*.4))*(1-lb)+.35*lb;P.swivel=0}
+    else{P.wo=b.btk?0:1;P.phi=(sn*.9+.1)*(1-lb)+(.82+sn*.18)*lb;P.rot=Math.max(-.5,Math.min(.5,climb*.55))*(1-lb)-.38*lb}}}
 function brdTick(b,dt,occ){const k=b.k;b.t+=dt;
   if(b.st==='in'||b.st==='out'){const f=b.fl;f.t+=dt;if(f.t<0){b.x=f.x0;b.y=f.y0;brdPose(b,0);return}
     if(f.mode==='in'&&b.tgt&&(brdBlocked(b.tgt.p,occ)||brdTaken(b.tgt.p,b.tgt.x,k,b)&&f.t<f.d*.7)){b.tgt=null;const e=brdExit(b.x,b.y,brdSideOf(b.x),true);brdFly(b,e[0],e[1],'out',true);return}   /* its spot was taken (a cat!): veer off */
@@ -18308,10 +18596,10 @@ function brdTick(b,dt,occ){const k=b.k;b.t+=dt;
   if(b.alertKey&&(occ.has(b.alertKey)||p.k==='awn'&&occ.has(p.side+','+(p.f+1)))){brdStartle(b);return}
   const night=BRD.night>.55;
   if(k.owl&&!night){brdLeave(b,false);return}
-  if(!k.owl){if(night&&!b.sleepy&&!b.a){b.sleepy=1;b.stay=1e9}else if(!night&&b.sleepy){b.sleepy=0;b.stay=brdRg(6,20);b.wait=brdRg(.2,1.5)}}
+  if(!k.owl&&!b.mail){if(night&&!b.sleepy&&!b.a){b.sleepy=1;b.stay=1e9}else if(!night&&b.sleepy){b.sleepy=0;b.stay=brdRg(6,20);b.wait=brdRg(.2,1.5)}}
   if(b.sleepy&&!k.owl){if(!(b.stir>0)&&brdR()<dt/14)b.stir=brdRg(.4,1.1);brdPose(b,dt);return}   /* asleep: now and then it stirs, opens an eye, and settles again */
   if((b.stay-=dt)<=0&&!b.a){const fm=BRD.list.filter(o=>o!==b&&o.flock&&o.flock===b.flock&&o.st==='perch');for(const o of fm)o.stay=Math.min(o.stay,brdRg(.15,.9));   /* the rest of its little flock follows */
-    if(brdR()<.25){const s=brdSpot(k,occ,b,[b.x,b.y]);if(s&&Math.hypot(s.x-b.x,s.p.y(s.x)-b.y)>60){b.tgt={p:s.p,x:s.x};b.perch=null;brdFly(b,s.x,s.p.y(s.x),'in');brdFlapSnd(b,false);return}}
+    if(!b.mail&&brdR()<.25){const s=brdSpot(k,occ,b,[b.x,b.y]);if(s&&Math.hypot(s.x-b.x,s.p.y(s.x)-b.y)>60){b.tgt={p:s.p,x:s.x};b.perch=null;brdFly(b,s.x,s.p.y(s.x),'in');brdFlapSnd(b,false);return}}
     brdLeave(b,false);return}
   if(b.a){b.a.t+=dt;if(b.a.t>=b.a.d){b.a=null;b.wait=brdRg(...k.wait)}}else if((b.wait-=dt)<=0)brdActStart(b);
   brdPose(b,dt)}
@@ -18761,7 +19049,7 @@ function draw(){
         const g=c.createLinearGradient(0,floorBottom(i),0,floorTop(i)+6);g.addColorStop(0,`rgba(255,190,80,${dk*(hov?.22:.07+.05*pulse)})`);g.addColorStop(1,'rgba(255,190,80,0)');c.fillStyle=g;path();c.fill();c.restore();
       path();if(hov){c.fillStyle=`rgba(255,215,110,${.2*dk})`;c.fill()}
       c.setLineDash(hov?[]:[10,8]);c.lineWidth=hov?4:3;c.strokeStyle=`rgba(255,220,120,${(hov?1:.45+.45*pulse)*(hov?.45+.55*dk:dk)})`;c.stroke();c.setLineDash([])}}
-  if(MODE==='hub')drawBrk(c,z);
+  if(MODE==='hub'){drawBrk(c,z);drawMail(c,z)}
   try{drawBirds(c,z,NIGHT)}catch(e){}   // the birds, behind the cats
   if(MODE==='hub')drawHubCats(c,z);
   // cats in the manor

@@ -1,6 +1,7 @@
 rules_version = '2';
 // Neko Heist database rules.
 //  bases/{uid}            each player's manor layout, with the badges hung in its rooms. Everyone signed in can read (to raid it); only the owner writes.
+//                         Anyone who has just broken in may add 1 to its 'hits' (break-ins since the owner last played); the owner's next save clears it.
 //  raids/{attackerUid_x}  one record per heist on a real player's base. Only the attacker creates it; attacker or defender may delete.
 //  data/users/{uid}/...   private cloud save. Only that player can read or write.
 //  friends/{uid}          a player's friend list (max 5), friend code and small public profile. Everyone signed in reads; only the owner writes.
@@ -27,6 +28,10 @@ service cloud.firestore {
         && (!('av' in request.resource.data) || (request.resource.data.av is string && request.resource.data.av.size() <= 24))
         && (!('badges' in request.resource.data) || (request.resource.data.badges is list && request.resource.data.badges.size() <= 24));
       allow delete: if isMe(uid);
+      // a break-in counts toward the manor leaving the matchmaking pool (10 since its owner last played): +1 at a time, nothing else touched
+      allow update: if signedIn() && !isMe(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hits'])
+        && request.resource.data.hits == resource.data.get('hits', 0) + 1;
       // support can correct a player's rank (and the league that goes with it) on the spot
       allow update: if isSupport()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rank', 'league'])
