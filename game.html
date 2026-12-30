@@ -4420,7 +4420,7 @@ function grainPass(cv,fine,blotch){
   m.globalCompositeOperation='source-atop';m.globalAlpha=.25;m.drawImage(L,0,0);m.restore();
   L.width=L.height=0;   // give the temporary layer's memory back right away (Safari counts it until garbage collection otherwise)
 }
-function post(m,cx,y0,y1,w,col){
+function post(m,cx,y0,y1,w,col){if(RVv().celest)return l5Post(m,cx,y0,y1,w,col);
   const x=cx-w/2;wood(m,x,y0,w,y1-y0,col||TH.post,'v');
   const g=m.createLinearGradient(x,0,x+w,0);
   g.addColorStop(0,'rgba(0,0,0,.42)');g.addColorStop(.32,'rgba(255,225,170,.14)');g.addColorStop(.55,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.48)');
@@ -4456,9 +4456,8 @@ ROOMV[4]=Object.assign({},ROOMV[1],{ghost:1,lint:'#2a2833',wains:'#4a4752',floor
     sIn:'#08080e',sLint:'#2a2833',sBar:'#3e3b48',sTie:'#2c2a34',sPanel:'#3a3742',
     plA:'#8e8a98',plB:'#6c6878',wFr:'#5a5666',wBar:'#3a3646',wKu:'#6e6a80',wLin:'#4a4656',wBd:'#6a6676',trBg:'#14121c',trLn:'#9a96c8',
     gl:['rgba(190,180,255,.24)','rgba(130,120,200,.18)','rgba(40,30,80,.36)']});
-/* Legend League: a celestial palace. Black lacquer and gold leaf; lit rooms glow gold with constellations traced on the paper, dark rooms are
-   night-sky paper scattered with stars, tatami rooms are midnight blue with gold-brocade borders and a moon scroll, the storerooms are
-   lacquered treasuries, the east balconies have gold star lattices and the west balconies show the aurora through faintly tinted glass */
+/* Legend League: the palace of the night sky. Its rooms, balconies, shutters and doors have their own drawing (see l5Room); of these colours
+   the shared code still reads the west window's glass tint (gl) and, below, the roof band, ridge, base and balcony slabs */
 ROOMV[5]=Object.assign({},ROOMV[1],{celest:1,lint:'#15121e',wains:'#1d1a2b',floor:'#3a3050',pLa:'#fff3c8',pLb:'#e2b45e',barL:'#17121f',pDa:'#24307a',pDb:'#0f1440',barD:'#0a0814',
     gBg:'#141a46',gRail:'#c9a24a',tat:'#b8a860',tatB:'#c9a24a',scroll:'#10163e',roller:'#c9a24a',store:'#1a1626',sWin:'#0c1238',crA:'#2a1e3a',crB:'#3a2440',beam:'#17131f',beamB:'#c9a24a',
     sIn:'#05061a',sLint:'#15121e',sBar:'#d4ac52',sTie:'#a27c2c',sPanel:'#1a1626',
@@ -4475,10 +4474,6 @@ Object.assign(ROOMV[5],{band:'#15121e',brk:'#c9a24a',ridge:'#121a48',infill:'#12
 function goldFlecks(m,x,y,w,h,n){for(let k=0;k<n;k++){m.fillStyle=`rgba(${230+R()*25|0},${190+R()*30|0},${90+R()*40|0},${.25+R()*.45})`;const s=.8+R()*2.2;m.fillRect(x+R()*w,y+R()*h,s,s*(.6+R()*.8))}}
 /* stars: specks and a few four-point glints */
 function starField(m,x,y,w,h,n,col){for(let k=0;k<n;k++){const px=x+R()*w,py=y+R()*h,b=R();m.fillStyle=col.replace('A',(.35+b*.6).toFixed(2));if(b>.9){const r=2.5+R()*2;m.beginPath();m.moveTo(px,py-r);m.lineTo(px+r*.22,py-r*.22);m.lineTo(px+r,py);m.lineTo(px+r*.22,py+r*.22);m.lineTo(px,py+r);m.lineTo(px-r*.22,py+r*.22);m.lineTo(px-r,py);m.lineTo(px-r*.22,py-r*.22);m.closePath();m.fill()}else m.fillRect(px,py,b>.6?1.6:1,b>.6?1.6:1)}}
-/* a constellation: a few stars joined by fine lines */
-function constellation(m,x,y,w,h,col){const N=4+(R()*3|0),P=[];for(let k=0;k<N;k++)P.push([x+w*(.1+.8*k/(N-1))+(R()-.5)*w*.12,y+h*(.15+R()*.7)]);
-  m.strokeStyle=col.replace('A','.55');m.lineWidth=.9;m.beginPath();P.forEach((p,k)=>k?m.lineTo(p[0],p[1]):m.moveTo(p[0],p[1]));if(N>4){m.moveTo(P[1][0],P[1][1]);m.lineTo(P[1][0]+(R()-.5)*w*.2,P[1][1]+h*.25)}m.stroke();
-  for(const p of P){m.fillStyle=col.replace('A','.95');m.beginPath();m.arc(p[0],p[1],1.6,0,7);m.fill()}}
 function crescent(m,x,y,r,col,bg){m.fillStyle=col;m.beginPath();m.arc(x,y,r,0,7);m.fill();m.fillStyle=bg;m.beginPath();m.arc(x+r*.42,y-r*.2,r*.85,0,7);m.fill()}
 /* corner cobweb: dir 1 = top-left corner, -1 = top-right */
 function cobweb(m,cx,cy,r,dir,a){m.save();m.translate(cx,cy);m.scale(dir,1);m.strokeStyle=`rgba(225,225,245,${a||.32})`;m.lineWidth=.7;const N=5,th=k=>k/(N-1)*Math.PI/2;
@@ -4502,7 +4497,7 @@ function mapleLeaf(m,x,y,r,rot,col){m.save();m.translate(x,y);m.rotate(rot||0);m
 function bambooNodes(m,x,w,y0,y1,step,ph){for(let y=y0+(ph||0)%step+step*.5;y<y1-3;y+=step){m.fillStyle='rgba(30,25,5,.45)';m.fillRect(x,y,w,1.6);m.fillStyle='rgba(255,250,200,.18)';m.fillRect(x,y+1.6,w,1)}}
 function bambooSprig(m,x,y,h,col){m.fillStyle=col;m.fillRect(x-1.5,y-h,3,h);for(let k=1;k<4;k++)m.fillRect(x-2.3,y-h*k/4,4.6,1.2);
   for(const [dy,dir,l] of [[.78,1,13],[.62,-1,11],[.45,1,12],[.3,-1,10]]){m.beginPath();m.ellipse(x+dir*l*.55,y-h*dy,l*.55,2,dir*.45,0,7);m.fill()}}
-function beamWood(m,x,y,w,h){const v=RVv();
+function beamWood(m,x,y,w,h){const v=RVv();if(v.celest)return l5Beam(m,x,y,w,h);
   wood(m,x,y,w,h,v.beam,'h');
   m.fillStyle='rgba(255,210,150,.14)';m.fillRect(x,y+1,w,3);
   m.fillStyle='rgba(0,0,0,.3)';m.fillRect(x,y+h-4,w,4);
@@ -4551,7 +4546,307 @@ function roomShade(m,x,y,w,h){const v=RVv(),fy=y+h-22,cx=x+w*.5,dk=v.celest||v.g
   g=m.createLinearGradient(x,0,x+w,0);g.addColorStop(0,`rgba(${LC},0)`);g.addColorStop(.5,`rgba(${LC},.09)`);g.addColorStop(1,`rgba(${LC},0)`);m.fillStyle=g;m.fillRect(x,fy+9,w,4);   /* sheen on the boards */
   m.fillStyle='rgba(255,236,200,.07)';m.fillRect(x,fy,w,1);
   m.restore()}
-function drawRoom(m,x,y,w,h,type){const v=RVv();
+/* ============ LEGEND LEAGUE: THE PALACE OF THE NIGHT SKY ============
+   Every room shares one frame: a black-lacquer lintel with a fine gold line, a band of indigo plaster, a lacquer head rail, a lacquer
+   base and a polished floor. Rooms of different kinds line up along those lines and read as one palace; only the panel between changes:
+   lantern-lit shoji with a fine kumiko lattice under a carved transom, unlit fusuma painted with a night sky, a tatami room with a
+   tokonoma alcove and a hanging scroll, and a treasury of lacquer chests under a round window. The posts, beams, balconies, the west
+   shutters and the east doors are dressed to match (drawRoom, beamWood, post, sealedBalcony, westBalconyRoom, buildShutter and
+   buildHeavyDoor hand Legend over to these). Smooth lacquer and plaster instead of wood grain, gold kept to fine lines and small
+   fittings, and no speckle (the manor bitmap is scaled both ways, which turns fine noise to mush), so it stays calm zoomed out and
+   holds its detail zoomed in */
+const L5={lac:'#120f1a',plA:'#20265a',plB:'#161b42',au:'#d9b360',auH:'#f8e3a6',auL:'#8a6324',gold:'rgba(217,179,96,A)'};
+const l5G=a=>L5.gold.replace('A',a);
+function l5L(m,x0,y0,x1,y1){m.beginPath();m.moveTo(x0,y0);m.lineTo(x1,y1);m.stroke()}
+/* smooth lacquer: a cool sheen where it faces the sky, darker where it turns away ('v' = a round post, 'h' = a rail lit from above) */
+function l5Lac(m,x,y,w,h,col,dir){m.fillStyle=col||L5.lac;m.fillRect(x,y,w,h);
+  const V=dir==='v',g=V?m.createLinearGradient(x,0,x+w,0):m.createLinearGradient(0,y,0,y+h);
+  if(V){g.addColorStop(0,'rgba(0,0,0,.42)');g.addColorStop(.26,'rgba(170,160,240,.15)');g.addColorStop(.4,'rgba(170,160,240,.05)');g.addColorStop(.7,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.46)')}
+  else{g.addColorStop(0,'rgba(175,165,245,.16)');g.addColorStop(.25,'rgba(175,165,245,.04)');g.addColorStop(.6,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.4)')}
+  m.fillStyle=g;m.fillRect(x,y,w,h)}
+/* a small gold fitting (kanagu) */
+function l5Plate(m,x,y,w,h,r){const g=m.createLinearGradient(0,y,0,y+h);g.addColorStop(0,L5.auH);g.addColorStop(.5,L5.au);g.addColorStop(1,L5.auL);rr(m,x,y,w,h,r||1);m.fillStyle=g;m.fill();m.lineWidth=.9;m.strokeStyle='rgba(23,18,14,.85)';m.stroke()}
+/* a four-point glint with curved sides */
+function l5Glint(m,x,y,r,col){m.fillStyle=col;m.beginPath();m.moveTo(x,y-r);m.quadraticCurveTo(x+r*.12,y-r*.12,x+r,y);m.quadraticCurveTo(x+r*.12,y+r*.12,x,y+r);m.quadraticCurveTo(x-r*.12,y+r*.12,x-r,y);m.quadraticCurveTo(x-r*.12,y-r*.12,x,y-r);m.fill()}
+/* the hemp-leaf kumiko (asanoha): a triangle lattice with every triangle's centre joined to its corners */
+function l5Asanoha(m,x,y,w,h,s){const t=s*.866,tri=(ax,ay,bx,by,cx,cy)=>{const gx=(ax+bx+cx)/3,gy=(ay+by+cy)/3;m.moveTo(ax,ay);m.lineTo(bx,by);m.lineTo(cx,cy);m.lineTo(ax,ay);m.moveTo(gx,gy);m.lineTo(ax,ay);m.moveTo(gx,gy);m.lineTo(bx,by);m.moveTo(gx,gy);m.lineTo(cx,cy)};
+  m.save();m.beginPath();m.rect(x,y,w,h);m.clip();m.beginPath();
+  for(let j=0,yy=y-t;yy<y+h;j++,yy+=t){const off=(j&1)?s/2:0;for(let xx=x-2*s+off;xx<x+w+s;xx+=s){tri(xx,yy+t,xx+s,yy+t,xx+s/2,yy);tri(xx+s/2,yy,xx+s*1.5,yy,xx+s,yy+t)}}
+  m.stroke();m.restore()}
+/* indigo plaster: a soft fall of light and a few broad, faint cloudings (no speckle, which turns to mush when the bitmap is scaled) */
+function l5Plaster(m,x,y,w,h){const g=m.createLinearGradient(0,y,0,y+h);g.addColorStop(0,L5.plA);g.addColorStop(1,L5.plB);m.fillStyle=g;m.fillRect(x,y,w,h);
+  for(let k=0;k<4;k++){const px=x+R()*w,py=y+R()*h,r=24+R()*46,l=R()<.5,rg=m.createRadialGradient(px,py,0,px,py,r);rg.addColorStop(0,l?'rgba(150,160,255,.05)':'rgba(4,4,16,.08)');rg.addColorStop(1,'rgba(0,0,0,0)');m.fillStyle=rg;m.fillRect(px-r,py-r,r*2,r*2)}}
+/* a capsule as a sub-path (for clouds made of several overlapping ones) */
+function l5Cap(m,x,y,l,t){const r=t/2;m.moveTo(x+r,y);m.lineTo(x+l-r,y);m.arc(x+l-r,y+r,r,-Math.PI/2,Math.PI/2);m.lineTo(x+r,y+t);m.arc(x+r,y+r,r,Math.PI/2,Math.PI*1.5);m.closePath()}
+/* a band of mist (suyari-gasumi) outlined in gold, as on a painted screen */
+function l5Cloud(m,x,y,len,th,fill){m.beginPath();l5Cap(m,x,y,len,th);const a=len*(.1+R()*.25),b=len*(.3+R()*.25);l5Cap(m,x+a,y-th*.6,b,th*.95);if(R()<.7){const c=len*(.45+R()*.2);l5Cap(m,x+c,y+th*.45,len*(.25+R()*.2),th*.85)}
+  m.lineWidth=2.2;m.strokeStyle=l5G(.9);m.stroke();m.fillStyle=fill;m.fill()}
+/* a round window onto the night (marumado) */
+function l5Maru(m,cx,cy,r,pine){m.save();m.beginPath();m.arc(cx,cy,r,0,7);m.clip();
+  let g=m.createLinearGradient(0,cy-r,0,cy+r);g.addColorStop(0,'#090c28');g.addColorStop(1,'#1e2763');m.fillStyle=g;m.fillRect(cx-r,cy-r,r*2,r*2);
+  g=m.createRadialGradient(cx+r*.5,cy-r*.6,0,cx+r*.5,cy-r*.6,r*1.2);g.addColorStop(0,'rgba(190,200,255,.18)');g.addColorStop(1,'rgba(190,200,255,0)');m.fillStyle=g;m.fillRect(cx-r,cy-r,r*2,r*2);
+  for(let k=0;k<6;k++){const a=R()*6.28,d=R()*r*.85;m.fillStyle=`rgba(235,238,255,${.45+R()*.45})`;const s=R()<.7?1:1.5;m.fillRect(cx+Math.cos(a)*d,cy+Math.sin(a)*d,s,s)}
+  l5Glint(m,cx-r*.35,cy-r*.3,2.6,'rgba(255,244,214,.95)');
+  if(pine){const sd=pine;m.fillStyle='rgba(6,8,18,.92)';m.strokeStyle='rgba(6,8,18,.92)';m.lineWidth=2;m.beginPath();m.moveTo(cx+sd*r*1.1,cy+r*.05);m.quadraticCurveTo(cx+sd*r*.4,cy-r*.1,cx-sd*r*.1,cy+r*.28);m.stroke();
+    for(const [u,v,s] of [[.75,-.12,.38],[.3,0,.34],[-.05,.26,.3]]){m.beginPath();m.ellipse(cx+sd*r*u,cy+r*v-r*.08,r*s,r*s*.42,0,0,7);m.fill()}}
+  m.strokeStyle='rgba(14,11,20,.9)';m.lineWidth=1.4;l5L(m,cx-r*.34,cy-r,cx-r*.34,cy+r);l5L(m,cx+r*.34,cy-r,cx+r*.34,cy+r);l5L(m,cx-r,cy+r*.42,cx+r,cy+r*.42);
+  m.restore();
+  m.beginPath();m.arc(cx,cy,r+2.2,0,7);m.lineWidth=4.4;m.strokeStyle=L5.lac;m.stroke();
+  m.beginPath();m.arc(cx,cy,r+.2,0,7);m.lineWidth=1;m.strokeStyle=l5G(.9);m.stroke();
+  m.beginPath();m.arc(cx,cy,r+4.4,0,7);m.lineWidth=1.3;m.strokeStyle=OUT;m.stroke()}
+
+function l5Room(m,x,y,w,h,type){m.save();m.beginPath();m.rect(x,y,w,h);m.clip();
+  l5Plaster(m,x,y,w,h);
+  let tint=null;
+  if(type==='lit'){l5Shoji(m,x,y,w);l5Ranma(m,x,y,w);tint='rgba(255,206,130,.16)'}
+  else if(type==='dark'){l5Fusuma(m,x,y,w);tint='rgba(150,165,255,.08)'}
+  else if(type==='green')l5Toko(m,x,y,w);
+  else l5Treasury(m,x,y,w,h);
+  if(type==='lit'||type==='dark')l5Koshi(m,x,y+104,w,24);
+  // head rail (kamoi) and lintel (nageshi): the lines every room shares
+  l5Lac(m,x,y+30,w,4.5,L5.lac,'h');m.beginPath();m.rect(x,y+30,w,4.5);strokeOut(m,1.3);
+  l5Lac(m,x,y,w,12,L5.lac,'h');m.fillStyle=l5G(.85);m.fillRect(x,y+10.2,w,1.1);m.beginPath();m.moveTo(x,y+12);m.lineTo(x+w,y+12);strokeOut(m,1.4);
+  l5Floor(m,x,y,w,h,tint);
+  // contact shadows: under the lintel, beside the posts, along the floor
+  let g=m.createLinearGradient(0,y+12,0,y+24);g.addColorStop(0,'rgba(4,3,10,.4)');g.addColorStop(1,'rgba(4,3,10,0)');m.fillStyle=g;m.fillRect(x,y+12,w,12);
+  g=m.createLinearGradient(x,0,x+16,0);g.addColorStop(0,'rgba(4,3,10,.38)');g.addColorStop(1,'rgba(4,3,10,0)');m.fillStyle=g;m.fillRect(x,y,16,h);
+  g=m.createLinearGradient(x+w,0,x+w-16,0);g.addColorStop(0,'rgba(4,3,10,.38)');g.addColorStop(1,'rgba(4,3,10,0)');m.fillStyle=g;m.fillRect(x+w-16,y,16,h);
+  m.restore()}
+
+/* lantern-lit shoji: four panels of a fine lacquer lattice with an asanoha band along the bottom; the paper is brightest where the lamp stands
+   behind it, and sometimes something stands between the lamp and the paper: moon-viewing grass and dango, a pine, or the lamp itself */
+function l5Shoji(m,x,y,w){const X0=x+5,X1=x+w-5,Y0=y+34,Y1=y+104,FW=X1-X0,PW=FW/4,lx=x+w*(.28+R()*.44),ly=Y0+(Y1-Y0)*(.42+R()*.3);
+  let g=m.createRadialGradient(lx,ly,3,lx,ly,w*.66);g.addColorStop(0,'#fff7df');g.addColorStop(.32,'#f9e2ad');g.addColorStop(.75,'#e7b86c');g.addColorStop(1,'#cf9146');m.fillStyle=g;m.fillRect(X0,Y0,FW,Y1-Y0);
+  m.save();m.beginPath();m.rect(X0,Y0,FW,Y1-Y0);m.clip();
+  const sh='rgba(112,62,26,A)',r0=R();
+  if(r0<.3){const vx=lx+(lx<x+w/2?1:-1)*w*(.18+R()*.1),vb=Y1-2;m.fillStyle=sh.replace('A','.2');   /* tsukimi: susuki grass in a tall vase, dango on a stand */
+    m.beginPath();m.moveTo(vx-3,vb-26);m.quadraticCurveTo(vx-9,vb-12,vx-5,vb);m.lineTo(vx+5,vb);m.quadraticCurveTo(vx+9,vb-12,vx+3,vb-26);m.closePath();m.fill();
+    m.strokeStyle=sh.replace('A','.22');m.lineWidth=1.3;for(const [a,l] of [[-.55,40],[-.2,48],[.15,44],[.5,36],[.8,28]]){const ex=vx+Math.sin(a)*l,ey=vb-26-Math.cos(a)*l*.9;m.beginPath();m.moveTo(vx,vb-26);m.quadraticCurveTo(vx+Math.sin(a)*l*.3,vb-26-l*.6,ex,ey);m.stroke();
+      m.beginPath();m.ellipse(ex+Math.sin(a)*3,ey+2,2,6,a+.5,0,7);m.fill()}
+    const dx=vx+(vx<lx?-1:1)*20;m.fillRect(dx-8,vb-4,16,4);for(const [ox,oy] of [[-4.6,-7],[0,-7],[4.6,-7],[-2.3,-11],[2.3,-11],[0,-15]]){m.beginPath();m.arc(dx+ox,vb+oy+1,2.5,0,7);m.fill()}}
+  else if(r0<.52){const px=lx+(lx<x+w/2?1:-1)*w*(.2+R()*.08),pb=Y1-2;m.fillStyle=sh.replace('A','.2');m.strokeStyle=sh.replace('A','.2');   /* a pine bonsai */
+    m.fillRect(px-12,pb-5,24,5);m.lineWidth=3;m.beginPath();m.moveTo(px,pb-5);m.quadraticCurveTo(px-8,pb-16,px+2,pb-24);m.quadraticCurveTo(px+8,pb-30,px-2,pb-38);m.stroke();
+    for(const [ox,oy,rx,ry] of [[-8,-22,10,4.5],[7,-30,9,4],[-2,-40,8,3.6]]){m.beginPath();m.ellipse(px+ox,pb+oy,rx,ry,0,0,7);m.fill()}}
+  else if(r0<.74){m.strokeStyle=sh.replace('A','.24');m.lineWidth=1.6;const aw=16,ah=24,ax=lx-aw/2,ay=Math.min(Y1-ah-8,ly-ah/2);   /* the andon itself, its frame dark against its own light */
+    m.strokeRect(ax,ay,aw,ah);l5L(m,ax,ay+ah*.5,ax+aw,ay+ah*.5);m.lineWidth=1.3;l5L(m,ax+2,ay+ah,ax,Y1-1);l5L(m,ax+aw-2,ay+ah,ax+aw,Y1-1);l5L(m,ax-2,ay-1,ax+aw+2,ay-1)}
+  m.restore();
+  // kumiko: three columns, five rows, then an asanoha band; the stiles of four panels
+  const BY=Y1-15;m.strokeStyle='rgba(34,24,30,.62)';m.lineWidth=1.15;
+  for(let p=0;p<4;p++){const px=X0+p*PW;for(let k=1;k<3;k++){const xx=px+PW*k/3;l5L(m,xx,Y0,xx,BY)}}
+  for(let k=1;k<5;k++){const yy=Y0+(BY-Y0)*k/5;l5L(m,X0,yy,X1,yy)}
+  m.strokeStyle='rgba(34,24,30,.5)';m.lineWidth=.75;l5Asanoha(m,X0,BY,FW,Y1-BY,7.2);
+  m.strokeStyle='rgba(30,21,28,.85)';m.lineWidth=1.6;l5L(m,X0,BY,X1,BY);
+  for(let p=1;p<4;p++){const xx=X0+p*PW;l5Lac(m,xx-1.8,Y0,3.6,Y1-Y0,'#1a1320','v')}
+  m.strokeStyle=L5.lac;m.lineWidth=3;m.strokeRect(X0+1.5,Y0+1.5,FW-3,Y1-Y0-3);
+  m.beginPath();m.rect(X0,Y0,FW,Y1-Y0);strokeOut(m,1.4);
+  // a breath of the light on the plaster round the frame
+  g=m.createRadialGradient(lx,ly,10,lx,ly,w*.75);g.addColorStop(0,'rgba(255,214,150,.14)');g.addColorStop(1,'rgba(255,214,150,0)');m.save();m.globalCompositeOperation='lighter';m.fillStyle=g;m.fillRect(x,y+12,w,Y0-y-12);m.restore()}
+
+/* unlit fusuma painted with the night: gold-rimmed mist, and the moon, a skein of geese or a constellation */
+function l5Fusuma(m,x,y,w){const X0=x+5,X1=x+w-5,Y0=y+34,Y1=y+104,FW=X1-X0,FH2=Y1-Y0,PW=FW/4;
+  let g=m.createLinearGradient(0,Y0,0,Y1);g.addColorStop(0,'#232a64');g.addColorStop(.55,'#171c4c');g.addColorStop(1,'#0f1234');m.fillStyle=g;m.fillRect(X0,Y0,FW,FH2);
+  m.save();m.beginPath();m.rect(X0,Y0,FW,FH2);m.clip();
+  const cf=m.createLinearGradient(0,Y0,0,Y1);cf.addColorStop(0,'#4a56a2');cf.addColorStop(1,'#2c357a');
+  const r0=R(),mx=X0+FW*(.16+R()*.68),my=Y0+FH2*(.3+R()*.16),mr=9+R()*2.5;
+  if(r0<.42){g=m.createRadialGradient(mx,my,mr*.7,mx,my,mr*3.4);g.addColorStop(0,'rgba(255,230,165,.2)');g.addColorStop(1,'rgba(255,230,165,0)');m.fillStyle=g;m.fillRect(mx-mr*3.4,my-mr*3.4,mr*6.8,mr*6.8);
+    g=m.createRadialGradient(mx-mr*.35,my-mr*.35,1,mx,my,mr);g.addColorStop(0,'#fff6d6');g.addColorStop(1,'#e6c374');m.fillStyle=g;m.beginPath();m.arc(mx,my,mr,0,7);m.fill();
+    m.fillStyle='rgba(196,150,80,.16)';for(const [u,v,s] of [[-.3,-.1,.32],[.25,.2,.26],[.1,-.42,.18]]){m.beginPath();m.arc(mx+u*mr,my+v*mr,s*mr,0,7);m.fill()}
+    l5Cloud(m,mx-mr*(2.4+R()),my+mr*(.3+R()*.4),mr*(4+R()*2),5.5,cf);
+    if(R()<.5){const sx=mx+(mx<x+w/2?1:-1)*(mr+14),sy=my-4;for(let k=0;k<4;k++)l5Goose(m,sx+(mx<x+w/2?1:-1)*k*8,sy+k*4.2+(k%2)*1.5)}}
+  else if(r0<.7){const d=R()<.5?1:-1,sx=x+w/2-d*w*.3,sy=Y0+FH2*(.2+R()*.15);for(let k=0;k<5;k++)l5Goose(m,sx+d*k*11+R()*3,sy+k*5+(k%2?3:0));   /* geese crossing */
+    l5Cloud(m,X0+FW*(.05+R()*.2),Y0+FH2*(.62+R()*.1),FW*(.38+R()*.12),6,cf)}
+  else{const P=[];const n=5+(R()*2|0),cx=X0+FW*(.25+R()*.5);for(let k=0;k<n;k++)P.push([cx+(k-(n-1)/2)*(12+R()*5),Y0+FH2*(.18+R()*.42)]);   /* a constellation drawn as on a star chart */
+    m.strokeStyle=l5G(.45);m.lineWidth=.8;m.beginPath();P.forEach((p,k)=>k?m.lineTo(p[0],p[1]):m.moveTo(p[0],p[1]));m.stroke();
+    P.forEach((p,k)=>{if(k===2)l5Glint(m,p[0],p[1],3.6,'#f6dc98');else{m.fillStyle='#f0d68e';m.beginPath();m.arc(p[0],p[1],1.4,0,7);m.fill()}});
+    l5Cloud(m,X0+FW*(.45+R()*.2),Y0+FH2*(.66+R()*.08),FW*(.36+R()*.1),6,cf)}
+  l5Cloud(m,X0-20+R()*30,Y0+FH2*(.08+R()*.12),FW*(.22+R()*.12),5,cf);
+  m.restore();
+  // panel edges, the frame and round gold pulls (hikite)
+  for(let p=1;p<4;p++){const xx=X0+p*PW;m.fillStyle='rgba(6,5,12,.85)';m.fillRect(xx-1,Y0,2,FH2);m.fillStyle='rgba(170,160,240,.12)';m.fillRect(xx+1,Y0,1,FH2)}
+  m.strokeStyle=L5.lac;m.lineWidth=3;m.strokeRect(X0+1.5,Y0+1.5,FW-3,FH2-3);m.strokeStyle=l5G(.5);m.lineWidth=.8;m.strokeRect(X0+3.6,Y0+3.6,FW-7.2,FH2-7.2);
+  for(const hx of [X0+PW*2-7,X0+PW*2+7]){const hy=Y0+FH2*.56;m.beginPath();m.ellipse(hx,hy,2.3,2.9,0,0,7);m.fillStyle=L5.au;m.fill();m.lineWidth=.8;m.strokeStyle='rgba(23,18,14,.85)';m.stroke();m.beginPath();m.ellipse(hx,hy,1.2,1.7,0,0,7);m.fillStyle='#7a5822';m.fill()}
+  m.beginPath();m.rect(X0,Y0,FW,FH2);strokeOut(m,1.4)}
+function l5Goose(m,x,y){m.strokeStyle='rgba(238,228,198,.85)';m.lineWidth=1.2;m.beginPath();m.moveTo(x-4.2,y-1.2);m.quadraticCurveTo(x-2,y-3,x,y);m.quadraticCurveTo(x+2,y-3,x+4.2,y-1.2);m.stroke()}
+
+/* the tatami room: a tokonoma alcove with a hanging scroll, a round window or a hanging flower vase on one side wall, tatami with
+   indigo-and-gold borders. Nothing stands in the room: only what's built in or hung on the walls */
+function l5Toko(m,x,y,w){const Y0=y+34,TY=y+104,ax0=x+63,ax1=x+137,cx=(ax0+ax1)/2,side=R()<.5?-1:1,feat=R();
+  // a side wall: a round window, a hanging flower vase, or bare plaster
+  const sx0=side<0?x+12:ax1+6,sx1=side<0?ax0-6:x+w-12,scx=(sx0+sx1)/2;
+  if(feat<.45)l5Maru(m,scx,y+64,17,R()<.6?-side:0);
+  else if(feat<.78)l5Kakebana(m,scx,y+44,R());
+  // the alcove: deeper, a little darker, a soft light falling on the scroll
+  let g=m.createLinearGradient(0,Y0,0,TY);g.addColorStop(0,'#10142f');g.addColorStop(1,'#181e48');m.fillStyle=g;m.fillRect(ax0,Y0,ax1-ax0,TY-Y0);
+  g=m.createLinearGradient(ax0,0,ax0+10,0);g.addColorStop(0,'rgba(2,2,10,.45)');g.addColorStop(1,'rgba(2,2,10,0)');m.fillStyle=g;m.fillRect(ax0,Y0,10,TY-Y0);
+  g=m.createLinearGradient(ax1,0,ax1-10,0);g.addColorStop(0,'rgba(2,2,10,.45)');g.addColorStop(1,'rgba(2,2,10,0)');m.fillStyle=g;m.fillRect(ax1-10,Y0,10,TY-Y0);
+  m.save();m.globalCompositeOperation='lighter';g=m.createRadialGradient(cx,Y0+4,2,cx,Y0+26,44);g.addColorStop(0,'rgba(255,222,160,.2)');g.addColorStop(1,'rgba(255,222,160,0)');m.fillStyle=g;m.fillRect(ax0,Y0,ax1-ax0,TY-Y0);m.restore();
+  l5Scroll(m,cx,Y0+9,R()*4|0);
+  // raised floor (toko-ita) with its lacquer front edge
+  const ty=y+96;m.fillStyle='#3b2f3e';m.fillRect(ax0,ty,ax1-ax0,3);m.fillStyle='rgba(255,230,190,.12)';m.fillRect(ax0,ty,ax1-ax0,1);
+  l5Lac(m,ax0,ty+3,ax1-ax0,TY-ty-3,L5.lac,'h');m.fillStyle=l5G(.85);m.fillRect(ax0,ty+3,ax1-ax0,.9);m.beginPath();m.rect(ax0,ty,ax1-ax0,TY-ty);strokeOut(m,1.2);
+  // the beam over the alcove (otoshigake) and the alcove post (toko-bashira)
+  l5Lac(m,ax0,Y0,ax1-ax0,5,L5.lac,'h');m.beginPath();m.rect(ax0,Y0,ax1-ax0,5);strokeOut(m,1.2);
+  const px=side<0?ax1-2.5:ax0-2.5;l5Lac(m,px,Y0,5,TY-Y0,'#1c1622','v');m.beginPath();m.rect(px,Y0,5,TY-Y0);strokeOut(m,1.2);l5Plate(m,px-.6,TY-7,6.2,4,1);
+  const ox=side<0?ax0-1.5:ax1-1.5;l5Lac(m,ox,Y0,3,TY-Y0,L5.lac,'v');m.beginPath();m.rect(ox,Y0,3,TY-Y0);strokeOut(m,1);
+  l5Tatami(m,x,TY,w,24)}
+function l5Tatami(m,x,y,w,h){m.fillStyle='#a6985e';m.fillRect(x,y,w,h);
+  let g=m.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'rgba(255,248,205,.08)');g.addColorStop(1,'rgba(30,24,0,.28)');m.fillStyle=g;m.fillRect(x,y,w,h);
+  m.strokeStyle='rgba(74,64,22,.17)';m.lineWidth=.8;for(let yy=y+6.5;yy<y+h;yy+=2.3)l5L(m,x,yy,x+w,yy);
+  m.fillStyle='#1d2360';m.fillRect(x,y,w,4.6);m.fillStyle=l5G(.8);for(let xx=x+2;xx<x+w;xx+=8){m.fillRect(xx,y+1.8,2.6,1)}m.fillStyle='rgba(0,0,0,.3)';m.fillRect(x,y+4.6,w,1);
+  m.strokeStyle='rgba(66,54,18,.5)';m.lineWidth=1;l5L(m,x+w*.5,y+5,x+w*.5,y+h);
+  m.beginPath();m.rect(x,y,w,h);strokeOut(m,1.6)}
+/* the hanging scroll: indigo silk mount, gold brocade strips, a painting on cream silk: the moon in mist, the moon over a mountain, a pine
+   under a crescent, or an ensō */
+function l5Scroll(m,cx,top,v){const W2=11,bot=top+50,py0=top+8,py1=bot-9;
+  m.strokeStyle=l5G(.9);m.lineWidth=.8;m.beginPath();m.moveTo(cx-5,top+.5);m.lineTo(cx,top-4);m.lineTo(cx+5,top+.5);m.stroke();
+  m.fillStyle='rgba(2,2,10,.35)';m.fillRect(cx-W2+2,top+3,W2*2,bot-top);   /* its shadow on the alcove wall */
+  m.fillStyle='#2b3170';m.fillRect(cx-W2+1,top+1.5,W2*2-2,bot-top-1.5);
+  m.fillStyle=L5.au;m.fillRect(cx-W2+1,py0-2.2,W2*2-2,1.6);m.fillRect(cx-W2+1,py1+.6,W2*2-2,1.6);
+  m.fillStyle='#f0e4c4';m.fillRect(cx-7,py0,14,py1-py0);
+  m.save();m.beginPath();m.rect(cx-7,py0,14,py1-py0);m.clip();const ink='rgba(46,52,92,A)';
+  if(v===0){let g=m.createLinearGradient(0,py0,0,py1);g.addColorStop(0,ink.replace('A','.5'));g.addColorStop(.62,ink.replace('A','0'));m.fillStyle=g;m.fillRect(cx-7,py0,14,py1-py0);
+    m.fillStyle='#fbf1d6';m.beginPath();m.arc(cx,py0+10,4.6,0,7);m.fill();m.strokeStyle='rgba(200,160,80,.5)';m.lineWidth=.6;m.stroke();
+    m.fillStyle=ink.replace('A','.28');m.beginPath();m.ellipse(cx+1,py0+19,9,2,0,0,7);m.fill()}
+  else if(v===1){m.fillStyle=L5.au;m.beginPath();m.arc(cx+2.5,py0+7,3,0,7);m.fill();
+    m.fillStyle=ink.replace('A','.72');m.beginPath();m.moveTo(cx-8,py1);m.lineTo(cx-1,py0+15);m.lineTo(cx+2,py0+18);m.lineTo(cx+8,py1-8);m.lineTo(cx+8,py1);m.closePath();m.fill();
+    m.fillStyle='#f6ecd2';m.beginPath();m.moveTo(cx-3.4,py0+18);m.lineTo(cx-1,py0+15);m.lineTo(cx+2,py0+18);m.lineTo(cx,py0+19.4);m.closePath();m.fill()}
+  else if(v===2){crescent(m,cx-2.6,py0+7,3.4,L5.au,'#f0e4c4');m.strokeStyle=ink.replace('A','.82');m.lineWidth=1.2;m.beginPath();m.moveTo(cx+8,py0+12);m.quadraticCurveTo(cx+1,py0+15,cx-5,py0+24);m.stroke();
+    m.fillStyle=ink.replace('A','.82');for(const [u,v2,r] of [[4,13,3.2],[-1,18,2.8],[-5,24,2.4]]){m.beginPath();m.ellipse(cx+u,py0+v2-1.5,r,r*.45,0,0,7);m.fill()}}
+  else{m.strokeStyle=ink.replace('A','.85');m.lineCap='round';m.lineWidth=1.9;m.beginPath();m.arc(cx,py0+12,4.8,.5,5.9);m.stroke();m.lineWidth=.9;m.beginPath();m.arc(cx,py0+12,4.8,5.9,6.5);m.stroke();m.fillStyle='rgba(170,40,34,.8)';m.fillRect(cx+2.6,py1-5,2.2,2.2)}
+  m.restore();
+  m.fillStyle='rgba(23,26,70,.9)';m.fillRect(cx-4,top+1.5,1.4,6);m.fillRect(cx+2.6,top+1.5,1.4,6);   /* the two hanging strips (fūtai) */
+  m.beginPath();m.rect(cx-W2+1,top+1.5,W2*2-2,bot-top-1.5);m.lineWidth=1;m.strokeStyle=OUT;m.stroke();
+  l5Lac(m,cx-W2-.5,top-.5,W2*2+1,2.4,'#1a1424','h');
+  m.fillStyle='#120e18';m.fillRect(cx-W2-1,bot,W2*2+2,3);m.fillStyle=L5.au;m.fillRect(cx-W2-3.4,bot-.3,2.8,3.6);m.fillRect(cx+W2+.6,bot-.3,2.8,3.6)}
+/* the storeroom, as the palace's treasury: walls of lacquered boards, a round window, and silk banners bearing the crest hung either side
+   (no chests or boxes: the rooms stay empty, only the walls are dressed) */
+function l5Treasury(m,x,y,w,h){const fy=y+h-22,cx=x+w/2,Y0=y+34;
+  m.fillStyle='#1b1626';m.fillRect(x,Y0,w,fy-Y0);let g=m.createLinearGradient(0,Y0,0,fy);g.addColorStop(0,'rgba(0,0,0,.3)');g.addColorStop(.4,'rgba(175,165,245,.05)');g.addColorStop(1,'rgba(0,0,0,.25)');m.fillStyle=g;m.fillRect(x,Y0,w,fy-Y0);
+  for(let bx=x+12;bx<x+w;bx+=25){m.fillStyle='rgba(4,3,8,.5)';m.fillRect(bx,Y0,1,fy-Y0);m.fillStyle='rgba(175,165,245,.07)';m.fillRect(bx+1,Y0,1,fy-Y0)}
+  l5Maru(m,cx,y+64,18,R()<.5?(R()<.5?1:-1):0);
+  const red=R()<.35;for(const bx of [x+w*.2,x+w*.8])l5Banner(m,bx,Y0+6,red);
+  l5Lac(m,x,fy-6,w,6,'#17131f','h');m.fillStyle=l5G(.6);m.fillRect(x,fy-6,w,.8)}
+/* a hanging silk banner: a lacquer rod on a gold cord, the crest in gold, a tassel */
+function l5Banner(m,x,top,red){const bw=17,bh=46,col=red?'#6a1a22':'#242b6e';
+  m.strokeStyle=l5G(.9);m.lineWidth=.8;m.beginPath();m.moveTo(x-6,top+3);m.lineTo(x,top-3);m.lineTo(x+6,top+3);m.stroke();
+  m.fillStyle='rgba(2,2,10,.35)';m.fillRect(x-bw/2+2,top+4,bw,bh);
+  const g=m.createLinearGradient(x-bw/2,0,x+bw/2,0);g.addColorStop(0,'rgba(0,0,0,.25)');g.addColorStop(.35,'rgba(255,255,255,.06)');g.addColorStop(1,'rgba(0,0,0,.3)');
+  m.beginPath();m.moveTo(x-bw/2,top+2);m.lineTo(x+bw/2,top+2);m.lineTo(x+bw/2,top+bh-4);m.lineTo(x,top+bh);m.lineTo(x-bw/2,top+bh-4);m.closePath();m.fillStyle=col;m.fill();m.fillStyle=g;m.fill();m.lineWidth=1;m.strokeStyle=OUT;m.stroke();
+  m.strokeStyle=l5G(.55);m.lineWidth=.7;m.beginPath();m.moveTo(x-bw/2+2.5,top+5);m.lineTo(x-bw/2+2.5,top+bh-5.5);m.moveTo(x+bw/2-2.5,top+5);m.lineTo(x+bw/2-2.5,top+bh-5.5);m.stroke();
+  l5Mon(m,x,top+15,5.6);
+  m.strokeStyle=l5G(.85);m.lineWidth=.9;l5L(m,x,top+bh,x,top+bh+5);m.fillStyle=L5.au;m.beginPath();m.ellipse(x,top+bh+7,1.6,2.4,0,0,7);m.fill();
+  l5Lac(m,x-bw/2-2,top,bw+4,2.6,'#1a1424','h');m.fillStyle=L5.au;m.fillRect(x-bw/2-3.6,top-.2,2,3);m.fillRect(x+bw/2+1.6,top-.2,2,3)}
+/* a flower vase hung on the wall (kakebana): a bronze tube on a cord, a camellia or a plum sprig */
+function l5Kakebana(m,x,top,r){const vy=top+10,vh=17;
+  m.strokeStyle='rgba(20,14,22,.85)';m.lineWidth=.8;l5L(m,x,top,x,vy);m.fillStyle=L5.au;m.beginPath();m.arc(x,top,1.3,0,7);m.fill();
+  m.fillStyle='rgba(2,2,10,.3)';m.fillRect(x-2,vy+2,7,vh);
+  m.strokeStyle='rgba(18,26,16,.95)';m.lineWidth=1.1;m.beginPath();m.moveTo(x,vy+2);m.quadraticCurveTo(x-6,vy-8,x-13,vy-6);m.moveTo(x+1,vy+2);m.quadraticCurveTo(x+5,vy-10,x+9,vy-14);m.stroke();
+  m.fillStyle='#24402e';for(const [u,v,a] of [[-9,-7,-.5],[-5,-5,.4],[6,-10,.8],[4,-6,-.3]]){m.beginPath();m.ellipse(x+u,vy+v,2.8,1.3,a,0,7);m.fill()}
+  if(r<.5){m.fillStyle='#b8323a';m.beginPath();m.arc(x-13,vy-6,2.8,0,7);m.fill();m.fillStyle='#f0d27a';m.beginPath();m.arc(x-13,vy-6,.9,0,7);m.fill()}
+  else for(const [u,v] of [[-13,-6],[-10,-8],[9,-14],[7,-12],[3,-11]]){m.fillStyle='#f6e4ea';m.beginPath();m.arc(x+u,vy+v,1.4,0,7);m.fill()}
+  const g=m.createLinearGradient(x-3,0,x+3,0);g.addColorStop(0,'#4a3a2a');g.addColorStop(.4,'#8a6a3c');g.addColorStop(1,'#2e2418');m.fillStyle=g;rr(m,x-3,vy,6,vh,1.5);m.fill();m.lineWidth=.9;m.strokeStyle=OUT;m.stroke();m.fillStyle=L5.au;m.fillRect(x-3,vy+1.5,6,.9)}
+
+/* the lacquer base under the screens: three panels in fine gold */
+function l5Koshi(m,x,y,w,h){l5Lac(m,x,y,w,h,'#18131f','h');const n=3,pw=(w-10)/n;
+  for(let k=0;k<n;k++){const px=x+5+k*pw;m.strokeStyle=l5G(.5);m.lineWidth=.85;m.strokeRect(px+3.5,y+5,pw-7,h-10);m.fillStyle='rgba(175,165,245,.05)';m.fillRect(px+4,y+5.5,pw-8,2)}
+  m.beginPath();m.rect(x,y,w,h);strokeOut(m,1.6)}
+/* the floor: polished dark boards that catch a little of what's above them */
+function l5Floor(m,x,y,w,h,tint){const fy=y+h-22;let g=m.createLinearGradient(0,fy,0,fy+22);g.addColorStop(0,'#3a2f4a');g.addColorStop(.45,'#2a2238');g.addColorStop(1,'#1b1626');m.fillStyle=g;m.fillRect(x,fy,w,22);
+  m.fillStyle='rgba(6,4,12,.4)';m.fillRect(x,fy+8,w,1);m.fillRect(x,fy+15,w,1);m.fillStyle='rgba(200,190,255,.05)';m.fillRect(x,fy+9,w,1);m.fillRect(x,fy+16,w,1);
+  if(tint){g=m.createLinearGradient(0,fy,0,fy+13);g.addColorStop(0,tint);g.addColorStop(1,'rgba(0,0,0,0)');m.fillStyle=g;m.fillRect(x+10,fy,w-20,13)}
+  m.fillStyle='rgba(240,214,150,.2)';m.fillRect(x,fy,w,1.2);
+  m.beginPath();m.moveTo(x,fy);m.lineTo(x+w,fy);strokeOut(m,1.8)}
+/* beams: black lacquer with a fine gold line */
+function l5Beam(m,x,y,w,h){l5Lac(m,x,y,w,h,'#14101c','h');m.fillStyle=l5G(.75);m.fillRect(x,y+2.4,w,1);m.fillStyle='rgba(0,0,0,.3)';m.fillRect(x,y+h-3,w,3);m.beginPath();m.rect(x,y,w,h);strokeOut(m,2.4)}
+/* posts: round black lacquer, a gold nail-cover rosette where the lintel meets them, a gold band at the foot */
+function l5Post(m,cx,y0,y1,w,col){const x=cx-w/2,inside=cx>=BAL-1&&cx<=W-BAL+1;l5Lac(m,x,y0,w,y1-y0,inside?(col||TH.post):TH.post,'v');m.beginPath();m.rect(x,y0,w,y1-y0);strokeOut(m,2.6);
+  if(inside){l5Plate(m,x+1.2,y1-7,w-2.4,5,1);l5Rosette(m,cx,y0+7,w*.33)}}
+function l5Rosette(m,x,y,r){const g=m.createRadialGradient(x-r*.3,y-r*.3,0,x,y,r*1.1);g.addColorStop(0,L5.auH);g.addColorStop(.6,L5.au);g.addColorStop(1,L5.auL);
+  m.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3-Math.PI/2,px=x+Math.cos(a)*r*.56,py=y+Math.sin(a)*r*.56;m.moveTo(px+r*.46,py);m.arc(px,py,r*.46,0,7)}
+  m.fillStyle=g;m.fill();m.lineWidth=.8;m.strokeStyle='rgba(23,18,14,.8)';m.stroke();
+  m.beginPath();m.arc(x,y,r*.4,0,7);m.fillStyle=L5.auH;m.fill();m.lineWidth=.7;m.stroke();m.beginPath();m.arc(x,y,r*.16,0,7);m.fillStyle=L5.auL;m.fill()}
+
+/* a carved transom (ranma) over lantern-lit shoji: a lacquer panel cut through with drifting clouds, the lamp's light showing in the cuts */
+function l5Ranma(m,x,y,w){const rx=x+30,rw=w-60,ry=y+15.5,rh=12;
+  l5Lac(m,rx,ry,rw,rh,'#15101c','h');
+  const lg=m.createLinearGradient(rx,0,rx+rw,0);lg.addColorStop(0,'#e7ad5c');lg.addColorStop(.5,'#fff0c8');lg.addColorStop(1,'#e7ad5c');m.fillStyle=lg;
+  m.beginPath();for(const [u,v,l] of [[.05,3.2,.3],[.2,7,.26],[.55,3.4,.24],[.67,7.2,.3]])l5Cap(m,rx+rw*u,ry+v,rw*l,2.3);m.arc(rx+rw*.47,ry+rh/2,3.1,0,7);m.fill();
+  m.strokeStyle=l5G(.6);m.lineWidth=.8;m.strokeRect(rx+1,ry+1,rw-2,rh-2);m.beginPath();m.rect(rx,ry,rw,rh);strokeOut(m,1.3)}
+
+/* the house crest: a crescent holding a star, in a fine gold ring */
+function l5Crescent(m,x,y,r,fill){m.save();m.beginPath();m.arc(x,y,r,0,7);m.clip();m.beginPath();m.arc(x,y,r,0,7);m.arc(x+r*.45,y-r*.25,r*.82,0,7);m.fillStyle=fill;m.fill('evenodd');m.restore()}
+function l5Mon(m,x,y,r,ring){const g=m.createLinearGradient(0,y-r,0,y+r);g.addColorStop(0,L5.auH);g.addColorStop(.55,L5.au);g.addColorStop(1,L5.auL);
+  if(ring!==false){m.beginPath();m.arc(x,y,r,0,7);m.lineWidth=1.15;m.strokeStyle=g;m.stroke()}
+  l5Crescent(m,x-r*.1,y+r*.06,r*.7,g);l5Glint(m,x+r*.26,y-r*.2,r*.32,L5.auH)}
+
+/* the west shutter: black lacquer, a gold asanoha lattice over moonlit frosted glass, lacquer boards with the crest; its bottom rail, the part
+   still showing when it's raised, carries a gold line and corner fittings */
+function l5Shutter(m,w,h){const mid=h*.56;
+  let g=m.createLinearGradient(0,6,0,mid);g.addColorStop(0,'#34408a');g.addColorStop(.6,'#232a6a');g.addColorStop(1,'#171c4a');m.fillStyle=g;m.fillRect(5,6,w-10,mid-8);
+  g=m.createRadialGradient(w*.7,12,2,w*.7,12,w);g.addColorStop(0,'rgba(205,215,255,.32)');g.addColorStop(1,'rgba(205,215,255,0)');m.fillStyle=g;m.fillRect(5,6,w-10,mid-8);
+  m.fillStyle='rgba(235,240,255,.07)';m.beginPath();m.moveTo(8,mid-4);m.lineTo(22,8);m.lineTo(30,8);m.lineTo(16,mid-4);m.closePath();m.fill();
+  m.strokeStyle='rgba(10,8,22,.55)';m.lineWidth=2.2;l5Asanoha(m,5,6,w-10,mid-8,10.5);m.strokeStyle=l5G(.72);m.lineWidth=.85;l5Asanoha(m,5,6,w-10,mid-8,10.5);
+  l5Lac(m,5,mid,w-10,h-mid-10,'#17121f','h');m.fillStyle='rgba(4,3,8,.5)';for(const fx of [w/3,w*2/3])m.fillRect(fx-.5,mid,1,h-mid-10);m.fillStyle='rgba(175,165,245,.06)';for(const fx of [w/3,w*2/3])m.fillRect(fx+.5,mid,1,h-mid-10);
+  g=m.createLinearGradient(0,mid,0,mid+10);g.addColorStop(0,'rgba(0,0,0,.4)');g.addColorStop(1,'rgba(0,0,0,0)');m.fillStyle=g;m.fillRect(5,mid,w-10,10);
+  m.strokeStyle=l5G(.5);m.lineWidth=.8;m.strokeRect(10.5,mid+6.5,w-21,h-mid-23);
+  l5Mon(m,w/2,h-35,8.5);
+  l5Lac(m,0,0,6,h,L5.lac,'v');l5Lac(m,w-6,0,6,h,L5.lac,'v');l5Lac(m,0,0,w,7,L5.lac,'h');l5Lac(m,0,mid-3,w,6,L5.lac,'h');l5Lac(m,0,h-11,w,11,L5.lac,'h');
+  m.lineWidth=1.5;m.strokeStyle=OUT;[[0,0,6,h],[w-6,0,6,h],[0,0,w,7],[0,mid-3,w,6],[0,h-11,w,11]].forEach(r=>m.strokeRect(...r));
+  m.fillStyle=l5G(.85);m.fillRect(6,h-8.6,w-12,1);m.fillRect(6,4.6,w-12,.9);
+  for(const [x,y,ww,hh] of [[0,0,9,4],[w-9,0,9,4],[0,h-5,9,5],[w-9,h-5,9,5],[0,mid-2,7,4],[w-7,mid-2,7,4]])l5Plate(m,x,y,ww,hh,.8);
+  m.beginPath();m.rect(1.5,1.5,w-3,h-3);strokeOut(m,3)}
+
+/* the east doors: black lacquer bound in gold, two sunken indigo panels, the crest above, strap hinges ending in heart-shaped cut-outs
+   (inome) on the hinge side, and the same big round lock low on the side facing the room (where Kagi works) */
+function l5HeavyDoor(m,w,h){const mid=h*.52;
+  m.fillStyle='#141020';m.fillRect(0,0,w,h);let g=m.createLinearGradient(0,0,w,0);g.addColorStop(0,'rgba(175,165,245,.13)');g.addColorStop(.4,'rgba(175,165,245,.03)');g.addColorStop(1,'rgba(0,0,0,.36)');m.fillStyle=g;m.fillRect(0,0,w,h);
+  const panel=(px,py,pw,ph)=>{const pg=m.createLinearGradient(0,py,0,py+ph);pg.addColorStop(0,'#242b64');pg.addColorStop(1,'#10143a');m.fillStyle=pg;m.fillRect(px,py,pw,ph);
+    m.fillStyle='rgba(0,0,0,.5)';m.fillRect(px,py,pw,2);m.fillRect(px,py,2,ph);m.fillStyle='rgba(190,180,255,.12)';m.fillRect(px,py+ph-1.5,pw,1.5);m.fillRect(px+pw-1.5,py,1.5,ph);
+    m.strokeStyle=l5G(.55);m.lineWidth=.8;m.strokeRect(px+4,py+4,pw-8,ph-8);m.beginPath();m.rect(px,py,pw,ph);m.lineWidth=1.2;m.strokeStyle=OUT;m.stroke();
+    for(const [u,v] of [[px+2.6,py+2.6],[px+pw-2.6,py+2.6],[px+2.6,py+ph-2.6],[px+pw-2.6,py+ph-2.6]]){m.beginPath();m.arc(u,v,1.5,0,7);m.fillStyle=L5.au;m.fill()}};
+  panel(8,9,w-16,mid-16);panel(8,mid+7,w-16,h-mid-29);
+  l5Mon(m,w/2+2,9+(mid-16)*.47,11.5);
+  const hinge=hy=>{const x0=w-28,g2=m.createLinearGradient(0,hy-3,0,hy+3);g2.addColorStop(0,L5.auH);g2.addColorStop(.5,L5.au);g2.addColorStop(1,L5.auL);
+    m.beginPath();m.moveTo(w-1,hy-2.6);m.lineTo(x0+7,hy-2.6);m.quadraticCurveTo(x0+3,hy-4.6,x0,hy);m.quadraticCurveTo(x0+3,hy+4.6,x0+7,hy+2.6);m.lineTo(w-1,hy+2.6);m.closePath();m.fillStyle=g2;m.fill();m.lineWidth=.9;m.strokeStyle='rgba(23,18,14,.85)';m.stroke();
+    for(const rx of [x0+5,x0+13,w-4]){m.beginPath();m.arc(rx,hy,1.15,0,7);m.fillStyle='#fff0c0';m.fill();m.lineWidth=.6;m.strokeStyle='rgba(60,40,10,.8)';m.stroke()}};
+  hinge(15);hinge(mid+.5);hinge(h-30);
+  g=m.createLinearGradient(0,h-20,0,h-6);g.addColorStop(0,'#3a2c1a');g.addColorStop(1,'#140e08');m.fillStyle=g;m.fillRect(5,h-20,w-10,14);m.fillStyle=l5G(.8);m.fillRect(5,h-20,w-10,1);m.strokeStyle='rgba(217,179,96,.18)';m.lineWidth=.8;for(let x=9;x<w-6;x+=5){m.beginPath();m.arc(x,h-6,4,Math.PI,0);m.stroke()}
+  const lx=14,ly=h-58;m.beginPath();m.arc(lx,ly,10.5,0,7);g=m.createRadialGradient(lx-3,ly-3,1,lx,ly,11);g.addColorStop(0,'#ffe9a8');g.addColorStop(1,'#a77c30');m.fillStyle=g;m.fill();m.lineWidth=2;m.strokeStyle=OUT;m.stroke();
+  m.beginPath();m.arc(lx,ly,6.4,0,7);m.fillStyle='#141a3a';m.fill();m.lineWidth=1.4;m.stroke();for(let k=0;k<4;k++){const a=k*Math.PI/2+.78;m.beginPath();m.arc(lx+Math.cos(a)*8.6,ly+Math.sin(a)*8.6,1.4,0,7);m.fillStyle='#fff0c0';m.fill();m.lineWidth=.6;m.strokeStyle='rgba(60,40,10,.8)';m.stroke()}
+  m.fillStyle='#07060a';m.beginPath();m.arc(lx,ly-1.4,1.6,0,7);m.fill();m.fillRect(lx-.8,ly-1,1.6,4.2);
+  m.beginPath();m.rect(1.5,1.5,w-3,h-3);strokeOut(m,3)}
+
+/* the sealed east balcony: night behind a lacquer grille whose bars catch a thread of gold, a lacquer panel bound with gold straps */
+function l5Sealed(m,x,y,w,h){const split=y+h*.56;
+  let g=m.createLinearGradient(0,y,0,split);g.addColorStop(0,'#05061a');g.addColorStop(1,'#161c4a');m.fillStyle=g;m.fillRect(x,y,w,split-y);
+  for(let k=0;k<14;k++){m.fillStyle=`rgba(230,235,255,${.3+R()*.5})`;const s=R()<.75?1:1.5;m.fillRect(x+60+R()*(w-64),y+16+R()*(split-y-22),s,s)}l5Glint(m,x+60+(w-64)*(.3+R()*.4),y+26+R()*20,3.2,'rgba(255,246,220,.95)');
+  l5Lac(m,x,y,w,14,L5.lac,'h');m.fillStyle=l5G(.85);m.fillRect(x,y+12.2,w,1);m.beginPath();m.rect(x,y,w,14);strokeOut(m,2);
+  for(let bx=x+5;bx<x+w-3;bx+=10){l5Lac(m,bx,y+14,5,split-y-14,'#1a1526','v');m.fillStyle=l5G(.5);m.fillRect(bx+1.2,y+14,.8,split-y-14);m.strokeStyle='rgba(4,3,8,.85)';m.lineWidth=1;m.strokeRect(bx,y+14,5,split-y-14)}
+  for(const ty of [y+36,split-22]){l5Lac(m,x,ty,w,6,L5.lac,'h');m.fillStyle=l5G(.7);m.fillRect(x,ty+.8,w,.8);m.beginPath();m.rect(x,ty,w,6);strokeOut(m,1.5)}
+  l5Lac(m,x,split-4,w,9,L5.lac,'h');m.fillStyle=l5G(.85);m.fillRect(x,split-2.6,w,1);m.beginPath();m.rect(x,split-4,w,9);strokeOut(m,2);
+  const py=split+5,ph=y+h-py;l5Lac(m,x,py,w,ph,'#17121f','h');m.fillStyle='rgba(4,3,8,.45)';for(let bx=x+22;bx<x+w;bx+=22)m.fillRect(bx,py,1,ph);
+  g=m.createLinearGradient(0,py,0,py+ph);g.addColorStop(0,'rgba(0,0,0,.4)');g.addColorStop(.3,'rgba(0,0,0,0)');m.fillStyle=g;m.fillRect(x,py,w,ph);
+  for(const sy of [py+9,py+ph-15]){{const sg=m.createLinearGradient(0,sy,0,sy+5.5);sg.addColorStop(0,'#d9b86a');sg.addColorStop(.5,'#a8843c');sg.addColorStop(1,'#5e4418');m.fillStyle=sg;m.fillRect(x,sy,w,5.5);m.beginPath();m.rect(x,sy,w,5.5);m.lineWidth=.9;m.strokeStyle='rgba(23,18,14,.85)';m.stroke()}for(let rx=x+62;rx<x+w-4;rx+=16){m.beginPath();m.arc(rx,sy+2.75,1.3,0,7);m.fillStyle='#fff0c0';m.fill();m.lineWidth=.6;m.strokeStyle='rgba(60,40,10,.8)';m.stroke()}}
+  {const cx=x+60+(w-60)/2,cy=py+ph/2-1;m.save();m.translate(cx,cy);m.rotate(Math.PI/4);l5Plate(m,-5,-5,10,10,1.5);m.restore();m.beginPath();m.arc(cx,cy,1.8,0,7);m.fillStyle='#120e1a';m.fill()}
+  balLight(m,x,y,w,h);m.beginPath();m.rect(x,y,w,h);strokeOut(m,2.6)}
+
+/* the west balcony room: the same plaster and lacquer as the rooms, a lacquer-framed window onto the sky with a fine gold kumiko strip,
+   a dark transom strung with small gold stars, a lacquer wainscot */
+function l5West(m,i){const y=floorTop(i),fy=y+FH-11,{x0,x1}=WB,L=y+WB.lin,TR=y+WB.tr,WS=y+WB.ws,gx=WB.gx0,gy=y+WB.gy0,gw=WB.gx1-WB.gx0,gh=WB.gy1-WB.gy0;
+  {const g=m.createLinearGradient(0,L,0,WS);g.addColorStop(0,L5.plA);g.addColorStop(1,L5.plB);m.fillStyle=g;m.fillRect(x0,L,x1-x0,WS-L)}
+  m.clearRect(gx,gy,gw,gh);wbGlass(m,gx,gy,gw,gh,()=>{m.beginPath();m.rect(gx,gy,gw,gh)});
+  for(const hx of [gx,gx+gw/2+2]){const hw=gw/2-2;m.fillStyle='rgba(8,8,26,.5)';m.fillRect(hx,gy,hw,9);m.strokeStyle=l5G(.6);m.lineWidth=.7;l5Asanoha(m,hx,gy,hw,9,6.4);m.fillStyle=L5.lac;m.fillRect(hx,gy+9,hw,1.6)}
+  m.fillStyle=L5.lac;m.fillRect(gx,gy+gh*.62-1,gw,2.2);m.fillStyle=l5G(.55);m.fillRect(gx,gy+gh*.62-1,gw,.7);
+  const fr=(fx,fy2,w2,h2,dir)=>{l5Lac(m,fx,fy2,w2,h2,L5.lac,dir);m.beginPath();m.rect(fx,fy2,w2,h2);m.lineWidth=1.1;m.strokeStyle='rgba(4,3,8,.9)';m.stroke()};
+  fr(gx-5,gy-4,gw+10,4,'h');fr(gx-5,gy+gh,gw+10,5,'h');fr(gx-5,gy-4,5,gh+9,'v');fr(gx+gw,gy-4,5,gh+9,'v');fr(gx+gw/2-2,gy,4,gh,'v');
+  m.beginPath();m.rect(gx-5,gy-4,gw+10,gh+9);strokeOut(m,1.8);
+  {const rx=gx-5,rw=gw+10,ry=L+3,rh=TR-L-4;m.fillStyle='#0c0d26';m.fillRect(rx,ry,rw,rh);m.save();m.beginPath();m.rect(rx,ry,rw,rh);m.clip();m.restore();m.strokeStyle=l5G(.45);m.lineWidth=.7;m.strokeRect(rx+1.2,ry+1.2,rw-2.4,rh-2.4);for(let xx=rx+9,k=0;xx<rx+rw-4;xx+=15,k++)l5Glint(m,xx,ry+rh/2,k%3===1?2.8:1.9,k%3===1?'rgba(250,228,160,.95)':'rgba(230,205,140,.75)');m.beginPath();m.rect(rx,ry,rw,rh);strokeOut(m,1.4)}
+  l5Lac(m,x0,y,x1-x0,WB.lin,L5.lac,'h');m.fillStyle=l5G(.85);m.fillRect(x0,y+WB.lin-1.7,x1-x0,1);m.beginPath();m.rect(x0,y,x1-x0,WB.lin);strokeOut(m,1.6);
+  l5Lac(m,x0,WS-4,x1-x0,5,L5.lac,'h');m.beginPath();m.rect(x0,WS-4,x1-x0,5);strokeOut(m,1.3);
+  l5Lac(m,x0,WS+1,x1-x0,fy-WS-1,'#18131f','h');m.strokeStyle=l5G(.5);m.lineWidth=.8;m.strokeRect(x0+5.5,WS+5.5,x1-x0-11,fy-WS-11);m.fillStyle='rgba(175,165,245,.05)';m.fillRect(x0+6,WS+6,x1-x0-12,2);
+  m.beginPath();m.rect(x0,y,x1-x0,fy-y);strokeOut(m,1.6)}
+
+function drawRoom(m,x,y,w,h,type){const v=RVv();if(v.celest)return l5Room(m,x,y,w,h,type);
   const fl=22;
   if(type==='green'){
     m.fillStyle=v.gBg;m.fillRect(x,y,w,h);
@@ -4570,13 +4865,12 @@ function drawRoom(m,x,y,w,h,type){const v=RVv();
     m.beginPath();m.rect(x,tatY,w,24);strokeOut(m,2.2);
     if(R()<.45){ // hanging scroll
       const sx=x+w*.5-12,sy=y+50;m.fillStyle=v.scroll;m.fillRect(sx,sy,24,52);
-      if(v.bamboo)bambooSprig(m,sx+10,sy+46,38,'rgba(30,40,20,.8)');else if(v.celest){crescent(m,sx+12,sy+18,7,'#f3d98a',v.scroll);starField(m,sx+2,sy+26,20,22,7,'rgba(240,225,170,A)')}   /* Legend: the moon and stars on midnight silk */
+      if(v.bamboo)bambooSprig(m,sx+10,sy+46,38,'rgba(30,40,20,.8)');
       else if(v.ghost){ghostFigure(m,sx+12,sy+50,40,'rgba(60,62,95,.72)');m.fillStyle='rgba(20,15,30,.7)';m.fillRect(sx+10,sy+11,4,1.2)}   /* Phantom: a ghost painting */
       else if(v.maple){m.strokeStyle='rgba(40,25,15,.8)';m.lineWidth=1.4;m.beginPath();m.moveTo(sx+3,sy+12);m.quadraticCurveTo(sx+14,sy+18,sx+20,sy+34);m.stroke();for(const [lx,ly,lr] of [[sx+10,sy+18,5],[sx+17,sy+27,4.5],[sx+7,sy+33,4],[sx+15,sy+41,3.5]])mapleLeaf(m,lx,ly,lr,R()*2,'#b3301e')}else{m.strokeStyle='rgba(30,20,10,.75)';m.lineWidth=2;m.beginPath();m.moveTo(sx+12,sy+10);m.bezierCurveTo(sx+4,sy+20,sx+20,sy+28,sx+11,sy+42);m.stroke()}   /* Thief: an ink bamboo */
       m.beginPath();m.rect(sx,sy,24,52);strokeOut(m,1.8);
       for(const ry of [sy-3,sy+50]){rr(m,sx-3,ry,30,5,2);m.fillStyle=v.roller;m.fill();strokeOut(m,1.4)}
     }
-    if(v.celest){goldFlecks(m,x,y+14,w,tatY-y-14,70);starField(m,x+4,y+16,w-8,24,10,'rgba(255,240,200,A)')}
     if(v.ghost){ofuda(m,x+w*.16,y+50,24,-.08);if(R()<.6)ofuda(m,x+w*.84,y+56,22,.1);cobweb(m,x+2,y+14,22,1);if(R()<.5)cobweb(m,x+w-2,y+14,16,-1)}
   }else if(type==='lit'||type==='dark'){
     const lit=type==='lit';
@@ -4587,9 +4881,6 @@ function drawRoom(m,x,y,w,h,type){const v=RVv();
     m.beginPath();m.rect(x,wy,w,32);strokeOut(m,2.2);
     if(lit)shojiGrid(m,x+4,y+14,w-8,wy-y-16,v.pLa,v.pLb,v.barL,true);
     else shojiGrid(m,x+4,y+14,w-8,wy-y-16,v.pDa,v.pDb,v.barD,false);
-    if(v.celest){const pw=w-8,ph=wy-y-16;   /* Legend: gold-leaf paper traced with a constellation, or night-sky paper scattered with stars; gold inlay on the lacquer below */
-      if(lit){goldFlecks(m,x+4,y+14,pw,ph,40);constellation(m,x+10,y+18,pw-12,ph-8,'rgba(150,95,20,A)')}else{starField(m,x+4,y+14,pw,ph,46,'rgba(225,232,255,A)');if(R()<.5)constellation(m,x+10,y+18,pw-12,ph-8,'rgba(200,215,255,A)')}
-      m.strokeStyle='rgba(220,180,80,.55)';m.lineWidth=1;m.strokeRect(x+3,wy+4,w-6,24);for(let k=1;k<6;k++){m.beginPath();m.arc(x+k*w/6,wy+16,2.2,0,7);m.fillStyle='rgba(230,190,90,.7)';m.fill()}}
     if(v.ghost){const pw=w-8,ph=wy-y-16;   /* Phantom: a spirit lamp's cold glow, sometimes a figure behind the screen */
       if(lit){const g=m.createRadialGradient(x+w/2,y+14+ph*.5,4,x+w/2,y+14+ph*.5,pw*.6);g.addColorStop(0,'rgba(200,230,255,.35)');g.addColorStop(1,'rgba(200,230,255,0)');m.fillStyle=g;m.fillRect(x+4,y+14,pw,ph);
         const r0=R();if(r0<.55)ghostFigure(m,x+w*(.3+R()*.4),wy-2,ph*.92,'rgba(30,32,70,.5)');else if(r0<.8){m.fillStyle='rgba(60,30,50,.35)';const hx=x+w*(.25+R()*.5),hy=y+30+R()*ph*.4;m.beginPath();m.ellipse(hx,hy+8,6,7,0,0,7);m.fill();for(let k=0;k<5;k++){m.save();m.translate(hx-6+k*3,hy+3);m.rotate((k-2)*.18);m.fillRect(-1.2,-12+(k===0?6:0),2.4,12-(k===0?4:0));m.restore()}}}   /* a hand pressed on the paper */
@@ -4612,13 +4903,11 @@ function drawRoom(m,x,y,w,h,type){const v=RVv();
     m.fillStyle=v.roller;for(let k=1;k<6;k++)m.fillRect(wx+k*68/6-2,wy,4,44);
     m.beginPath();m.rect(wx,wy,68,44);strokeOut(m,3);
     // crates
-    if(v.celest){for(let xx=x+18;xx<x+w;xx+=18){m.fillStyle='rgba(220,180,80,.3)';m.fillRect(xx-.5,y,1,h)}starField(m,x+w*.5-32,y+24,64,40,14,'rgba(230,235,255,A)')}   /* Legend: gold seams on lacquer, stars in the little window */
     if(v.ghost){cobweb(m,x+2,y+2,30,1,.4);cobweb(m,x+w-2,y+2,22,-1,.35);m.fillStyle='rgba(180,180,210,.07)';m.fillRect(x,y+h-fl-6,w,6)}   /* Phantom: thick webs and dust */
     if(v.maple)for(let k=0;k<5;k++)mapleLeaf(m,x+12+R()*(w-24),y+h-fl-2-R()*3,3+R()*1.5,R()*6,R()<.5?'#a8321e':'#c4682a');   /* Burglar: a few fallen leaves */
     const by=y+h-fl;let bx=x+10;
     for(let k=0;k<3&&bx<x+w-40;k++){const bw=30+R()*20,bh=24+R()*18;
       wood(m,bx,by-bh,bw,bh,v.crA,'h');m.beginPath();m.rect(bx,by-bh,bw,bh);strokeOut(m,2.4);
-      if(v.celest){m.fillStyle='#d4ac52';for(const [cx2,cy2] of [[bx,by-bh],[bx+bw-5,by-bh],[bx,by-5],[bx+bw-5,by-5]])m.fillRect(cx2,cy2,5,5);m.beginPath();m.arc(bx+bw/2,by-bh/2,3,0,7);m.fill()}   /* lacquered chests with gold fittings */
       m.strokeStyle='rgba(20,10,0,.55)';m.lineWidth=2;m.beginPath();m.moveTo(bx+3,by-bh+3);m.lineTo(bx+bw-3,by-3);m.stroke();
       if(R()<.5){const b2=bw*.7;wood(m,bx+4,by-bh-b2*.7,b2,b2*.7,v.crB,'h');m.beginPath();m.rect(bx+4,by-bh-b2*.7,b2,b2*.7);strokeOut(m,2.2)}
       bx+=bw+8+R()*18}
@@ -4763,7 +5052,7 @@ function balLight(m,x,y,w,h){m.save();m.beginPath();m.rect(x,y,w,h);m.clip();
   const g=m.createLinearGradient(x,y,x+w*.95,y+h*.8);g.addColorStop(0,'rgba(6,8,22,.68)');g.addColorStop(.45,'rgba(6,8,22,.26)');g.addColorStop(1,'rgba(6,8,22,0)');m.fillStyle=g;m.fillRect(x,y,w,h);
   const l=m.createLinearGradient(x+w,0,x+w*.6,0);l.addColorStop(0,'rgba(236,236,226,.16)');l.addColorStop(1,'rgba(236,236,226,0)');m.fillStyle=l;m.fillRect(x,y,w,h);
   m.restore()}
-function sealedBalcony(m,x,y,w,h){const v=RVv();
+function sealedBalcony(m,x,y,w,h){const v=RVv();if(v.celest)return l5Sealed(m,x,y,w,h);
   const split=y+h*.56;
   // dark interior behind a dense grille
   m.fillStyle=v.sIn;m.fillRect(x,y,w,split-y);
@@ -4786,8 +5075,6 @@ function sealedBalcony(m,x,y,w,h){const v=RVv();
       const ang=Math.atan2(y1-y0,w),len=Math.hypot(w,y1-y0);m.translate(x,y0);m.rotate(ang);wood(m,-4,-th/2,len+8,th,'#5a5462','h');m.beginPath();m.rect(-4,-th/2,len+8,th);strokeOut(m,1.4);
       m.fillStyle='#9a98a8';for(const px of [6,len-6]){m.beginPath();m.arc(px,0,1.3,0,7);m.fill()}m.restore()}
     ofuda(m,x+w*.3,y+18,26,-.12);ofuda(m,x+w*.62,y+22,24,.09);cobweb(m,x,y+14,18,1,.4)}
-  if(v.celest){   /* Legend: stars through a gold lattice, and a gold crest on the lacquer */
-    starField(m,x,y+14,w,split-y-18,30,'rgba(230,235,255,A)');const cy=(y+14+split)/2;m.fillStyle='rgba(255,214,110,.9)';m.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?4:10;k?m.lineTo(x+w/2+Math.cos(a)*r,cy+Math.sin(a)*r):m.moveTo(x+w/2+Math.cos(a)*r,cy+Math.sin(a)*r)}m.closePath();m.fill();m.lineWidth=1.2;m.strokeStyle=OUT;m.stroke()}
   // mid rail
   wood(m,x,split-4,w,9,v.sLint,'h');m.beginPath();m.rect(x,split-4,w,9);strokeOut(m,2.2);
   // solid lower panel with iron straps
@@ -4796,7 +5083,6 @@ function sealedBalcony(m,x,y,w,h){const v=RVv();
   g=m.createLinearGradient(0,py,0,py+ph);g.addColorStop(0,'rgba(0,0,0,.35)');g.addColorStop(.3,'rgba(0,0,0,0)');m.fillStyle=g;m.fillRect(x,py,w,ph);
   for(const sy of [py+10,py+ph-16]){m.fillStyle='#2b2d33';m.fillRect(x,sy,w,7);m.fillStyle='rgba(255,255,255,.12)';m.fillRect(x,sy,w,1.5);m.beginPath();m.rect(x,sy,w,7);strokeOut(m,1.6);
     for(let rx=x+8;rx<x+w-4;rx+=18){m.beginPath();m.arc(rx,sy+3.5,1.9,0,7);m.fillStyle='#8a8f99';m.fill();m.lineWidth=1;m.strokeStyle=OUT;m.stroke()}}
-  if(v.celest){goldFlecks(m,x,py,w,ph,40);crescent(m,x+w*.6,py+ph*.45,8,'#e8c466',v.sPanel);balLight(m,x,y,w,h);m.beginPath();m.rect(x,y,w,h);strokeOut(m,2.6);return}   /* a gold crescent instead of the paper seal */
   // paper seal (ofuda) across the lower panel
   const sx=x+w*.6,sy2=py+ph*.18;m.save();m.translate(sx,sy2);m.rotate(.06);
   m.fillStyle='#eee3c4';m.fillRect(-7,0,14,ph*.62);m.strokeStyle='rgba(60,40,10,.4)';m.lineWidth=.8;
@@ -4815,7 +5101,7 @@ function wbGlass(m,gx,gy,gw,gh,clipFn){const v=RVv();m.save();clipFn();m.clip();
   m.fillStyle='rgba(235,245,255,.10)';for(const [a,b] of [[.08,.2],[.3,.36],[.58,.66]]){m.beginPath();m.moveTo(gx+gw*a,gy+gh);m.lineTo(gx+gw*a+gh*.55,gy);m.lineTo(gx+gw*b+gh*.55,gy);m.lineTo(gx+gw*b,gy+gh);m.closePath();m.fill()}   /* soft reflections slanting across */
   const e=m.createLinearGradient(0,gy,0,gy+6);e.addColorStop(0,'rgba(0,0,0,.35)');e.addColorStop(1,'rgba(0,0,0,0)');m.fillStyle=e;m.fillRect(gx,gy,gw,6);   /* the frame's shadow on the glass */
   m.restore()}
-function westBalconyRoom(m,i){const v=RVv();const y=floorTop(i),fy=y+FH-11,{x0,x1,xs}=WB,L=y+WB.lin,TR=y+WB.tr,WS=y+WB.ws;
+function westBalconyRoom(m,i){const v=RVv();if(v.celest)return l5West(m,i);const y=floorTop(i),fy=y+FH-11,{x0,x1,xs}=WB,L=y+WB.lin,TR=y+WB.tr,WS=y+WB.ws;
   // plaster: the whole back wall, the window is cut out of it afterwards by simply not painting there
   const plaster=(px,py,pw,ph)=>{const g=m.createLinearGradient(0,py,0,py+ph);g.addColorStop(0,v.plA);g.addColorStop(1,v.plB);m.fillStyle=g;m.fillRect(px,py,pw,ph);
     for(let k=0;k<pw*ph/22;k++){m.fillStyle=R()<.5?'rgba(255,245,220,.07)':'rgba(40,28,10,.07)';m.fillRect(px+R()*pw,py+R()*ph,1.2,1.2)}};
@@ -4829,11 +5115,10 @@ function westBalconyRoom(m,i){const v=RVv();const y=floorTop(i),fy=y+FH-11,{x0,x
   {const ky=gy,kh=9;m.strokeStyle=v.wKu;m.lineWidth=1.3;for(const hx of [gx,gx+gw/2+2]){const hw=gw/2-2;m.beginPath();m.moveTo(hx,ky+kh);m.lineTo(hx+hw,ky+kh);for(let k=0;k<=hw;k+=hw/6){m.moveTo(hx+k,ky);m.lineTo(hx+k,ky+kh)}
     for(let k=0;k<hw;k+=hw/6){m.moveTo(hx+k,ky+kh);m.lineTo(hx+k+hw/12,ky+kh*.35);m.lineTo(hx+k+hw/6,ky+kh)}m.stroke()}}   /* a little kumiko frieze */
   m.beginPath();m.rect(gx-5,gy-4,gw+10,gh+9);strokeOut(m,2);
-  if(v.celest){goldFlecks(m,x0,L,x1-x0,gy-4-L,24);goldFlecks(m,x0,WS+1,x1-x0,fy-WS-1,50);m.strokeStyle='rgba(230,190,90,.6)';m.lineWidth=1;m.strokeRect(x0+5,WS+5,x1-x0-10,fy-WS-9)}
   if(v.ghost){cobweb(m,gx,gy,20,1,.45);if(i%2)cobweb(m,gx+gw,gy,14,-1,.4)}
   // transom (ranma) over the window: a carved band of waves (seigaiha) between two rails
   {const rx=gx-5,rw=gw+10,ry=L+3,rh=TR-L-4;m.fillStyle=v.trBg;m.fillRect(rx,ry,rw,rh);m.save();m.beginPath();m.rect(rx,ry,rw,rh);m.clip();
-    if(v.celest){for(let xx=rx+8,k=0;xx<rx+rw-4;xx+=14,k++){if(k%3===1)crescent(m,xx,ry+rh/2,3.4,v.trLn,v.trBg);else{m.fillStyle=v.trLn;m.beginPath();for(let q=0;q<10;q++){const a=-Math.PI/2+q*Math.PI/5,r=q%2?1.3:3.4;q?m.lineTo(xx+Math.cos(a)*r,ry+rh/2+Math.sin(a)*r):m.moveTo(xx+Math.cos(a)*r,ry+rh/2+Math.sin(a)*r)}m.fill()}}}else if(v.ghost){for(let xx=rx+9,k=0;xx<rx+rw-6;xx+=18,k++)hitodama(m,xx,ry+rh/2+(k%2?1.2:-1.2),2.6,v.trLn,k%2?1:-1)}else if(v.maple){for(let xx=rx+7,k=0;xx<rx+rw-2;xx+=13,k++)mapleLeaf(m,xx,ry+rh/2+(k%2?1:-1),4.2,(k%3-1)*.4,v.trLn)}else if(v.bamboo){m.fillStyle=v.trLn;for(let xx=rx+4,k=0;xx<rx+rw;xx+=11,k++){const yy=ry+rh/2,d=k%2?1:-1;m.beginPath();m.ellipse(xx,yy+d*1.5,5.5,1.6,d*.5,0,7);m.fill();m.beginPath();m.ellipse(xx+4,yy-d*1.2,4.5,1.4,-d*.6,0,7);m.fill()}}else{m.strokeStyle=v.trLn;m.lineWidth=.8;const r=7;for(let row=0,yy=ry+rh+3;yy>ry-r;yy-=r*.6,row++)for(let xx=rx-(row%2?r:0);xx<rx+rw+r;xx+=r*2){for(const k of [1,.62]){m.beginPath();m.arc(xx,yy,r*k,Math.PI,0);m.stroke()}}}m.restore();
+    if(v.ghost){for(let xx=rx+9,k=0;xx<rx+rw-6;xx+=18,k++)hitodama(m,xx,ry+rh/2+(k%2?1.2:-1.2),2.6,v.trLn,k%2?1:-1)}else if(v.maple){for(let xx=rx+7,k=0;xx<rx+rw-2;xx+=13,k++)mapleLeaf(m,xx,ry+rh/2+(k%2?1:-1),4.2,(k%3-1)*.4,v.trLn)}else if(v.bamboo){m.fillStyle=v.trLn;for(let xx=rx+4,k=0;xx<rx+rw;xx+=11,k++){const yy=ry+rh/2,d=k%2?1:-1;m.beginPath();m.ellipse(xx,yy+d*1.5,5.5,1.6,d*.5,0,7);m.fill();m.beginPath();m.ellipse(xx+4,yy-d*1.2,4.5,1.4,-d*.6,0,7);m.fill()}}else{m.strokeStyle=v.trLn;m.lineWidth=.8;const r=7;for(let row=0,yy=ry+rh+3;yy>ry-r;yy-=r*.6,row++)for(let xx=rx-(row%2?r:0);xx<rx+rw+r;xx+=r*2){for(const k of [1,.62]){m.beginPath();m.arc(xx,yy,r*k,Math.PI,0);m.stroke()}}}m.restore();
     m.beginPath();m.rect(rx,ry,rw,rh);strokeOut(m,1.8)}
   // lintel (nageshi) right across, under the eave
   wood(m,x0,y,x1-x0,WB.lin,v.wLin,'h');m.beginPath();m.rect(x0,y,x1-x0,WB.lin);strokeOut(m,2);
@@ -4931,7 +5216,7 @@ function buildManor(){
   for(let i=0;i<FLOORS;i++)sealedBalcony(m,W-BAL+10,floorTop(i),BAL-13,FH);
   for(let i=0;i<FLOORS;i++)westBalconyRoom(m,i);
   // west balconies: a shallow stone floor (the same stone as the balcony slabs), thinner than the rooms' plank floors
-  for(let i=0;i<FLOORS;i++){const x=2,w=BAL-4,dh=11,fy=floorTop(i)+FH-dh;{const g=m.createLinearGradient(0,fy,0,fy+dh);g.addColorStop(0,'#59636a');g.addColorStop(.55,'#454e55');g.addColorStop(1,'#30373d');m.fillStyle=g;m.fillRect(x,fy,w,dh);   /* one smooth dressed-stone ledge, darker than the cobbled slabs on top */
+  for(let i=0;i<FLOORS;i++){const x=2,w=BAL-4,dh=11,fy=floorTop(i)+FH-dh;{const g=m.createLinearGradient(0,fy,0,fy+dh);if(V.celest){g.addColorStop(0,'#4e5476');g.addColorStop(.55,'#3c4161');g.addColorStop(1,'#292d46')}else{g.addColorStop(0,'#59636a');g.addColorStop(.55,'#454e55');g.addColorStop(1,'#30373d')}m.fillStyle=g;m.fillRect(x,fy,w,dh);   /* one smooth dressed-stone ledge, darker than the cobbled slabs on top */
       m.fillStyle='rgba(255,255,255,.1)';m.fillRect(x,fy+2.5,w,1);m.fillStyle='rgba(0,0,0,.28)';m.fillRect(x,fy+dh-2,w,2);
       m.strokeStyle='rgba(15,18,22,.55)';m.lineWidth=1.2;for(let jx=x+(i%2?14:30);jx<x+w-4;jx+=34){m.beginPath();m.moveTo(jx,fy+3.5);m.lineTo(jx,fy+dh-2);m.stroke()}}
     m.fillStyle='rgba(255,240,220,.12)';m.fillRect(x,fy,w,1.5);m.beginPath();m.moveTo(x,fy);m.lineTo(x+w,fy);strokeOut(m,2.2)}
@@ -4945,16 +5230,16 @@ function buildManor(){
   }
   for(let i=0;i<FLOORS-1;i++){balconyEave(m,i,0);balconyEave(m,i,1)}
   drawRoof(m);
-  grain(manor,.42,.38);
+  grain(manor,V.celest?.1:.42,V.celest?.08:.38);   /* Legend's lacquer and plaster stay smooth */
 }
 
 /* ============ SHUTTER SPRITE ============ */
 let shutterImg=null;
 function buildShutter(){
-  seed=99;const w=SH_W,h=FH,v=RVv();shutterImg=mk(w*RES,h*RES);const m=shutterImg.getContext('2d');m.scale(RES,RES);
-  const mid=h*.56,P=v.celest?{gl:'rgba(150,140,255,.26)',lat:'#c9a24a',bd:'#1d1a2b',fr:'#15121e'}:v.ghost?{gl:'rgba(170,175,230,.16)',lat:'#3a3646',bd:'#4a4752',fr:'#2a2833'}:v.maple?{gl:'rgba(240,170,150,.2)',lat:'#5a1612',bd:'#8a3a24',fr:'#7a1e14'}:v.bamboo?{gl:'rgba(170,225,200,.2)',lat:'#9a8448',bd:'#8c7a42',fr:'#4a3e1e'}:{gl:'rgba(150,175,220,.22)',lat:'#5a3e20',bd:'#6e4f27',fr:'#3a2715'};
+  seed=99;const w=SH_W,h=FH,v=RVv();shutterImg=mk(w*RES,h*RES);const m=shutterImg.getContext('2d');m.scale(RES,RES);if(v.celest){m.lineCap='round';m.lineJoin='round';l5Shutter(m,w,h);grain(shutterImg,.1,.08);return}
+  const mid=h*.56,P=v.ghost?{gl:'rgba(170,175,230,.16)',lat:'#3a3646',bd:'#4a4752',fr:'#2a2833'}:v.maple?{gl:'rgba(240,170,150,.2)',lat:'#5a1612',bd:'#8a3a24',fr:'#7a1e14'}:v.bamboo?{gl:'rgba(170,225,200,.2)',lat:'#9a8448',bd:'#8c7a42',fr:'#4a3e1e'}:{gl:'rgba(150,175,220,.22)',lat:'#5a3e20',bd:'#6e4f27',fr:'#3a2715'};
   /* per league: bamboo slats and a red cord (Thief), red lacquer with gold fittings and a maple crest (Burglar), warped grey boards with a broken
-     bar and a talisman (Phantom), black lacquer with a gold lattice, gold stars and a crescent pull (Legend) */
+     bar and a talisman (Phantom). Legend has its own: l5Shutter */
   // lattice upper
   m.fillStyle=P.gl;m.fillRect(3,3,w-6,mid-3);
   m.fillStyle=P.lat;
@@ -4963,24 +5248,20 @@ function buildShutter(){
   m.strokeStyle='rgba(15,8,0,.7)';m.lineWidth=1;
   for(let y=14;y<mid;y+=13){if(v.ghost&&y===40)continue;m.strokeRect(6,y-2,w-12,4)}
   if(v.bamboo)for(const fx of [w/3,w*2/3])bambooNodes(m,fx-2,4,6,mid,13,5);
-  if(v.celest){for(let k=0;k<7;k++){m.fillStyle='rgba(255,245,210,.85)';m.fillRect(8+R()*(w-16),6+R()*(mid-12),1.2,1.2)}}
   // lower boards
   wood(m,6,mid,w-12,h-mid-10,P.bd,'v');
   if(v.bamboo){for(let x=6;x<w-6;x+=6.5){m.fillStyle='rgba(30,25,5,.35)';m.fillRect(x,mid,1,h-mid-10)}for(let k=0;k<7;k++)bambooNodes(m,6+k*6.5,6,mid,h-10,20,k*5)}
   else{m.strokeStyle='rgba(15,8,0,.6)';m.lineWidth=1.6;for(const fx of [w/3,w*2/3]){m.beginPath();m.moveTo(fx,mid);m.lineTo(fx,h-10);m.stroke()}}
   if(v.ghost){m.strokeStyle='rgba(10,8,15,.8)';m.lineWidth=1.1;m.beginPath();m.moveTo(w*.3,mid+6);m.lineTo(w*.36,mid+20);m.lineTo(w*.28,mid+34);m.stroke();ofuda(m,w*.62,mid+8,30,.12)}
   if(v.maple)mapleLeaf(m,w/2,mid+(h-mid-10)*.4,8,0,'rgba(230,180,90,.75)');
-  if(v.celest){m.strokeStyle='rgba(212,172,82,.6)';m.lineWidth=1;m.strokeRect(9,mid+4,w-18,h-mid-18);for(const [sx,sy] of [[.3,.3],[.7,.55],[.4,.75]]){const x=w*sx,y=mid+(h-mid-10)*sy;m.fillStyle='#ffd76a';m.beginPath();for(let q=0;q<10;q++){const a=-Math.PI/2+q*Math.PI/5,r=q%2?1.2:3.2;q?m.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r):m.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}m.fill()}}
   // frame
   wood(m,0,0,6,h,P.fr,'v');wood(m,w-6,0,6,h,P.fr,'v');
   wood(m,0,0,w,7,P.fr,'h');wood(m,0,mid-3,w,6,P.fr,'h');wood(m,0,h-11,w,11,P.fr,'h');
   m.lineWidth=1.6;m.strokeStyle=OUT;[[0,0,6,h],[w-6,0,6,h],[0,mid-3,w,6],[0,h-11,w,11]].forEach(r=>m.strokeRect(...r));
-  if(v.maple||v.celest){m.fillStyle=v.celest?'#d4ac52':'#c9a24a';for(const [x,y] of [[0,0],[w-8,0],[0,h-11],[w-8,h-11],[0,mid-3],[w-8,mid-3]])m.fillRect(x,y,8,v.celest?3:6)}   /* gold fittings */
-  if(v.celest){m.fillStyle='#d4ac52';m.fillRect(6,6,w-12,1.2);m.fillRect(6,h-11,w-12,1.2)}
+  if(v.maple){m.fillStyle='#c9a24a';for(const [x,y] of [[0,0],[w-8,0],[0,h-11],[w-8,h-11],[0,mid-3],[w-8,mid-3]])m.fillRect(x,y,8,6)}   /* gold fittings */
   if(v.bamboo){m.strokeStyle='#a8321e';m.lineWidth=1.6;m.beginPath();m.moveTo(w*.5,mid-3);m.quadraticCurveTo(w*.42,mid+8,w*.5,mid+14);m.stroke()}   /* a red cord */
   // the pull
-  if(v.celest)crescent(m,w/2,h-24,5,'#ffd76a',P.bd);
-  else{m.beginPath();m.arc(w/2,h-24,4,0,7);m.strokeStyle=v.maple?'#e8b84a':v.bamboo?'#b09858':v.ghost?'#5a4030':'#1e1a17';m.lineWidth=2;m.stroke()}
+  m.beginPath();m.arc(w/2,h-24,4,0,7);m.strokeStyle=v.maple?'#e8b84a':v.bamboo?'#b09858':v.ghost?'#5a4030':'#1e1a17';m.lineWidth=2;m.stroke();
   m.beginPath();m.rect(1.5,1.5,w-3,h-3);strokeOut(m,3);
   grain(shutterImg,.42,.35);
 }
@@ -4988,12 +5269,11 @@ function buildShutter(){
 /* the east side's doors: heavy and locked tight, each league in its own style, all built round the same big round lock plate low on the
    side facing the room (where Kagi works). Sneak: a riveted gunmetal storehouse door. Thief: verdigris bronze bound with bamboo-lashed
    bands and a jade lock. Burglar: a castle gate in black iron with red lacquer panels, gold dome studs and a maple crest. Phantom: rusted,
-   cracked iron chained shut in an X, ofuda talismans, a cold glow leaking from the keyhole. Legend: midnight steel with gold filigree, an
-   inlaid constellation and a crescent moon */
+   cracked iron chained shut in an X, ofuda talismans, a cold glow leaking from the keyhole. Legend has its own:
+   l5HeavyDoor */
 let heavyDoorImg=null;
-function buildHeavyDoor(){seed=77;const w=SH_W,h=FH,v=RVv();heavyDoorImg=mk(w*RES,h*RES);const m=heavyDoorImg.getContext('2d');m.scale(RES,RES);m.lineJoin='round';m.lineCap='round';
-  const P=v.celest?{a:'#141a3a',b:'#26305e',c:'#10142e',strap:['#2a2f58','#141836'],rv:'#d4ac52',kick:['#1c2248','#0e1128'],lock:['#ffe08a','#b08a3a'],core:'#151a36'}
-    :v.ghost?{a:'#3a302c',b:'#5a4a42',c:'#2c2420',strap:['#4a3a32','#241c18'],rv:'#7a5a44',kick:['#3a2c26','#1e1612'],lock:['#9a8a70','#5a4a34'],core:'#1c1612'}
+function buildHeavyDoor(){seed=77;const w=SH_W,h=FH,v=RVv();heavyDoorImg=mk(w*RES,h*RES);const m=heavyDoorImg.getContext('2d');m.scale(RES,RES);m.lineJoin='round';m.lineCap='round';if(v.celest){l5HeavyDoor(m,w,h);grain(heavyDoorImg,.1,.08);return}
+  const P=v.ghost?{a:'#3a302c',b:'#5a4a42',c:'#2c2420',strap:['#4a3a32','#241c18'],rv:'#7a5a44',kick:['#3a2c26','#1e1612'],lock:['#9a8a70','#5a4a34'],core:'#1c1612'}
     :v.maple?{a:'#1a1412',b:'#2e2420',c:'#140e0c',strap:['#2a201c','#100a08'],rv:'#e2b84a',kick:['#241a16','#0e0806'],lock:['#ffd86a','#a8781e'],core:'#2a1a14'}
     :v.bamboo?{a:'#2e5048',b:'#4a7a6a',c:'#24403a',strap:['#5a4a2a','#2e2614'],rv:'#c9a870',kick:['#2a4038','#16241e'],lock:['#9ae0b8','#3a8a6a'],core:'#1e3a30'}
     :{a:'#2a2e35',b:'#4b525b',c:'#262a30',strap:['#3a3e44','#1d2024'],rv:'#6a717b',kick:['#2e3238','#1a1d21'],lock:['#e0b85a','#8a6420'],core:'#2c3036'};
@@ -5003,7 +5283,6 @@ function buildHeavyDoor(){seed=77;const w=SH_W,h=FH,v=RVv();heavyDoorImg=mk(w*RE
   const strap=(x,y,ww,hh)=>{g=m.createLinearGradient(0,y,0,y+hh);g.addColorStop(0,P.strap[0]);g.addColorStop(1,P.strap[1]);m.fillStyle=g;m.fillRect(x,y,ww,hh);m.strokeStyle=OUT;m.lineWidth=1.4;m.strokeRect(x,y,ww,hh)};
   const rivet=(x,y,r=1.9)=>{m.beginPath();m.arc(x,y,r,0,7);m.fillStyle=P.rv;m.fill();m.lineWidth=.9;m.strokeStyle=OUT;m.stroke();m.fillStyle='rgba(255,255,255,.55)';m.beginPath();m.arc(x-r*.3,y-r*.3,r*.38,0,7);m.fill()};
   if(v.maple){panel(10,mid-8,'#7a1a14');panel(mid+8,h-20,'#7a1a14');m.fillStyle='rgba(255,180,140,.12)';m.fillRect(11,12,4,mid-22);m.fillRect(11,mid+10,4,h-mid-32)}   /* red lacquer panels */
-  else if(v.celest){panel(10,mid-8,'#0e1330');panel(mid+8,h-20,'#0e1330')}
   else{panel(10,mid-8);panel(mid+8,h-20)}
   strap(0,0,w,6);strap(0,h-6,w,6);strap(0,0,5,h);strap(w-5,0,5,h);strap(0,mid-4,w,8);strap(0,h*.24-3,w,6);
   if(v.maple){for(const y of [h*.24,mid])for(let x=10;x<w-6;x+=12)rivet(x,y,2.8);for(let y=14;y<h-6;y+=18){rivet(2.5,y,2.2);rivet(w-2.5,y,2.2)}mapleLeaf(m,w/2+4,h*.38,7,.2,'#e8b84a')}   /* gold dome studs and a maple crest */
@@ -5014,12 +5293,8 @@ function buildHeavyDoor(){seed=77;const w=SH_W,h=FH,v=RVv();heavyDoorImg=mk(w*RE
     m.strokeStyle='rgba(10,6,4,.8)';m.lineWidth=1.1;m.beginPath();m.moveTo(w*.7,mid+10);m.lineTo(w*.62,mid+24);m.lineTo(w*.7,mid+36);m.lineTo(w*.64,mid+48);m.stroke();   /* a crack */
     const chain=(x0,y0,x1,y1)=>{const n=9;for(let k=0;k<n;k++){const u=k/(n-1),x=x0+(x1-x0)*u,y=y0+(y1-y0)*u+Math.sin(u*Math.PI)*4;m.save();m.translate(x,y);m.rotate(Math.atan2(y1-y0,x1-x0)+(k%2?Math.PI/2:0)*.0);m.beginPath();m.ellipse(0,0,4,2.4,0,0,7);m.lineWidth=2.8;m.strokeStyle=OUT;m.stroke();m.lineWidth=1.4;m.strokeStyle=k%2?'#8a8f96':'#6a6f76';m.stroke();m.restore()}};
     chain(7,h*.14,w-7,mid-12);chain(w-7,h*.14,7,mid-12);ofuda(m,w*.55,mid+6,30,.1);ofuda(m,w*.3,h*.28,22,-.15)}   /* chained shut, talismans pasted on */
-  if(v.celest){m.strokeStyle='rgba(212,172,82,.75)';m.lineWidth=1;m.strokeRect(11,12,w-22,mid-24);m.strokeRect(11,mid+10,w-22,h-mid-34);   /* gold filigree, a constellation and the moon */
-    for(const [x,y] of [[12,12],[w-12,12],[12,mid-12],[w-12,mid-12]]){m.beginPath();m.arc(x,y,2.2,0,7);m.fillStyle='#d4ac52';m.fill()}
-    const st=[[w*.3,mid+18],[w*.48,mid+28],[w*.62,mid+22],[w*.7,mid+40],[w*.42,mid+46]];m.strokeStyle='rgba(212,172,82,.6)';m.lineWidth=.8;m.beginPath();st.forEach(([x,y],k)=>k?m.lineTo(x,y):m.moveTo(x,y));m.stroke();m.fillStyle='#ffe08a';for(const [x,y] of st){m.beginPath();m.arc(x,y,1.5,0,7);m.fill()}
-    crescent(m,w/2+2,h*.36,7,'#ffd76a','#0e1330')}
   g=m.createLinearGradient(0,h-20,0,h-6);g.addColorStop(0,P.kick[0]);g.addColorStop(1,P.kick[1]);m.fillStyle=g;m.fillRect(5,h-20,w-10,14);m.strokeStyle='rgba(255,255,255,.08)';m.lineWidth=1;for(let x=10;x<w-6;x+=6){m.beginPath();m.moveTo(x,h-19);m.lineTo(x-5,h-7);m.stroke()}   /* kick plate */
-  m.fillStyle='#1c1f23';m.fillRect(w-14,mid-22,3,16);m.fillRect(w-14,mid+6,3,16);rr(m,w-15.5,mid-24,6,5,1.5);m.fill();rr(m,w-15.5,mid+19,6,5,1.5);m.fill();m.lineWidth=1.6;m.strokeStyle=v.celest||v.maple?'#d4ac52':'#8a929c';m.beginPath();m.moveTo(w-12.5,mid-21);m.lineTo(w-12.5,mid+21);m.stroke();   /* pull bar */
+  m.fillStyle='#1c1f23';m.fillRect(w-14,mid-22,3,16);m.fillRect(w-14,mid+6,3,16);rr(m,w-15.5,mid-24,6,5,1.5);m.fill();rr(m,w-15.5,mid+19,6,5,1.5);m.fill();m.lineWidth=1.6;m.strokeStyle=v.maple?'#d4ac52':'#8a929c';m.beginPath();m.moveTo(w-12.5,mid-21);m.lineTo(w-12.5,mid+21);m.stroke();   /* pull bar */
   const lx=14,ly=h-58;m.beginPath();m.arc(lx,ly,10.5,0,7);g=m.createRadialGradient(lx-3,ly-3,1,lx,ly,11);g.addColorStop(0,P.lock[0]);g.addColorStop(1,P.lock[1]);m.fillStyle=g;m.fill();m.lineWidth=2;m.strokeStyle=OUT;m.stroke();   /* the lock plate */
   m.beginPath();m.arc(lx,ly,6.4,0,7);m.fillStyle=P.core;m.fill();m.lineWidth=1.4;m.stroke();for(let k=0;k<4;k++){const a=k*Math.PI/2+.78;rivet(lx+Math.cos(a)*8.6,ly+Math.sin(a)*8.6,1.6)}
   m.fillStyle='#0c0d10';m.beginPath();m.arc(lx,ly-1.4,1.6,0,7);m.fill();m.fillRect(lx-.8,ly-1,1.6,4.2);
@@ -7823,7 +8098,7 @@ function buildVaultDesign(i){const D=VAULT_DESIGNS[i];seed=777+i*101;const w=ROO
   const blossom=(x,y,r,col)=>{m.fillStyle=col;for(let k=0;k<5;k++){const a=k*1.2566-1.57;m.beginPath();m.ellipse(x+Math.cos(a)*r*.55,y+Math.sin(a)*r*.55,r*.48,r*.34,a,0,7);m.fill()}m.fillStyle='#ffe28a';m.beginPath();m.arc(x,y,r*.22,0,7);m.fill()};
   // walls
   m.save();m.beginPath();m.rect(8,0,w-16,fy);m.clip();const WX=8,WW=w-16;
-  if(D.wall==='stone')stones(m,WX,0,WW,fy,D.wc,13,9);
+  if(D.wall==='stone')stones(m,WX,0,WW,fy,RVv().celest?'#4b5079':D.wc,13,9);   /* in the Legend palace the strongroom's stone is a blue slate */
   else if(D.wall==='lacquer'){m.fillStyle=D.wc;m.fillRect(WX,0,WW,fy);m.fillStyle='rgba(0,0,0,.35)';m.fillRect(WX,0,WW,10);
     for(const [px,pw] of [[WX+6,x0-WX-14],[x0+V_DW+8,w-12-(x0+V_DW+8)-6]])for(const [py,ph] of [[16,46],[68,52]]){m.fillStyle=shade(D.wc,-.18);m.fillRect(px,py,pw,ph);m.strokeStyle='#e2b04a';m.lineWidth=1.4;m.strokeRect(px+.7,py+.7,pw-1.4,ph-1.4);m.fillStyle='rgba(255,255,255,.08)';m.fillRect(px+2,py+2,pw-4,3)}}
   else if(D.wall==='marble'){const g=m.createLinearGradient(0,0,WW,fy);g.addColorStop(0,shade(D.wc,.15));g.addColorStop(1,shade(D.wc,-.12));m.fillStyle=g;m.fillRect(WX,0,WW,fy);
@@ -13596,10 +13871,11 @@ function brkTap(p){if(isSec()||!BRK.length)return false;const tol=Math.max(20,26
   for(const B of BRK)if(!B.pend&&!B.reveal&&B.card&&B.sw==null&&Math.hypot(p.x-B.card.x,p.y-B.card.y)<tol){openBrkCard(B);return true}
   for(const B of BRK)if(!B.pend&&!B.reveal&&B.sw==null)for(const b of B.bands)if(Math.hypot(p.x-b.x,p.y-(b.y-3))<tol*.85){const sw=prog.get('brkSwept',[])||[];prog.set('brkSwept',[...sw,b.id].slice(-120));B.bands=B.bands.filter(x=>x!==b);brkPuff(b.x,b.y,5);sfx('tap');return true}
   return false}
-function brkSweep(B){const sw=prog.get('brkSwept',[])||[];prog.set('brkSwept',[...sw,B.id].slice(-120));B.sw=0;sfx('brkSweep');
+function brkSweep(B){B=BRK.find(b=>b.id===B.id)||B;   /* (the one on the ground now: opening its card can refresh the list from the server, which makes fresh copies of each) */
+  const sw=prog.get('brkSwept',[])||[];prog.set('brkSwept',[...sw,B.id].slice(-120));B.sw=0;sfx('brkSweep');
   const pts=[...B.bands.map(b=>[b.x,b.y]),...(B.card?[[B.card.x,B.card.y+8]]:[])].slice(0,50);pts.forEach(([x,y],i)=>{brkSwish(x,y,i%2?-1:1,i*.012);brkPuff(x,y,3,.08+i*.012)});
   if(B.i===0&&(B.vault==='robbed'||B.vault==='opened')){const vx=cellX0(MY_VAULT.c)+V_CX,vy=brkFloorY(MY_VAULT.f,MY_VAULT.c);for(let k=-2;k<=2;k++)brkPuff(vx+k*10,vy,2,.3)}
-  setTimeout(()=>{BRK=BRK.filter(b=>b!==B);brkDogs();if(!BRK.some(b=>b.card))prog.set('brkTaught',true)},420)}
+  setTimeout(()=>{BRK=BRK.filter(b=>b.id!==B.id);brkDogs();if(!BRK.some(b=>b.card))prog.set('brkTaught',true)},420)}
 /* the card, up close: who broke in and when, the crew they brought, how it went, and what to do about it */
 let brkEl=null;
 function openBrkCard(B){if(!brkEl){brkEl=document.createElement('div');brkEl.id='brkCard';brkEl.innerHTML='<div class="card"><button class="x" aria-label="Close">✕</button><i class="kunai"></i><div class="eb">A calling card</div><h2></h2><div class="was">was here</div><div class="crew"></div><div class="out"></div><div class="when"></div><div class="btns"><button class="go">Watch the break-in</button><button class="sweep">Sweep up</button></div><i class="seal"></i></div>';document.body.appendChild(brkEl);
