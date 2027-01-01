@@ -17593,7 +17593,7 @@ async function cloudInit(db){try{csDoc=db.collection('data/users/'+MYID).doc('sa
     if(!got){setTimeout(()=>cloudInit(db),15000);return}
     const cd=snap&&(typeof snap.data==='function'?snap.data():snap.data),ce=cd&&cd.data&&typeof cd.data==='object'?(+cd.data.saveEpoch||0):0;
     // a save written by a newer version of the game: this copy is out of date. Never overwrite it; reload once to pick up the new version
-    if(ce>SAVE_EPOCH||window.__OUTDATED){window.__OUTDATED=true;if(!SS.getItem('outdatedReload')){SS.setItem('outdatedReload','1');toast('Updating to the latest version…');setTimeout(()=>location.reload(),900)}else toast('Please refresh to get the latest version');return}
+    if(ce>SAVE_EPOCH||window.__OUTDATED){window.__OUTDATED=true;if(!SS.getItem('outdatedReload')){SS.setItem('outdatedReload','1');try{if(!document.getElementById('title'))SS.setItem('swapNoTitle','1')}catch(e){}toast('Updating to the latest version…');setTimeout(()=>location.reload(),900)}else toast('Please refresh to get the latest version');return}
     const cloud=ce===SAVE_EPOCH?cd:null;  // saves from before a reset are ignored (and overwritten)
     const local=csSnap(),lh=csHash(local),synced=localStorage.getItem('_syncUid')===MYID?localStorage.getItem('_syncedHash'):null,force=SS.getItem('forceCloud')==='1',lat=+localStorage.getItem('_saveAt')||0,canApply=MODE==='hub'&&(!location.hash||location.hash==='#home')&&!trans;
     let useCloud=false;SS.removeItem('forceCloud');
@@ -17606,7 +17606,7 @@ async function cloudInit(db){try{csDoc=db.collection('data/users/'+MYID).doc('sa
     // the account's save should be loaded but the scene is busy (e.g. the "returning home" transition right after a reload): wait and try
     // again. Previously this marked the device as synced without loading anything, and the next autosave overwrote the account's save
     if(useCloud&&!canApply&&csHash(cloud.data)!==lh){if(force)SS.setItem('forceCloud','1');setTimeout(()=>cloudInit(db),1200);return}
-    if(useCloud&&canApply&&csHash(cloud.data)!==lh){PROG_SWAP=true;SS.setItem('acctMsg',SS.getItem('acctMsg')==='in'?'loaded':'');try{for(const k of Object.keys(local))localStorage.removeItem(k);for(const [k,v] of Object.entries(cloud.data))if(typeof v==='string'&&!CS_SKIP(k))localStorage.setItem(k,v);
+    if(useCloud&&canApply&&csHash(cloud.data)!==lh){PROG_SWAP=true;try{if(!document.getElementById('title'))SS.setItem('swapNoTitle','1')}catch(e){}SS.setItem('acctMsg',SS.getItem('acctMsg')==='in'?'loaded':'');try{for(const k of Object.keys(local))localStorage.removeItem(k);for(const [k,v] of Object.entries(cloud.data))if(typeof v==='string'&&!CS_SKIP(k))localStorage.setItem(k,v);
         localStorage.setItem('_syncedHash',csHash(csSnap()));localStorage.setItem('_saveAt',String(+cloud.at||0));localStorage.setItem('_syncUid',MYID);localStorage.setItem('_rev',String(+cloud.rev||0))}catch(e){}
       location.reload();return}
     if(useCloud){try{localStorage.setItem('_syncUid',MYID);localStorage.setItem('_syncedHash',lh);localStorage.setItem('_saveAt',String(+cloud.at||0));localStorage.setItem('_rev',String(+cloud.rev||0))}catch(e){}}
@@ -17760,7 +17760,7 @@ async function pickOpponent(){if(!ONLINE||!MYID)throw new Error('offline');const
   const weighted=(list,wf)=>{const c=[...new Map(list.filter(r=>wf(r)>0).map(r=>[r.id,r])).values()];const tot=c.reduce((s,r)=>s+wf(r),0);if(!tot)return null;let x=Math.random()*tot;for(const r of c){x-=wf(r);if(x<=0)return r}return c[c.length-1]};
   // a base using a trap this copy of the game doesn't know means this copy is out of date: it would quietly drop those traps and rob a
   // weaker version of that player's defense (and that's what their replay would show). Update first instead.
-  const outdated=list=>{if(list.some(r=>r.data&&Array.isArray(r.data.traps)&&r.data.traps.some(o=>o&&typeof o.type==='string'&&!TRAP_IDS.has(o.type)))){window.__OUTDATED=true;if(!SS.getItem('outdatedReload')){SS.setItem('outdatedReload','1');toast('Updating to the latest version…');setTimeout(()=>location.reload(),900)}else toast('Please refresh to get the latest version');throw new Error('outdated')}};
+  const outdated=list=>{if(list.some(r=>r.data&&Array.isArray(r.data.traps)&&r.data.traps.some(o=>o&&typeof o.type==='string'&&!TRAP_IDS.has(o.type)))){window.__OUTDATED=true;if(!SS.getItem('outdatedReload')){SS.setItem('outdatedReload','1');try{if(!document.getElementById('title'))SS.setItem('swapNoTitle','1')}catch(e){}toast('Updating to the latest version…');setTimeout(()=>location.reload(),900)}else toast('Please refresh to get the latest version');throw new Error('outdated')}};
   /* break-ins on a manor since its owner last played. Firebase keeps a running count on the manor itself (hits); the Claude preview can't
      (only the owner writes there), so it still counts the raids */
   const hitsOf=async r=>{if(BACKEND==='firebase')return r.data.hits|0;try{const t=+r.data.updated||0,rs=await soft(rows(ONLINE.collection('raids').where('defender','==',r.id).limit(60)),2000,[]);return rs.filter(x=>x.data&&(+x.data.at||0)>t).length}catch(e){return 0}};
@@ -19890,10 +19890,10 @@ function showTitle(){BOOT.title=false;document.documentElement.classList.add('ui
     requestAnimationFrame(step)};
   const key=e=>{e.stopPropagation();e.preventDefault();go()};
   el.addEventListener('pointerdown',e=>e.stopPropagation());el.addEventListener('pointerup',e=>{e.stopPropagation();go()});addEventListener('keydown',key,true)}
-if(!location.hash)showTitle();else document.getElementById('title').remove();
+if(!location.hash&&!SS.getItem('swapNoTitle'))showTitle();else document.getElementById('title').remove();SS.removeItem('swapNoTitle');   /* (not again after reloading to load the account's progress) */
 /* the hub's buttons come in only once they can be pressed: after the title, the welcome pages, the daily chest and any gold
    still flying in. Until then only the rank bar and coin counter show (and only if something is about to land in them) */
-function hubUiReady(){try{return MODE==='hub'&&!window.__welPend&&BOOT.done&&!notifyHold&&!modalOpen&&!goldAnimOn&&!goldPend()&&!trans&&!finding&&!titleCovers&&!document.getElementById('title')&&getComputedStyle(document.getElementById('endScreen')).display==='none'&&getComputedStyle(document.getElementById('welcome')).display==='none'}catch(e){return false}}
+function hubUiReady(){try{return MODE==='hub'&&!window.__welPend&&BOOT.done&&!notifyHold&&!modalOpen&&(!goldAnimOn&&!goldPend()||goldAnimOn&&dailyStarted&&!NQ.length&&!notifyQ.length)&&!trans&&!finding&&!titleCovers&&!document.getElementById('title')&&getComputedStyle(document.getElementById('endScreen')).display==='none'&&getComputedStyle(document.getElementById('welcome')).display==='none'}catch(e){return false}}
 if(!location.hash||location.hash==='#home'){const H=document.documentElement;H.classList.add('uiPre');if(location.hash==='#home'&&goldPend()>0)H.classList.add('uiInfo');
   const iv=setInterval(()=>{if(!H.classList.contains('uiPre')){clearInterval(iv);return}if(goldPend()>0||rankShow!=null)H.classList.add('uiInfo');if(hubUiReady()){clearInterval(iv);if(location.hash==='#home')hubUiFadeIn();else buildHubUI()}},120)}
 /* coming back to the hub: the hidden buttons fade in together. Done with a separate opacity animation (not by swapping the CSS animation),
